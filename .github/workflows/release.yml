@@ -184,28 +184,37 @@ jobs:
           jq -n --arg platform "$PLATFORM" --arg signature "$signature" \
             --arg url "https://github.com/$GH_REPO/releases/download/$TAG/$asset" \
             '{platform: $platform, signature: $signature, url: $url}' > "latest-$PLATFORM.json"
-          gh release upload "$TAG" "latest-$PLATFORM.json" --clobber
 
-  # Each build job uploads its own latest-<platform>.json fragment. This job
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-${{ matrix.platform }}
+          path: latest-${{ matrix.platform }}.json
+          overwrite: true
+
+  # Each build job uploads its own latest-<platform>.json fragment as a workflow
+  # artifact, so no fragment reaches the release. This job
   # merges the fragments after all builds finish, so no two jobs write the
   # same file.
   latest-json:
     needs: [release, build]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: latest-*
+          path: fragments
+          merge-multiple: true
+
       - name: Merge fragments into latest.json
         env:
           TAG: ${{ needs.release.outputs.tag }}
         run: |
-          mkdir fragments
-          gh release download "$TAG" --dir fragments --pattern 'latest-*.json'
           jq -s --arg version "${TAG#v}" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             '{version: $version, notes: "", pub_date: $date, platforms: (map({(.platform): {signature, url}}) | add)}' \
             fragments/*.json > latest.json
           jq . latest.json
           jq -e '.platforms | has("darwin-aarch64") and has("darwin-x86_64") and has("windows-x86_64") and has("linux-x86_64") and has("linux-aarch64")' latest.json
           gh release upload "$TAG" latest.json --clobber
-          for f in fragments/*.json; do gh release delete-asset "$TAG" "$(basename "$f")" --yes; done
 
   # SBOMs (CycloneDX) and checksums for manual installs (.deb, .rpm, first 2.x install). The updater
   # still verifies its own minisign signatures.
