@@ -450,8 +450,9 @@ Status: Done. See section 18.
 | `ubuntu-22.04` | `x86_64-unknown-linux-gnu` | `.AppImage`, `.deb`, `.rpm` and `.sig` |
 | `ubuntu-22.04-arm` | `aarch64-unknown-linux-gnu` | `.AppImage`, `.deb`, `.rpm` and `.sig` |
 
-- Each build job merges its platform into `latest.json` on the release.
-- The `check-updater-json` job fails if `latest.json` misses a platform. If this occurs, run the failed build job again.
+- Each build job uploads its own `latest-<platform>.json` fragment as a workflow artifact. The build jobs do not write `latest.json`.
+- The `latest-json` job runs after all build jobs. It merges the fragments into `latest.json`. No fragment reaches the release.
+- The `latest-json` job fails if `latest.json` misses a platform. If this occurs, run the failed build job again, then run the `latest-json` job again.
 - `src-tauri/tauri.release.conf.json` sets `createUpdaterArtifacts`. The base configuration does not, so the `tauri-build` and `tauri-e2e` jobs in `ci.yml` need no signing key.
 
 Zenodo:

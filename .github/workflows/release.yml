@@ -79,14 +79,19 @@ jobs:
         include:
           - os: macos-15
             target: aarch64-apple-darwin
+            platform: darwin-aarch64
           - os: macos-15
             target: x86_64-apple-darwin
+            platform: darwin-x86_64
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            platform: windows-x86_64
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
+            platform: linux-x86_64
           - os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-gnu
+            platform: linux-aarch64
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -153,35 +158,69 @@ jobs:
             ConvertTo-Json -Depth 4 | Set-Content src-tauri/tauri.windows.conf.json
 
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
+        id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           releaseId: ${{ needs.release.outputs.id }}
+          uploadUpdaterJson: false
           tauriScript: npx tauri
           args: --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
 
-  # The build jobs merge their platform into latest.json one after another; a
-  # race can drop one. Re-run the failed build job to add the platform back.
-  check-updater-json:
+      - name: Upload latest.json fragment
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+          PLATFORM: ${{ matrix.platform }}
+          ARTIFACT_PATHS: ${{ steps.tauri.outputs.artifactPaths }}
+        run: |
+          sig_path=$(jq -r '[.[] | select(endswith(".sig"))][0]' <<<"$ARTIFACT_PATHS")
+          signature=$(cat "$sig_path")
+          mkdir sigs
+          gh release download "$TAG" --dir sigs --pattern '*.sig' --clobber
+          sig_name=$(grep -lxF -- "$signature" sigs/*.sig | head -n 1)
+          asset=$(basename "${sig_name%.sig}")
+          jq -n --arg platform "$PLATFORM" --arg signature "$signature" \
+            --arg url "https://github.com/$GH_REPO/releases/download/$TAG/$asset" \
+            '{platform: $platform, signature: $signature, url: $url}' > "latest-$PLATFORM.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: latest-${{ matrix.platform }}
+          path: latest-${{ matrix.platform }}.json
+          overwrite: true
+
+  # Each build job uploads its own latest-<platform>.json fragment as a workflow
+  # artifact, so no fragment reaches the release. This job
+  # merges the fragments after all builds finish, so no two jobs write the
+  # same file.
+  latest-json:
     needs: [release, build]
     runs-on: ubuntu-latest
     steps:
-      - name: latest.json lists every platform
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: latest-*
+          path: fragments
+          merge-multiple: true
+
+      - name: Merge fragments into latest.json
         env:
-          ID: ${{ needs.release.outputs.id }}
+          TAG: ${{ needs.release.outputs.tag }}
         run: |
-          asset=$(gh api "repos/$GH_REPO/releases/$ID/assets" --jq '.[] | select(.name == "latest.json") | .id')
-          gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$asset" > latest.json
+          jq -s --arg version "${TAG#v}" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{version: $version, notes: "", pub_date: $date, platforms: (map({(.platform): {signature, url}}) | add)}' \
+            fragments/*.json > latest.json
           jq . latest.json
           jq -e '.platforms | has("darwin-aarch64") and has("darwin-x86_64") and has("windows-x86_64") and has("linux-x86_64") and has("linux-aarch64")' latest.json
+          gh release upload "$TAG" latest.json --clobber
 
   # SBOMs (CycloneDX) and checksums for manual installs (.deb, .rpm, first 2.x install). The updater
   # still verifies its own minisign signatures.
   # Also attests build provenance, so `gh attestation verify <file> --repo <owner>/<repo>` works.
   checksums:
-    needs: [release, build]
+    needs: [release, latest-json]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

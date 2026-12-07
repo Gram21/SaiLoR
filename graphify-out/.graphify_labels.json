@@ -1,13 +1,10 @@
 {
   "1": "Rust Docs/Builders",
-  "2": "Test Fixtures & Libs",
-  "6": "Chat Requests & Models",
   "7": "Git Repo Setup",
   "10": "Rust Project Model",
   "12": "Rust IO & Paths",
   "13": "Ollama & Base URLs",
   "14": "Rust LLM HTTP",
-  "15": "Merge Logic",
   "20": "Diagram View",
   "22": "Cypher Worker",
   "32": "Git Branch/Pull Ops",
