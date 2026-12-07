@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1795776301.3597488,
-    "seen": 1795776310.344866,
-    "ast_hash": "49e861d1d5257176fa5149f8b22b69d9",
+    "mtime": 1796665832.6567883,
+    "seen": 1796665834.401649,
+    "ast_hash": "2d21ff8e12bc3d39ee29a880d986eb38",
     "semantic_hash": ""
   },
   ".github/workflows/docs-links.yml": {
@@ -3444,9 +3444,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1796665403.8655288,
-    "seen": 1796665409.881412,
-    "ast_hash": "697a3d64c72b0cee129773b864a07561",
+    "mtime": 1796665832.6569784,
+    "seen": 1796665834.401654,
+    "ast_hash": "47bac6343ff9eb5294ca97da06eb3b80",
     "semantic_hash": ""
   },
   ".github/workflows/technical-report.yml": {
@@ -3942,8 +3942,8 @@
     "semantic_hash": ""
   },
   "docs/requirements-oft/platform.md": {
-    "mtime": 1796665322.396798,
-    "seen": 1796665328.0738199,
+    "mtime": 1796665823.4072576,
+    "seen": 1796665826.113785,
     "ast_hash": "b173774d3e725a4b090179b4990aa1a8",
     "semantic_hash": ""
   },
@@ -3990,8 +3990,8 @@
     "semantic_hash": ""
   },
   "docs/requirements/platform.md": {
-    "mtime": 1796665322.3961053,
-    "seen": 1796665328.073826,
+    "mtime": 1796665823.407778,
+    "seen": 1796665826.11379,
     "ast_hash": "087f272c27aa697a037b94f859370371",
     "semantic_hash": ""
   },
@@ -4008,8 +4008,8 @@
     "semantic_hash": ""
   },
   "docs/tauri-migration.md": {
-    "mtime": 1796665403.8660083,
-    "seen": 1796665409.881845,
+    "mtime": 1796665823.4080713,
+    "seen": 1796665826.113792,
     "ast_hash": "72ca08fd9a0ed1a7c12b4749b8af3cd2",
     "semantic_hash": ""
   },
