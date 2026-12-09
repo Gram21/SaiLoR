@@ -1,9 +1,9 @@
 # SaiLoR: Software Requirements
 
 Requirements reverse-engineered from the implemented codebase (source, tests, docs, and
-commit history) as of 2026-08-27 (v1.8.1), with incremental updates through 2026-09-07
-(main at `8b93cbe`) and 2026-09-23 (source at `51a424d`, the git-hardening work) for
-behavior changed since. Every requirement documents behavior that
+commit history) as of 2026-08-27 (v1.8.1), with incremental updates through 2026-11-08 (see the
+update notes below) and a coverage recount on 2026-12-09 (source at `7260338`, v2.0.3).
+Every requirement documents behavior that
 is actually implemented; each entry cites its evidence. IDs are numbered in steps of ten
 per category so requirements can be inserted without renumbering.
 
@@ -55,13 +55,13 @@ per category so requirements can be inserted without renumbering.
 | Category | Requirements |
 |---|---|
 | Data model & editor (DAT/EDT) | 92 |
-| Annotation UI, paper list, PDF (ANN/LST/PDF/UI) | 68 |
+| Annotation UI, paper list, PDF (ANN/LST/PDF/UI) | 93 |
 | Screening (SCR) | 39 |
 | Consolidation (CON) | 61 |
-| Git integration (GIT) | 66 |
-| LLM annotation (LLM) | 103 |
-| Platform & shell (PLT) | 64 |
-| **Total** | **493** |
+| Git integration (GIT) | 67 |
+| LLM annotation (LLM) | 104 |
+| Platform & shell (PLT) | 73 |
+| **Total** | **529** |
 
 ## Method & evidence notes
 
@@ -175,3 +175,7 @@ per category so requirements can be inserted without renumbering.
 - **Result view and diagrams (2026-11-08).** REQ-UI-270 to REQ-UI-390 added: the Graph menu is now the Result view menu with the tabs
   "Knowledge graph" and "Diagrams"; diagrams are counted from the knowledge graph in a worker and export to SVG, PNG, PDF and CSV. Diagrams have a paper filter, horizontal bars and shares of 100 %; the graph opens a paper, saves Cypher tables, filters node types and shows statistics; diagrams export as vector PDF; the result view keeps its settings across sessions.
   REQ-UI-190 revised. The coverage counts above were not recounted.
+- **Coverage recount (2026-12-09, source at `7260338`).** The coverage table now matches the heading count of each file
+  (529 in total; the table had read 493). The traceability matrix has a row for every requirement (REQ-PLT-460 was missing).
+  REQ-UI-320 evidence and REQ-PLT-42 test name corrected. Spot checks of REQ-EDT-110 to -170, REQ-GIT-30, -40, -50, -400, -530,
+  and the numeric limits of the LLM and UI requirements matched the code.
