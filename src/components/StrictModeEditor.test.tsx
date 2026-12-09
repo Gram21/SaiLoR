@@ -135,6 +135,26 @@ describe('StrictModeEditor', () => {
     expect(screen.getByLabelText('Person for a seat 1').closest('td')).not.toHaveClass('strict-missing')
   })
 
+  // [utest->req~edt-175~1]
+  it('measures the shortfall against the persons per paper, not every reviewer seat', async () => {
+    useEditorStore.setState({
+      reviewers: 3,
+      strict: {
+        enabled: true,
+        persons: [
+          { id: 'p1', name: 'Ann' },
+          { id: 'p2', name: 'Bob' },
+        ],
+        assignments: {},
+      },
+    })
+    render(<StrictModeEditor />)
+    await userEvent.click(screen.getByRole('button', { name: 'Assign papers without persons' }))
+    expect(useEditorStore.getState().strict?.personsPerPaper).toBe(2)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByLabelText('Person for a seat 3').closest('td')).not.toHaveClass('strict-missing')
+  })
+
   it('moves a person to the other seat of the same paper', async () => {
     useEditorStore.setState({
       strict: { enabled: true, persons: [{ id: 'p1', name: 'Ann' }], assignments: { u1: [{ person: 'p1', seat: 1 }] } },

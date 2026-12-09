@@ -20,6 +20,8 @@ export interface StrictConfig {
   persons: Person[]
   /** Keyed by paper id; entries sorted by seat. */
   assignments: Record<string, Assignment[]>
+  /** Persons each paper should get; absent means every reviewer seat (not the AI seat). */
+  personsPerPaper?: number
 }
 
 type StrictProject = Pick<Project, 'strict' | 'reviewers' | 'screening'>
@@ -39,9 +41,14 @@ export function parseStrictConfig(
 ): { strict?: StrictConfig; problems: string[] } {
   const problems: string[] = []
   const c = isRecord(config) ? config : {}
-  if (!('strict' in c) && !('persons' in c) && !('assignments' in c)) return { problems }
+  if (!('strict' in c) && !('persons' in c) && !('assignments' in c) && !('personsPerPaper' in c)) return { problems }
 
   if ('strict' in c && typeof c.strict !== 'boolean') problems.push(t('editor.strictProblem.strictType'))
+  if (
+    'personsPerPaper' in c &&
+    (typeof c.personsPerPaper !== 'number' || !Number.isInteger(c.personsPerPaper) || c.personsPerPaper < 1)
+  )
+    problems.push(t('editor.strictProblem.personsPerPaper'))
 
   const persons: Person[] = []
   if ('persons' in c && !Array.isArray(c.persons)) problems.push(t('editor.strictProblem.personsType'))
@@ -89,7 +96,8 @@ export function parseStrictConfig(
   }
 
   if (problems.length > 0) return { problems }
-  return { strict: { enabled: c.strict === true, persons, assignments }, problems }
+  const personsPerPaper = typeof c.personsPerPaper === 'number' ? c.personsPerPaper : undefined
+  return { strict: { enabled: c.strict === true, persons, assignments, personsPerPaper }, problems }
 }
 
 // [impl->req~edt-110~1]
@@ -102,6 +110,7 @@ export function strictConfigJson(strict: StrictConfig | undefined): Record<strin
   return {
     ...(strict.enabled ? { strict: true } : {}),
     ...(strict.persons.length > 0 ? { persons: strict.persons.map(({ id, name }) => ({ id, name })) } : {}),
+    ...(strict.personsPerPaper !== undefined ? { personsPerPaper: strict.personsPerPaper } : {}),
     ...(papers.length > 0
       ? {
           assignments: Object.fromEntries(
@@ -216,10 +225,23 @@ export function bulkAssign(
   return out
 }
 
+/** The reviewer seats a person can take: 1 to `reviewers`, without the AI seat. */
+function humanSeats(reviewers: number, aiSeat: string | null): number[] {
+  return Array.from({ length: reviewers }, (_, i) => i + 1).filter((seat) => String(seat) !== aiSeat)
+}
+
+// [impl->req~edt-175~1]
+/** The persons each paper should get: the stored target, capped at the reviewer seats. */
+export function personsTarget(strict: StrictConfig, reviewers: number, aiSeat: string | null): number {
+  const seats = humanSeats(reviewers, aiSeat).length
+  return Math.min(strict.personsPerPaper ?? seats, seats)
+}
+
 // [impl->req~edt-175~1]
 /**
- * The reviewer seats without a person, for each paper that has such a seat.
- * Seats run from 1 to `reviewers`; the AI seat is never a person, so it is skipped.
+ * The seats that each short paper still needs: its lowest free reviewer seats,
+ * one per missing person. A paper is short when it has fewer persons on
+ * reviewer seats than the persons target. Papers that reach the target are left out.
  */
 export function missingSeats(
   strict: StrictConfig,
@@ -227,13 +249,14 @@ export function missingSeats(
   reviewers: number,
   aiSeat: string | null,
 ): Record<string, number[]> {
+  const seats = humanSeats(reviewers, aiSeat)
+  const target = personsTarget(strict, reviewers, aiSeat)
   const out: Record<string, number[]> = {}
   for (const key of paperKeys) {
-    const held = new Set((strict.assignments[key] ?? []).map((a) => a.seat))
-    const missing = Array.from({ length: reviewers }, (_, i) => i + 1).filter(
-      (seat) => !held.has(seat) && String(seat) !== aiSeat,
-    )
-    if (missing.length > 0) out[key] = missing
+    const held = (strict.assignments[key] ?? []).filter((a) => seats.includes(a.seat))
+    const short = target - held.length
+    if (short < 1) continue
+    out[key] = seats.filter((seat) => !held.some((a) => a.seat === seat)).slice(0, short)
   }
   return out
 }

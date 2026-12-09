@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { editorSeatFinished, useEditorStore } from '../state/editorStore'
 import { aiSeatId } from '../model/project'
-import { missingSeats, personCounts, strictActive } from '../model/strict'
+import { missingSeats, personCounts, personsTarget, strictActive } from '../model/strict'
 import { useT } from '../i18n'
 
 // [impl->req~edt-130~1]
@@ -27,13 +27,14 @@ export function StrictModeEditor() {
   const setAssignment = useEditorStore((s) => s.setAssignment)
   const bulkAssignStrict = useEditorStore((s) => s.bulkAssignStrict)
   const reopenWork = useEditorStore((s) => s.reopenWork)
-  const [perPaper, setPerPaper] = useState(2)
+  const [perPaper, setPerPaper] = useState<number>()
 
   const persons = strict?.persons ?? []
   const ai = aiSeatId({ aiSeat, aiEnabled, reviewers, screening: null })
   const seats = Array.from({ length: reviewers }, (_, i) => i + 1)
   const humanSeats = seats.filter((n) => String(n) !== ai).length
   const maxPerPaper = Math.max(1, Math.min(persons.length, humanSeats))
+  const shownPerPaper = Math.min(perPaper ?? strict?.personsPerPaper ?? 2, maxPerPaper)
   const byUid = new Map(papers.map((p) => [p.uid, p]))
   const counts = strict
     ? personCounts(strict, reviewers, (uid, seat) => editorSeatFinished(byUid.get(uid), seat))
@@ -42,6 +43,7 @@ export function StrictModeEditor() {
     strict && strictActive({ strict, reviewers, screening })
       ? missingSeats(strict, papers.map((p) => p.uid), reviewers, ai)
       : {}
+  const target = strict ? personsTarget(strict, reviewers, ai) : 0
 
   return (
     <section className="editor-section strict-editor">
@@ -105,7 +107,7 @@ export function StrictModeEditor() {
                   type="number"
                   min={1}
                   max={maxPerPaper}
-                  value={Math.min(perPaper, maxPerPaper)}
+                  value={shownPerPaper}
                   onChange={(e) => setPerPaper(Number(e.target.value) || 1)}
                 />
               </label>
@@ -113,14 +115,14 @@ export function StrictModeEditor() {
                 type="button"
                 disabled={busy}
                 title={t('editor.strict.assignTitle')}
-                onClick={() => bulkAssignStrict(Math.min(perPaper, maxPerPaper))}
+                onClick={() => bulkAssignStrict(shownPerPaper)}
               >
                 {t('editor.strict.assignButton')}
               </button>
             </div>
             {Object.keys(missing).length > 0 && (
               <div className="strict-shortfall" role="alert">
-                <p>{t('editor.strict.shortfall')}</p>
+                <p>{t('editor.strict.shortfall', { n: target })}</p>
                 <ul>
                   {papers
                     .filter((paper) => missing[paper.uid])

@@ -916,6 +916,7 @@ function strictForFile(strict: StrictConfig | null, papers: EditorPaper[]): Stri
     assignments: Object.fromEntries(
       papers.filter((p) => strict.assignments[p.uid]).map((p) => [p.id.trim(), strict.assignments[p.uid]]),
     ),
+    personsPerPaper: strict.personsPerPaper,
   }
 }
 
@@ -2152,6 +2153,7 @@ export const useEditorStore = create<EditorState>()(
         if (!s.strict) return
         pushPast(s, snap)
         s.strict.assignments = assignments
+        s.strict.personsPerPaper = perPaper
         s.dirty = true
       })
     },
