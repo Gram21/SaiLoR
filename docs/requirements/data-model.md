@@ -567,12 +567,14 @@ the project editor. See the [index](index.md) for the glossary.
 - **Description:** The system shall store strict mode in the optional project keys `config.strict`, `config.persons`, `config.assignments` and `config.personsPerPaper`, write each key only when it holds a value, and open and save a project without these keys unchanged.
 - **Type:** Functional (ISO 25010: Functional Suitability, Compatibility)
 - **Evidence:** `src/model/strict.ts` (`parseStrictConfig`, `strictConfigJson`), `src/model/project.ts` (`loadProject`, `serializeProject`, `splitProjectFiles`)
+- **Verified by:** `src/model/strict.test.ts` (`persons per paper`, `strict config on load`)
 - **Status:** Implemented
 
 ### REQ-EDT-120: Validate strict mode settings on load
 - **Description:** When a project has strict mode keys, the system shall refuse to open the project and list each problem if `config.strict` is not a boolean, a person has an empty or duplicate identifier or name, an assignment names an unknown person, an assignment seat is not a positive whole number, `config.personsPerPaper` is not a whole number of at least 1, or one paper has the same seat or the same person twice. The system shall ignore assignments for paper identifiers that the project does not contain. The system shall keep assignments for seats above the reviewer count in the file and ignore them until the count is raised again.
 - **Type:** Functional (ISO 25010: Functional Suitability, Reliability)
 - **Evidence:** `src/model/strict.ts` (`parseStrictConfig`), `src/state/editorStore.ts` (`validateDraft`)
+- **Verified by:** `src/model/strict.test.ts` (`strict config on load`, `persons per paper`)
 - **Status:** Implemented
 
 ### REQ-EDT-130: Manage persons in the project editor
@@ -591,6 +593,7 @@ the project editor. See the [index](index.md) for the glossary.
 - **Description:** When the user requests a bulk assignment of N persons per paper, the system shall store N as `config.personsPerPaper` and top up each paper that has fewer than N persons on the reviewer seats, filling its free reviewer seats in seat order with the persons who have the fewest assignments and are not yet on that paper. The system shall keep existing assignments unchanged and shall not use the AI seat.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/strict.ts` (`bulkAssign`), `src/state/editorStore.ts` (`bulkAssignStrict`)
+- **Verified by:** `src/model/strict.test.ts` (`strict helpers`)
 - **Status:** Implemented
 
 ### REQ-EDT-160: Show work per person

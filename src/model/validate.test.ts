@@ -884,6 +884,8 @@ describe('validateProject — a paper that cannot be read', () => {
   })
 })
 
+// [utest->req~dat-580~1]
+// [utest->req~dat-590~1]
 describe('schema problems', () => {
   function projectOf(schema: ResolvedDef[], papers: Paper[]): Project {
     return { schema, papers } as unknown as Project

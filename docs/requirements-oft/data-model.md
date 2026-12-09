@@ -1227,9 +1227,10 @@ The system shall store strict mode in the optional project keys `config.strict`,
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Compatibility)
 - **Evidence:** `src/model/strict.ts` (`parseStrictConfig`, `strictConfigJson`), `src/model/project.ts` (`loadProject`, `serializeProject`, `splitProjectFiles`)
+- **Verified by:** `src/model/strict.test.ts` (`persons per paper`, `strict config on load`)
 - **Status:** Implemented
 
-Needs: impl
+Needs: impl, utest
 
 Tags: Functional, Functional_Suitability, Compatibility
 
@@ -1241,9 +1242,10 @@ When a project has strict mode keys, the system shall refuse to open the project
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Reliability)
 - **Evidence:** `src/model/strict.ts` (`parseStrictConfig`), `src/state/editorStore.ts` (`validateDraft`)
+- **Verified by:** `src/model/strict.test.ts` (`strict config on load`, `persons per paper`)
 - **Status:** Implemented
 
-Needs: impl
+Needs: impl, utest
 
 Tags: Functional, Functional_Suitability, Reliability
 
@@ -1283,9 +1285,10 @@ When the user requests a bulk assignment of N persons per paper, the system shal
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/strict.ts` (`bulkAssign`), `src/state/editorStore.ts` (`bulkAssignStrict`)
+- **Verified by:** `src/model/strict.test.ts` (`strict helpers`)
 - **Status:** Implemented
 
-Needs: impl
+Needs: impl, utest
 
 Tags: Functional, Functional_Suitability
 
