@@ -574,7 +574,7 @@ the project editor. See the [index](index.md) for the glossary.
 - **Status:** Implemented
 
 ### REQ-EDT-150: Assign persons in bulk
-- **Description:** When the user requests a bulk assignment of N persons per paper, the system shall fill the free seats of each paper that has no assignment, in turn over the persons (round robin), and shall not use the AI seat.
+- **Description:** When the user requests a bulk assignment of N persons per paper, the system shall top up each paper that has fewer than N persons on the reviewer seats, filling its free reviewer seats in seat order with the persons who have the fewest assignments and are not yet on that paper. The system shall keep existing assignments unchanged and shall not use the AI seat.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/strict.ts` (`bulkAssign`), `src/state/editorStore.ts` (`bulkAssignStrict`)
 - **Status:** Implemented

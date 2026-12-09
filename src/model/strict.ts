@@ -178,8 +178,9 @@ export function personCounts(
 
 // [impl->req~edt-150~1]
 /**
- * Give every paper without an assignment `perPaper` persons, in turn over the
- * persons (round robin), on the given seats in order.
+ * Top up every paper to `perPaper` persons on the given seats. Each paper gets
+ * the persons with the fewest assignments that are not yet on it, filling its
+ * free seats in order. Existing assignments are kept as they are.
  */
 export function bulkAssign(
   persons: Person[],
@@ -191,11 +192,26 @@ export function bulkAssign(
   const n = Math.min(perPaper, persons.length, seats.length)
   const out = { ...existing }
   if (n < 1) return out
-  let next = 0
+  const load = new Map(persons.map((p) => [p.id, 0]))
+  for (const list of Object.values(existing)) {
+    for (const a of list) if (load.has(a.person)) load.set(a.person, load.get(a.person)! + 1)
+  }
   for (const key of paperKeys) {
-    if ((out[key] ?? []).length > 0) continue
-    out[key] = seats.slice(0, n).map((seat, i) => ({ person: persons[(next + i) % persons.length].id, seat }))
-    next = (next + n) % persons.length
+    const list = out[key] ?? []
+    const onSeats = list.filter((a) => seats.includes(a.seat))
+    const need = n - onSeats.length
+    if (need < 1) continue
+    const free = seats.filter((seat) => !onSeats.some((a) => a.seat === seat))
+    const onPaper = new Set(list.map((a) => a.person))
+    const candidates = persons
+      .filter((p) => !onPaper.has(p.id))
+      .sort((a, b) => load.get(a.id)! - load.get(b.id)!)
+      .slice(0, Math.min(need, free.length))
+    const added = candidates.map((p, i) => {
+      load.set(p.id, load.get(p.id)! + 1)
+      return { person: p.id, seat: free[i] }
+    })
+    out[key] = [...list, ...added].sort((a, b) => a.seat - b.seat)
   }
   return out
 }

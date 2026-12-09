@@ -215,13 +215,28 @@ describe('strict helpers', () => {
     expect(counts).toEqual({ p1: { assigned: 2, finished: 1 }, p2: { assigned: 1, finished: 0 }, p3: { assigned: 0, finished: 0 } })
   })
 
-  it('assigns in turn over the persons and fills only papers without assignments', () => {
+  // [utest->req~edt-150~1]
+  it('tops up partly assigned papers and balances the load over the persons', () => {
     const out = bulkAssign(persons, ['a', 'b', 'c', 'd'], { b: [{ person: 'p3', seat: 1 }] }, 2, [1, 2])
     expect(out).toEqual({
       a: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }],
-      b: [{ person: 'p3', seat: 1 }],
-      c: [{ person: 'p3', seat: 1 }, { person: 'p1', seat: 2 }],
-      d: [{ person: 'p2', seat: 1 }, { person: 'p3', seat: 2 }],
+      b: [{ person: 'p3', seat: 1 }, { person: 'p1', seat: 2 }],
+      c: [{ person: 'p2', seat: 1 }, { person: 'p3', seat: 2 }],
+      d: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }],
+    })
+  })
+
+  it('keeps full papers and assignments on seats outside the given seats', () => {
+    const existing = {
+      a: [{ person: 'p3', seat: 1 }, { person: 'p2', seat: 2 }],
+      b: [{ person: 'p1', seat: 3 }],
+    }
+    expect(bulkAssign(persons, ['a', 'b'], existing, 2, [1, 2])).toEqual({
+      a: existing.a,
+      b: [{ person: 'p2', seat: 1 }, { person: 'p3', seat: 2 }, { person: 'p1', seat: 3 }],
+    })
+    expect(bulkAssign(persons, ['a'], { a: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }] }, 3, [1, 2, 3])).toEqual({
+      a: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }, { person: 'p3', seat: 3 }],
     })
     expect(bulkAssign(persons, ['a'], {}, 5, [1])).toEqual({ a: [{ person: 'p1', seat: 1 }] })
     expect(bulkAssign([persons[0]], ['a'], {}, 2, [1, 2])).toEqual({ a: [{ person: 'p1', seat: 1 }] })
