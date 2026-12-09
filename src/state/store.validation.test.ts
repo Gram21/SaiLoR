@@ -90,6 +90,21 @@ describe('runValidation', () => {
   })
 })
 
+// [utest->req~edt-210~1]
+describe('runValidation with strict mode', () => {
+  it('lists each paper short of persons, also when it has no annotations', () => {
+    const config = { ...JSON.parse(PROJECT).config, reviewers: 2, strict: true, persons: [{ id: 'p1', name: 'Ann' }] }
+    st().loadFromText(JSON.stringify({ ...JSON.parse(PROJECT), config }), null, 'strict.json')
+    useStore.setState({ currentReviewer: '1' })
+    st().runValidation()
+    expect(st().validation!.filter((i) => i.kind === 'strict').map((i) => i.paperId)).toEqual([
+      'untouched',
+      'started',
+      'done',
+    ])
+  })
+})
+
 describe('validation state does not outlive its project', () => {
   beforeEach(() => {
     st().runValidation()

@@ -182,12 +182,29 @@ To set up strict mode:
 1. Open the **Strict mode** section.
 2. Tick **Use strict mode**.
 3. Click **Add person** once for each person. Type a name for each person.
-4. Set **Persons per paper**.
-5. Click **Assign papers without persons**. SaiLoR assigns persons in turn and skips the AI seat.
+4. Set **Persons per paper** to the number of persons each paper needs.
+5. Click **Assign papers without persons**. SaiLoR adds persons to each paper that has fewer persons than that number.
 6. Change single assignments in the table if necessary.
 7. Save the project.
 
+SaiLoR does not change an existing assignment when it adds persons. SaiLoR does not use the AI seat.
+Clicking **Assign papers without persons** stores the number as `config.personsPerPaper`.
+
 Each person row shows how many papers the person has assigned and finished.
+
+### Missing seats
+
+A paper has a missing seat when it has fewer persons than **Persons per paper**.
+SaiLoR marks each missing seat in the table and lists the short papers above the table.
+The AI seat never counts as a missing seat.
+
+To show only the papers with a missing seat:
+
+1. Tick **Show only papers with a missing seat** above the table.
+2. Clear the box to show all papers again.
+
+**Validate** lists each short paper as a problem of the kind *Strict mode*.
+The missing seat does not stop you from saving or finishing your work.
 SaiLoR locks the selector of a finished assignment. Click **Reopen** to remove the finished flag.
 You cannot remove a person or change an assignment while it has finished work.
 See [Strict mode](multi-reviewer.md#strict-mode) for the work with a strict project.

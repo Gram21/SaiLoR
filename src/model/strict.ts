@@ -1,4 +1,5 @@
 import type { Paper, Project } from './project'
+import type { ValidationIssue } from './validate'
 import { t } from '../i18n'
 
 export interface Person {
@@ -20,6 +21,8 @@ export interface StrictConfig {
   persons: Person[]
   /** Keyed by paper id; entries sorted by seat. */
   assignments: Record<string, Assignment[]>
+  /** Persons each paper should get; absent means every reviewer seat (not the AI seat). */
+  personsPerPaper?: number
 }
 
 type StrictProject = Pick<Project, 'strict' | 'reviewers' | 'screening'>
@@ -39,9 +42,14 @@ export function parseStrictConfig(
 ): { strict?: StrictConfig; problems: string[] } {
   const problems: string[] = []
   const c = isRecord(config) ? config : {}
-  if (!('strict' in c) && !('persons' in c) && !('assignments' in c)) return { problems }
+  if (!('strict' in c) && !('persons' in c) && !('assignments' in c) && !('personsPerPaper' in c)) return { problems }
 
   if ('strict' in c && typeof c.strict !== 'boolean') problems.push(t('editor.strictProblem.strictType'))
+  if (
+    'personsPerPaper' in c &&
+    (typeof c.personsPerPaper !== 'number' || !Number.isInteger(c.personsPerPaper) || c.personsPerPaper < 1)
+  )
+    problems.push(t('editor.strictProblem.personsPerPaper'))
 
   const persons: Person[] = []
   if ('persons' in c && !Array.isArray(c.persons)) problems.push(t('editor.strictProblem.personsType'))
@@ -89,7 +97,8 @@ export function parseStrictConfig(
   }
 
   if (problems.length > 0) return { problems }
-  return { strict: { enabled: c.strict === true, persons, assignments }, problems }
+  const personsPerPaper = typeof c.personsPerPaper === 'number' ? c.personsPerPaper : undefined
+  return { strict: { enabled: c.strict === true, persons, assignments, personsPerPaper }, problems }
 }
 
 // [impl->req~edt-110~1]
@@ -102,6 +111,7 @@ export function strictConfigJson(strict: StrictConfig | undefined): Record<strin
   return {
     ...(strict.enabled ? { strict: true } : {}),
     ...(strict.persons.length > 0 ? { persons: strict.persons.map(({ id, name }) => ({ id, name })) } : {}),
+    ...(strict.personsPerPaper !== undefined ? { personsPerPaper: strict.personsPerPaper } : {}),
     ...(papers.length > 0
       ? {
           assignments: Object.fromEntries(
@@ -178,8 +188,9 @@ export function personCounts(
 
 // [impl->req~edt-150~1]
 /**
- * Give every paper without an assignment `perPaper` persons, in turn over the
- * persons (round robin), on the given seats in order.
+ * Top up every paper to `perPaper` persons on the given seats. Each paper gets
+ * the persons with the fewest assignments that are not yet on it, filling its
+ * free seats in order. Existing assignments are kept as they are.
  */
 export function bulkAssign(
   persons: Person[],
@@ -191,19 +202,47 @@ export function bulkAssign(
   const n = Math.min(perPaper, persons.length, seats.length)
   const out = { ...existing }
   if (n < 1) return out
-  let next = 0
+  const load = new Map(persons.map((p) => [p.id, 0]))
+  for (const list of Object.values(existing)) {
+    for (const a of list) if (load.has(a.person)) load.set(a.person, load.get(a.person)! + 1)
+  }
   for (const key of paperKeys) {
-    if ((out[key] ?? []).length > 0) continue
-    out[key] = seats.slice(0, n).map((seat, i) => ({ person: persons[(next + i) % persons.length].id, seat }))
-    next = (next + n) % persons.length
+    const list = out[key] ?? []
+    const onSeats = list.filter((a) => seats.includes(a.seat))
+    const need = n - onSeats.length
+    if (need < 1) continue
+    const free = seats.filter((seat) => !onSeats.some((a) => a.seat === seat))
+    const onPaper = new Set(list.map((a) => a.person))
+    const candidates = persons
+      .filter((p) => !onPaper.has(p.id))
+      .sort((a, b) => load.get(a.id)! - load.get(b.id)!)
+      .slice(0, Math.min(need, free.length))
+    const added = candidates.map((p, i) => {
+      load.set(p.id, load.get(p.id)! + 1)
+      return { person: p.id, seat: free[i] }
+    })
+    out[key] = [...list, ...added].sort((a, b) => a.seat - b.seat)
   }
   return out
 }
 
+/** The reviewer seats a person can take: 1 to `reviewers`, without the AI seat. */
+function humanSeats(reviewers: number, aiSeat: string | null): number[] {
+  return Array.from({ length: reviewers }, (_, i) => i + 1).filter((seat) => String(seat) !== aiSeat)
+}
+
+// [impl->req~edt-175~1]
+/** The persons each paper should get: the stored target, capped at the reviewer seats. */
+export function personsTarget(strict: StrictConfig, reviewers: number, aiSeat: string | null): number {
+  const seats = humanSeats(reviewers, aiSeat).length
+  return Math.min(strict.personsPerPaper ?? seats, seats)
+}
+
 // [impl->req~edt-175~1]
 /**
- * The reviewer seats without a person, for each paper that has such a seat.
- * Seats run from 1 to `reviewers`; the AI seat is never a person, so it is skipped.
+ * The seats that each short paper still needs: its lowest free reviewer seats,
+ * one per missing person. A paper is short when it has fewer persons on
+ * reviewer seats than the persons target. Papers that reach the target are left out.
  */
 export function missingSeats(
   strict: StrictConfig,
@@ -211,13 +250,35 @@ export function missingSeats(
   reviewers: number,
   aiSeat: string | null,
 ): Record<string, number[]> {
+  const seats = humanSeats(reviewers, aiSeat)
+  const target = personsTarget(strict, reviewers, aiSeat)
   const out: Record<string, number[]> = {}
   for (const key of paperKeys) {
-    const held = new Set((strict.assignments[key] ?? []).map((a) => a.seat))
-    const missing = Array.from({ length: reviewers }, (_, i) => i + 1).filter(
-      (seat) => !held.has(seat) && String(seat) !== aiSeat,
-    )
-    if (missing.length > 0) out[key] = missing
+    const held = (strict.assignments[key] ?? []).filter((a) => seats.includes(a.seat))
+    const short = target - held.length
+    if (short < 1) continue
+    out[key] = seats.filter((seat) => !held.some((a) => a.seat === seat)).slice(0, short)
   }
   return out
+}
+
+// [impl->req~edt-210~1]
+/** One validation issue per paper that is short of persons, while strict mode is active. */
+export function missingSeatIssues(project: StrictProject & Pick<Project, 'papers'>, aiSeat: string | null): ValidationIssue[] {
+  if (!strictActive(project)) return []
+  const missing = missingSeats(project.strict, project.papers.map((p) => p.id), project.reviewers, aiSeat)
+  const target = personsTarget(project.strict, project.reviewers, aiSeat)
+  return project.papers
+    .filter((p) => missing[p.id])
+    .map((p) => ({
+      paperId: p.id,
+      paperTitle: p.title,
+      path: '',
+      canonicalPath: '',
+      kind: 'strict',
+      message: t('validation.strict.missingSeats', {
+        n: target,
+        seats: missing[p.id].map((n) => t('editor.strict.seatHeader', { n })).join(', '),
+      }),
+    }))
 }

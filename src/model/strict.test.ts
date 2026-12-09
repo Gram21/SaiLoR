@@ -11,6 +11,8 @@ import {
   personCounts,
   bulkAssign,
   missingSeats,
+  missingSeatIssues,
+  personsTarget,
   seatLocked,
   type StrictConfig,
 } from './strict'
@@ -215,13 +217,28 @@ describe('strict helpers', () => {
     expect(counts).toEqual({ p1: { assigned: 2, finished: 1 }, p2: { assigned: 1, finished: 0 }, p3: { assigned: 0, finished: 0 } })
   })
 
-  it('assigns in turn over the persons and fills only papers without assignments', () => {
+  // [utest->req~edt-150~1]
+  it('tops up partly assigned papers and balances the load over the persons', () => {
     const out = bulkAssign(persons, ['a', 'b', 'c', 'd'], { b: [{ person: 'p3', seat: 1 }] }, 2, [1, 2])
     expect(out).toEqual({
       a: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }],
-      b: [{ person: 'p3', seat: 1 }],
-      c: [{ person: 'p3', seat: 1 }, { person: 'p1', seat: 2 }],
-      d: [{ person: 'p2', seat: 1 }, { person: 'p3', seat: 2 }],
+      b: [{ person: 'p3', seat: 1 }, { person: 'p1', seat: 2 }],
+      c: [{ person: 'p2', seat: 1 }, { person: 'p3', seat: 2 }],
+      d: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }],
+    })
+  })
+
+  it('keeps full papers and assignments on seats outside the given seats', () => {
+    const existing = {
+      a: [{ person: 'p3', seat: 1 }, { person: 'p2', seat: 2 }],
+      b: [{ person: 'p1', seat: 3 }],
+    }
+    expect(bulkAssign(persons, ['a', 'b'], existing, 2, [1, 2])).toEqual({
+      a: existing.a,
+      b: [{ person: 'p2', seat: 1 }, { person: 'p3', seat: 2 }, { person: 'p1', seat: 3 }],
+    })
+    expect(bulkAssign(persons, ['a'], { a: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }] }, 3, [1, 2, 3])).toEqual({
+      a: [{ person: 'p1', seat: 1 }, { person: 'p2', seat: 2 }, { person: 'p3', seat: 3 }],
     })
     expect(bulkAssign(persons, ['a'], {}, 5, [1])).toEqual({ a: [{ person: 'p1', seat: 1 }] })
     expect(bulkAssign([persons[0]], ['a'], {}, 2, [1, 2])).toEqual({ a: [{ person: 'p1', seat: 1 }] })
@@ -231,19 +248,75 @@ describe('strict helpers', () => {
 
 // [utest->req~edt-175~1]
 describe('missingSeats', () => {
-  it('lists the human seats without a person, skipping the AI seat and papers with all seats filled', () => {
-    const strict: StrictConfig = {
-      enabled: true,
-      persons: [{ id: 'p1', name: 'Ann' }],
-      assignments: {
-        a: [{ person: 'p1', seat: 1 }],
-        b: [{ person: 'p1', seat: 1 }, { person: 'p1', seat: 2 }],
-        c: [{ person: 'p1', seat: 2 }, { person: 'p1', seat: 9 }],
-      },
+  const trio: StrictConfig = {
+    enabled: true,
+    persons,
+    assignments: {
+      a: [{ person: 'p1', seat: 1 }],
+      b: [{ person: 'p1', seat: 3 }],
+      c: [
+        { person: 'p1', seat: 1 },
+        { person: 'p2', seat: 2 },
+        { person: 'p3', seat: 3 },
+      ],
+    },
+  }
+
+  it('measures a paper against every reviewer seat when no target is stored', () => {
+    expect(personsTarget(trio, 3, null)).toBe(3)
+    expect(missingSeats(trio, ['a', 'b', 'c', 'd'], 3, null)).toEqual({ a: [2, 3], b: [1, 2], d: [1, 2, 3] })
+  })
+
+  it('measures a paper against the stored persons target', () => {
+    const strict = { ...trio, personsPerPaper: 2 }
+    expect(missingSeats(strict, ['a', 'b', 'c', 'd'], 3, null)).toEqual({ a: [2], b: [1], d: [1, 2] })
+  })
+
+  it('skips the AI seat and counts only persons on reviewer seats', () => {
+    const strict = { ...trio, personsPerPaper: 2 }
+    expect(personsTarget(strict, 3, '3')).toBe(2)
+    expect(missingSeats(strict, ['a', 'b', 'c', 'd'], 3, '3')).toEqual({ a: [2], b: [1, 2], d: [1, 2] })
+  })
+
+  it('caps the target at the reviewer seats', () => {
+    expect(personsTarget({ ...trio, personsPerPaper: 5 }, 2, null)).toBe(2)
+    expect(missingSeats({ ...trio, personsPerPaper: 5 }, ['a'], 2, null)).toEqual({ a: [2] })
+  })
+})
+
+// [utest->req~edt-110~1]
+describe('persons per paper', () => {
+  it('reads the target and writes it only when set', () => {
+    const { strict, problems } = parseStrictConfig({ strict: true, persons, personsPerPaper: 3 }, new Set())
+    expect(problems).toEqual([])
+    expect(strict?.personsPerPaper).toBe(3)
+    expect(strictConfigJson(strict)).toMatchObject({ personsPerPaper: 3 })
+    expect(strictConfigJson(parseStrictConfig({ strict: true, persons }, new Set()).strict)).not.toHaveProperty(
+      'personsPerPaper',
+    )
+  })
+
+  // [utest->req~edt-120~1]
+  it('refuses a target that is not a whole number of at least 1', () => {
+    for (const bad of [0, 1.5, '2', null]) {
+      expect(parseStrictConfig({ personsPerPaper: bad }, new Set()).problems).toHaveLength(1)
     }
-    expect(missingSeats(strict, ['a', 'b', 'c', 'd'], 3, '3')).toEqual({ a: [2], c: [1], d: [1, 2] })
-    expect(missingSeats(strict, ['a', 'b', 'c', 'd'], 2, null)).toEqual({ a: [2], c: [1], d: [1, 2] })
-    expect(missingSeats(strict, ['b'], 2, null)).toEqual({})
+  })
+})
+
+// [utest->req~edt-210~1]
+describe('missingSeatIssues', () => {
+  it('reports each short paper while strict mode is active', () => {
+    const project = loadProject(
+      file({ strict: true, reviewers: 3, personsPerPaper: 2, persons, assignments: { a: [{ person: 'p1', seat: 1 }] } }),
+    )
+    expect(missingSeatIssues(project, null).map((i) => [i.paperId, i.kind, i.message])).toEqual([
+      ['a', 'strict', 'Fewer than 2 persons are assigned. Missing seats: Reviewer 2.'],
+      ['b', 'strict', 'Fewer than 2 persons are assigned. Missing seats: Reviewer 1, Reviewer 2.'],
+      ['c', 'strict', 'Fewer than 2 persons are assigned. Missing seats: Reviewer 1, Reviewer 2.'],
+    ])
+    const off = loadProject(file({ strict: false, reviewers: 3, persons, assignments: {} }))
+    expect(missingSeatIssues(off, null)).toEqual([])
   })
 })
 
