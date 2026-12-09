@@ -10,6 +10,7 @@ import { useT } from '../i18n'
 // [impl->req~edt-160~1]
 // [impl->req~edt-170~1]
 // [impl->req~edt-175~1]
+// [impl->req~edt-190~1]
 /** Persons, their paper assignments and their finished work, for strict mode. */
 export function StrictModeEditor() {
   const t = useT()
@@ -28,6 +29,7 @@ export function StrictModeEditor() {
   const bulkAssignStrict = useEditorStore((s) => s.bulkAssignStrict)
   const reopenWork = useEditorStore((s) => s.reopenWork)
   const [perPaper, setPerPaper] = useState<number>()
+  const [onlyMissing, setOnlyMissing] = useState(false)
 
   const persons = strict?.persons ?? []
   const ai = aiSeatId({ aiSeat, aiEnabled, reviewers, screening: null })
@@ -135,6 +137,10 @@ export function StrictModeEditor() {
                 </ul>
               </div>
             )}
+            <label className="editor-ai-toggle">
+              <input type="checkbox" checked={onlyMissing} onChange={(e) => setOnlyMissing(e.target.checked)} />
+              <span>{t('editor.strict.onlyMissing')}</span>
+            </label>
             <table className="strict-assignments">
               <thead>
                 <tr>
@@ -147,7 +153,7 @@ export function StrictModeEditor() {
                 </tr>
               </thead>
               <tbody>
-                {papers.map((paper) => (
+                {papers.filter((paper) => !onlyMissing || missing[paper.uid]).map((paper) => (
                   <tr key={paper.uid}>
                     <td title={paper.title}>{paper.id || paper.title || t('editor.strict.noId')}</td>
                     {seats.map((n) => {

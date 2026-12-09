@@ -1013,6 +1013,7 @@
   "editor.strict.assignTitle": "Atribuir pessoas, em rodízio, a cada artigo que ainda não tem atribuição. A posição da IA não é usada.",
   "editor.strict.assignButton": "Atribuir artigos sem pessoas",
   "editor.strict.shortfall": "Alguns artigos têm menos de {n} pessoas. As vagas em falta estão listadas aqui e destacadas na tabela.",
+  "editor.strict.onlyMissing": "Mostrar apenas artigos com uma vaga em falta",
   "editor.strict.paper": "Artigo",
   "editor.strict.aiSeatHeader": "IA (Revisor {n})",
   "editor.strict.seatHeader": "Revisor {n}",

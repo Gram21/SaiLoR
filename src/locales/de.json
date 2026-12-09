@@ -1013,6 +1013,7 @@
   "editor.strict.assignTitle": "Personen der Reihe nach jedem Paper ohne Zuweisung zuweisen. Der KI-Platz wird nicht verwendet.",
   "editor.strict.assignButton": "Paper ohne Personen zuweisen",
   "editor.strict.shortfall": "Einige Paper haben weniger als {n} Personen. Die fehlenden Plätze stehen hier und sind in der Tabelle markiert.",
+  "editor.strict.onlyMissing": "Nur Paper mit fehlendem Platz anzeigen",
   "editor.strict.paper": "Paper",
   "editor.strict.aiSeatHeader": "KI (Reviewer {n})",
   "editor.strict.seatHeader": "Reviewer {n}",

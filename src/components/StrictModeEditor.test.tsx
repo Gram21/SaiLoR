@@ -155,6 +155,26 @@ describe('StrictModeEditor', () => {
     expect(screen.getByLabelText('Person for a seat 3').closest('td')).not.toHaveClass('strict-missing')
   })
 
+  // [utest->req~edt-190~1]
+  it('shows only the papers with a missing seat while the filter is on', async () => {
+    useEditorStore.setState({
+      strict: {
+        enabled: true,
+        persons: [{ id: 'p1', name: 'Ann' }],
+        assignments: { u1: [{ person: 'p1', seat: 1 }] },
+        personsPerPaper: 1,
+      },
+    })
+    render(<StrictModeEditor />)
+    expect(screen.getByTitle('Title a')).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Show only papers with a missing seat'))
+    expect(screen.queryByTitle('Title a')).toBeNull()
+    expect(screen.getByTitle('Title b')).toBeInTheDocument()
+    expect(useEditorStore.getState().strict?.assignments).toEqual({ u1: [{ person: 'p1', seat: 1 }] })
+    await userEvent.click(screen.getByLabelText('Show only papers with a missing seat'))
+    expect(screen.getByTitle('Title a')).toBeInTheDocument()
+  })
+
   it('moves a person to the other seat of the same paper', async () => {
     useEditorStore.setState({
       strict: { enabled: true, persons: [{ id: 'p1', name: 'Ann' }], assignments: { u1: [{ person: 'p1', seat: 1 }] } },

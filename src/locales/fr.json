@@ -1013,6 +1013,7 @@
   "editor.strict.assignTitle": "Attribuer les personnes à tour de rôle à chaque article qui n’a pas encore d’attribution. Le poste IA n’est pas utilisé.",
   "editor.strict.assignButton": "Attribuer les articles sans personne",
   "editor.strict.shortfall": "Certains articles ont moins de {n} personnes. Les places manquantes sont listées ici et surlignées dans le tableau.",
+  "editor.strict.onlyMissing": "Afficher seulement les articles avec une place manquante",
   "editor.strict.paper": "Article",
   "editor.strict.aiSeatHeader": "IA (Évaluateur {n})",
   "editor.strict.seatHeader": "Évaluateur {n}",

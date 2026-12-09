@@ -605,6 +605,13 @@ the project editor. See the [index](index.md) for the glossary.
 - **Verified by:** `src/state/editorStore.metadata.test.ts` (`metadata edit setting`)
 - **Status:** Implemented
 
+### REQ-EDT-190: Filter papers with a missing seat
+- **Description:** While strict mode is active, the project editor shall let the user show only the papers that have a missing reviewer seat (REQ-EDT-175) in the assignment table. The filter shall not change any assignment.
+- **Type:** Functional (ISO 25010: Functional Suitability, Usability)
+- **Evidence:** `src/components/StrictModeEditor.tsx` (`StrictModeEditor`), `src/model/strict.ts` (`missingSeats`)
+- **Verified by:** `src/components/StrictModeEditor.test.tsx` (`StrictModeEditor`)
+- **Status:** Implemented
+
 ### REQ-EDT-200: Set the PDF folder and the Crossref lookup
 - **Description:** The project editor shall let the user set the PDF folder (REQ-DAT-530) and turn the Crossref lookup on or off (REQ-DAT-560). The Crossref lookup shall be off by default. The editor shall show why a PDF folder is not allowed. Each change shall be part of the editor undo history.
 - **Type:** Functional (ISO 25010: Functional Suitability, Usability)

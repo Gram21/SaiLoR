@@ -1013,6 +1013,7 @@
   "editor.strict.assignTitle": "まだ割り当てのないすべての論文に、メンバーを順番に割り当てます。AI の席は使いません。",
   "editor.strict.assignButton": "メンバーのいない論文を割り当てる",
   "editor.strict.shortfall": "一部の論文は{n}人未満です。不足している枠はここに一覧表示され、表で強調表示されます。",
+  "editor.strict.onlyMissing": "不足している枠がある論文のみ表示",
   "editor.strict.paper": "論文",
   "editor.strict.aiSeatHeader": "AI（レビュアー {n}）",
   "editor.strict.seatHeader": "レビュアー {n}",

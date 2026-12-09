@@ -1013,6 +1013,7 @@
   "editor.strict.assignTitle": "依次为每篇尚无分配的论文分配人员。不使用 AI 席位。",
   "editor.strict.assignButton": "为无人员的论文分配",
   "editor.strict.shortfall": "部分论文的人员少于{n}人。缺少的席位列在此处，并在表格中高亮显示。",
+  "editor.strict.onlyMissing": "仅显示缺少席位的论文",
   "editor.strict.paper": "论文",
   "editor.strict.aiSeatHeader": "AI（评审员 {n}）",
   "editor.strict.seatHeader": "评审员 {n}",
