@@ -1012,7 +1012,7 @@
   "editor.strict.addPerson": "Person hinzufügen",
   "editor.strict.assignments": "Zuweisungen",
   "editor.strict.personsPerPaper": "Personen pro Paper",
-  "editor.strict.assignTitle": "Personen der Reihe nach jedem Paper ohne Zuweisung zuweisen. Der KI-Platz wird nicht verwendet.",
+  "editor.strict.assignTitle": "Personen der Reihe nach jedem Paper hinzufügen, bis es die Zahl Personen pro Paper erreicht. Bestehende Zuweisungen bleiben. Der KI-Platz wird nicht verwendet.",
   "editor.strict.assignButton": "Paper ohne Personen zuweisen",
   "editor.strict.shortfall": "Einige Paper haben weniger als {n} Personen. Die fehlenden Plätze stehen hier und sind in der Tabelle markiert.",
   "editor.strict.onlyMissing": "Nur Paper mit fehlendem Platz anzeigen",

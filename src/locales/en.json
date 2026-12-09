@@ -1012,7 +1012,7 @@
   "editor.strict.addPerson": "Add person",
   "editor.strict.assignments": "Assignments",
   "editor.strict.personsPerPaper": "Persons per paper",
-  "editor.strict.assignTitle": "Assign persons in turn to every paper that has no assignment yet. The AI seat is not used.",
+  "editor.strict.assignTitle": "Add persons in turn to each paper until it has the persons per paper. Existing assignments stay. The AI seat is not used.",
   "editor.strict.assignButton": "Assign papers without persons",
   "editor.strict.shortfall": "Some papers have fewer than {n} persons. The missing seats are listed here and highlighted in the table.",
   "editor.strict.onlyMissing": "Show only papers with a missing seat",

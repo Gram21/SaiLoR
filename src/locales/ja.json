@@ -1012,7 +1012,7 @@
   "editor.strict.addPerson": "メンバーを追加",
   "editor.strict.assignments": "割り当て",
   "editor.strict.personsPerPaper": "論文あたりのメンバー数",
-  "editor.strict.assignTitle": "まだ割り当てのないすべての論文に、メンバーを順番に割り当てます。AI の席は使いません。",
+  "editor.strict.assignTitle": "論文ごとの人数に達するまで、各論文にメンバーを順番に追加します。既存の割り当ては変わりません。AI の席は使いません。",
   "editor.strict.assignButton": "メンバーのいない論文を割り当てる",
   "editor.strict.shortfall": "一部の論文は{n}人未満です。不足している枠はここに一覧表示され、表で強調表示されます。",
   "editor.strict.onlyMissing": "不足している枠がある論文のみ表示",

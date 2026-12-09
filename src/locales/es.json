@@ -1012,7 +1012,7 @@
   "editor.strict.addPerson": "Añadir persona",
   "editor.strict.assignments": "Asignaciones",
   "editor.strict.personsPerPaper": "Personas por artículo",
-  "editor.strict.assignTitle": "Asignar personas por turnos a cada artículo que aún no tiene asignación. No se usa el puesto de la IA.",
+  "editor.strict.assignTitle": "Añadir personas por turnos a cada artículo hasta alcanzar las personas por artículo. Las asignaciones existentes se mantienen. No se usa el puesto de la IA.",
   "editor.strict.assignButton": "Asignar los artículos sin personas",
   "editor.strict.shortfall": "Algunos artículos tienen menos de {n} personas. Los puestos que faltan aparecen aquí y resaltados en la tabla.",
   "editor.strict.onlyMissing": "Mostrar solo artículos con un puesto que falta",

@@ -1012,7 +1012,7 @@
   "editor.strict.addPerson": "Adicionar pessoa",
   "editor.strict.assignments": "Atribuições",
   "editor.strict.personsPerPaper": "Pessoas por artigo",
-  "editor.strict.assignTitle": "Atribuir pessoas, em rodízio, a cada artigo que ainda não tem atribuição. A posição da IA não é usada.",
+  "editor.strict.assignTitle": "Adicionar pessoas, em rodízio, a cada artigo até ter o número de pessoas por artigo. As atribuições existentes são mantidas. A posição da IA não é usada.",
   "editor.strict.assignButton": "Atribuir artigos sem pessoas",
   "editor.strict.shortfall": "Alguns artigos têm menos de {n} pessoas. As vagas em falta estão listadas aqui e destacadas na tabela.",
   "editor.strict.onlyMissing": "Mostrar apenas artigos com uma vaga em falta",

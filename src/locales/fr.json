@@ -1012,7 +1012,7 @@
   "editor.strict.addPerson": "Ajouter une personne",
   "editor.strict.assignments": "Attributions",
   "editor.strict.personsPerPaper": "Personnes par article",
-  "editor.strict.assignTitle": "Attribuer les personnes à tour de rôle à chaque article qui n’a pas encore d’attribution. Le poste IA n’est pas utilisé.",
+  "editor.strict.assignTitle": "Ajouter des personnes, à tour de rôle, à chaque article jusqu'à atteindre le nombre de personnes par article. Les attributions existantes restent. Le poste IA n'est pas utilisé.",
   "editor.strict.assignButton": "Attribuer les articles sans personne",
   "editor.strict.shortfall": "Certains articles ont moins de {n} personnes. Les places manquantes sont listées ici et surlignées dans le tableau.",
   "editor.strict.onlyMissing": "Afficher seulement les articles avec une place manquante",
