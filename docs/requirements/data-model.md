@@ -591,6 +591,13 @@ the project editor. See the [index](index.md) for the glossary.
 - **Evidence:** `src/components/StrictModeEditor.tsx` (`StrictModeEditor`), `src/state/editorStore.ts` (`reopenWork`)
 - **Status:** Implemented
 
+### REQ-EDT-175: Report missing reviewer seats
+- **Description:** While strict mode is active, the project editor shall show a warning when a paper has a reviewer seat without a person. The warning shall name each such paper with its missing seats, and the assignment table shall mark each missing seat. The system shall not count the AI seat as missing.
+- **Type:** Functional (ISO 25010: Functional Suitability, Usability)
+- **Evidence:** `src/model/strict.ts` (`missingSeats`), `src/components/StrictModeEditor.tsx` (`StrictModeEditor`), `src/styles/editor.css` (`.strict-missing`, `.strict-shortfall`)
+- **Verified by:** `src/model/strict.test.ts` (`missingSeats`)
+- **Status:** Implemented
+
 ### REQ-EDT-180: Select the metadata correction mode
 - **Description:** The project editor shall let the user select the metadata correction mode `off` or `annotation` (REQ-DAT-430). The default shall be `off`. The change shall be part of the editor undo history.
 - **Type:** Functional (ISO 25010: Functional Suitability)

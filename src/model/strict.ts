@@ -199,3 +199,25 @@ export function bulkAssign(
   }
   return out
 }
+
+// [impl->req~edt-175~1]
+/**
+ * The reviewer seats without a person, for each paper that has such a seat.
+ * Seats run from 1 to `reviewers`; the AI seat is never a person, so it is skipped.
+ */
+export function missingSeats(
+  strict: StrictConfig,
+  paperKeys: string[],
+  reviewers: number,
+  aiSeat: string | null,
+): Record<string, number[]> {
+  const out: Record<string, number[]> = {}
+  for (const key of paperKeys) {
+    const held = new Set((strict.assignments[key] ?? []).map((a) => a.seat))
+    const missing = Array.from({ length: reviewers }, (_, i) => i + 1).filter(
+      (seat) => !held.has(seat) && String(seat) !== aiSeat,
+    )
+    if (missing.length > 0) out[key] = missing
+  }
+  return out
+}

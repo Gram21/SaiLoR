@@ -122,6 +122,19 @@ describe('StrictModeEditor', () => {
     expect(useEditorStore.getState().strict?.assignments).toEqual({})
   })
 
+  // [utest->req~edt-175~1]
+  it('warns about papers with a missing reviewer seat and marks those seats', () => {
+    useEditorStore.setState({
+      strict: { enabled: true, persons: [{ id: 'p1', name: 'Ann' }], assignments: { u1: [{ person: 'p1', seat: 1 }] } },
+    })
+    render(<StrictModeEditor />)
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('a: Reviewer 2')
+    expect(alert).toHaveTextContent('b: Reviewer 1, Reviewer 2')
+    expect(screen.getByLabelText('Person for a seat 2').closest('td')).toHaveClass('strict-missing')
+    expect(screen.getByLabelText('Person for a seat 1').closest('td')).not.toHaveClass('strict-missing')
+  })
+
   it('moves a person to the other seat of the same paper', async () => {
     useEditorStore.setState({
       strict: { enabled: true, persons: [{ id: 'p1', name: 'Ann' }], assignments: { u1: [{ person: 'p1', seat: 1 }] } },

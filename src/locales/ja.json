@@ -1012,6 +1012,7 @@
   "editor.strict.personsPerPaper": "論文あたりのメンバー数",
   "editor.strict.assignTitle": "まだ割り当てのないすべての論文に、メンバーを順番に割り当てます。AI の席は使いません。",
   "editor.strict.assignButton": "メンバーのいない論文を割り当てる",
+  "editor.strict.shortfall": "メンバーのいない レビュアー枠がある論文があります。不足している枠はここに一覧表示され、表で強調されます。",
   "editor.strict.paper": "論文",
   "editor.strict.aiSeatHeader": "AI（レビュアー {n}）",
   "editor.strict.seatHeader": "レビュアー {n}",

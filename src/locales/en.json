@@ -1012,6 +1012,7 @@
   "editor.strict.personsPerPaper": "Persons per paper",
   "editor.strict.assignTitle": "Assign persons in turn to every paper that has no assignment yet. The AI seat is not used.",
   "editor.strict.assignButton": "Assign papers without persons",
+  "editor.strict.shortfall": "Some papers have reviewer seats without a person. The missing seats are listed here and highlighted in the table.",
   "editor.strict.paper": "Paper",
   "editor.strict.aiSeatHeader": "AI (Reviewer {n})",
   "editor.strict.seatHeader": "Reviewer {n}",

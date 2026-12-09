@@ -10,6 +10,7 @@ import {
   liveAssignments,
   personCounts,
   bulkAssign,
+  missingSeats,
   seatLocked,
   type StrictConfig,
 } from './strict'
@@ -225,6 +226,24 @@ describe('strict helpers', () => {
     expect(bulkAssign(persons, ['a'], {}, 5, [1])).toEqual({ a: [{ person: 'p1', seat: 1 }] })
     expect(bulkAssign([persons[0]], ['a'], {}, 2, [1, 2])).toEqual({ a: [{ person: 'p1', seat: 1 }] })
     expect(bulkAssign([], ['a'], {}, 2, [1, 2])).toEqual({})
+  })
+})
+
+// [utest->req~edt-175~1]
+describe('missingSeats', () => {
+  it('lists the human seats without a person, skipping the AI seat and papers with all seats filled', () => {
+    const strict: StrictConfig = {
+      enabled: true,
+      persons: [{ id: 'p1', name: 'Ann' }],
+      assignments: {
+        a: [{ person: 'p1', seat: 1 }],
+        b: [{ person: 'p1', seat: 1 }, { person: 'p1', seat: 2 }],
+        c: [{ person: 'p1', seat: 2 }, { person: 'p1', seat: 9 }],
+      },
+    }
+    expect(missingSeats(strict, ['a', 'b', 'c', 'd'], 3, '3')).toEqual({ a: [2], c: [1], d: [1, 2] })
+    expect(missingSeats(strict, ['a', 'b', 'c', 'd'], 2, null)).toEqual({ a: [2], c: [1], d: [1, 2] })
+    expect(missingSeats(strict, ['b'], 2, null)).toEqual({})
   })
 })
 

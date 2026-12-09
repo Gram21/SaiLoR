@@ -2,13 +2,14 @@
 import { useState } from 'react'
 import { editorSeatFinished, useEditorStore } from '../state/editorStore'
 import { aiSeatId } from '../model/project'
-import { personCounts } from '../model/strict'
+import { missingSeats, personCounts, strictActive } from '../model/strict'
 import { useT } from '../i18n'
 
 // [impl->req~edt-130~1]
 // [impl->req~edt-140~1]
 // [impl->req~edt-160~1]
 // [impl->req~edt-170~1]
+// [impl->req~edt-175~1]
 /** Persons, their paper assignments and their finished work, for strict mode. */
 export function StrictModeEditor() {
   const t = useT()
@@ -17,6 +18,7 @@ export function StrictModeEditor() {
   const reviewers = useEditorStore((s) => s.reviewers)
   const aiSeat = useEditorStore((s) => s.aiSeat)
   const aiEnabled = useEditorStore((s) => s.aiEnabled)
+  const screening = useEditorStore((s) => s.screening)
   const busy = useEditorStore((s) => s.busy)
   const setStrictEnabled = useEditorStore((s) => s.setStrictEnabled)
   const addPerson = useEditorStore((s) => s.addPerson)
@@ -36,6 +38,10 @@ export function StrictModeEditor() {
   const counts = strict
     ? personCounts(strict, reviewers, (uid, seat) => editorSeatFinished(byUid.get(uid), seat))
     : {}
+  const missing =
+    strict && strictActive({ strict, reviewers, screening })
+      ? missingSeats(strict, papers.map((p) => p.uid), reviewers, ai)
+      : {}
 
   return (
     <section className="editor-section strict-editor">
@@ -112,6 +118,21 @@ export function StrictModeEditor() {
                 {t('editor.strict.assignButton')}
               </button>
             </div>
+            {Object.keys(missing).length > 0 && (
+              <div className="strict-shortfall" role="alert">
+                <p>{t('editor.strict.shortfall')}</p>
+                <ul>
+                  {papers
+                    .filter((paper) => missing[paper.uid])
+                    .map((paper) => (
+                      <li key={paper.uid}>
+                        {paper.id || paper.title || t('editor.strict.noId')}:{' '}
+                        {missing[paper.uid].map((n) => t('editor.strict.seatHeader', { n })).join(', ')}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
             <table className="strict-assignments">
               <thead>
                 <tr>
@@ -131,7 +152,7 @@ export function StrictModeEditor() {
                       const current = strict?.assignments[paper.uid]?.find((a) => a.seat === n)
                       const finished = current !== undefined && editorSeatFinished(paper, n)
                       return (
-                        <td key={n}>
+                        <td key={n} className={missing[paper.uid]?.includes(n) ? 'strict-missing' : undefined}>
                           <select
                             aria-label={t('editor.strict.personForSeat', { id: paper.id, n })}
                             value={current?.person ?? ''}

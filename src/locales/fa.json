@@ -1012,6 +1012,7 @@
   "editor.strict.personsPerPaper": "تعداد افراد برای هر مقاله",
   "editor.strict.assignTitle": "تخصیص نوبتی افراد به هر مقاله‌ای که هنوز تخصیص ندارد. جایگاه هوش مصنوعی استفاده نمی‌شود.",
   "editor.strict.assignButton": "تخصیص مقاله‌های بدون فرد",
+  "editor.strict.shortfall": "برخی مقاله‌ها جایگاه بازبین بدون فرد دارند. جایگاه‌های خالی اینجا فهرست شده و در جدول مشخص‌اند.",
   "editor.strict.paper": "مقاله",
   "editor.strict.aiSeatHeader": "هوش مصنوعی (بازبین {n})",
   "editor.strict.seatHeader": "بازبین {n}",

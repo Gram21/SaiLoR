@@ -406,6 +406,25 @@
   border-bottom: 1px solid var(--border);
   text-align: start;
 }
+.strict-assignments td.strict-missing {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.strict-shortfall {
+  max-width: 720px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.strict-shortfall p {
+  margin: 0 0 6px;
+}
+.strict-shortfall ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
 
 .editor-field-problem {
   margin: -4px 0 8px;
