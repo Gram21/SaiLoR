@@ -157,8 +157,9 @@ function IssueList({ issues, onIssueClick }: { issues: ValidationIssue[]; onIssu
 }
 
 /**
- * Results of "Validate": what still has to be fixed, split into three
- * sections. "Current paper" is always shown, since that's the one a reviewer
+ * Results of "Validate": what still has to be fixed. Schema problems come first,
+ * in their own section, since they belong to the project and no paper.
+ * The rest split into three sections. "Current paper" is always shown, since that's the one a reviewer
  * is actually looking at and the flat list this replaces made it hard to
  * find. "Other papers" and "Not started yet" default to collapsed — both
  * get their own paper-title filter, since either can span the whole project.
