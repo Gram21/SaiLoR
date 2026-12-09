@@ -16,6 +16,7 @@ const KIND_KEY: Record<IssueKind, MessageKey> = {
   screening: 'validation.kind.screening',
   orphaned: 'validation.kind.orphaned',
   'schema-version': 'validation.kind.schemaVersion',
+  schema: 'validation.kind.schema',
 }
 
 function matchesQuery(title: string, query: string, caseSensitive: boolean) {

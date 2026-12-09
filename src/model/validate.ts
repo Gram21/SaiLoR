@@ -35,6 +35,7 @@ export type IssueKind =
   | 'screening'
   | 'orphaned'
   | 'schema-version'
+  | 'schema'
 
 export interface ValidationIssue {
   paperId: string
@@ -137,6 +138,37 @@ function listOptions(options: string[]): string {
   const shown = options.slice(0, MAX_LISTED_OPTIONS).join(', ')
   const rest = options.length - MAX_LISTED_OPTIONS
   return rest > 0 ? t('validation.options.more', { shown, rest }) : shown
+}
+
+// ---------------------------------------------------------------------------
+// Schema problems
+// ---------------------------------------------------------------------------
+
+interface SchemaProblem {
+  path: string
+  message: string
+}
+
+// [impl->req~dat-580~1]
+/** Schema problems the resolver accepts; reported once per annotated paper. */
+function schemaProblems(defs: ResolvedDef[], out: SchemaProblem[] = []): SchemaProblem[] {
+  for (const def of defs) {
+    const path = def.id.split('/').join(PATH_SEP)
+    if (def.options) {
+      const seen = new Set<string>()
+      const repeated = new Set<string>()
+      for (const option of def.options) {
+        const key = option.trim()
+        if (seen.has(key)) repeated.add(key)
+        seen.add(key)
+      }
+      for (const option of repeated) {
+        out.push({ path, message: t('validation.schema.optionDuplicate', { name: def.name, option }) })
+      }
+    }
+    schemaProblems(def.children, out)
+  }
+  return out
 }
 
 // ---------------------------------------------------------------------------
@@ -381,6 +413,7 @@ export function validateProject(project: Project): ProjectValidation {
 
   const issues: ValidationIssue[] = []
   const unannotated: UnannotatedPaper[] = []
+  const problems = schemaProblems(schema)
   for (const paper of papers) {
     try {
       // [impl->req~dat-168~1]
@@ -427,6 +460,16 @@ export function validateProject(project: Project): ProjectValidation {
         continue
       }
       issues.push(...validatePaper(schema, paper))
+      for (const problem of problems) {
+        issues.push({
+          paperId: paper?.id ?? '',
+          paperTitle: paper?.title ?? '',
+          path: problem.path,
+          canonicalPath: '',
+          kind: 'schema',
+          message: problem.message,
+        })
+      }
     } catch (err) {
       // The walker is written to be total, but a validation run must never take
       // the app down over a surprise in a hand-edited file.

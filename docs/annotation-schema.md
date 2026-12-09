@@ -312,6 +312,7 @@ Rules for `options`:
 - It only applies to a `type: "string"` node. Using `options` **without** `type: "string"`
   (for example on a group, a number, or a boolean) is a schema error.
 - It must be an **array of strings**.
+- Each option should appear once. **Validate** reports an option that repeats another option of the same field. The app still accepts the schema.
 
 You can still add a `description` alongside `options` for extra guidance in the tooltip, but the
 dropdown itself is now the mechanism that keeps everyone using the same vocabulary — you no

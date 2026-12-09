@@ -883,3 +883,38 @@ describe('validateProject — a paper that cannot be read', () => {
     expect(result.unannotated).toEqual([{ paperId: '', paperTitle: '' }])
   })
 })
+
+describe('schema problems', () => {
+  function projectOf(schema: ResolvedDef[], papers: Paper[]): Project {
+    return { schema, papers } as unknown as Project
+  }
+
+  it('reports a repeated option once per annotated paper, at the field path, without rejecting the schema', () => {
+    const schema = [
+      def({
+        name: 'Findings',
+        min: 1,
+        max: null,
+        children: [
+          def({
+            name: 'Study Type',
+            id: 'Findings/Study Type',
+            type: 'string',
+            options: ['RCT', 'Survey', 'RCT', 'Survey', ' RCT '],
+          }),
+        ],
+      }),
+    ]
+    const annotated = paper({ Findings: [{ children: { 'Study Type': [{ value: 'RCT' }] } }] })
+    const { issues } = validateProject(projectOf(schema, [annotated, paper({}, { id: 'p2', title: 'Two' })]))
+    expect(issues.map((i) => [i.paperId, i.kind, i.path, i.canonicalPath, i.message])).toEqual([
+      ['p1', 'schema', 'Findings › Study Type', '', '"Study Type" lists "RCT" more than once. Keep one copy of each option.'],
+      ['p1', 'schema', 'Findings › Study Type', '', '"Study Type" lists "Survey" more than once. Keep one copy of each option.'],
+    ])
+  })
+
+  it('reports nothing when every option is distinct', () => {
+    const schema = [def({ name: 'Study Type', type: 'string', options: ['RCT', 'Survey'] })]
+    expect(validateProject(projectOf(schema, [paper({ 'Study Type': [{ value: 'RCT' }] })])).issues).toEqual([])
+  })
+})
