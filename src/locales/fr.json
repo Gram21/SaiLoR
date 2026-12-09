@@ -589,6 +589,7 @@
   "validation.nav.noForward": "Aucun article suivant vers lequel avancer",
   "validation.intro": "Cliquez sur un problème pour y accéder. Notez que les champs <em>Oui/non</em> comptent toujours comme renseignés : une case non cochée signifie <em>non</em>.",
   "validation.section.current": "Article courant",
+  "validation.section.schema": "Schéma",
   "validation.section.other": "Autres articles",
   "validation.section.notStarted": "Pas encore commencés",
   "validation.section.collapse": "Réduire",

@@ -589,6 +589,7 @@
   "validation.nav.noForward": "Não há artigo seguinte para onde avançar",
   "validation.intro": "Clique em um problema para ir até ele. Observe que campos <em>Sim/não</em> sempre contam como respondidos — uma caixa desmarcada significa <em>não</em>.",
   "validation.section.current": "Artigo atual",
+  "validation.section.schema": "Esquema",
   "validation.section.other": "Outros artigos",
   "validation.section.notStarted": "Ainda não iniciados",
   "validation.section.collapse": "Recolher",

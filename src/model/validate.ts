@@ -61,7 +61,7 @@ export interface UnannotatedPaper {
 }
 
 export interface ProjectValidation {
-  /** Problems found in papers that have at least one annotation. */
+  /** Schema problems (`kind: 'schema'`, once per project, no paper) plus problems in papers that have at least one annotation. */
   issues: ValidationIssue[]
   /** Papers with zero annotations, skipped rather than validated — see `validateProject`. */
   unannotated: UnannotatedPaper[]
@@ -152,7 +152,7 @@ interface SchemaProblem {
 
 // [impl->req~dat-580~1]
 // [impl->req~dat-590~1]
-/** Schema problems the resolver accepts; reported once per annotated paper. */
+/** Schema problems the resolver accepts; project-level, reported once per project. */
 function schemaProblems(defs: ResolvedDef[], out: SchemaProblem[] = []): SchemaProblem[] {
   for (const def of defs) {
     const path = def.id.split('/').join(PATH_SEP)
@@ -419,9 +419,15 @@ export function validateProject(project: Project): ProjectValidation {
   const papers = Array.isArray(project?.papers) ? project.papers : []
   const schema = Array.isArray(project?.schema) ? project.schema : []
 
-  const issues: ValidationIssue[] = []
+  const issues: ValidationIssue[] = schemaProblems(schema).map((problem) => ({
+    paperId: '',
+    paperTitle: '',
+    path: problem.path,
+    canonicalPath: '',
+    kind: 'schema',
+    message: problem.message,
+  }))
   const unannotated: UnannotatedPaper[] = []
-  const problems = schemaProblems(schema)
   for (const paper of papers) {
     try {
       // [impl->req~dat-168~1]
@@ -468,16 +474,6 @@ export function validateProject(project: Project): ProjectValidation {
         continue
       }
       issues.push(...validatePaper(schema, paper))
-      for (const problem of problems) {
-        issues.push({
-          paperId: paper?.id ?? '',
-          paperTitle: paper?.title ?? '',
-          path: problem.path,
-          canonicalPath: '',
-          kind: 'schema',
-          message: problem.message,
-        })
-      }
     } catch (err) {
       // The walker is written to be total, but a validation run must never take
       // the app down over a surprise in a hand-edited file.

@@ -589,6 +589,7 @@
   "validation.nav.noForward": "مقالهٔ بعدی‌ای برای رفتن وجود ندارد",
   "validation.intro": "روی یک مشکل کلیک کنید تا به آن بروید. توجه کنید که فیلدهای <em>بله/خیر</em> همیشه پاسخ‌داده به حساب می‌آیند — کادر تیک‌نخورده یعنی <em>خیر</em>.",
   "validation.section.current": "مقالهٔ فعلی",
+  "validation.section.schema": "طرح‌واره",
   "validation.section.other": "مقاله‌های دیگر",
   "validation.section.notStarted": "هنوز شروع نشده",
   "validation.section.collapse": "جمع کردن",

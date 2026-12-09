@@ -589,6 +589,7 @@
   "validation.nav.noForward": "進む先の論文はありません",
   "validation.intro": "問題をクリックすると、その箇所に移動します。<em>はい/いいえ</em>フィールドは常に回答済みとみなされます。チェックのないボックスは<em>いいえ</em>を意味します。",
   "validation.section.current": "現在の論文",
+  "validation.section.schema": "スキーマ",
   "validation.section.other": "ほかの論文",
   "validation.section.notStarted": "未着手",
   "validation.section.collapse": "折りたたむ",

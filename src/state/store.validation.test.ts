@@ -82,6 +82,16 @@ describe('runValidation', () => {
     expect(st().validationOpen).toBe(true)
   })
 
+  it('reports a schema problem once, even when no paper is annotated', () => {
+    const json = JSON.parse(PROJECT)
+    json.config.schema.push({ name: 'Study Type', type: 'string', options: ['RCT', 'RCT'] })
+    json.papers = json.papers.filter((p: { id: string }) => p.id === 'untouched')
+    st().loadFromText(JSON.stringify(json), null, 'schema.json')
+    st().runValidation()
+    expect(st().validation!.map((i) => [i.kind, i.paperId])).toEqual([['schema', '']])
+    expect(st().validationUnannotated).toEqual([{ paperId: 'untouched', paperTitle: 'Untouched' }])
+  })
+
   it('is a no-op without a loaded project', () => {
     st().closeProject()
     st().runValidation()

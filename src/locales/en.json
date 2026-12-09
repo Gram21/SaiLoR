@@ -589,6 +589,7 @@
   "validation.nav.noForward": "No later paper to go forward to",
   "validation.intro": "Click a problem to jump to it. Note that <em>Yes/no</em> fields always count as answered — an unticked box means <em>no</em>.",
   "validation.section.current": "Current paper",
+  "validation.section.schema": "Schema",
   "validation.section.other": "Other papers",
   "validation.section.notStarted": "Not started yet",
   "validation.section.collapse": "Collapse",

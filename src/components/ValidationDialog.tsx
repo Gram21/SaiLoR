@@ -123,24 +123,35 @@ function PaperFilter({
   )
 }
 
-function IssueList({ issues, onIssueClick }: { issues: ValidationIssue[]; onIssueClick: (issue: ValidationIssue) => void }) {
+function IssueList({ issues, onIssueClick }: { issues: ValidationIssue[]; onIssueClick?: (issue: ValidationIssue) => void }) {
   const t = useT()
   return (
     <ul className="validation-issues">
-      {issues.map((issue, i) => (
-        <li key={i}>
-          <button
-            type="button"
-            className="validation-issue"
-            onClick={() => onIssueClick(issue)}
-            title={issue.canonicalPath ? t('validation.issue.jumpField') : t('validation.issue.openPaper')}
-          >
+      {issues.map((issue, i) => {
+        const body = (
+          <>
             <span className={`validation-kind kind-${issue.kind}`}>{t(KIND_KEY[issue.kind])}</span>
             <span className="validation-path">{issue.path}</span>
             <span className="validation-msg">{issue.message}</span>
-          </button>
-        </li>
-      ))}
+          </>
+        )
+        return (
+          <li key={i}>
+            {onIssueClick ? (
+              <button
+                type="button"
+                className="validation-issue"
+                onClick={() => onIssueClick(issue)}
+                title={issue.canonicalPath ? t('validation.issue.jumpField') : t('validation.issue.openPaper')}
+              >
+                {body}
+              </button>
+            ) : (
+              <div className="validation-issue">{body}</div>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -168,10 +179,14 @@ export function ValidationDialog() {
   const currentPaperId = useStore((s) => s.currentPaperId)
   const project = useStore((s) => s.project)
 
+  const schemaIssues = useMemo(() => (issues ?? []).filter((issue) => issue.kind === 'schema'), [issues])
+
   // Group by paper, preserving the paper order validateProject walked in.
+  // Schema problems belong to the project, not a paper, so they stay out of here.
   const byPaper = useMemo(() => {
     const groups = new Map<string, { title: string; issues: ValidationIssue[] }>()
     for (const issue of issues ?? []) {
+      if (issue.kind === 'schema') continue
       // [impl->req~ann-170~1]
       const group = groups.get(issue.paperId) ?? { title: issue.paperTitle, issues: [] }
       group.issues.push(issue)
@@ -339,6 +354,13 @@ export function ValidationDialog() {
 
       <div className="modal-body">
         <p className="validation-intro">{rich('validation.intro')}</p>
+
+        {schemaIssues.length > 0 && (
+          <section className="validation-group validation-schema">
+            <h3 className="validation-section-title-plain">{t('validation.section.schema')}</h3>
+            <IssueList issues={schemaIssues} />
+          </section>
+        )}
 
         <section className="validation-group validation-current">
           <h3 className="validation-section-title-plain">{t('validation.section.current')}</h3>

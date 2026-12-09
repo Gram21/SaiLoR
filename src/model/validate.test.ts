@@ -889,7 +889,7 @@ describe('schema problems', () => {
     return { schema, papers } as unknown as Project
   }
 
-  it('reports a repeated option once per annotated paper, at the field path, without rejecting the schema', () => {
+  it('reports a repeated option once per project, at the field path, without rejecting the schema', () => {
     const schema = [
       def({
         name: 'Findings',
@@ -908,9 +908,23 @@ describe('schema problems', () => {
     const annotated = paper({ Findings: [{ children: { 'Study Type': [{ value: 'RCT' }] } }] })
     const { issues } = validateProject(projectOf(schema, [annotated, paper({}, { id: 'p2', title: 'Two' })]))
     expect(issues.map((i) => [i.paperId, i.kind, i.path, i.canonicalPath, i.message])).toEqual([
-      ['p1', 'schema', 'Findings › Study Type', '', '"Study Type" lists "RCT" more than once. Keep one copy of each option.'],
-      ['p1', 'schema', 'Findings › Study Type', '', '"Study Type" lists "Survey" more than once. Keep one copy of each option.'],
+      ['', 'schema', 'Findings › Study Type', '', '"Study Type" lists "RCT" more than once. Keep one copy of each option.'],
+      ['', 'schema', 'Findings › Study Type', '', '"Study Type" lists "Survey" more than once. Keep one copy of each option.'],
     ])
+  })
+
+  it('reports schema problems when no paper is annotated', () => {
+    const schema = [def({ name: 'Study Type', type: 'string', options: ['RCT', 'RCT'] })]
+    const { issues, unannotated } = validateProject(projectOf(schema, [paper({}, { id: 'p2', title: 'Two' })]))
+    expect(issues.map((i) => [i.kind, i.message])).toEqual([
+      ['schema', '"Study Type" lists "RCT" more than once. Keep one copy of each option.'],
+    ])
+    expect(unannotated).toEqual([{ paperId: 'p2', paperTitle: 'Two' }])
+  })
+
+  it('reports schema problems when the project has no papers', () => {
+    const schema = [def({ name: 'Study Type', type: 'string', options: ['RCT', 'RCT'] })]
+    expect(kinds(validateProject(projectOf(schema, [])).issues)).toEqual(['schema'])
   })
 
   it('reports nothing when every option is distinct', () => {
@@ -918,7 +932,7 @@ describe('schema problems', () => {
     expect(validateProject(projectOf(schema, [paper({ 'Study Type': [{ value: 'RCT' }] })])).issues).toEqual([])
   })
 
-  it('reports a node name with surrounding spaces and a blank option, once per annotated paper', () => {
+  it('reports a node name with surrounding spaces and a blank option, once per project', () => {
     const schema = [
       def({ name: ' Claim', id: ' Claim', type: 'string' }),
       def({ name: 'Study Type', id: 'Study Type', type: 'string', min: 0, options: ['RCT', '  '] }),
@@ -927,10 +941,8 @@ describe('schema problems', () => {
       projectOf(schema, [paper({ ' Claim': [{ value: 'x' }] }, { id: 'p1' }), paper({ ' Claim': [{ value: 'y' }] }, { id: 'p2' })]),
     )
     expect(issues.map((i) => [i.paperId, i.path, i.message])).toEqual([
-      ['p1', ' Claim', '" Claim" starts or ends with a space, so a path that names it will not match. Remove the spaces.'],
-      ['p1', 'Study Type', '"Study Type" has an empty option. Remove it from the list.'],
-      ['p2', ' Claim', '" Claim" starts or ends with a space, so a path that names it will not match. Remove the spaces.'],
-      ['p2', 'Study Type', '"Study Type" has an empty option. Remove it from the list.'],
+      ['', ' Claim', '" Claim" starts or ends with a space, so a path that names it will not match. Remove the spaces.'],
+      ['', 'Study Type', '"Study Type" has an empty option. Remove it from the list.'],
     ])
   })
 })

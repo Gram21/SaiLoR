@@ -589,6 +589,7 @@
   "validation.nav.noForward": "Nessun articolo successivo a cui andare",
   "validation.intro": "Fai clic su un problema per raggiungerlo. Nota che i campi <em>Sì/no</em> contano sempre come risposti — una casella non spuntata significa <em>no</em>.",
   "validation.section.current": "Articolo corrente",
+  "validation.section.schema": "Schema",
   "validation.section.other": "Altri articoli",
   "validation.section.notStarted": "Non ancora iniziati",
   "validation.section.collapse": "Comprimi",

@@ -589,6 +589,7 @@
   "validation.nav.noForward": "Kein späteres Paper zum Vorgehen",
   "validation.intro": "Klicken Sie auf ein Problem, um dorthin zu springen. <em>Ja/Nein</em>-Felder gelten immer als beantwortet. Ein nicht angekreuftes Kästchen bedeutet <em>Nein</em>.",
   "validation.section.current": "Aktuelles Paper",
+  "validation.section.schema": "Schema",
   "validation.section.other": "Andere Paper",
   "validation.section.notStarted": "Noch nicht begonnen",
   "validation.section.collapse": "Einklappen",

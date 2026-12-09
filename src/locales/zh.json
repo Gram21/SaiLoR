@@ -589,6 +589,7 @@
   "validation.nav.noForward": "没有可前进的下一篇论文",
   "validation.intro": "单击问题可跳转到该处。请注意，<em>是/否</em>字段始终算作已回答——未勾选的复选框表示<em>否</em>。",
   "validation.section.current": "当前论文",
+  "validation.section.schema": "Schema",
   "validation.section.other": "其他论文",
   "validation.section.notStarted": "尚未开始",
   "validation.section.collapse": "折叠",

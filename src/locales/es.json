@@ -589,6 +589,7 @@
   "validation.nav.noForward": "No hay ningún artículo posterior al que avanzar",
   "validation.intro": "Haz clic en un problema para ir a él. Ten en cuenta que los campos <em>Sí/no</em> siempre cuentan como respondidos: una casilla desactivada significa <em>no</em>.",
   "validation.section.current": "Artículo actual",
+  "validation.section.schema": "Esquema",
   "validation.section.other": "Otros artículos",
   "validation.section.notStarted": "Aún sin empezar",
   "validation.section.collapse": "Contraer",
