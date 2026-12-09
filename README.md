@@ -935,7 +935,6 @@ have no updater files. macOS and Windows installers must be built on their nativ
 
 ## Citation
 
-Cite SaiLoR with the data in [`CITATION.cff`](CITATION.cff). Use the version that you used. Use the DOI of that version.
+Cite SaiLoR with the data in [`CITATION.cff`](CITATION.cff). Use the version that you used. The DOI is the Zenodo concept DOI. It always resolves to the latest version.
 After the technical report is released, cite the report.
 
-<!-- TODO(before release): The DOI badge is the Zenodo concept DOI (latest version). Use the version DOI for a fixed release. -->
