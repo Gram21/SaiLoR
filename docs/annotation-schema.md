@@ -136,14 +136,15 @@ off, or reviewers dropped below 2), so re-enabling either restores the choice ra
 Written out only when `true`. A human may still open the AI's seat to look at or correct its work —
 the annotation panel notes when you are.
 
-**`config.strict`, `config.persons` and `config.assignments`: strict mode.** Optional. Strict mode
-gives each person only the papers assigned to them, on a fixed seat. It applies only to an
-annotation project with `config.reviewers` of at least `2`. See
+**`config.strict`, `config.persons`, `config.assignments` and `config.personsPerPaper`: strict
+mode.** Optional. Strict mode gives each person only the papers assigned to them, on a fixed seat.
+It applies only to an annotation project with `config.reviewers` of at least `2`. See
 [§9 Strict mode](#strict-mode) for the full behavior.
 
 ```jsonc
 "strict": true,
 "persons": [{ "id": "ann", "name": "Ann" }, { "id": "bob", "name": "Bob" }],
+"personsPerPaper": 2,
 "assignments": {
   "smith2021": [{ "person": "ann", "seat": 1 }, { "person": "bob", "seat": 2 }]
 }
@@ -151,6 +152,8 @@ annotation project with `config.reviewers` of at least `2`. See
 
 - `strict` is `true` or `false`. The app writes it only when it is `true`.
 - Each person needs a non-empty `id` and `name`. Ids and names must be unique.
+- `personsPerPaper` is the number of persons each paper needs. It is a whole number from `1`.
+  Without it, each paper needs a person on every reviewer seat. The app writes it only when it is set.
 - `assignments` maps a paper id to a list of `{ "person", "seat" }` entries. A seat is a whole
   number from `1`. One paper cannot assign the same seat or the same person twice.
 - If a key is not valid, the project does not open, and the error names the problem.
@@ -1114,6 +1117,11 @@ There you add persons, assign them to papers and seats, and see the finished cou
 **Warning:** Strict mode is a workflow aid, not security. Anyone can pick a different person or
 edit the files.
 
+**Missing seats.** A paper has a missing seat when it has fewer persons than `config.personsPerPaper`.
+The project editor shows a warning above the assignment table. The warning lists each short paper and
+its missing seats. The table marks each missing seat. The lowest free reviewer seats count as missing.
+To show only short papers, tick **Show only papers with a missing seat** above the table.
+
 When you open a strict mode project, the app asks *Who are you?*:
 
 - If you select a person, the paper list shows only the papers assigned to that person. The seat
@@ -1153,6 +1161,10 @@ is opened again.
 **Validate** checks the tree the active reviewer is responsible for: a numbered reviewer's own
 answers, or — for Consolidation — the final consolidated result that will actually ship. It is
 unavailable until a reviewer is picked, since there is no "the reviewer" to check otherwise.
+
+In strict mode, **Validate** also lists each paper with a missing seat, as the kind *Strict mode*.
+A paper has a missing seat when it has fewer persons than `config.personsPerPaper`. Without that key,
+every reviewer seat counts. The AI seat never counts. This problem does not block saving or finishing.
 
 ---
 
