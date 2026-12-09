@@ -182,3 +182,4 @@ per category so requirements can be inserted without renumbering.
 - **Strict mode seats and schema checks (2026-12-09).** REQ-EDT-175 (missing seat warning), REQ-EDT-190 (filter) and REQ-EDT-210 (Validate check) added.
   REQ-EDT-110, -120 and -150 revised: bulk assign tops up partly assigned papers and stores `personsPerPaper`.
   REQ-DAT-580 and REQ-DAT-590 added: Validate reports repeated options, empty options and padded node names. Coverage counts recounted (534 in total).
+- **Schema problems once per project (2026-12-09).** REQ-DAT-580 and REQ-DAT-590 revised: each schema problem is reported once, also when no paper is annotated, in a Schema section of the Validate dialog.

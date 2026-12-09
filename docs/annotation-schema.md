@@ -1163,7 +1163,7 @@ is opened again.
 answers, or — for Consolidation — the final consolidated result that will actually ship. It is
 unavailable until a reviewer is picked, since there is no "the reviewer" to check otherwise.
 
-For each annotated paper, **Validate** also reports three schema problems: a repeated option, an empty option, and a node name that starts or ends with a space. The app still loads the schema. Fix these in the schema editor or in the project file.
+**Validate** also reports three schema problems: a repeated option, an empty option, and a node name that starts or ends with a space. It reports each problem once for the project. It does so even when no paper is annotated. The app still loads the schema. Fix these in the schema editor or in the project file.
 
 In strict mode, **Validate** also lists each paper with a missing seat, as the kind *Strict mode*.
 A paper has a missing seat when it has fewer persons than `config.personsPerPaper`. Without that key,
