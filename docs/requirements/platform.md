@@ -49,7 +49,7 @@ self-update, and build targets. See the [index](index.md) for the glossary.
 - **Description:** When saving to the same location, the system shall delete the annotation files the project previously wrote for a paper that has since been removed or whose identifier changed, subject to REQ-PLT-61, and shall remove a paper folder that deletion leaves empty; a folder still holding any other file shall be kept.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/platform/desktop.ts` (`saveProject`), `src-tauri/src/project.rs` (`write_project_files`), commit `fc8aa26`
-- **Verified by:** `src/platform/desktop.test.ts` (`deletes the files of a paper removed since the project was opened`, `moves a paper's files when its id is renamed`)
+- **Verified by:** `src/platform/desktop.test.ts` (`deletes the files of a paper removed since the project was opened`, `moves a paper's files when its id is renamed, leaving nothing behind`)
 - **Status:** Implemented
 
 ### REQ-PLT-43: Do not rewrite files a schema version only migrated

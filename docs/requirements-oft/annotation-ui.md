@@ -1212,8 +1212,8 @@ The view shall have the buttons "SVG", "PNG" and "PDF". Each button shall save t
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Usability)
-- **Evidence:** `src/components/DiagramView.tsx` (`DiagramView`), `src/components/diagramExport.ts` (`svgToPng`, `svgToPdf`), `src/model/imagePdf.ts` (`imagePdf`), `src-tauri/src/pdf.rs` (`text_export_extension`)
-- **Verified by:** `src/components/DiagramView.test.tsx`, `src/model/diagram.test.ts` (`imagePdf`), `src-tauri/src/pdf.rs` (`text_export_extension_allows_known_extensions`)
+- **Evidence:** `src/components/DiagramView.tsx` (`DiagramView`), `src/components/diagramExport.ts` (`svgToPng`, `svgToPdf`), `src/model/vectorPdf.ts` (`svgToVectorPdf`), `src-tauri/src/pdf.rs` (`text_export_extension`)
+- **Verified by:** `src/components/DiagramView.test.tsx`, `src/model/diagram.test.ts` (`writes a PDF whose xref offsets point at the objects`), `src-tauri/src/pdf.rs` (`text_export_extension_allows_known_extensions`)
 - **Status:** Implemented
 
 Needs: impl, utest
