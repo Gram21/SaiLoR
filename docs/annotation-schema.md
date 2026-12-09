@@ -312,6 +312,7 @@ Rules for `options`:
 - It only applies to a `type: "string"` node. Using `options` **without** `type: "string"`
   (for example on a group, a number, or a boolean) is a schema error.
 - It must be an **array of strings**.
+- Each option should appear once. **Validate** reports an option that repeats another option of the same field. The app still accepts the schema.
 
 You can still add a `description` alongside `options` for extra guidance in the tooltip, but the
 dropdown itself is now the mechanism that keeps everyone using the same vocabulary — you no
@@ -1153,6 +1154,8 @@ is opened again.
 **Validate** checks the tree the active reviewer is responsible for: a numbered reviewer's own
 answers, or — for Consolidation — the final consolidated result that will actually ship. It is
 unavailable until a reviewer is picked, since there is no "the reviewer" to check otherwise.
+
+For each annotated paper, **Validate** also reports three schema problems: a repeated option, an empty option, and a node name that starts or ends with a space. The app still loads the schema. Fix these in the schema editor or in the project file.
 
 ---
 

@@ -190,6 +190,20 @@ the project editor. See the [index](index.md) for the glossary.
 - **Verified by:** `src/model/validate.test.ts` (`answers hidden by a schema change are reported`)
 - **Status:** Implemented
 
+### REQ-DAT-580: Report repeated enum options in validation
+- **Description:** When validating a project, the system shall report each enum option that repeats an earlier option of the same field, comparing options after trimming surrounding spaces, once per repeated value for each annotated paper. The system shall keep the schema valid and shall not remove the option.
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/model/validate.ts` (`schemaProblems`, `validateProject`), `src/components/ValidationDialog.tsx` (`KIND_KEY`)
+- **Verified by:** `src/model/validate.test.ts` (`schema problems`)
+- **Status:** Implemented
+
+### REQ-DAT-590: Report padded names and empty options in validation
+- **Description:** When validating a project, the system shall report each schema node whose name starts or ends with a space, and each enum option that is empty after trimming, once for each annotated paper. The system shall keep the schema valid and shall not change the name or the option.
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/model/validate.ts` (`schemaProblems`, `validateProject`), `src/components/ValidationDialog.tsx` (`KIND_KEY`)
+- **Verified by:** `src/model/validate.test.ts` (`schema problems`)
+- **Status:** Implemented
+
 ## Completeness & finished state
 
 ### REQ-DAT-220: Completeness over the validated field set
