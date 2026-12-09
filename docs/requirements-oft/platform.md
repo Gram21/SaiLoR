@@ -101,7 +101,7 @@ When saving to the same location, the system shall delete the annotation files t
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/platform/desktop.ts` (`saveProject`), `src-tauri/src/project.rs` (`write_project_files`), commit `fc8aa26`
-- **Verified by:** `src/platform/desktop.test.ts` (`deletes the files of a paper removed since the project was opened`, `moves a paper's files when its id is renamed`)
+- **Verified by:** `src/platform/desktop.test.ts` (`deletes the files of a paper removed since the project was opened`, `moves a paper's files when its id is renamed, leaving nothing behind`)
 - **Status:** Implemented
 
 Needs: impl, utest

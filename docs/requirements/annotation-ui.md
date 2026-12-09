@@ -544,8 +544,8 @@ export. See the [index](index.md) for the glossary.
 ### REQ-UI-320: Diagram export
 - **Description:** The view shall have the buttons "SVG", "PNG" and "PDF". Each button shall save the shown diagram through the save dialog of the system and show the saved path or the error. SVG shall save the SVG document as text. PNG shall save a raster image at twice the diagram size. PDF shall save one page that has the size of the diagram. The page shall hold vector graphics and text (REQ-UI-370). If the PDF needs a font for characters outside Helvetica, the system shall first ask the user whether to embed a font or to save SVG instead (REQ-UI-370). The system shall write the file only to a path that the save dialog returned (REQ-PLT-260). The system shall make the raster images on the main thread from the SVG. The export section shall stay at the bottom of the settings panel, inside a frame with an accent border that sets it apart from the other sections. The buttons "SVG", "PNG", "PDF" and "CSV" (REQ-UI-340) shall be in a grid of two rows and two columns. All four buttons shall have the same style.
 - **Type:** Functional (ISO 25010: Functional Suitability, Usability)
-- **Evidence:** `src/components/DiagramView.tsx` (`DiagramView`), `src/components/diagramExport.ts` (`svgToPng`, `svgToPdf`), `src/model/imagePdf.ts` (`imagePdf`), `src-tauri/src/pdf.rs` (`text_export_extension`)
-- **Verified by:** `src/components/DiagramView.test.tsx`, `src/model/diagram.test.ts` (`imagePdf`), `src-tauri/src/pdf.rs` (`text_export_extension_allows_known_extensions`)
+- **Evidence:** `src/components/DiagramView.tsx` (`DiagramView`), `src/components/diagramExport.ts` (`svgToPng`, `svgToPdf`), `src/model/vectorPdf.ts` (`svgToVectorPdf`), `src-tauri/src/pdf.rs` (`text_export_extension`)
+- **Verified by:** `src/components/DiagramView.test.tsx`, `src/model/diagram.test.ts` (`writes a PDF whose xref offsets point at the objects`), `src-tauri/src/pdf.rs` (`text_export_extension_allows_known_extensions`)
 - **Status:** Implemented
 
 ### REQ-UI-330: Diagram filter, bar direction and shares
