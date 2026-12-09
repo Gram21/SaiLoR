@@ -638,6 +638,8 @@
   "validation.cardinality.max_other": "“{name}” 最多允许 {count} 个条目，但目前有 {has} 个。",
   "validation.duplicate": "“{name}” 的 #{index} 与 #{earlier} 重复。每个条目只允许出现一次。",
   "validation.schema.optionDuplicate": "“{name}” 中的选项 “{option}” 重复出现。每个选项只应保留一份。",
+  "validation.schema.nameSpaces": "“{name}” 的开头或结尾有空格，因此指向它的路径无法匹配。请删除空格。",
+  "validation.schema.optionBlank": "“{name}” 含有空选项。请将其从列表中删除。",
   "validation.quoted": "“{name}”",
   "validation.orphaned.holds": "在 {names}{more} 下保存了答案，但方案已不再描述这些字段。它们会保留在文件中，但不会显示在任何地方；将字段放回方案即可再次看到它们。",
   "validation.orphaned.more": "，以及另外 {count} 个",

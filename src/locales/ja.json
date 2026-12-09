@@ -638,6 +638,8 @@
   "validation.cardinality.max_other": "「{name}」のエントリは {count} 件までですが、{has} 件あります。",
   "validation.duplicate": "「{name}」の #{index} は #{earlier} と重複しています。各エントリは 1 回だけ使えます。",
   "validation.schema.optionDuplicate": "「{name}」の選択肢「{option}」が重複しています。各選択肢は一つだけにしてください。",
+  "validation.schema.nameSpaces": "「{name}」の先頭または末尾に空白があるため、この名前を指すパスが一致しません。空白を削除してください。",
+  "validation.schema.optionBlank": "「{name}」に空の選択肢があります。一覧から削除してください。",
   "validation.quoted": "「{name}」",
   "validation.orphaned.holds": "{names}{more} の下に回答がありますが、これらはスキーマにもう記述されていません。回答はファイルに残りますが、どこにも表示されません。再び表示するには、フィールドをスキーマに戻してください。",
   "validation.orphaned.more": "、ほか {count} 件",

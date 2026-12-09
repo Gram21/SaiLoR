@@ -638,6 +638,8 @@
   "validation.cardinality.max_other": "\"{name}\" allows at most {count} entries but has {has}.",
   "validation.duplicate": "\"{name}\" #{index} repeats #{earlier}. Each entry is allowed once.",
   "validation.schema.optionDuplicate": "\"{name}\" lists \"{option}\" more than once. Keep one copy of each option.",
+  "validation.schema.nameSpaces": "\"{name}\" starts or ends with a space, so a path that names it will not match. Remove the spaces.",
+  "validation.schema.optionBlank": "\"{name}\" has an empty option. Remove it from the list.",
   "validation.quoted": "\"{name}\"",
   "validation.orphaned.holds": "Holds answers under {names}{more}, which the schema no longer describes. They are kept in the file and shown nowhere; put the field back in the schema to see them again.",
   "validation.orphaned.more": ", and {count} more",

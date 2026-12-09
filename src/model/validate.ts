@@ -150,10 +150,17 @@ interface SchemaProblem {
 }
 
 // [impl->req~dat-580~1]
+// [impl->req~dat-590~1]
 /** Schema problems the resolver accepts; reported once per annotated paper. */
 function schemaProblems(defs: ResolvedDef[], out: SchemaProblem[] = []): SchemaProblem[] {
   for (const def of defs) {
     const path = def.id.split('/').join(PATH_SEP)
+    if (def.name !== def.name.trim()) {
+      out.push({ path, message: t('validation.schema.nameSpaces', { name: def.name }) })
+    }
+    if (def.options?.some((option) => option.trim() === '')) {
+      out.push({ path, message: t('validation.schema.optionBlank', { name: def.name }) })
+    }
     if (def.options) {
       const seen = new Set<string>()
       const repeated = new Set<string>()

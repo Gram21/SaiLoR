@@ -638,6 +638,8 @@
   "validation.cardinality.max_other": "“{name}” permite no máximo {count} entradas, mas tem {has}.",
   "validation.duplicate": "“{name}” #{index} repete #{earlier}. Cada entrada só é permitida uma vez.",
   "validation.schema.optionDuplicate": "\"{name}\" inclui \"{option}\" mais de uma vez. Cada opção deve aparecer apenas uma vez.",
+  "validation.schema.nameSpaces": "\"{name}\" começa ou termina com um espaço, por isso um caminho que o nomeia não corresponde. Remova os espaços.",
+  "validation.schema.optionBlank": "\"{name}\" tem uma opção vazia. Remova-a da lista.",
   "validation.quoted": "“{name}”",
   "validation.orphaned.holds": "Contém respostas em {names}{more}, que o esquema não descreve mais. Elas são mantidas no arquivo, mas não aparecem em lugar nenhum; coloque o campo de volta no esquema para vê-las novamente.",
   "validation.orphaned.more": " e mais {count}",

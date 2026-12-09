@@ -917,4 +917,20 @@ describe('schema problems', () => {
     const schema = [def({ name: 'Study Type', type: 'string', options: ['RCT', 'Survey'] })]
     expect(validateProject(projectOf(schema, [paper({ 'Study Type': [{ value: 'RCT' }] })])).issues).toEqual([])
   })
+
+  it('reports a node name with surrounding spaces and a blank option, once per annotated paper', () => {
+    const schema = [
+      def({ name: ' Claim', id: ' Claim', type: 'string' }),
+      def({ name: 'Study Type', id: 'Study Type', type: 'string', min: 0, options: ['RCT', '  '] }),
+    ]
+    const { issues } = validateProject(
+      projectOf(schema, [paper({ ' Claim': [{ value: 'x' }] }, { id: 'p1' }), paper({ ' Claim': [{ value: 'y' }] }, { id: 'p2' })]),
+    )
+    expect(issues.map((i) => [i.paperId, i.path, i.message])).toEqual([
+      ['p1', ' Claim', '" Claim" starts or ends with a space, so a path that names it will not match. Remove the spaces.'],
+      ['p1', 'Study Type', '"Study Type" has an empty option. Remove it from the list.'],
+      ['p2', ' Claim', '" Claim" starts or ends with a space, so a path that names it will not match. Remove the spaces.'],
+      ['p2', 'Study Type', '"Study Type" has an empty option. Remove it from the list.'],
+    ])
+  })
 })

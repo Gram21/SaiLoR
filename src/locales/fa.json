@@ -638,6 +638,8 @@
   "validation.cardinality.max_other": "«{name}» حداکثر {count} مدخل را مجاز می‌داند، اما {has} مدخل دارد.",
   "validation.duplicate": "«{name}» #{index} تکرار #{earlier} است. هر مدخل فقط یک بار مجاز است.",
   "validation.schema.optionDuplicate": "\"{name}\" گزینهٔ «{option}» را بیش از یک بار دارد. هر گزینه باید فقط یک بار آورده شود.",
+  "validation.schema.nameSpaces": "\"{name}\" با فاصله شروع یا تمام می‌شود، پس مسیری که به آن اشاره کند تطبیق نمی‌یابد. فاصله‌ها را حذف کنید.",
+  "validation.schema.optionBlank": "\"{name}\" یک گزینهٔ خالی دارد. آن را از فهرست حذف کنید.",
   "validation.quoted": "«{name}»",
   "validation.orphaned.holds": "پاسخ‌هایی زیر {names}{more} دارد که طرح‌واره دیگر آن‌ها را توصیف نمی‌کند. این پاسخ‌ها در فایل نگه داشته می‌شوند و هیچ‌جا نمایش داده نمی‌شوند؛ برای دیدن دوبارهٔ آن‌ها، فیلد را به طرح‌واره برگردانید.",
   "validation.orphaned.more": " و {count} مورد دیگر",
