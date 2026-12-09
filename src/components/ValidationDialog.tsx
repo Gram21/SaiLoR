@@ -14,6 +14,7 @@ const KIND_KEY: Record<IssueKind, MessageKey> = {
   cardinality: 'validation.kind.cardinality',
   duplicate: 'validation.kind.duplicate',
   screening: 'validation.kind.screening',
+  strict: 'validation.kind.strict',
   orphaned: 'validation.kind.orphaned',
   'schema-version': 'validation.kind.schemaVersion',
 }

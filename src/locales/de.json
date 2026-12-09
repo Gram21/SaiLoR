@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "Falsche Anzahl an Einträgen",
   "validation.kind.duplicate": "Doppelter Eintrag",
   "validation.kind.screening": "Screening",
+  "validation.kind.strict": "Strikter Modus",
+  "validation.strict.missingSeats": "Weniger als {n} Personen sind zugewiesen. Fehlende Plätze: {seats}.",
   "validation.kind.orphaned": "Durch eine Schema-Änderung verborgen",
   "validation.kind.schemaVersion": "Unbekannte Schema-Version",
   "validation.type.string": "eine Zeichenkette",

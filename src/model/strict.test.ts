@@ -11,6 +11,7 @@ import {
   personCounts,
   bulkAssign,
   missingSeats,
+  missingSeatIssues,
   personsTarget,
   seatLocked,
   type StrictConfig,
@@ -300,6 +301,22 @@ describe('persons per paper', () => {
     for (const bad of [0, 1.5, '2', null]) {
       expect(parseStrictConfig({ personsPerPaper: bad }, new Set()).problems).toHaveLength(1)
     }
+  })
+})
+
+// [utest->req~edt-210~1]
+describe('missingSeatIssues', () => {
+  it('reports each short paper while strict mode is active', () => {
+    const project = loadProject(
+      file({ strict: true, reviewers: 3, personsPerPaper: 2, persons, assignments: { a: [{ person: 'p1', seat: 1 }] } }),
+    )
+    expect(missingSeatIssues(project, null).map((i) => [i.paperId, i.kind, i.message])).toEqual([
+      ['a', 'strict', 'Fewer than 2 persons are assigned. Missing seats: Reviewer 2.'],
+      ['b', 'strict', 'Fewer than 2 persons are assigned. Missing seats: Reviewer 1, Reviewer 2.'],
+      ['c', 'strict', 'Fewer than 2 persons are assigned. Missing seats: Reviewer 1, Reviewer 2.'],
+    ])
+    const off = loadProject(file({ strict: false, reviewers: 3, persons, assignments: {} }))
+    expect(missingSeatIssues(off, null)).toEqual([])
   })
 })
 

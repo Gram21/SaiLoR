@@ -33,6 +33,7 @@ export type IssueKind =
   | 'cardinality'
   | 'duplicate'
   | 'screening'
+  | 'strict'
   | 'orphaned'
   | 'schema-version'
 

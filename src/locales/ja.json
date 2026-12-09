@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "エントリの数が正しくありません",
   "validation.kind.duplicate": "重複したエントリ",
   "validation.kind.screening": "スクリーニング",
+  "validation.kind.strict": "厳格モード",
+  "validation.strict.missingSeats": "割り当てられた人数が{n}人未満です。不足している枠: {seats}",
   "validation.kind.orphaned": "スキーマの変更により非表示",
   "validation.kind.schemaVersion": "不明なスキーマのバージョン",
   "validation.type.string": "文字列",

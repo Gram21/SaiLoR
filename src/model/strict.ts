@@ -1,4 +1,5 @@
 import type { Paper, Project } from './project'
+import type { ValidationIssue } from './validate'
 import { t } from '../i18n'
 
 export interface Person {
@@ -259,4 +260,25 @@ export function missingSeats(
     out[key] = seats.filter((seat) => !held.some((a) => a.seat === seat)).slice(0, short)
   }
   return out
+}
+
+// [impl->req~edt-210~1]
+/** One validation issue per paper that is short of persons, while strict mode is active. */
+export function missingSeatIssues(project: StrictProject & Pick<Project, 'papers'>, aiSeat: string | null): ValidationIssue[] {
+  if (!strictActive(project)) return []
+  const missing = missingSeats(project.strict, project.papers.map((p) => p.id), project.reviewers, aiSeat)
+  const target = personsTarget(project.strict, project.reviewers, aiSeat)
+  return project.papers
+    .filter((p) => missing[p.id])
+    .map((p) => ({
+      paperId: p.id,
+      paperTitle: p.title,
+      path: '',
+      canonicalPath: '',
+      kind: 'strict',
+      message: t('validation.strict.missingSeats', {
+        n: target,
+        seats: missing[p.id].map((n) => t('editor.strict.seatHeader', { n })).join(', '),
+      }),
+    }))
 }

@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "تعداد نادرست مدخل‌ها",
   "validation.kind.duplicate": "مدخل تکراری",
   "validation.kind.screening": "غربالگری",
+  "validation.kind.strict": "حالت سخت‌گیرانه",
+  "validation.strict.missingSeats": "کمتر از {n} نفر تخصیص داده شده‌اند. جایگاه‌های خالی: {seats}.",
   "validation.kind.orphaned": "پنهان‌شده به دلیل تغییر طرح‌واره",
   "validation.kind.schemaVersion": "نسخهٔ طرح‌وارهٔ ناشناخته",
   "validation.type.string": "یک رشته",

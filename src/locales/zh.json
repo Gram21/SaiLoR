@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "条目数量错误",
   "validation.kind.duplicate": "重复条目",
   "validation.kind.screening": "筛选",
+  "validation.kind.strict": "严格模式",
+  "validation.strict.missingSeats": "分配的人员少于{n}人。缺少的席位：{seats}。",
   "validation.kind.orphaned": "因方案更改而隐藏",
   "validation.kind.schemaVersion": "未知的方案版本",
   "validation.type.string": "字符串",

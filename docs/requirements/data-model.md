@@ -619,6 +619,13 @@ the project editor. See the [index](index.md) for the glossary.
 - **Verified by:** `src/state/editorStore.pdfFolder.test.ts` (`pdf folder settings`)
 - **Status:** Implemented
 
+### REQ-EDT-210: Report missing seats in the validation
+- **Description:** While strict mode is active, the validation dialog shall list one problem for each paper that has fewer persons on reviewer seats than the persons target (REQ-EDT-175). Each problem shall state the target and the missing seats. The system shall not list this problem while strict mode is not active, and shall not block the save or the finish of a person's work because of it.
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/model/strict.ts` (`missingSeatIssues`), `src/state/store.ts` (`runValidation`), `src/components/ValidationDialog.tsx` (`KIND_KEY`)
+- **Verified by:** `src/model/strict.test.ts` (`missingSeatIssues`), `src/state/store.validation.test.ts` (`runValidation with strict mode`)
+- **Status:** Implemented
+
 ### REQ-EDT-300: Organize the project editor in tabs
 - **Description:** The project editor shall show its sections in the tabs Schema, Papers, Settings and Preview. The tabs shall use the ARIA roles `tablist`, `tab` and `tabpanel`. The arrow keys, Home and End shall move between the tabs. In a right-to-left locale, the arrow keys shall be swapped. The selected tab shall be UI state only. A change of tab shall not change, discard or save the draft. A "Paper N" issue shall open the Papers tab and go to that paper. A screening draft shall not show the Preview tab.
 - **Type:** Functional (ISO 25010: Usability)

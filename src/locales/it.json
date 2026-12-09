@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "Numero di voci errato",
   "validation.kind.duplicate": "Voce duplicata",
   "validation.kind.screening": "Screening",
+  "validation.kind.strict": "Modalità stretta",
+  "validation.strict.missingSeats": "Sono assegnate meno di {n} persone. Posti mancanti: {seats}.",
   "validation.kind.orphaned": "Nascosto da una modifica dello schema",
   "validation.kind.schemaVersion": "Versione dello schema sconosciuta",
   "validation.type.string": "una stringa",

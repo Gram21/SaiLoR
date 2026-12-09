@@ -91,7 +91,7 @@ import {
   type Resolutions,
 } from '../git/merge'
 import type { RecentEntry } from '../platform/recents'
-import { assignedSeat, missingFinishers, personPapers, seatLocked, strictActive, type Person } from '../model/strict'
+import { assignedSeat, missingFinishers, missingSeatIssues, personPapers, seatLocked, strictActive, type Person } from '../model/strict'
 import {
   type Theme,
   loadTheme,
@@ -2625,9 +2625,11 @@ export const useStore = create<AppState>()(
       // project (not the remapped `papers` above), since it reads both the
       // decision and the reason at once rather than a single active tree.
       // [impl->req~llm-90~1]
-      const allIssues = project.screening
-        ? [...issues, ...screeningIssues(project, currentReviewer)]
-        : issues
+      const allIssues = [
+        ...issues,
+        ...(project.screening ? screeningIssues(project, currentReviewer) : []),
+        ...missingSeatIssues(project, aiSeatId(project)),
+      ]
       set((s) => {
         s.validation = allIssues
         s.validationUnannotated = unannotated

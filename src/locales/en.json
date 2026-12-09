@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "Wrong number of entries",
   "validation.kind.duplicate": "Duplicate entry",
   "validation.kind.screening": "Screening",
+  "validation.kind.strict": "Strict mode",
+  "validation.strict.missingSeats": "Fewer than {n} persons are assigned. Missing seats: {seats}.",
   "validation.kind.orphaned": "Hidden by a schema change",
   "validation.kind.schemaVersion": "Unknown schema version",
   "validation.type.string": "a string",

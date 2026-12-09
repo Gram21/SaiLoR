@@ -613,6 +613,8 @@
   "validation.kind.cardinality": "Nombre d’entrées incorrect",
   "validation.kind.duplicate": "Entrée en double",
   "validation.kind.screening": "Tri",
+  "validation.kind.strict": "Mode strict",
+  "validation.strict.missingSeats": "Moins de {n} personnes sont attribuées. Places manquantes : {seats}.",
   "validation.kind.orphaned": "Masqué par une modification du schéma",
   "validation.kind.schemaVersion": "Version du schéma inconnue",
   "validation.type.string": "une chaîne",
