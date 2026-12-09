@@ -54,14 +54,14 @@ per category so requirements can be inserted without renumbering.
 
 | Category | Requirements |
 |---|---|
-| Data model & editor (DAT/EDT) | 92 |
+| Data model & editor (DAT/EDT) | 97 |
 | Annotation UI, paper list, PDF (ANN/LST/PDF/UI) | 93 |
 | Screening (SCR) | 39 |
 | Consolidation (CON) | 61 |
 | Git integration (GIT) | 67 |
 | LLM annotation (LLM) | 104 |
 | Platform & shell (PLT) | 73 |
-| **Total** | **529** |
+| **Total** | **534** |
 
 ## Method & evidence notes
 
@@ -179,3 +179,6 @@ per category so requirements can be inserted without renumbering.
   (529 in total; the table had read 493). The traceability matrix has a row for every requirement (REQ-PLT-460 was missing).
   REQ-UI-320 evidence and REQ-PLT-42 test name corrected. Spot checks of REQ-EDT-110 to -170, REQ-GIT-30, -40, -50, -400, -530,
   and the numeric limits of the LLM and UI requirements matched the code.
+- **Strict mode seats and schema checks (2026-12-09).** REQ-EDT-175 (missing seat warning), REQ-EDT-190 (filter) and REQ-EDT-210 (Validate check) added.
+  REQ-EDT-110, -120 and -150 revised: bulk assign tops up partly assigned papers and stores `personsPerPaper`.
+  REQ-DAT-580 and REQ-DAT-590 added: Validate reports repeated options, empty options and padded node names. Coverage counts recounted (534 in total).

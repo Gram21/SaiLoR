@@ -623,13 +623,13 @@ Counts come from `python3 technical-report/trace_stats.py`, recounted on 2026-12
 
 | Metric | Count | Share |
 |---|---|---|
-| Requirements traced | 529 | 100% |
-| With an implementing source link | 503 | 95% |
-| With at least one verifying test | 499 | 94% |
+| Requirements traced | 534 | 100% |
+| With an implementing source link | 508 | 95% |
+| With at least one verifying test | 504 | 94% |
 | Without an automated check (source inspection only) | 30 | 6% |
 | With an introducing/pinning commit | 123 | 23% |
-| With a documentation link | 410 | 78% |
+| With a documentation link | 415 | 78% |
 | Security-related (ISO 25010 Security) | 48 | 9% |
-| Distinct test files linked | 246 | — |
+| Distinct test files linked | 247 | — |
 | Distinct source files linked | 249 | — |
 | Linked files missing at this revision | 0 | — |

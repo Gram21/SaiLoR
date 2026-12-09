@@ -414,6 +414,36 @@ Needs: impl, utest
 
 Tags: Functional, Functional_Suitability
 
+### REQ-DAT-580: Report repeated enum options in validation
+`req~dat-580~1`
+
+When validating a project, the system shall report each enum option that repeats an earlier option of the same field, comparing options after trimming surrounding spaces, once per repeated value for each annotated paper. The system shall keep the schema valid and shall not remove the option.
+
+Comment:
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/model/validate.ts` (`schemaProblems`, `validateProject`), `src/components/ValidationDialog.tsx` (`KIND_KEY`)
+- **Verified by:** `src/model/validate.test.ts` (`schema problems`)
+- **Status:** Implemented
+
+Needs: impl, utest
+
+Tags: Functional, Functional_Suitability
+
+### REQ-DAT-590: Report padded names and empty options in validation
+`req~dat-590~1`
+
+When validating a project, the system shall report each schema node whose name starts or ends with a space, and each enum option that is empty after trimming, once for each annotated paper. The system shall keep the schema valid and shall not change the name or the option.
+
+Comment:
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/model/validate.ts` (`schemaProblems`, `validateProject`), `src/components/ValidationDialog.tsx` (`KIND_KEY`)
+- **Verified by:** `src/model/validate.test.ts` (`schema problems`)
+- **Status:** Implemented
+
+Needs: impl, utest
+
+Tags: Functional, Functional_Suitability
+
 ## Completeness & finished state
 
 ### REQ-DAT-220: Completeness over the validated field set
@@ -1192,7 +1222,7 @@ Tags: Functional, Functional_Suitability
 ### REQ-EDT-110: Store strict mode settings
 `req~edt-110~1`
 
-The system shall store strict mode in the optional project keys `config.strict`, `config.persons` and `config.assignments`, write each key only when it holds a value, and open and save a project without these keys unchanged.
+The system shall store strict mode in the optional project keys `config.strict`, `config.persons`, `config.assignments` and `config.personsPerPaper`, write each key only when it holds a value, and open and save a project without these keys unchanged.
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Compatibility)
@@ -1206,7 +1236,7 @@ Tags: Functional, Functional_Suitability, Compatibility
 ### REQ-EDT-120: Validate strict mode settings on load
 `req~edt-120~1`
 
-When a project has strict mode keys, the system shall refuse to open the project and list each problem if `config.strict` is not a boolean, a person has an empty or duplicate identifier or name, an assignment names an unknown person, an assignment seat is not a positive whole number, or one paper has the same seat or the same person twice. The system shall ignore assignments for paper identifiers that the project does not contain. The system shall keep assignments for seats above the reviewer count in the file and ignore them until the count is raised again.
+When a project has strict mode keys, the system shall refuse to open the project and list each problem if `config.strict` is not a boolean, a person has an empty or duplicate identifier or name, an assignment names an unknown person, an assignment seat is not a positive whole number, `config.personsPerPaper` is not a whole number of at least 1, or one paper has the same seat or the same person twice. The system shall ignore assignments for paper identifiers that the project does not contain. The system shall keep assignments for seats above the reviewer count in the file and ignore them until the count is raised again.
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Reliability)
@@ -1248,7 +1278,7 @@ Tags: Functional, Functional_Suitability
 ### REQ-EDT-150: Assign persons in bulk
 `req~edt-150~1`
 
-When the user requests a bulk assignment of N persons per paper, the system shall fill the free seats of each paper that has no assignment, in turn over the persons (round robin), and shall not use the AI seat.
+When the user requests a bulk assignment of N persons per paper, the system shall store N as `config.personsPerPaper` and top up each paper that has fewer than N persons on the reviewer seats, filling its free reviewer seats in seat order with the persons who have the fewest assignments and are not yet on that paper. The system shall keep existing assignments unchanged and shall not use the AI seat.
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
@@ -1287,6 +1317,21 @@ Needs: impl
 
 Tags: Functional, Functional_Suitability
 
+### REQ-EDT-175: Report missing reviewer seats
+`req~edt-175~1`
+
+While strict mode is active, the project editor shall show a warning when a paper has fewer persons on reviewer seats than the persons target. The persons target is `config.personsPerPaper`, or every reviewer seat when that key is absent, and never more than the reviewer seats. The warning shall state the target and name each short paper with its missing seats, and the assignment table shall mark each missing seat. A missing seat is a free reviewer seat, lowest first, one for each missing person. The AI seat is never a reviewer seat for a person.
+
+Comment:
+- **Type:** Functional (ISO 25010: Functional Suitability, Usability)
+- **Evidence:** `src/model/strict.ts` (`personsTarget`, `missingSeats`), `src/components/StrictModeEditor.tsx` (`StrictModeEditor`), `src/styles/editor.css` (`.strict-missing`, `.strict-shortfall`)
+- **Verified by:** `src/model/strict.test.ts` (`missingSeats`), `src/components/StrictModeEditor.test.tsx` (`StrictModeEditor`)
+- **Status:** Implemented
+
+Needs: impl, utest
+
+Tags: Functional, Functional_Suitability, Usability
+
 ### REQ-EDT-180: Select the metadata correction mode
 `req~edt-180~1`
 
@@ -1302,6 +1347,21 @@ Needs: impl, utest
 
 Tags: Functional, Functional_Suitability
 
+### REQ-EDT-190: Filter papers with a missing seat
+`req~edt-190~1`
+
+While strict mode is active, the project editor shall let the user show only the papers that have a missing reviewer seat (REQ-EDT-175) in the assignment table. The filter shall not change any assignment.
+
+Comment:
+- **Type:** Functional (ISO 25010: Functional Suitability, Usability)
+- **Evidence:** `src/components/StrictModeEditor.tsx` (`StrictModeEditor`), `src/model/strict.ts` (`missingSeats`)
+- **Verified by:** `src/components/StrictModeEditor.test.tsx` (`StrictModeEditor`)
+- **Status:** Implemented
+
+Needs: impl, utest
+
+Tags: Functional, Functional_Suitability, Usability
+
 ### REQ-EDT-200: Set the PDF folder and the Crossref lookup
 `req~edt-200~1`
 
@@ -1316,6 +1376,21 @@ Comment:
 Needs: impl, utest
 
 Tags: Functional, Functional_Suitability, Usability
+
+### REQ-EDT-210: Report missing seats in the validation
+`req~edt-210~1`
+
+While strict mode is active, the validation dialog shall list one problem for each paper that has fewer persons on reviewer seats than the persons target (REQ-EDT-175). Each problem shall state the target and the missing seats. The system shall not list this problem while strict mode is not active, and shall not block the save or the finish of a person's work because of it.
+
+Comment:
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/model/strict.ts` (`missingSeatIssues`), `src/state/store.ts` (`runValidation`), `src/components/ValidationDialog.tsx` (`KIND_KEY`)
+- **Verified by:** `src/model/strict.test.ts` (`missingSeatIssues`), `src/state/store.validation.test.ts` (`runValidation with strict mode`)
+- **Status:** Implemented
+
+Needs: impl, utest
+
+Tags: Functional, Functional_Suitability
 
 ### REQ-EDT-300: Organize the project editor in tabs
 `req~edt-300~1`
