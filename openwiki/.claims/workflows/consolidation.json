@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:93f59a5514e437ae88151d8cd1fbc1ac2769878d96b4c60fc46788aba032b776",
+  "pageVersion": "sha256:c601416e6748b621f3b47b6783b1bea7048dd48761497840d98a9e310c139ff7",
   "claims": [
     {
       "id": "claim_ab1fe5303e484c8b909906a80d750159",
@@ -174,7 +174,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -348,7 +348,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -464,7 +464,7 @@
         },
         {
           "resource": "repo://src/model/strict.ts",
-          "version": "repo-file-v1:sha256:881ef470f754d6d5cf0699f067751919b7a918d4f0982d5a16d7fd7b01091cbe"
+          "version": "repo-file-v1:sha256:e26fea7f2d14237359a57cb64ab66dcbe278a72c16387ddc2e192f08927cd263"
         }
       ]
     },
@@ -482,7 +482,7 @@
         },
         {
           "resource": "repo://src/model/strict.ts",
-          "version": "repo-file-v1:sha256:881ef470f754d6d5cf0699f067751919b7a918d4f0982d5a16d7fd7b01091cbe"
+          "version": "repo-file-v1:sha256:e26fea7f2d14237359a57cb64ab66dcbe278a72c16387ddc2e192f08927cd263"
         }
       ]
     },
@@ -503,6 +503,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-07T10:50:01.257Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

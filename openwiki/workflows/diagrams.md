@@ -31,7 +31,7 @@ sources:
 generated: { by: "claude-code", at: "2026-11-09T14:02:19.724Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-09T14:02:19.724Z
+    at: 2026-12-10T09:00:50.269Z
 ---
 
 # Result view diagrams

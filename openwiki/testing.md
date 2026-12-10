@@ -114,10 +114,10 @@ sources:
     resource: repo://vitest.integration.config.ts
   - id: openwiki-source-6369b39e1545dd104877b6e7
     resource: repo://vitest.mutation.config.ts
-generated: { by: "claude-code", at: "2026-11-09T14:02:19.724Z" }
+generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-09T14:02:19.724Z
+    at: 2026-12-10T09:00:50.269Z
 ---
 
 # Testing Strategy
@@ -641,8 +641,8 @@ Two further checks keep the tests honest. They sit beside the four layers rather
 
 Release installers are built by
 [release.yml](operations/build-release.md#release-githubworkflowsreleaseyml)
-from a `v*` tag (preflight, draft release, four-target build, the
-`latest.json` platform check, Zenodo archiving on publish) — it re-runs **no**
+from a `v*` tag (preflight, draft release, five-target build, the
+`latest.json` merge and platform check, checksums/SBOMs, Zenodo archiving on publish) — it re-runs **no**
 test suite. The test gates above apply to pushes and pull requests; a tag push
 triggers neither, so what reaches a release is whatever passed CI on the code
 the tag points at.

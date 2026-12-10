@@ -1,13 +1,15 @@
 ---
 type: workflow
 title: Knowledge Graph View
-description: How SaiLoR builds a graph from papers, authors, venues, keywords and answers, lays it out in a worker, filters it with depth queries or a Cypher subset with hard limits, folds the node list into a side drawer, and exports it as JSON-LD, Turtle, GraphML or CSV.
-tags: [graph, knowledge-graph, cypher, force-layout, canvas, export, web-worker]
+description: How SaiLoR builds a graph from papers, authors, venues, keywords and answers, lays it out in a worker, filters it with depth queries or a Cypher subset with hard limits, folds the node list into a side drawer, and exports it as an image, as JSON-LD, Turtle, GraphML or CSV, or as an answers table in CSV or Excel.
+tags: [graph, knowledge-graph, cypher, force-layout, canvas, export, xlsx, csv, web-worker]
 sources:
-  - id: openwiki-source-11aec2ccfdae4fb5b6de97b7
-    resource: repo://src/components/ExportGraphDialog.tsx
+  - id: openwiki-source-9911f75b5f01177d09a8d08a
+    resource: repo://src/components/chartImage.ts
   - id: openwiki-source-c962bf9f3bb0b8a8f0500c3e
     resource: repo://src/components/graphCanvas.ts
+  - id: openwiki-source-a0844d1d9f460d5f15ba75ee
+    resource: repo://src/components/graphExport.ts
   - id: openwiki-source-8aa7502a33c2a1bd25289806
     resource: repo://src/components/GraphView.tsx
   - id: openwiki-source-9690f05ae6bd7e4ffa4bbeb8
@@ -24,12 +26,16 @@ sources:
     resource: repo://src/model/graphQuery.ts
   - id: openwiki-source-936c4881244ab6ad1599744e
     resource: repo://src/model/graphStats.ts
+  - id: openwiki-source-6beae6ffd69cdbe7e591ccc0
+    resource: repo://src/model/graphTable.ts
+  - id: openwiki-source-09c74d450935c5455c857139
+    resource: repo://src/model/graphWorkbook.ts
   - id: openwiki-source-e29db6bd8a5de35acbd207c6
     resource: repo://src/state/resultSettings.ts
-generated: { by: "claude-code", at: "2026-11-09T08:29:20.744Z" }
+generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-09T08:29:20.744Z
+    at: 2026-12-10T09:00:50.269Z
 ---
 
 # Knowledge Graph View
@@ -69,7 +75,8 @@ Authors, venues and keywords are merged by normalised text, and DOIs are normali
 The toolbar has a **Result view** menu (`Toolbar.tsx`). It holds **Explore knowledge graph**, which opens
 `ResultView` on the graph tab, and **Create diagrams** ([diagrams](diagrams.md)). The menu has no export item.
 The graph view has its own **Export…** button that opens `ExportGraphDialog`, and the **Save** menu keeps the
-graph export item too.
+graph export item too. The **Download** menu of the graph view and the dialog share one format list from
+`graphExport.ts`, grouped as Image, Knowledge graph and Table.
 `GraphDownload.tsx` adds a download panel to the graph view: the user picks SVG or PNG, and the visible
 area or the whole graph. `imageFrame` in `graphImage.ts` fits every placed node into an image of at most
 `MAX_SIDE` (8192) pixels. `sceneToSvg` draws the shown edge types, nodes, query marks and, when zoomed in
@@ -118,18 +125,41 @@ The edge-type bitmask and the hidden node types are loaded from and saved to `lo
 
 ## Export
 
-`ExportGraphDialog` offers four formats, all built by pure functions in `src/model/graph.ts`:
+`ExportGraphDialog` and the graph **Download** menu call `exportGraphFormat` (`src/components/graphExport.ts`). It builds
+the files for one format and saves them one by one through `pickTextExportPath`, then `writeTextFile` for text or
+`writeBinaryFile` for bytes. It stops at a cancel or an error. Formats come in three groups:
 
-| Format | Function |
-|---|---|
-| JSON-LD | `toJsonLd` |
-| Turtle | `toTurtle` |
-| GraphML | `toGraphMl` |
-| CSV (two files: nodes and edges) | `toCsvNodes`, `toCsvEdges` |
+| Group | Formats | Built by |
+|---|---|---|
+| Image | SVG, PNG | `graphImage.ts` (see above) |
+| Knowledge graph | JSON-LD, Turtle, GraphML, CSV (nodes and edges files) | `toJsonLd`, `toTurtle`, `toGraphMl`, `toCsvNodes`, `toCsvEdges` in `src/model/graph.ts` |
+| Table | `answers.csv`, `answers.xlsx` | `graphTable.ts`, `graphWorkbook.ts` |
 
 Escaping functions (`turtleString`, `xmlText`, `csvCell`) keep reviewer-written text from breaking the output format. `csvCell` also neutralises formula-leading cells.
 
+### Answers table
+
+`toTable` (`src/model/graphTable.ts`) writes one header row and one row per paper: id, title, authors, year, venue, DOI, then
+one column per schema field. Nested fields are named by their path joined with ` > `. Only visible, recorded answers count.
+A field with several values is never merged into one cell. `numbered` gives it columns `name 1` to `name n`, where n is the
+most values in any paper. `toTableCsv` reuses the graph `csv` writer, so the formula guard applies. REQ-DAT-600.
+
+### Excel workbook
+
+`toXlsx` (`src/model/graphWorkbook.ts`) imports `exceljs` lazily, so the library loads only on an Excel export. Cells are
+text or numbers, so a spreadsheet never runs a value as a formula. Sheets, in order:
+
+1. **Answers**: the same table as the CSV.
+2. **Summary**: for every field with fixed values (options or yes/no), the paper count per value plus `(no answer)`, and a chart image.
+3. **Agreement**: Cohen's kappa, Fleiss' kappa and Krippendorff's alpha per field, from `agreementInput(project).perField`. The sheet is absent with fewer than two reviewers.
+4. **Charts**: papers per year, and agreement per field.
+5. One sheet per repeatable group, with a row per instance and a tab colour. Sheet names pass `sheetName`: at most 31 characters, no `[]:*?/\`, unique.
+
+Charts come from a `ChartRenderer` that `toXlsx` receives. The app passes `renderBarChart` (`src/components/chartImage.ts`),
+which draws up to 40 bars on a canvas and returns PNG bytes, or null without a 2D context. A null result skips the image only.
+The workbook is project-wide, not limited to the shown subgraph. REQ-DAT-620.
+
 ## Tests and requirements
 
-The behaviour is traced to `REQ-DAT-480` to `REQ-DAT-520` and `REQ-UI-190` to `REQ-UI-250` in `docs/requirements/`.
-Focused tests: `graph.test.ts`, `graphQuery.test.ts`, `graphCypher.test.ts`, `graphLayout.test.ts` under `src/model/`, and `GraphView.test.tsx`.
+The behaviour is traced to `REQ-DAT-480` to `REQ-DAT-520`, `REQ-DAT-600` to `REQ-DAT-620` and `REQ-UI-190` to `REQ-UI-250` in `docs/requirements/`.
+Focused tests: `graph.test.ts`, `graphQuery.test.ts`, `graphCypher.test.ts`, `graphLayout.test.ts`, `graphTable.test.ts` under `src/model/`, and `GraphView.test.tsx`.

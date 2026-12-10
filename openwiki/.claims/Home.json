@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:163e6bf358fc2ca9373af3a326f1f3396b50e5f2a36cf74024ba3ed590227643",
+  "pageVersion": "sha256:36d3c518f2f6ef2c1c93480514c0542967db87301d2c6dce81892eb51fb96107",
   "claims": [
     {
       "id": "claim_b007bc47337e4255a24a9724101a405c",
       "statement": "SaiLoR is a tool for conducting Systematic Literature Reviews (SLR); a project is a project.json file holding the annotation schema (a nested, cardinality-controlled taxonomy) and paper metadata, with a sibling annotations/ folder holding the annotation data, one file per paper per reviewer plus a consolidated file, so two reviewers working on different papers rarely collide in git.",
       "evidence": [
         {
-          "resource": "repo://README.md#L10-L16",
+          "resource": "repo://README.md#L12-L18",
           "version": "repo-lines-v1:sha256:e4667f2bf8a7769ef68b3d102b309ccccc6f2cedb96f464a09627b4529275fcb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQzMjRkNjYyNjdhNWU0ODBiZTcxZjVmNDY4NWUzMjlhOTE3MGZmOTA3YTE5YmFmNDMxNTIyMjJlZjJiMjk2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWJjZjRlMjFlMmRiYzQ0NzY1YjkxMjg5ODliNjliZjE1OTdmY2QzOGQ5NDVmNDcxYWM2NGJjYTc3ZmNiNGNhMSJ9"
         },
         {
@@ -21,7 +21,7 @@
       "statement": "SaiLoR 2.0 is desktop-only, built on Tauri v2: the web build is discontinued and at runtime shows a 'use the desktop app' notice instead of any project-opening UI, gated by App.tsx's isTauri() check (the online demo build is the only browser exception).",
       "evidence": [
         {
-          "resource": "repo://README.md#L17-L19",
+          "resource": "repo://README.md#L19-L21",
           "version": "repo-lines-v1:sha256:1bcf4e21e2dbc44765b9128989b69bf1597fcd38d945f471ac64bca77fcb4ca1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNmNDMzNjhiNGJjYzUwOTU4MWFlY2VjZGY1Zjk1MmZlNDE5MmY4MzE4ZjliMTQ4ZjQ2NjAxY2Y4M2I2Mjc1ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzI0NGY2MzU0OTNjYTUzYzdjYTk5MjIxYTI1ZWU5MWUyOGI5MTNlMWMxMzNmMjRlY2VlMDU5M2MzZmZhODI4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTMxMTRiMGViMzRjMWJjNDg5NDQ4NmU2YmIzNmJlNGE4MDcxOThkYmExMTY2MTFmY2M2ZTc3YjJkNDVkYWI3OCJ9"
         },
         {
@@ -49,7 +49,7 @@
       "statement": "This wiki is developer documentation; users should start with the README for installation/usage and use docs/annotation-schema.md as the project file authoring reference.",
       "evidence": [
         {
-          "resource": "repo://README.md#L156-L158",
+          "resource": "repo://README.md#L132-L134",
           "version": "repo-lines-v1:sha256:5161f8ab11dc465737c970cf030868f6f316eea34c218682718909c4153fa0cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjljMDcwOTI4OTFmNWQzN2ZhNDdkZjA4NTkxNTdmMzc0NWNhMDQzM2Q2ODYzOGUzMmRkMmIyMDYwN2Q2YjM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTIyNTBkMWNkN2Y3NTQxMjdiNDUwNWQ5ZWRlY2ZhYmJjOThkNmQzYmIwNmExNjE1Yzg4MzdlMGQzOWYwMzEwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFjZGYzZGM2MzkyY2NkZDAwYjM0YWYxMGU0MzE5NWVjOWI1MWZlYzZmYjgwYzg3MGIxMzc4Mzc4MmZlYjc4NyJ9"
         },
         {
@@ -115,8 +115,8 @@
       "statement": "SaiLoR 2.0's desktop shell is a Rust Tauri v2 binary built from src-tauri/: main.rs registers all project/annotations/feedback/pdf/paths/webfetch/llm/ollama/local-runtime/git/update/close commands via tauri::generate_handler! plus the slr-file:// URI-scheme protocol, while the renderer (React 19, Zustand, Zod, react-pdf, Vite per package.json) is unchanged in principle from 1.x.",
       "evidence": [
         {
-          "resource": "repo://package.json#L1-L55",
-          "version": "repo-lines-v1:sha256:95c281e0298ac42be734672941838db7845467c1a362285c78e292637058921f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://package.json#L1-L56",
+          "version": "repo-lines-v1:sha256:abb01b9c8484c6fcc57673933de5be43114d932c5d97c961dadff846fbb96924:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src-tauri/src/main.rs#L1-L83",
@@ -159,6 +159,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

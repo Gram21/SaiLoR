@@ -5,8 +5,6 @@ openwiki_generated: true
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
-  - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
-    resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-6d3ac2bdfb0e76882a670989
     resource: repo://.github/workflows/openwiki.yml
   - id: openwiki-source-5f219f204b3e870beec929d9
@@ -43,10 +41,10 @@ sources:
     resource: repo://vite.config.ts
   - id: openwiki-source-742c2ed7fe09ab88b9fb143a
     resource: repo://vite.probe.config.ts
-generated: { by: "claude-code", at: "2026-11-09T14:02:19.724Z" }
+generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-09T14:02:19.724Z
+    at: 2026-12-10T09:00:50.269Z
 ---
 
 
@@ -233,12 +231,18 @@ The jobs:
    updater artifacts (`latest.json`, per-platform `.sig` files, installers) are
    **signed with the Tauri updater key and attached to the draft release** —
    not a separate Ed25519 scheme as in the Electron era.
-3. **`check-updater-json`** — downloads `latest.json` from the draft and asserts
-   it lists all four platforms (`darwin-aarch64`, `darwin-x86_64`,
-   `windows-x86_64`, `linux-x86_64`). The build jobs merge their platform into
-   the feed one after another and a race can drop one; re-running the failed
-   build job adds it back.
-4. **`zenodo`** (only on a published release) — archives the release on Zenodo
+3. **`latest-json`** (`needs: release, build`) — each build job uploads a
+   per-platform fragment (`latest-<platform>.json`); this job merges all
+   fragments into one `latest.json` with `jq`, asserts it lists all five
+   platforms (`darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`,
+   `linux-x86_64`, `linux-aarch64`), and uploads it to the draft. Merging in
+   one job after all builds finish avoids the race of concurrent builds each
+   rewriting the feed.
+4. **`checksums`** (`needs: release, latest-json`) — downloads the draft's
+   assets, generates CycloneDX SBOMs (`scripts/ci/sbom.sh`) and
+   `SHA256SUMS.txt`, uploads them, and attests build provenance for the assets
+   (`gh attestation verify` works on them).
+5. **`zenodo`** (only on a published release) — archives the release on Zenodo
    as a new version of the existing record (concept recid `23804729`, shared
    concept DOI): a `git archive` source zip plus every release asset, with the
    GitHub release notes rendered to markdown as the description, GPL-3.0-only
@@ -261,12 +265,13 @@ sequenceDiagram
 
   Dev->>GH: push tag v*
   GH->>GH: preflight: tag = package.json version, pubkey set, signing secret
-  GH->>Rel: find or create draft (4-platform notes, 1.x manual-install note)
-  par 4 targets
+  GH->>Rel: find or create draft (support-contract notes, 1.x manual-install note)
+  par 5 targets
     GH->>GH: tauri-action build, release config, updater artifacts signed
     GH->>Rel: attach installers, latest.json, .sig files
   end
-  GH->>Rel: check-updater-json: all 4 platforms present
+  GH->>Rel: latest-json: merge fragments, all 5 platforms present
+  GH->>Rel: checksums: SBOMs, SHA256SUMS, provenance attestation
   Dev->>Rel: publish draft
   Rel->>Zen: zenodo job: new version of concept record (source zip + assets)
 ```
@@ -323,7 +328,7 @@ report` reproduces it locally (`make -C technical-report`).
 
 ## OpenWiki workflows
 
-Two generator workflows keep the wiki fresh; two mirroring workflows keep
+One generator workflow keeps the wiki fresh; two mirroring workflows keep
 `openwiki/`/`user-guide/` in sync with the GitHub wiki.
 
 ### Generation
@@ -333,13 +338,6 @@ Two generator workflows keep the wiki fresh; two mirroring workflows keep
   `ardoco/actions/.github/workflows/openwiki.yml@main`, passing only the
   `OPENROUTER_API_KEY` secret. The generation logic lives in that shared
   workflow, not in this repo.
-- **`openwiki-update.yml`** — a daily 08:00 UTC (plus manual) self-contained
-  update: it installs the `openwiki` npm CLI and runs
-  `openwiki code --update --print` (OpenRouter provider, model `z-ai/glm-5.2`,
-  LangSmith tracing), then opens a `docs: update OpenWiki` pull request via
-  `peter-evans/create-pull-request` scoped to `openwiki`, `AGENTS.md`,
-  `CLAUDE.md`, and the workflow file on the `openwiki/update` branch. Reviewing
-  that PR is the normal way this wiki changes.
 
 ### Mirroring (publish ↔ import)
 

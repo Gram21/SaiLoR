@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8585dd7f5178c5631358419bcdd0c9f5d528d1198ba0bf31d2361dedf0a9f83e",
+  "pageVersion": "sha256:f9f29346b6f4404528abb30011f238fd90e9805caffa171d7c22d88b4e765816",
   "claims": [
     {
       "id": "claim_eaef87a5f139424fa5f75b41af39d806",
@@ -49,12 +49,16 @@
       "statement": "probe_auto and probe_report exist only under the probe Cargo feature and are never compiled into release builds: probe_auto opens $SAILOR_PROBE_PROJECT without a dialog and sets the session project dir, probe_report appends to $SAILOR_PROBE_REPORT; CI builds with --features probe and tauri.probe.conf.json and asserts the report contains RENDER OK and the -> 403 traversal refusal, and e2e/probe.test.mjs drives the same binary through tauri-driver.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:a904e0b455a510cd45cb882a47827d7e52d7c9e57b83dead8df2d14638324995"
+          "resource": "repo://.github/workflows/ci.yml#L135-L176",
+          "version": "repo-lines-v1:sha256:5277e11737418bdb4eb527c5390a50c7b418f2149d8584f841312a514eec1896:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTJjNmQ4ODM0NzBkZGRkYTc3OGY4NjgyODg1NDkzZDRmZThlZTg4YTIwYmNhZDZlMGQyMDgxY2QzZjFkZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGE0ZmU4YmNmMWQxYzRhMjY4MjFhZTQxODc5OTIxOGQ2ZTE2NTlkYzZjMDk5YTYxYmY5Y2RhMWMwMGVhNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMDBiOGY2N2JkZjViZWZlMDg1ZTZlMzYwODFiYTI5OTMxNTcyOTY2ZmVjZTQ1Yzg4YjMyMGRmNmZiMjcyZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZTQyYWUwMTk1ZDNiZDIwOTM5Mzc5MzE4MmMyZjk5ZWVkNjg3NmQ2YzM5OWVmMzRkMjhiZTI1ZTQ5NTAyNDMifQ"
         },
         {
           "resource": "repo://e2e/probe.test.mjs#L20-L40",
           "version": "repo-lines-v1:sha256:57f68ba901f16d5b65a088d5d6e2095e360c0c70305ee2d73fb4edba8c08219b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4YzlmYjc5MmNhYWQ5ODM3Y2IxZGQ3MTJkZGQ3OGJjMDdmOTRjODc1N2U4ZDdlZTJiMjAxYThkNjEwZWU2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YzcwZWI5NDg4Y2U3NTI3ZjRlMmE4NDA4NjU4NGIyMmRjMDFkNjgwOTdjY2UxZTBjNDEzYmQzNDAzYWJjNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://scripts/ci/bundle.sh#L22-L47",
+          "version": "repo-lines-v1:sha256:cc94ab0fc9967319c7624b4af3c00e0b69c17e4b1bb492b7db460fbbe24784eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNzEyZjEyOTRjYmIzYjEzNmM0NTcxNzk1MDgzZDgzYzEyYmM2YTRjOTFjYzk1OGNiNzk4Zjg3NTZkMmM2ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5M2ViMGMxYWNkMDk0ZjU2NGY3NTg1YjRjZjEzZDMxNjMyNDIxZmY3Y2RiNmRhNmNjMThlZTA0NDY2NWQxYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNTgzYjc0M2EyYTJjZTI5YmVhNDM5NjdjNTA3Mjc0NGI3YTdiMDgzNWIxMzBmMWFjMTZkNDlmYmE3NzI2YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src-tauri/Cargo.toml#L7-L9",
@@ -112,7 +116,7 @@
         },
         {
           "resource": "repo://src-tauri/src/pdf.rs",
-          "version": "repo-file-v1:sha256:baa8f2b11160a9762a72bc60c5423bab6e842059402630b7ead5d19c0464bb95"
+          "version": "repo-file-v1:sha256:39f19daba7c0be169d0a6088ed3b7368afaf20968e5af1da9f948cb2edcaefe6"
         }
       ]
     },
@@ -217,7 +221,7 @@
           "version": "repo-lines-v1:sha256:aeafd7836d873d2310530d63d8d1e769671c1270f21dc1805a7e814685c7553b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYzQ2MDAyM2U0NjlhNTVkOWJjMzJmYTY2ZWQxYmRhMjcxODA1OTA4Y2VkZTQwYzNiMmFjZDQ1NDVkNTYyODRkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjN2EzN2M5MGFlYzYxNjQ5NDAwMDA2NWUzOGQwYjYzYTU5YzczNTBiM2IxMzZjNmUxZjVkMzY3YTEyNDc1YjdlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlNWJhZmM0ODljYWNiZmViZWRjOTNmMGMzOTRlZjJmZTI0NTBkY2Y5ZDJmZWEwOGJlYjY3N2JkMWNlOGNhMmJjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMjdjYWVjZDJiOGUzYTRlOTQyYWQ1MTU1MjQwOTZhZDk1MzI5YTM5ODlhNTg2NWJjZmE1YWI3OGFiZmI3ZGFhIn0"
         },
         {
-          "resource": "repo://src-tauri/tauri.conf.json#L35-L41",
+          "resource": "repo://src-tauri/tauri.conf.json#L36-L42",
           "version": "repo-lines-v1:sha256:368b09df083d849bdc1386b180cd9bfb7497d0a2288bb9352f1e0f75750ddb3d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBlNWU1NjgwNmU4ZTBiMGU5MDdmNGQyOWU2MzFmODIzOTcwM2RlNzg3ODA3ODVkYWVmZDAwMDA0NTAyYmMxYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVmY2M0ZWMxNDFkZDIxOWUwOWUxNGQwNTBkMzVkZjNhZjU3ZmEwOGI5YjRlODQwYzY3NDZiOGUwMWRmMGQyMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQxMjllNmFhOTAyNTY3NmVhYTRiMzFhMGI0NTQ5NjNjOGQ2YjRjMDQ5ZTNmYzY3MTczMGI0ZTE2YzYxNmIwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmNhN2Y5ZjRkZDM4NTkyNThkYmI1MDljY2NmNzAyOGZlNDZmMzRiMDUzMDNlMGIxOTY5MzQ1ZGY2OTljMGI0NyJ9"
         }
       ]
@@ -288,11 +292,15 @@
     },
     {
       "id": "claim_47c7ca9eb54646a986cd3ceced1596f4",
-      "statement": "The text/binary export dialogs in pdf.rs accept only a fixed extension allowlist (txt, jsonld, ttl, graphml, csv, svg, png, pdf); any other extension is rejected.",
+      "statement": "The text/binary export dialogs in pdf.rs accept only a fixed extension allowlist (txt, jsonld, ttl, graphml, csv, xlsx, svg, png, pdf); any other extension is rejected.",
       "evidence": [
         {
-          "resource": "repo://src-tauri/src/pdf.rs#L337-L345",
-          "version": "repo-lines-v1:sha256:ff7e02d09eea79445531a2158bbee45bee7b88cabb5a2909887fcb65d88007c5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjczMjQyMTMwZDYzNzk3NmQwOTMzYzdkM2RhMWIzYzUzZGQ5MThlNTA4NTRiMjdhYmFmMWFmMzI3MDY2N2Y5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE1YzRkZDk1YjZiY2JhZWNhOTQ0ZTA1ZjQyNWQ1MGViNzI2ZWJiMDg4MzIxZGVkZDhkMTE5MjQwY2ZjZWQ2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzU1YmQxNjU5ZTFhYWVhMmJlNDBkNjlhN2UwNmUzZTNhMGQzOWU1MDU4MDIzYmNmNGJjMGUyZjdhYjIwZTFhZiJ9"
+          "resource": "repo://src-tauri/src/pdf.rs#L335-L345",
+          "version": "repo-lines-v1:sha256:8966bb59cff15b3ed65d058fa04defa8b6cb598f789edd9eee073e40e86144e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjYTJiZjczZmI2YmE2MjI5ZmRhYmQ0N2YwZjQ1OWNjNGFhM2YzOWYyZTRlMjM1OGQ4NGFkYmNlZGY0YjE5YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NWJkMTY1OWUxYWFlYTJiZTQwZDY5YTdlMDZlM2UzYTBkMzllNTA1ODAyM2JjZjRiYzBlMmY3YWIyMGUxYWYifQ"
+        },
+        {
+          "resource": "repo://src-tauri/src/pdf.rs#L795-L802",
+          "version": "repo-lines-v1:sha256:52d0cb992fe8555219028886e47b64f60446bdb607da66d205d7c7ca0ce42b90:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTJiNWVkZjU5NDljZmVhNjc4MjJjZjY5MTEzMjM2M2Q2OGQ2ZjFlMTY5ZjVlMGQ0ZjdjMTRlNWZhMWU2ZDRlNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGIwMzI3MDNkZThjZmQ4YjA1YWE1ZmU2MGQ1ZDYxYjI2YzVkMjJkYzI2OGE1ZjhiYjBkMTYyMTBhYjRiY2E1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhmOWZlNWIwMzE3MzUyYzI0YWY4OGIyMDFmYWFlZWJjMTRmZjExM2U2NDFmYTc5NmNjNTRhNmU3MjBmMDNjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDgzM2ZiZjRkYjE5YzFmYjBjNjliZDgxOTdmNGQ3ZjAwYjEyOWJlNGY2MGQyZjBkOTY2NTZkODRlMzBiYTgxMCJ9"
         }
       ]
     },
@@ -317,6 +325,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

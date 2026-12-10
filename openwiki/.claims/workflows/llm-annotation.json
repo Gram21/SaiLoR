@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:95ffd2e8aec9314bfda3a7c4223cf28b7bd8f605249d7596b9be8971d17f548c",
+  "pageVersion": "sha256:0d7b4816f58c83f0610aec8498a5d25570d39cba955fb7f4e181402b585ef1c6",
   "claims": [
     {
       "id": "claim_8e1b0de973ac4945a86e1a1a44c12f8a",
@@ -162,7 +162,7 @@
       "evidence": [
         {
           "resource": "repo://docs/annotation-schema.md",
-          "version": "repo-file-v1:sha256:31cd3f139ffbae00e04c5aac1d8abdc3303c57bc956f68722a30779b6ec6d2bf"
+          "version": "repo-file-v1:sha256:b28d9ef3791b24d3073dad009e7ceb096713f265a1b94c006c99f954ab9c8f76"
         },
         {
           "resource": "repo://src/llm/prompt.ts#L31-L52",
@@ -290,7 +290,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -343,7 +343,7 @@
       "statement": "applyAiSuggestions is the only place model output reaches the project data and guarantees: it never overwrites the reviewer (a field answered since or a path that no longer resolves is skipped), the whole fill is one undo step, and a run that writes nothing leaves no trace.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L3675-L3686",
+          "resource": "repo://src/state/store.ts#L3677-L3688",
           "version": "repo-lines-v1:sha256:e93a51e8444965856834f4e0803cfb85512d0ed36f91905b7a4662d144aacb7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYjZmNjk1MjlhMmIyNGE3NTI0ZmNlOTEwNWYyOTk4YWM0YTFkZWMxYjkwNjNlOTc4NmZhZTdiMjIxOTUxZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNmRjNjI3MTUyMWZkZjk1MDA0NWJmZDJhYTJhNmFkMDYyMzBmYmUxYThkYjZmM2NhZjJiMjU2MTAzYzA1MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWViMjcwMzJiZWJlMjFlMWNmNGRmOTIzZjBkNzIzZDZlMjUwYjFmYmI3NmI3NTNkMjc3MWIwMjJiZDZjMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNmJjZjVlMWJkOTRkNGFhZDQ1ZTBhNDMxMzQ2NzY1MjliNmY1ODNkYmY5ODg3ZWMxMzI1ZWE0NDRmYjJjNzAifQ"
         }
       ]
@@ -354,7 +354,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -368,7 +368,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -655,6 +655,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-07T10:50:01.257Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

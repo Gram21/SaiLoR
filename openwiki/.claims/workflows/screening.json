@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6649c72976a1b0c7810319f09382e5366a5483b32637882eef9983626c689c98",
+  "pageVersion": "sha256:fad35429a0078caf457add561a5b9611f26b55b20fa763fa33b9371657686aef",
   "claims": [
     {
       "id": "claim_0bfba0ad57324c858d4748e034707d01",
@@ -144,7 +144,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -187,7 +187,7 @@
           "version": "repo-lines-v1:sha256:83628c8e32da37a1aa81719079de51d379cd4bd348686fa1de3669d2dab486ca:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODY4MDEwYTYzN2Q2MWMzNWUzNGMxM2YyNjk5MGE1NmI2NzA4N2ExZjgzYzFhYjMxYjlkMTc1ZWU3M2Q4YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NzdhMmI5NDM4ZjgyNWFiOWY1ZWIyOTJkNWYzYmY1YzRhZDBjMWVmZTcxMTZmMDA0OGE1OGIwMDg2NjAxYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3MjI2ODM0MGE4ZDA2YTIzMTYyODQ2OTAxMWZkMTNmY2Y2ZWViYzMxYWU2NGEyNjEyYTFhYTM3NmNmZDgzZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NDE1ZWIyZTc1NzMxYWRlNDc1MDk5Nzg4MDRjYThiNGU0NmE0NTNiYzQ4ZjI0NmVkOTk1OWVhMWQ2ODg4ZmMifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L3881-L3928",
+          "resource": "repo://src/state/store.ts#L3883-L3930",
           "version": "repo-lines-v1:sha256:3d215009b6db3d5edfb7f4c2c47573132eb74d811564f8158aad5308c778d6cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjEyOWZhNDNmYjU1YWFhYjU0NTJkMGRiNTIxMGM2NjBjYzA2OGZlZjgxOGNmMDQ4ZjlmYzFlNjk2ZGY0NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYTlmYzI5YWU5ZWQwZmRkNDVlMTIwNGU4MTMxMzBkZTA1Y2IzOTY1YWRmZDNlNGQ2NTQ0NjQyMzE0ZDQ5NzgifQ"
         },
         {
@@ -202,7 +202,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -265,7 +265,7 @@
       "statement": "startFromScreening and importFromScreening pick/parse a screening project (refusing one whose screening is null), partition it into included (always carried)/undecided (carried by default)/excluded (never carried, with per-reason tally) by reading each paper's consolidated annotations tree (the result that ships), set a screeningImport draft, and resolveScreeningImport commits the carried papers into a new sibling project (named -fulltext or -annotation) or the open session.",
       "evidence": [
         {
-          "resource": "repo://src/state/editorStore.ts#L2276-L2344",
+          "resource": "repo://src/state/editorStore.ts#L2383-L2451",
           "version": "repo-lines-v1:sha256:e94fbf51b0b3862087ffd3b035a5cd1c8f46c02c3c4abbcadcb2042603c79ac9:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYTcyZWE1YjI1ZTE4OTM3YTJkM2EwZTRhNzE5NDg3N2NhODAzNDJmNDFlNWFhNTg5N2RkNjI3ZmFkYjljYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2YjA2YTA3OTg5Yjc4NTIwNWY0YTg3ZmI0MmFjZTY1NDg4ZWVmN2RhNmMyMjk3ZjU4ZGI5OTdlNjVmNmIxYjEifQ"
         }
       ]
@@ -275,7 +275,7 @@
       "statement": "importFromScreening is blocked when the open project is itself a screening project; a carried row arrives undecided under the open project's own reasons, but in-place import into screening stays blocked because the two-pass workflow is fully served by startFromScreening.",
       "evidence": [
         {
-          "resource": "repo://src/state/editorStore.ts#L2308-L2314",
+          "resource": "repo://src/state/editorStore.ts#L2415-L2421",
           "version": "repo-lines-v1:sha256:4fa159a630ebfe57f655b82414980e0b38ff6fb2a6effd727d90aed91a46b396:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmZiZDViM2MwMjg5N2I5YTYyYmFhYmVhYWUwZjRkMTg4N2IwODI0ZGU3NjI4YWI3MzBkZDY5ZjM5MzM5ODM1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmIzODY0ZDhlZDQwYzIyNDcwZTM4MmJiYzVhYjI4NjAyNDBkZTZiNjk5OWMxYmMwYzA5YTM5NjNjNDZiYzIyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQyNTQ0YThjNWQ3ZTMxNTk2ZTk0NGE5YTNkNDFlYTk3OWI3ZDliZTYyZDBiNDY0MjY1ZDViMmNmOWVhYjc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjhiYTk3YzQ2ODU5YWNhODI2MzliNGU3YmFhNmExNjQ0ZWMwM2UyMjdlY2MzOTVjNjEzZGM1YTg5MGU5NmQxNyJ9"
         }
       ]
@@ -295,7 +295,7 @@
       "statement": "partitionScreeningPapers and its excludedByReason tally use Object.create(null) so a hand-edited reason of 'constructor'/'__proto__' cannot collide with Object.prototype and drop a row from the import dialog.",
       "evidence": [
         {
-          "resource": "repo://src/state/editorStore.ts#L996-L999",
+          "resource": "repo://src/state/editorStore.ts#L1095-L1098",
           "version": "repo-lines-v1:sha256:9def0d0e9e8afe7f721cf8bbedab945e569b57f0968590d9323fb7b59a50b9e2:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdiMGI1MDk4ZTVlZTQ4OWM0ZGM4Mzk1MGNkMDE2NmY2ZGNjNjI1NmM3ZTExOGQxM2UzZjA2ZTExZjM0ZTc3YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzEwOTllNzk5YjY2NmI2ZDk2NjMyNzUzMTk3YzM1YjY3ZWEwNzlmYjUwYThjMjViMWIyNGVmYzEyMmJmOTg0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWViNTA3ZGQwNzI3NTU0MGViYWY2MDFjMzk5YjczYzU1MzQ4OGZlMGNkMjUxMGVjYWM5ZTI4ZjRjMzQ5OTE5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ5NzQwMTA5N2JiNDBkOTRlN2JiMzE0OTA0YmMwNWU5MzgwMzg1M2QyMTA5MWE2MDFmNjA5Yzg5N2EzMzhiMSJ9"
         }
       ]
@@ -305,7 +305,7 @@
       "statement": "The ScreeningImportDraft distinguishes target:'start' (fresh editor session, where startKind chooses annotation vs screening) from target:'import' (add rows into the already-open session, whose kind is already fixed), carries the source's own ScreeningConfig to seed a second-screening target's reason list, and stores pendingUnanimousCount (decisions only) plus the source's reviewer count and every source id to avoid annotations-folder collisions.",
       "evidence": [
         {
-          "resource": "repo://src/state/editorStore.ts#L947-L981",
+          "resource": "repo://src/state/editorStore.ts#L1046-L1080",
           "version": "repo-lines-v1:sha256:63bec75649c169797fbdcb2e546c4fe038263b60182d66506ee908bed5378630:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVhYTMyMjUyMDBiOTM1ZTg3ZmM5Yzc4YmMzY2RhNzNkODM5ZGM2ZjM1OTk1NzQ4ODIzZDhiNzIwMDQwY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyNjg1YzJhZDc3OThkYmU0ZWEwZWU4MzViM2VkM2Y5ZjVjZjU5NjQ4ZTUxYTJjZDA3ZTkwMjU4ZWZiMTE2ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0YjNiNzRhYmRkYTFiYTRjNDYzMzZjMGE5M2ZhMjcxYzU0MDkyNDAyNjI3ZTJiYWQxMGFkNTg2MDRiMzUwMjAifQ"
         }
       ]
@@ -320,7 +320,7 @@
         },
         {
           "resource": "repo://src/state/editorStore.ts",
-          "version": "repo-file-v1:sha256:807f70b4fd4bdd6f300c4bccec57eb8cf45222524a9b25f8ea47649f4e9b85a3"
+          "version": "repo-file-v1:sha256:da6f5a33b065fed63aeb5f49092e69ea1d967a3a774bec2b59414e1832658773"
         }
       ]
     },
@@ -344,7 +344,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -427,7 +427,7 @@
           "version": "repo-lines-v1:sha256:355658478d2ebc8a2d47e6466f7b17995cea5aa770627287b1e08b235d54f7fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDk0NmZiMmQyMzBlZThiNDZjNzkxNGY5MzRmODZiYjk1MDk2YWY3NTkyNDcxZmM4YjY2YTJiYjI5ZTRlZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViOTRhOGFlOTM4ZDE5MThjMWFjMTlhMTRiNzY0NDk1NGQ2Yjg2OTkwZDI2YTFiZTZmMjc1ZDUxNTM0MTRmNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMmM4ZGFiZDQ2MmYwN2NjMmZhZTViY2ExNDQ0YzUwMGMxZTkxM2UzYTE2Zjg5MTlkMjNiMzNiZjIyMWU4MWYifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L3964-L4016",
+          "resource": "repo://src/state/store.ts#L3966-L4018",
           "version": "repo-lines-v1:sha256:7733f1e2637b33cafa87fb036c3fb038eaf4f989a654c93fa7ec318ef76a412f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZTc3Nzg3YzExY2Y3MDVmYzdlM2I2MjNjZjk0MDk4NDJkNzkwZWRkZTAxYTY2NzI0OGRiMzFkYjNiY2M5ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZDExYTIyNzQ1NGNhN2U1NDhiMDc3YzZiYWE1ZjZhYjNiYWM4YTVhYTY4NDdjZDg1YmI4NzAyMzllNTFjZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3MWZhOTJjNTJmYzA4Y2UwZDMyM2VhNmI4ODk4YzcyMWJhNzg4ODQ5ZWJiYzg2MjljYTE3M2ViYmU0MTZiNzMifQ"
         },
         {
@@ -463,7 +463,7 @@
           "version": "repo-lines-v1:sha256:73e953d5efd6615e59767371c7266b02ccac36e2af9fdb3192dce390781ac125:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWEzMzBlNGVkNmFiZWU0YWQ4YmVjNTAxYmE5M2RlNzM5Njk4NzNlZTlmMGI4NjBmZmIzNzcxODYyNzk4Zjg5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxYjI0MTA2NDFiNDZmYjU1NDc5YmZhYzEzOGZlYTZmMTE4OTIyYjBiZmU3MmY4Y2ViNDhiOTg0Zjk0MWQ0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQxZjlhZjgyZTMyYjViN2MzMDdlYTRhNDRiZTNmYjY3NjViYjg5OWU4YmE0YWQxMTQzYWNiODYyODE0NTkxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ5MTM3NTI3ZDAwMGQ1YWEwMTAzYTkyZDk0MmJjZGM4NDYzODZmNmM5MmE4YzJjODczZWRhYWFlYmQwZGMyNSJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L4474-L4494",
+          "resource": "repo://src/state/store.ts#L4476-L4496",
           "version": "repo-lines-v1:sha256:436de8737cc91f8d90b5fda3cf25dae7be28e18b5c5af4fc9a7f8802567f9741:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMzkyMjA4NGZjOWQzNmM1MWMxYzFiMzZlOTdiOWMyNTZlYzRmMTBiYzFmMzhlODgzNDVhYTY2NDMzNmRjYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkMjZlNjM0NTUyM2Q3MmZiNDY3ZjhiYzE0NDhlNzNkMTk5M2YzZDBkYzg1NWUxNGJkYzQzMjZhNjIyNmQ3OWIifQ"
         }
       ]
@@ -471,6 +471,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T08:42:42.469Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

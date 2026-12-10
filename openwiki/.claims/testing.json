@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2ba05f09d5b67060537badc413018a1ec2c2724f62b3b83f154e1fe293421b31",
+  "pageVersion": "sha256:af1ff7f1a9545c07fddb67ef0953768f8707e255fff7bd6825f8a04099764a50",
   "claims": [
     {
       "id": "claim_963822971b6d42aaad66333527580c8a",
@@ -160,11 +160,15 @@
     },
     {
       "id": "claim_13b5fa5e42974a2ba3e334427c2781d8",
-      "statement": "ci.yml has eight jobs that gate every push (to main and release/**) and every pull request (both ignoring technical-report/**): build (runs scripts/ci.sh), rust (cargo fmt --check and clippy -D warnings), lint, audit, cargo-audit, trace (OpenFastTrace requirement links), tauri-build (cargo test, installer bundle and headless probe on a 6-runner matrix including ubuntu-24.04-arm), and tauri-e2e (probe through tauri-driver on ubuntu-24.04 and windows-latest only). Each job calls a script in scripts/ci/. There is deliberately no push-on-every-branch trigger.",
+      "statement": "ci.yml has eight jobs that gate every push (to main and release/**) and every pull request (both ignoring technical-report/**, openwiki/**, user-guide/** and a few doc paths): build (runs scripts/ci.sh), rust (cargo fmt --check and clippy -D warnings), lint, audit, cargo-audit, trace (OpenFastTrace requirement links), tauri-build (cargo test, installer bundle and headless probe on a 6-runner matrix including ubuntu-24.04-arm), and tauri-e2e (probe through tauri-driver on ubuntu-24.04 and windows-latest only). Each job calls a script in scripts/ci/. There is deliberately no push-on-every-branch trigger.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:a904e0b455a510cd45cb882a47827d7e52d7c9e57b83dead8df2d14638324995"
+          "resource": "repo://.github/workflows/ci.yml#L1-L32",
+          "version": "repo-lines-v1:sha256:814587bf836bc413c5f4b5bb8e2486a148c95a31dab3c8791d3cf5cc9ec616c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MWYzYWRlMmNlMTBkNGY2OTkwNzkyYzdhZTQwYTJiMjY2NjM4NTNkZTQyODNlYmNlMmQzYzI4MGFlNjY3OGQifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci.yml#L34-L238",
+          "version": "repo-lines-v1:sha256:be5387d8fd695b398983e75b9936d2cd22482f1d38ebb05414d1cf978fd83367:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUzYzYwZGIyNTNjYmNlYTcyNGFhZGQ5MThlYjk0NjY0ZjdjNjdlNzg0Zjc5NmY3ODRjZjEwMjIwN2QyNmJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTE1MDIwYTJlYjczZjhiNGM3NDk2ZThmOThlYzM4YmEwNTdmNGRhNTcwN2ZhZGI2NDFiMDI1ZjNlNzgzN2VjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyY2RkYWU0ZTdhNjM2YzIwZjU1MGFjYjZhNTRmMjcwOWFlMmNiNGNkYTQxNWQzYTdlNTI0MWUzNzE4NTY4OTIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -310,7 +314,7 @@
         },
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bd283c484937e0f6570f24f755e80b2bf54fa65402a941c154f1a10c911c6647"
+          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
         },
         {
           "resource": "repo://vite.config.ts",
@@ -364,7 +368,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:a904e0b455a510cd45cb882a47827d7e52d7c9e57b83dead8df2d14638324995"
+          "version": "repo-file-v1:sha256:788b008ab582441b24501ae2691e3dadf9206438b63ceece91b18c6f1d0eda1c"
         },
         {
           "resource": "repo://Makefile",
@@ -432,7 +436,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:a904e0b455a510cd45cb882a47827d7e52d7c9e57b83dead8df2d14638324995"
+          "version": "repo-file-v1:sha256:788b008ab582441b24501ae2691e3dadf9206438b63ceece91b18c6f1d0eda1c"
         },
         {
           "resource": "repo://e2e/probe.test.mjs",
@@ -508,11 +512,11 @@
     },
     {
       "id": "claim_85173d5f6eb9491abba6b385969b1240",
-      "statement": "Release installers are not gated by a test workflow: release.yml (triggered by a v* tag, workflow_dispatch, or a published release) does preflight checks, creates or finds a draft release, builds four targets via tauri-action with the release config and signed updater artifacts, checks latest.json lists all four platforms, and archives the published release on Zenodo — but runs no test suite. The test gates live entirely in ci.yml on pushes and pull requests.",
+      "statement": "Release installers are not gated by a test workflow: release.yml (triggered by a v* tag, workflow_dispatch, or a published release) does preflight checks, creates or finds a draft release, builds five targets via tauri-action with the release config and signed updater artifacts, merges and checks that latest.json lists all five platforms, publishes checksums and SBOMs, and archives the published release on Zenodo — but runs no test suite. The test gates live entirely in ci.yml on pushes and pull requests.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L10-L169",
-          "version": "repo-lines-v1:sha256:804f3d565d238e6f607a1baca992b079cb208259c25ac87bfb3ee8235b463aae:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkMWIzM2U0N2Y1MGFiMDc3NTMzMWZiNmMwZjgxMmM3OWVjODcwMDA3NmNiZjQzZjRkZGNiMTljYWU2MjZmYjhjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1Y2U4YjgyZTM4MDVhM2ExODAwM2YyZmU0NWQ0ZjVkYmI0N2FmZGU4YzJkZGY1NTljZWQyYjRmZGM0ZjQwNjM5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0MzM2MmMxOWZhZWRkNzA0MzE1ZjU4ODgzMGU0YTVkMDgxOWU2OWQ4OTIwNzYwMmRjNjU3YWNlYWQ0M2E1MjFhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZTQ0ODE4YWQyNGRjYmU0MmFjYjM2Y2UxZmNjOTc4YjI1ODVkNDhiZThlMDZkMGY3ZDZkNzcxMjdmYWQyOGE5In0"
+          "resource": "repo://.github/workflows/release.yml#L8-L261",
+          "version": "repo-lines-v1:sha256:685a2c2484cdf99c3dc95d9c70d4160f215fc995495243921578ad65eb7d512b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOTZkYzQ4MTQ5ZjVhODNkMWVkNmRiYjM5YmJjN2UyYjkwMmFhM2QzNGQ2YmQ1YWU0YjI5MWI2OGRmMGNhNzlhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYTE2NGQxMDY0NmYzNzI0MTZlODFhZjZhZTc4MjUwNWY1OWYxNWM5MDczYjliZDVkYWMyZmYxZGI2OGUzOWIzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4YTIwZGY4ODY4ZWJlOTgwNGMxYjBjMTNjMjgxYTRlZmE4Y2Y2ZGFmNTMyYjAwNjFiNTVlOTc5NzAyYjliMDQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OWNlZTU4YzM2YmVkMzdmZWM4YmMxZTZjNjZjNzM3NTE1NmNhNDIyM2I2MjNjNjJhYzdjNDk3OTdhZjRiYTViIn0"
         }
       ]
     },
@@ -532,7 +536,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bd283c484937e0f6570f24f755e80b2bf54fa65402a941c154f1a10c911c6647"
+          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
         },
         {
           "resource": "repo://vitest.mutation.config.ts",
@@ -546,7 +550,7 @@
       "evidence": [
         {
           "resource": "repo://src/model/diagram.test.ts",
-          "version": "repo-file-v1:sha256:10971fddc79fc480a71d74273e7676a0f31facb0a82a24fb6cb9fce4a9390a1a"
+          "version": "repo-file-v1:sha256:cc2963da4d0b333787e15bc5f8639cc09e6c8c0c1f2e377e8a3d77bb126be737"
         }
       ]
     },
@@ -577,6 +581,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

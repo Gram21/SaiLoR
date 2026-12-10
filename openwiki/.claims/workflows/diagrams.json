@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:af5d064c948289c3388ce2a14b74c30b58d3c83139d531654c36b3837e5fdee0",
+  "pageVersion": "sha256:5399999bdf8383a12e94b969161189a1ca62ecf55c277f2103afadec628201c5",
   "claims": [
     {
       "id": "claim_adf2e008395d4d31988bab0c9c8d45f7",
@@ -21,7 +21,7 @@
       "statement": "diagramHost builds the knowledge graph once per data message, then aggregates and renders per render message, replying with the SVG, series keys, category count, paper count and counted data, or an error.",
       "evidence": [
         {
-          "resource": "repo://src/model/diagram.ts#L219-L234",
+          "resource": "repo://src/model/diagram.ts#L232-L247",
           "version": "repo-lines-v1:sha256:b4fbd30b8cc79832f58cab4d0934ad424e918a93496b0bcdd4328e92139fffa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NjkwMWZmMWVlODZhY2UwMTdlODc2MTJmZWNiMTVkNTI2ZmRlMGI3ZDlkZDg4ZTBlYjQ3MWRlZjVhMzIwZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmODEwMzJkMjQ3M2EyMzViMTM0NTA1YTkxZTlhYzAwM2VmNTI1NDAyOGMwNjdkOTg2YTYyNjYyZDI2ZTVmZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -45,7 +45,7 @@
       "statement": "Diagram dimensions are read from the knowledge graph (year, venue, author and keyword edges, or schema fields through hasAnswer edges to Choice nodes), so diagrams see the same data as the graph view.",
       "evidence": [
         {
-          "resource": "repo://src/model/diagram.ts#L109-L146",
+          "resource": "repo://src/model/diagram.ts#L122-L159",
           "version": "repo-lines-v1:sha256:00839a03dd0fbee345845454f8c68629fb0cc2d01489cb7339d7ca00d7fda80e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMDE5MzA3YjQzZTBmMzdhODUzNGYyNDcyMjYzYmZmOWRmYmVmYWU1NGNiMjM2OWE4MGI1NTEwMTA5ZDUzZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NDk3ZGRkOTNjNzJiMTYwYzU1OGU5YWI2YzNmNzc0YTJjZWUyZDU4MDQ3ZjZiYWU3MTIxYmU4MDhjZWVmYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjMDkyYjFiN2ZlMWIwZjc3ZmJkMzM1Y2I3ODk5ODRjZjQxZDAyNjc3MWMzZGQ2YmQyM2I3OTY3OWE2MmEyMjkifQ"
         }
       ]
@@ -55,7 +55,7 @@
       "statement": "Aggregation counts a paper once per value, optionally adds a (none) category, and merges categories and series beyond the limit into Other.",
       "evidence": [
         {
-          "resource": "repo://src/model/diagram.ts#L151-L205",
+          "resource": "repo://src/model/diagram.ts#L164-L218",
           "version": "repo-lines-v1:sha256:50eeb12576da2bf85b2bbe6bd0bbb74c2f048987283ff891f692b8cf14a6eea4:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkYjRkOWI4ZDc5ZDczYWU4MmUyOTBiY2Q3OGM3MGNjYjY0YTg5OGY1MjJjZTc0NDNiMWE0NzNhYmJiMWUzMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMDgyODc4OTkxMDhkNWUzYzI1ZDdmZGY5NTZmYzc3NWZjODMyNTRlNGFlNzRmYjg5ZDg1Y2JkMWU2MWY2MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzODQyY2VjZjZkYjNlMjU0NzFiMDI2M2MxYzM4ZTU3NWE5MzQ5MWI1YzllNjYxYTcyYzdiMjk0Y2YzNGNkZTAifQ"
         }
       ]
@@ -66,10 +66,10 @@
       "evidence": [
         {
           "resource": "repo://src/model/diagram.test.ts",
-          "version": "repo-file-v1:sha256:10971fddc79fc480a71d74273e7676a0f31facb0a82a24fb6cb9fce4a9390a1a"
+          "version": "repo-file-v1:sha256:cc2963da4d0b333787e15bc5f8639cc09e6c8c0c1f2e377e8a3d77bb126be737"
         },
         {
-          "resource": "repo://src/model/diagramSvg.ts#L18-L21",
+          "resource": "repo://src/model/diagramSvg.ts#L17-L20",
           "version": "repo-lines-v1:sha256:99c62302a89b632d3909a70c6603c001d9c52cd7005bd6a245b6914fbb0e0173:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFmYmMwZmZmYjMyNzk1MjQ4ZjgyMmI4NzA0ZTk1ZGExYjUxOWMzY2NiMzM1OWRmNmEyYzI5ZDFmNjgwYWY0MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjkwZWE2ZTA4MGM3OWFkOThiMzVkMzg3MGZlMzQ0MzhmOWUzYzZlM2M5ZTJmMTA3NDc2YTFhYjI3MjgxMjRjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNmYmIxN2EyY2FhYjZhNWQyMzYxZWI2NTJmYTg5NmE5NGIyYmM0ZThhMzI5M2YyN2Q5ZmM3Yjk5Y2ExODQ0YSJ9"
         }
       ]
@@ -108,7 +108,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/resultSettings.ts",
-          "version": "repo-file-v1:sha256:4ccb6c2260eae3d41465ba736da8491266018d1466c75b72512258ad00e51899"
+          "version": "repo-file-v1:sha256:f452b9c705b517f97bba365cf432edc25dca691d9a12392e23ceb65ba565cb0a"
         }
       ]
     },
@@ -117,12 +117,12 @@
       "statement": "When a diagram holds characters outside WinAnsi, DiagramView lists them with nonWinAnsiChars, searches installed fonts with findPdfFont through platform.readSystemFont, and always asks through PdfFontDialog. If a covering TrueType font exists, the user can embed it or save SVG. Otherwise only SVG is offered, with the reason: shaping scripts, no readable font, or no font covering all characters.",
       "evidence": [
         {
-          "resource": "repo://src/components/DiagramView.tsx#L118-L140",
+          "resource": "repo://src/components/DiagramView.tsx#L131-L153",
           "version": "repo-lines-v1:sha256:78f7bd16689c204dc39dfc75556cfb7fd21ee51d9d126600573446e932891fa7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZGY4N2E0NzMxNmM3MDhjNTUwMjA5OGU5YWY2YzQ0NTM0ZWI4MGJlYWRjZjYwNjMwMjhlZmNhODU5MzdhYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxYjlhNjZmNWU0MDliYmVkZDFjY2Q1ZDdjNDA3YzIyNjU5NDNjZjAwNWY2ZDhlZTdhZjdiMTlkMjVmNjc4YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MDljOGY0YjJjZDBiMTNhYzNhNWRkYTlkM2YwZGZmNzFlYTgyYTMwMTgzZjAwOWFhMTNiN2JjMjE3MDFkOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYjYyMWI5MTIxMWE0YzJlOTE0NzM2Y2JjYmViZDc3NGI5NTRmNzA0ODdiN2YwYjU0YTZiNTJkOWVlZTgyYzgifQ"
         },
         {
           "resource": "repo://src/components/PdfFontDialog.tsx",
-          "version": "repo-file-v1:sha256:8a0940bac5c99b7b1c92a8256d8d4d70eb402279f4cd7e3766bc2a3041725f91"
+          "version": "repo-file-v1:sha256:017a0d4e0313a43a1c78adb3fadc01dc9df3a77bbb45e77c0a5269600c4fb0d1"
         },
         {
           "resource": "repo://src/components/diagramExport.ts#L41-L63",
@@ -165,6 +165,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

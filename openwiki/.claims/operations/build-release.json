@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4c6f512ff5666948cf660e1a27c7807fa1914a7ccaeb0b718d7e541f73d12cf3",
+  "pageVersion": "sha256:0218e4e459221e4443c37a9691e288a7c95c1bff5afdd2bcbe58a6b29a05bb54",
   "claims": [
     {
       "id": "claim_d512433d8b114757b964025df55ab19f",
@@ -28,7 +28,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bd283c484937e0f6570f24f755e80b2bf54fa65402a941c154f1a10c911c6647"
+          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
         },
         {
           "resource": "repo://vite.config.ts#L50-L72",
@@ -41,7 +41,7 @@
       "statement": "The Electron-era release-signing scheme (Ed25519 signatures over the electron-updater feed via scripts/sign-release.cjs and the baked-in public key in src/model/updateSignature.ts) is obsolete: the 2.x Tauri release pipeline instead signs updater artifacts at build time via `createUpdaterArtifacts: true` and TAURI_SIGNING_PRIVATE_KEY, verified against the pubkey baked into src-tauri/tauri.conf.json with `requireSignedVersion: true`.",
       "evidence": [
         {
-          "resource": "repo://src-tauri/tauri.conf.json#L36-L44",
+          "resource": "repo://src-tauri/tauri.conf.json#L37-L45",
           "version": "repo-lines-v1:sha256:4dc700f543b273c3a4af1d47c2ae4070fa5079d6488f470c974aaaa9bf3ce020:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y2MmZhN2JkMzA3ZTI3MzczNTVmMDJkMjY2Mzg0OTRhMmU4ZGQ3M2U2ZDQxODUxOTBlYTExMGM0NGE5NTUyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         },
         {
@@ -55,7 +55,7 @@
       "statement": "`package.json` declares `allowScripts: { \"esbuild@0.25.12\": true }`, permitting only esbuild's install script to run while blocking all other post-install scripts.",
       "evidence": [
         {
-          "resource": "repo://package.json#L53-L55",
+          "resource": "repo://package.json#L54-L56",
           "version": "repo-lines-v1:sha256:721b13f80ec524911a40161f1b2ca9dc89d98334f7881ec1b3c76b8600b71843:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM2YTVhMDllYTUzM2MyZjEwN2E4NjgyMGI4MDY4ZWQyYjllZjZlNzgzYTdkMzIyNTQ3MTYwMDU3ZThjNzA3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWI0N2FiYmExZWJjZjQ3MDZjOGRiMDk0ODU4ZDI4YmVkZDk2YjYxMjIxYjVjOWJmZTIwNDg4NWQ5M2I3ZWIzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
@@ -94,7 +94,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/wiki-publish.yml#L1-L358",
-          "version": "repo-lines-v1:sha256:954228319e3499a62e184bb63244f18f59dd733f0bbbf8b186215895b6f2b4fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2IxNmRiNGUxNzUyODNlNWU5M2IwYmI2YmE2NDUzZDM1MDE5ZjEzMGFmOWEyYWM4YzdhMzlkMjA3YTEyMTM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZTEwYzY2OThhMjc3YmRjMjAxNWE5OGJmM2ZkNTkwNzM0YmRjMjhmZTZlMjUzODU4ZTQ5OThhYzFlYzc3MjkzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:d1511f73392c6aa8d36e550d719eabd50b50c5b46da148195ed52dd06fc934b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Y2IxNmRiNGUxNzUyODNlNWU5M2IwYmI2YmE2NDUzZDM1MDE5ZjEzMGFmOWEyYWM4YzdhMzlkMjA3YTEyMTM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZTEwYzY2OThhMjc3YmRjMjAxNWE5OGJmM2ZkNTkwNzM0YmRjMjhmZTZlMjUzODU4ZTQ5OThhYzFlYzc3MjkzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -104,7 +104,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/wiki-import.yml#L1-L255",
-          "version": "repo-lines-v1:sha256:60bb94f4c49016652b8985d0e3b124abfafe5220289148a7e754cc2beb0c6ae5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZTcxODA3M2NiMDgwNTQ0NDI4YzQ0MzYwYjI0ZTUzZTgzZWE4NTYxM2U3OWU1ZDNlNzk0OTZiODYyMjUyMjlkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZTdjNmI1ZmMxYTNmNTg5ZTZiNzEyZTJhYTkzZTk0MTIyMmRkZDQwNDUxNThkMDkxYzRiM2ViMWZjY2I5MDFmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:a6b391135ebeba27d86a0a002f870cf5c60eddcdca89e4b06982bda58a8b7008:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZTcxODA3M2NiMDgwNTQ0NDI4YzQ0MzYwYjI0ZTUzZTgzZWE4NTYxM2U3OWU1ZDNlNzk0OTZiODYyMjUyMjlkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzZTdjNmI1ZmMxYTNmNTg5ZTZiNzEyZTJhYTkzZTk0MTIyMmRkZDQwNDUxNThkMDkxYzRiM2ViMWZjY2I5MDFmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -127,8 +127,8 @@
       "statement": "The desktop build is `npx tauri build`: `tauri.conf.json` reads the version from `../package.json`, rebuilds the renderer via `beforeBuildCommand: npm run build` into `frontendDist: ../dist`, bundles with `targets: \"all\"` and macOS minimum system version 15.0, and points the updater plugin at the `latest.json` release-download endpoint with `requireSignedVersion: true` and an embedded pubkey.",
       "evidence": [
         {
-          "resource": "repo://src-tauri/tauri.conf.json#L1-L45",
-          "version": "repo-lines-v1:sha256:d58981dd51684e80427abe57c22e4a58283856f712a944a4949a855b590ab4e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src-tauri/tauri.conf.json#L1-L46",
+          "version": "repo-lines-v1:sha256:0bf804c837e1fb9c077c0dfea013bde1814bc4098f6335a2a946fe19d55616ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -189,28 +189,28 @@
       "statement": "`release.yml` triggers on a `v*` tag push, `workflow_dispatch`, and release publication; its `release` job (skipped on a publish event) preflights that the tag matches `v<package.json version>`, that `plugins.updater.pubkey` is set (not the `REPLACE_` placeholder) and that `TAURI_SIGNING_PRIVATE_KEY` exists, then finds or creates a DRAFT release whose notes state macOS 15+ support, manual updates for deb/rpm, and that 1.x users must install this release once by hand (no auto-update across the Electron-to-2.0 migration).",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L1-L98",
-          "version": "repo-lines-v1:sha256:0ab9cc20bc9c5c78680dd33aac39f98060c52f44dc75a280cda1054e28c9f1d8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTNjNjBkYjI1M2NiY2VhNzI0YWFkZDkxOGViOTQ2NjRmN2M2N2U3ODRmNzk2Zjc4NGNmMTAyMjA3ZDI2YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDY5YTJkMGVlODdhMTE3M2E2MzgyZjJlN2Y2YTA1NWQ5MGNiMWUyMmU1NGNlODBhNDdmNzZjNTcwMjNiNTAifQ"
+          "resource": "repo://.github/workflows/release.yml#L1-L74",
+          "version": "repo-lines-v1:sha256:807f77bd6b6d41c44ad5b9b1ae62f7670b47e7a351bbe6442e1c45cdf54a83e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTNjNjBkYjI1M2NiY2VhNzI0YWFkZDkxOGViOTQ2NjRmN2M2N2U3ODRmNzk2Zjc4NGNmMTAyMjA3ZDI2YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDY5YTJkMGVlODdhMTE3M2E2MzgyZjJlN2Y2YTA1NWQ5MGNiMWUyMmU1NGNlODBhNDdmNzZjNTcwMjNiNTAifQ"
         }
       ]
     },
     {
       "id": "claim_b99f51efff224c31b5f32def245d9b49",
-      "statement": "The release `build` matrix runs tauri-action@v1 for four targets (macos-15 aarch64-apple-darwin and x86_64-apple-darwin, windows-latest x86_64-pc-windows-msvc, ubuntu-22.04 x86_64-unknown-linux-gnu) with `--config src-tauri/tauri.release.conf.json`, signing updater artifacts with TAURI_SIGNING_PRIVATE_KEY and attaching them to the draft release via the releaseId; macOS Apple secrets default to ad-hoc signing (`APPLE_SIGNING_IDENTITY` `-`, empty secrets deliberately not exported) and Windows Authenticode signing is optional, writing a tauri.windows.conf.json overlay only when WINDOWS_CERTIFICATE is set.",
+      "statement": "The release `build` matrix runs tauri-action@v1 for five targets (macos-15 aarch64-apple-darwin and x86_64-apple-darwin, windows-latest x86_64-pc-windows-msvc, ubuntu-22.04 x86_64-unknown-linux-gnu, ubuntu-22.04-arm aarch64-unknown-linux-gnu) with `--config src-tauri/tauri.release.conf.json`, signing updater artifacts with TAURI_SIGNING_PRIVATE_KEY and attaching them to the draft release via the releaseId; macOS Apple secrets default to ad-hoc signing (`APPLE_SIGNING_IDENTITY` `-`, empty secrets deliberately not exported) and Windows Authenticode signing is optional, writing a tauri.windows.conf.json overlay only when WINDOWS_CERTIFICATE is set.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L100-L174",
-          "version": "repo-lines-v1:sha256:90544ee4ac5f740016cdb2846a7623f850397b7c27820937357a8c0782d96239:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMTNmYzNjNGY4YjNlYzk5ZGIzNzVjYmE1YjhmMTU1ZjNjOTRiZDZhNzkxYjEwYTEwYTI2ODA4ODBiNDY1NTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMjhkNjcwNDI5ZTdmYTFhODAwYzQyZDk2YjQzNzNlM2I2MmNmYTkwYzgzY2I2YWZlNDFjNjFhZWU5NTU3YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0NTk2OGM2ZTAyNTcyMTUyMDMzYzBmNzgxODQ5ZmJjZTdlYzM3MGZjOGU5NTU2OGY2YTVkY2JjNzg1ZTg3Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNWE2NTJmODUyZjc2YzU4Y2U3OTQyMDkwODg4NDdkYTZhMmQ3YWY3MTkxNGMyY2YxYjdhYjI3NWE3OGQxZDIifQ"
+          "resource": "repo://.github/workflows/release.yml#L74-L195",
+          "version": "repo-lines-v1:sha256:dd6ab1aadec5322981726dfc952a0aec8d500cc90ac8a305cd08092fe4507066:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUzYzYwZGIyNTNjYmNlYTcyNGFhZGQ5MThlYjk0NjY0ZjdjNjdlNzg0Zjc5NmY3ODRjZjEwMjIwN2QyNmJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3YzM1NTBkY2Q5NThkNDE5Mzc0MmU5ODI1NDZhMzBkYWY1MGQ1YzVkMmZhZTQ4MTliZDMxNWZiMjYxZjBiNzA5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjE5MmQyZGIyZDdjNWY5NTgzMzRiYmVkZmY5NGQ5NzQyNGJhMDhkZmE2MTI4YTYyZTRlZDYwNGJjNDgwOGU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlNzAyZGQyMDk1YWViNjlhNTJkZjE3OWIxNzZjMTI5NTIxNzZhYzg3MzdmNzdjZDlmODI4ODc3YzZmZmQyNzMxIn0"
         }
       ]
     },
     {
       "id": "claim_7a2433823fef47e7a164dfac4d30434e",
-      "statement": "`release.yml` has a `check-updater-json` job that asserts the merged `latest.json` on the draft release lists all four platforms (darwin-aarch64, darwin-x86_64, windows-x86_64, linux-x86_64), because concurrent build jobs each merge their platform into the feed and a race can drop one.",
+      "statement": "`release.yml` has a `latest-json` job that merges the per-platform fragments uploaded by the build jobs into one `latest.json` after all builds finish (avoiding a race between concurrent builds), asserts it lists all five platforms (darwin-aarch64, darwin-x86_64, windows-x86_64, linux-x86_64, linux-aarch64), and uploads it to the draft release.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L176-L191",
-          "version": "repo-lines-v1:sha256:d9a5140d065fb8ea528989bfd3eb46f151a00e535cd19c259f052819e1b6a383:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2Y2FmMGM2NzVhM2JkY2EzNThmZDE4NThlZTdkZmU0OGMyOGZkNzkwZDVmZTQ2ZTRmYjc5NzBjOGFkMzI3MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2MjQ0M2JhOTExMjkwMTE1M2IwMjk5MDY5ZDBmYjZkNzMzMjVjMDgxOWFhMDNlM2M4MjMwZTA2YjllMWExZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5Y2UwMDZhMTJiZWMzNGRiZTQ2ZGMyN2VlNTk2YmFhZjE2ODE1Mjk5ODIzMjE4YmRkYWU1OGI0ZjYzNzc5ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYTQzNTc4YWYwYmE4OWQyYjk1NmJjNmQxMDRkNjU0MjEyMTlmMzkwMzZhYjIyMzU1MGMyODM2ZGQwZTdhYmUifQ"
+          "resource": "repo://.github/workflows/release.yml#L196-L220",
+          "version": "repo-lines-v1:sha256:014963204183a2a7514482da252a144bee2bcdb9a804850abda1332269e184b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYzgwNGQ3MTk4ZGU2ZTBhMGMxMDVhYzRjN2E4ZGFmYzgxMDZlMmUwZjlhMGI1ZjA4MDdiNmNmNjQwOTExYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzU3ZGRiZGE2NTk2ZmI1OTA3NDhkOWUwNGZlZjUyNzNiODY2ZDYxNzRhMjhkNTA5MzRjOTU0MDc1ZWNkYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjMyODNjZTcyN2NhZDQzY2VkMjJhYjI1ZjA0OGVkMDAxNzRkNGE3OTQzNTRkYmU3MzdkNzEzNmQ5MzcwMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NDQ5YTZmYWU4NTkwMzg5ZjMwYTU1MGY0MzM3ZTk4YTlkYTE0Y2I0ZWQwMjhmMzk1Y2M1N2M1MmUxNjFjZjcifQ"
         }
       ]
     },
@@ -219,8 +219,8 @@
       "statement": "On a published release, `release.yml`'s `zenodo` job archives the release on Zenodo as a new version of the existing concept record (recid 23804729, shared concept DOI): a `git archive` source zip plus all release assets, with the GitHub release notes (rendered to markdown) as description, GPL-3.0-only license, and an isIdentifiedTo related identifier; a new version starts from the previous version's files and publishing on Zenodo is permanent.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L193-L311",
-          "version": "repo-lines-v1:sha256:b354a59991c77b261a16c3e6f27b8ebeeeef8c5a0f9109bf3dfb67b457b09b14:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMzM3MzM0YWVjMGRjYjI0ZTQwZTNjMjBkYzA5ZDU5YWY2NzQzZDAyN2RiZmY1MGMxYWNhMDg5NzQ3MTE3NjcwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhNTBiM2EzNjEwOTJjOGFkOGEwODlkMDJmYzZiNjYyZDIxNjQ4OTc5MzMwNTA5MzEwOGVlYTZmOWUxN2FiNmYzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiY2ExYjU4NmY5ZGVhOWExODdmNjliMWY2YzRkOGUxZGU2NzQyMmRjYzk2OGZkMTU1YjA2ODdkYWJlZTNkNWZlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://.github/workflows/release.yml#L263-L326",
+          "version": "repo-lines-v1:sha256:b9093e688cfd9774c5fc5fdfade728bc3fae01a8672e7fd8550a0d34a09a1453:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTg1MzhhMDg1ZjBlZThmZGNmYTZlNTMxOTM1MzE1NTRmZjAyOTAxYWJlYTAyYjU5MjdjNWUxYWEzN2JiODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MGIzYTM2MTA5MmM4YWQ4YTA4OWQwMmZjNmI2NjJkMjE2NDg5NzkzMzA1MDkzMTA4ZWVhNmY5ZTE3YWI2ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzY5NGEwZTRkMjk5YjdmOWZiMTBmOTVjYzM4YmU5ZDE1MzQ2NTQ3OGFlZGM0NzFhZTM0YmI3YzkxMGU1YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -235,20 +235,6 @@
         {
           "resource": "repo://Makefile#L76-L77",
           "version": "repo-lines-v1:sha256:08d3ceab10d6278e6f6f49308ca8be3a52070ded9dba241d094277100f1d84c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY1NTdkMDBmY2ZjODM3ZDJlY2E4MmJhZDQ5YTNjNjdkMjVhYjI3Y2I1MWFkNmMwNDlmZGVlMTgyYTZkN2NhOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjYxN2ViMDM0ZjZlMmFmYmJjNWZiYzZhNzI2YTBlYWYyMTViNWRhODg0NzllMzUzZWVmMzEyYjRjYmI5NDVkMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWI4OGQzMmU4MzcxMzc4M2MwM2U2ZjRhZmFiZDk3ZDA5NmE0NGE1ZmU2YmNlYjcwNTQ2NWU2YjgwNWRhNDQ3MCJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_3c0f2aa76b89467891a5ba20811b5208",
-      "statement": "Besides the weekly `openwiki.yml` cron (which delegates to the shared ardoco/actions reusable workflow with OPENROUTER_API_KEY), `openwiki-update.yml` runs a daily 08:00 UTC self-contained update: it installs the openwiki npm CLI, runs `openwiki code --update --print` (OpenRouter provider, model z-ai/glm-5.2, LangSmith tracing), and opens a `docs: update OpenWiki` pull request scoped to `openwiki`, `AGENTS.md`, `CLAUDE.md`, and the workflow file.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L51",
-          "version": "repo-lines-v1:sha256:81a1137bf6f72730754759a05abcd9dcc7cb404c9a253dd2b047e20d0a921a91:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0Nzc5NmQzMTczMmZiY2U4OTk4YTJmN2U3YjFiYjk3NTVjMjNlNTg1MDMyMGI5MDkzN2Q4MmMzZmQwZTYyYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://.github/workflows/openwiki.yml#L1-L17",
-          "version": "repo-lines-v1:sha256:bf077ccef0e2cd34134360b05d6efa4f00b44ee578eb40b00f56b6ed10ae9927:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MWYyNDA1MTEwMzEwZGVhMTE4Yzk2Y2QxMGY2MDdlNjE4N2U5ZDFiYzc0MDUyZjI1YjcxMDE2ODBkMWU0ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -275,14 +261,34 @@
           "version": "repo-lines-v1:sha256:51d2ae6050bef703cbfa525e1a8ccc479ce896bdd78342ff7d9303c655f7eee7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTY2ODk3ZDQ5ODZhOWVkOGU5M2JjOTBlYTg2Njk3ZmI5NGE3NzI1ZmY1NjI0Mjc2MjA5OTBiYWVhNGE1YzQyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgyYjMxZGJjYTkyZjVjNDU0MWJhYjZiYTYwYTljOTIwOTE5MWFkY2M4MGNiZDhlNmU4ZjdiNWI1YjA1NGU4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzhjYjM3YjIwZDgyMTRkODhlMzk4N2JhMTQ5ZmI1OGQ5ZWMzNmZmMDU0MDhjNGIyMzU3MjU1ZGUyMTE0ZmQyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTBlYjY1ZjlmMDQ3ODhlNWEwMmRmNGNhYjUyYjNhOTNjNDEwMzZjYjdkNDJjOTI0NmI4OGZkZWNiMzlmNGEwNCJ9"
         },
         {
-          "resource": "repo://.github/workflows/release.yml#L97-L114",
-          "version": "repo-lines-v1:sha256:79bf764dd8e0d0f1a8205584b9b12e45d75c56df09eea10d8dd4a8b0423beeb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MmIzMWRiY2E5MmY1YzQ1NDFiYWI2YmE2MGE5YzkyMDkxOTFhZGNjODBjYmQ4ZTZlOGY3YjViNWIwNTRlOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmN2JhNjc5YzI2NGYwMDhhOGMxZDJlMjdlMzEzZGQzYjI2MmI1NGNkOTE5N2MwNmI0NjY5NTRmZTNkODViZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmOGNkMDY2YWQyMzVkM2VkZGM4MDBiMjg3NzhmZmEyMDlkNzc4YzkzNjI2MThmM2ZhMGIzYjFjNTIxMDkzMWEifQ"
+          "resource": "repo://.github/workflows/release.yml#L73-L95",
+          "version": "repo-lines-v1:sha256:92d8231dadc2c6bd6bc817a4d7e171b5640ea7aa21d747e8144d46cb835eaf49:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MmIzMWRiY2E5MmY1YzQ1NDFiYWI2YmE2MGE5YzkyMDkxOTFhZGNjODBjYmQ4ZTZlOGY3YjViNWIwNTRlOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmN2JhNjc5YzI2NGYwMDhhOGMxZDJlMjdlMzEzZGQzYjI2MmI1NGNkOTE5N2MwNmI0NjY5NTRmZTNkODViZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmOGNkMDY2YWQyMzVkM2VkZGM4MDBiMjg3NzhmZmEyMDlkNzc4YzkzNjI2MThmM2ZhMGIzYjFjNTIxMDkzMWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b60fbcaf8908434eb7534676411e0cd0",
+      "statement": "`release.yml` has a `checksums` job that downloads the draft release's assets, generates CycloneDX SBOMs and SHA256SUMS.txt, uploads them, and attests build provenance for the assets.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L222-L261",
+          "version": "repo-lines-v1:sha256:0b813a10963876fafe28dc78bf39a004defd84aa5b5922f9ddbcb1cda8204be9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZjU5MjNmZTYxZWUxMmM0MDNmN2ViYTRlMTY4OTU4N2Y2N2M4NDQ4NWFjYjU5Njc5MzQwYTlhN2RjMmZmOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMTY0ZDEwNjQ2ZjM3MjQxNmU4MWFmNmFlNzgyNTA1ZjU5ZjE1YzkwNzNiOWJkNWRhYzJmZjFkYjY4ZTM5YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwZjRlNjI3MDliNjJiMWE3MDVlZGNlNTFiMWNkYTM2OWFiMzgxMGIzN2JjYmU1NWIxYmI2ZDUyMzE1YTdlMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Y2VlNThjMzZiZWQzN2ZlYzhiYzFlNmM2NmM3Mzc1MTU2Y2E0MjIzYjYyM2M2MmFjN2M0OTc5N2FmNGJhNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e38839bd8fce4a21b93f9ea7594df6b3",
+      "statement": "The only OpenWiki generation workflow in the repo is the weekly `openwiki.yml` (Monday 06:00 UTC cron plus workflow_dispatch), which delegates to the shared ardoco/actions reusable workflow with the OPENROUTER_API_KEY secret.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki.yml#L1-L17",
+          "version": "repo-lines-v1:sha256:bf077ccef0e2cd34134360b05d6efa4f00b44ee578eb40b00f56b6ed10ae9927:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MWYyNDA1MTEwMzEwZGVhMTE4Yzk2Y2QxMGY2MDdlNjE4N2U5ZDFiYzc0MDUyZjI1YjcxMDE2ODBkMWU0ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

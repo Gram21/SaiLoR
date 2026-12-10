@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1cedf25a35a889f3d841d6017e3576456b77997cc41a42178ab33b666aca64f8",
+  "pageVersion": "sha256:f5bc5e85781ac7414f38990b4e331b4cba6bf6a7b1bd9c8f412af231aed94a2a",
   "claims": [
     {
       "id": "claim_1f931ed340c24e66ac3b3f8333417062",
@@ -124,7 +124,7 @@
       "evidence": [
         {
           "resource": "repo://src/model/validate.ts",
-          "version": "repo-file-v1:sha256:d7968cda16b5ef9ea078247f5faafe786da596d91c7d3f3056dc0dd8f5456e2f"
+          "version": "repo-file-v1:sha256:ae1112f418f16c74ba82647e31a04afd7f006f669a009c82747b6c5ec60bfa85"
         }
       ]
     },
@@ -134,7 +134,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/ValidationDialog.tsx",
-          "version": "repo-file-v1:sha256:55e31c5b35784bb7f13d10abcb858cf3c0b7e03c53ff8a41c136ea1bfe7dda29"
+          "version": "repo-file-v1:sha256:80c01acffbd536726b6474ae6483d6636624bedd885fe940774916c25b621b2e"
         }
       ]
     },
@@ -144,11 +144,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/ValidationDialog.tsx",
-          "version": "repo-file-v1:sha256:55e31c5b35784bb7f13d10abcb858cf3c0b7e03c53ff8a41c136ea1bfe7dda29"
+          "version": "repo-file-v1:sha256:80c01acffbd536726b6474ae6483d6636624bedd885fe940774916c25b621b2e"
         },
         {
           "resource": "repo://src/model/validate.ts",
-          "version": "repo-file-v1:sha256:d7968cda16b5ef9ea078247f5faafe786da596d91c7d3f3056dc0dd8f5456e2f"
+          "version": "repo-file-v1:sha256:ae1112f418f16c74ba82647e31a04afd7f006f669a009c82747b6c5ec60bfa85"
         },
         {
           "resource": "repo://src/screening/validate.ts",
@@ -200,7 +200,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:cf9fe0445a0fd4814352e7b29e6d58eecfee9e647c47e7beea7f9ea6a925bb75"
+          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
         },
         {
           "resource": "repo://src/model/annotations.ts#L96-L117",
@@ -326,11 +326,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:cf9fe0445a0fd4814352e7b29e6d58eecfee9e647c47e7beea7f9ea6a925bb75"
+          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
         },
         {
           "resource": "repo://src/components/VisibleIfDialog.tsx",
-          "version": "repo-file-v1:sha256:b08c8cdeb558a16c1f7b8d05214bf444d680083cb782edd5a1f1b7f8daaaf944"
+          "version": "repo-file-v1:sha256:c9b2abce99889a68deccc7ef99fdefc7edca67f606f3095e5772315632fa88cb"
         }
       ]
     },
@@ -340,7 +340,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/VisibleIfDialog.tsx",
-          "version": "repo-file-v1:sha256:b08c8cdeb558a16c1f7b8d05214bf444d680083cb782edd5a1f1b7f8daaaf944"
+          "version": "repo-file-v1:sha256:c9b2abce99889a68deccc7ef99fdefc7edca67f606f3095e5772315632fa88cb"
         }
       ]
     },
@@ -349,15 +349,15 @@
       "statement": "SchemaTreeEditor edits an EditorNode tree held in editorStore: EditorNode mirrors AnnotationDef plus stable uids and always-expanded visibleIf (toAnnotationDefs re-compacts via compactVisibleIf and cleans blank fields/empty groups through cleanVisibleIf on write; fromAnnotationDefs restores with gateOn-expansion when a project is opened for editing). The draft lifecycle separates nodes (live draft) from savedNodes/savedSchemaJson (the schema as last written), seeded by openEditorSession with keepHidden reset to {}; undo/redo pushPast snapshots cover nodes, papers, and project settings but deliberately exclude savedNodes, savedSchemaJson, schemaVersion, schemaHistory, and keepHidden because those describe what was saved, not the draft, and typing into one input coalesces into a single undo step keyed node:<uid>:<patch keys> under HISTORY_LIMIT 100.",
       "evidence": [
         {
-          "resource": "repo://src/state/editorStore.ts#L1097-L1113",
+          "resource": "repo://src/state/editorStore.ts#L1196-L1212",
           "version": "repo-lines-v1:sha256:b0cc254029ff70a04138235c490280bcc09945419f868407254b61293536df7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMmM4MjMzYWI1NWQyZDAxMTllZTJhNjM0MGRlMzVlM2M5YmYyNzI1ZDBhYTdmMGEwZTJjMjBkODg4NzNlYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZjFjNGQzZWVmN2ExZTIwZTNkNzBjOWZmNTkyNWM1NWNjMjU1YjhjMjI1Y2VhNWVmNjZiMTVmYjVhMWEwODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZDM1MjNhZmJiYjg2YTc1NGU0NmI5N2FhZTlmOWIzNzcyZjBhNzRlNWNlOTdkOGJhMGI5ZWVmMTcyYTM2NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5MjQ5ZGI4NmRlNzdjZGNkMDVjNzVlYmQzODFiZjc2MzA4ZWM3ODdlY2I0NzkzODkxMTA5NDIxNGM0YzhmOTcifQ"
         },
         {
-          "resource": "repo://src/state/editorStore.ts#L1432-L1467",
+          "resource": "repo://src/state/editorStore.ts#L1533-L1568",
           "version": "repo-lines-v1:sha256:47aeffdea424707a6168cc5f0c4a60fd9a59f43feb84f3cb051fe162847a0176:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMjEwN2NmYmIzZjE3OTAxYTllZWIyYjc2MTAwOGY5YjQ0MDE4OGNhZDRlYTZjNTUwOTc4YzljOTFmMjQ5M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyOWZmNDc1ZDI3Y2YyNDUwM2VjYjY4YTE0YjBlYTgyOGI4ZjU3OTg2MmZhNjRiMzQ4Y2FkZDA2NWJmYjg3ZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExY2I3NmZlNWJmNGFhZmQwMDllZGFhYzkxYjVhZTBjYmE0YTFjZmRlZTgyNWUzZWE2Y2Q2NGY4ZmUzYzk5OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3YWFkMWZiYjQ3YTk2NGFmNDI5NjJkNzJhMDJmY2NjMGIxYTcwNTUzYzA5NmE1YzRjZmYwNTk5MWNhYzU4OGYifQ"
         },
         {
-          "resource": "repo://src/state/editorStore.ts#L184-L278",
+          "resource": "repo://src/state/editorStore.ts#L186-L280",
           "version": "repo-lines-v1:sha256:0f93c5b0d02bf11bad6dbdf3244afc4d55359ba5f75715d089e8e2c650bfe08c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMjdhZTI5MGEzMjY2MGQwOTYzYTkxOGZlZGQyNDQ4NzYxZDk3ODM5MTZlYzljY2IwNWZlYzRhMjIzNTZmMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2ODU5NDVlZGJiMDRiZDI1OGNhOWNiYTdiNTk3NjQzNmZhYmEwZGMxMWYzZWRiOWViZGZhYjYwZWZjODRmNGMifQ"
         }
       ]
@@ -368,11 +368,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:cf9fe0445a0fd4814352e7b29e6d58eecfee9e647c47e7beea7f9ea6a925bb75"
+          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
         },
         {
           "resource": "repo://src/state/editorStore.ts",
-          "version": "repo-file-v1:sha256:807f70b4fd4bdd6f300c4bccec57eb8cf45222524a9b25f8ea47649f4e9b85a3"
+          "version": "repo-file-v1:sha256:da6f5a33b065fed63aeb5f49092e69ea1d967a3a774bec2b59414e1832658773"
         }
       ]
     },
@@ -382,11 +382,11 @@
       "evidence": [
         {
           "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:cf9fe0445a0fd4814352e7b29e6d58eecfee9e647c47e7beea7f9ea6a925bb75"
+          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
         },
         {
           "resource": "repo://src/state/editorStore.ts",
-          "version": "repo-file-v1:sha256:807f70b4fd4bdd6f300c4bccec57eb8cf45222524a9b25f8ea47649f4e9b85a3"
+          "version": "repo-file-v1:sha256:da6f5a33b065fed63aeb5f49092e69ea1d967a3a774bec2b59414e1832658773"
         }
       ]
     },
@@ -407,8 +407,8 @@
           "version": "repo-lines-v1:sha256:cc596d0698c109337fffb83ddb884f2b7911687cd27f63f3b8543f3b05c4ea5a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViN2EyMWE1MTY1YzVkZjY0ODEwNTdhOGQ3ZTJlMjRiYWE0YWQzNjk3MzM2NGY2MDQ3ODMzNTdiNjE4MjU2MmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MWJlM2NlOGYzYmE4OGQ1MGYyNmUwOTFiNjdhYjg4YzNhNjQ4ZjNhMDUyYTdhYjhlNTk5MGRlODM0MzU4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/state/editorStore.ts#L668-L718",
-          "version": "repo-lines-v1:sha256:d53729b992d10db826e2b1983c9c05833ca080b800320513362dc8d3d1948a8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZWQwZGM2ZmZmOTU0NmY1ZjY3ZTQ0MjBlYjI0ODNhMzcyZGY1OWYzYzhjZjE4NjQ0OGZiYTQ4ZmU4NGIyMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OGE3OWMyY2Y3MTQ2MGJjNjkxNGYwYzBkNmViYjk1ODEwY2ZlMmNiMWQyNDAwOTg0YWM3NDAzYWFiYzc5ZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ZjI1ZGUyNTY0MWZjYzM1ZDFhYmI5Y2U1MTQxYmNhZjBkYjBlNDhlZDMxNDI3ZmM0NDc4NWYxNTY1YTk0MmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxYzhiNTVjZTc4YzE4N2VjNjgzY2MxMTIwMGNmNzJlNzFkNTI1MmQzOTg3NzRjODkxZjdiNWRkNDY5YjFkYTYifQ"
+          "resource": "repo://src/state/editorStore.ts#L756-L802",
+          "version": "repo-lines-v1:sha256:2aec348874bd94d8a41cd900ebcae456e6f43a885606ab58fcfdf16f8d776fce:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhOTU1NGYzMmJkN2VhZDBiMjAxNzFkMmUyNjZmNjZiMDAzZDc4YjI2ODY2MDdmNTM1ZTNjNzhmOGE1M2IxMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ODE5YTgzYjAzN2YxZjg2YTBmNzE5MjUwNjhhZjI1YzQ3MGE4YWUxMDU3YmEyZTE5NDFhNDQ1MTg4NTQ4YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjNmZlMTkwM2NkMjRjMDVlZDM1MjkxMTMyZTI3ZTlhZTQ5MmZkODRhZGI0NzlhNDc3MjIyZmRhMDY2N2M2MWYifQ"
         }
       ]
     },
@@ -422,7 +422,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -439,6 +439,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-07T10:50:01.257Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

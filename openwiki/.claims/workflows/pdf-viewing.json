@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cf5a4a5190444b724900a9b84731aa759081e33d57581fe18ace54368b2dbd48",
+  "pageVersion": "sha256:df8801528e1f6c6f56712e8fd9c164edfed8b45c8173708659c47164e56e9d1f",
   "claims": [
     {
       "id": "claim_b410c03b2c5e4183ab4744569122404e",
@@ -62,7 +62,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -320,7 +320,7 @@
       "evidence": [
         {
           "resource": "repo://src-tauri/src/pdf.rs",
-          "version": "repo-file-v1:sha256:baa8f2b11160a9762a72bc60c5423bab6e842059402630b7ead5d19c0464bb95"
+          "version": "repo-file-v1:sha256:39f19daba7c0be169d0a6088ed3b7368afaf20968e5af1da9f948cb2edcaefe6"
         },
         {
           "resource": "repo://src/components/ExportPdfDialog.tsx",
@@ -338,7 +338,7 @@
       "evidence": [
         {
           "resource": "repo://src-tauri/src/pdf.rs",
-          "version": "repo-file-v1:sha256:baa8f2b11160a9762a72bc60c5423bab6e842059402630b7ead5d19c0464bb95"
+          "version": "repo-file-v1:sha256:39f19daba7c0be169d0a6088ed3b7368afaf20968e5af1da9f948cb2edcaefe6"
         }
       ]
     },
@@ -370,7 +370,7 @@
       "evidence": [
         {
           "resource": "repo://src-tauri/src/pdf.rs",
-          "version": "repo-file-v1:sha256:baa8f2b11160a9762a72bc60c5423bab6e842059402630b7ead5d19c0464bb95"
+          "version": "repo-file-v1:sha256:39f19daba7c0be169d0a6088ed3b7368afaf20968e5af1da9f948cb2edcaefe6"
         }
       ]
     },
@@ -388,7 +388,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -408,15 +408,15 @@
     },
     {
       "id": "claim_ce2aa08b5f634d459831ea03f6fab4c5",
-      "statement": "text_pick_export_path accepts the file types txt, jsonld, ttl, graphml, csv, svg, png and pdf, and the returned path becomes writable for the session, so text_write and export_write_bytes (graph exports, image download and diagram export) write only to dialog-chosen paths.",
+      "statement": "text_pick_export_path accepts the file types txt, jsonld, ttl, graphml, csv, xlsx, svg, png and pdf, and the returned path becomes writable for the session, so text_write and export_write_bytes (graph exports, table and workbook export, image download and diagram export) write only to dialog-chosen paths.",
       "evidence": [
         {
-          "resource": "repo://src-tauri/src/pdf.rs#L337-L363",
-          "version": "repo-lines-v1:sha256:ac5a96fa6cf767356ea1429d0bb93e838429f95397945843d9e5b2fba2921ff0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3MzI0MjEzMGQ2Mzc5NzZkMDkzM2M3ZDNkYTFiM2M1M2RkOTE4ZTUwODU0YjI3YWJhZjFhZjMyNzA2NjdmOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNWM0ZGQ5NWI2YmNiYWVjYTk0NGUwNWY0MjVkNTBlYjcyNmViYjA4ODMyMWRlZGQ4ZDExOTI0MGNmY2VkNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMDgxYmM0YWI5NTM1MTk4MzQ3NmRlMTg0OGU4YWQ4YTkwMmZmNjc1MTQ2ODAxZjhhMjYxNDhlMWJiMmIwNTAifQ"
+          "resource": "repo://src-tauri/src/pdf.rs#L337-L345",
+          "version": "repo-lines-v1:sha256:e6dbea7c0c3864842f53168122be134dcd2fae71edaf1a38306ffe722bf982c2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjczMjQyMTMwZDYzNzk3NmQwOTMzYzdkM2RhMWIzYzUzZGQ5MThlNTA4NTRiMjdhYmFmMWFmMzI3MDY2N2Y5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE1YzRkZDk1YjZiY2JhZWNhOTQ0ZTA1ZjQyNWQ1MGViNzI2ZWJiMDg4MzIxZGVkZDhkMTE5MjQwY2ZjZWQ2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzU1YmQxNjU5ZTFhYWVhMmJlNDBkNjlhN2UwNmUzZTNhMGQzOWU1MDU4MDIzYmNmNGJjMGUyZjdhYjIwZTFhZiJ9"
         },
         {
-          "resource": "repo://src-tauri/src/pdf.rs#L379-L426",
-          "version": "repo-lines-v1:sha256:49d38f534c5fed691170f48d4644e1ff4a969af91c366565c438cd52996c7212:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMTgxZWMyZmJiZjM5OTZhN2ZmNjRhNTFlMmZmMTM1MmY5NzEwZTA1ODQ4Y2E1MmI1OTQ2NTY5MmVlNTg1MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZmNhY2VhODM2MjE3N2EyNjJkYTk5NjFhMDJiNjVmYjdhYzk1ODY4NDBjNTczNzg3NDIyYzhmOWRiMmM5ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjYTE5YjNkZmIwMzg5ZWE0ZWVmYWU1NmU2NTY0MmZlYzE3M2I5NDgyYTgwZjM2OGM2ZGM5ODk0ZWNjMzBhNzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjODgzOTgyZDA4NDg4MWFkZDkyMjU4ZWQxNTY1MzYyMmVkZmI4YTYyZmIzZjYwYzBiOTY5NDEzMWZiZDA3YjQifQ"
+          "resource": "repo://src-tauri/src/pdf.rs#L377-L426",
+          "version": "repo-lines-v1:sha256:60a7d76c50b2c7c9724acdcfb123640df37f759f7220d12d6858c8259192f520:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhYzc5YWQxZWMxYzUyMWFkMzVkOWJmYmM2ODZkMjdlMDQ3NmY4NWRhZTkwOGZhOWExODgxOWU2MmQ1ZTEyNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZmNhY2VhODM2MjE3N2EyNjJkYTk5NjFhMDJiNjVmYjdhYzk1ODY4NDBjNTczNzg3NDIyYzhmOWRiMmM5ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlN2RiZjk0MTYwYjRjMDc3NTg5NDAxYmRkYWE0MzM1ZmU1NjE4YmNlNTUyYTg0M2MwNzdkOTMyMjc5NDBjZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjODgzOTgyZDA4NDg4MWFkZDkyMjU4ZWQxNTY1MzYyMmVkZmI4YTYyZmIzZjYwYzBiOTY5NDEzMWZiZDA3YjQifQ"
         }
       ]
     },
@@ -433,6 +433,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

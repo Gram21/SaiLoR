@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:deb3611be683360291f3a562067d2ca013ff4330d6f46d9bc7df89b5dd3c78a0",
+  "pageVersion": "sha256:9903a2db45fa45ba3459cf4e0c7b80947519ec21217899db762ec8e7d78e33ae",
   "claims": [
     {
       "id": "claim_26c0cd6920894404a6dd0ab6f699065a",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/GraphView.tsx",
-          "version": "repo-file-v1:sha256:ed1cb7d9046a2958a869e37040bde45e0c70d9ccea74aa7b1c53fec00e27a5b7"
+          "version": "repo-file-v1:sha256:64950e6f72f0b00fed6befa430023dc248d71d7c726ed9cfd357c0904317a3b4"
         },
         {
           "resource": "repo://src/model/graphLayout.ts",
@@ -42,7 +42,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/GraphView.tsx",
-          "version": "repo-file-v1:sha256:ed1cb7d9046a2958a869e37040bde45e0c70d9ccea74aa7b1c53fec00e27a5b7"
+          "version": "repo-file-v1:sha256:64950e6f72f0b00fed6befa430023dc248d71d7c726ed9cfd357c0904317a3b4"
         }
       ]
     },
@@ -72,7 +72,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/GraphView.tsx",
-          "version": "repo-file-v1:sha256:ed1cb7d9046a2958a869e37040bde45e0c70d9ccea74aa7b1c53fec00e27a5b7"
+          "version": "repo-file-v1:sha256:64950e6f72f0b00fed6befa430023dc248d71d7c726ed9cfd357c0904317a3b4"
         },
         {
           "resource": "repo://src/model/graphCypher.worker.ts",
@@ -82,11 +82,11 @@
     },
     {
       "id": "claim_ad6e6a200ae1445f83c7fc1dc1e56504",
-      "statement": "ExportGraphDialog exports the graph as JSON-LD, Turtle, GraphML or CSV (nodes and edges files), and the escaping helpers (turtleString, xmlText, csvCell) keep text from breaking the format, with csvCell neutralising formula-leading cells.",
+      "statement": "exportGraphFormat saves the files of one export format one by one through the system save dialog, and stops at a cancel or an error. Formats: JSON-LD, Turtle, GraphML, CSV (nodes and edges files), plus answers.csv and answers.xlsx. Escaping helpers (turtleString, xmlText, csvCell) keep text from breaking the format, and csvCell neutralises formula-leading cells.",
       "evidence": [
         {
-          "resource": "repo://src/components/ExportGraphDialog.tsx",
-          "version": "repo-file-v1:sha256:9ebb3157a77926db0520a706c236d70bcc4f66b0ac405c63d289a3e2f138142e"
+          "resource": "repo://src/components/graphExport.ts#L10-L50",
+          "version": "repo-lines-v1:sha256:434fded8b44a7f2da73c0bce47875714d19512da47a825ce1db5022cb4dc5b20:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNzVlNmE1ZjVkZmI3MzhkOTUwZmI4N2IwN2NlYTE3NTQzZDI4OGFiOWRlNTlmNzNlMDg4MjFkNTE3ZWEwN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiZTU2NjE0MWUyOGFlNzYwMjYxZDQ3NWRhY2VkZGZjYWU2ZjY4MDAyYjU2MmU5Zjc1ZWMxNTg1ZGVkZWIxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/model/graph.ts",
@@ -99,19 +99,19 @@
       "statement": "The toolbar Result view menu opens the graph and diagram tabs without an export item; graph export lives in the Save menu and in the graph view's Export… button, which opens ExportGraphDialog.",
       "evidence": [
         {
-          "resource": "repo://src/components/GraphView.tsx#L438-L440",
+          "resource": "repo://src/components/GraphView.tsx#L451-L453",
           "version": "repo-lines-v1:sha256:837943a5a2f59a2be90c8c631678a7c4073fcb93207acba05b0f7dfcb3cf3129:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhMmM2MzkzZTQwNjU5N2VjOGNhNWIxZTJiNzc2YjNhN2FjYjkzNDFlODZhYWFmYTkyNjY2OTcyNTVmZTdjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDM3M2FkYjFmMTYwNTM0YzY0NDg1ZTEwMWQ2ZTQ1M2E2MTU4YzZlNzFiYTIxYTJmMzZlYjljNTA4NDc1Y2JiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTk2OTk0MjVhNDk0NGZmODM1NDc0OTFlMzlmMGM0ZTMyNjRiYmNhOGFlNTQ0NzM5ODRlNTZlM2M1Nzc4Y2Q3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmM5ZGRhYmRjMDdmMGQ4N2ViNDdkZDhlN2JlY2VjN2I4NTU3NzliOGNmMTQxZDAwYWM3ODkyYjZjOWU0ODkzMyJ9"
         },
         {
-          "resource": "repo://src/components/GraphView.tsx#L682-L682",
+          "resource": "repo://src/components/GraphView.tsx#L696-L696",
           "version": "repo-lines-v1:sha256:e09e2290d9979267eba24fa3b8e03f70025c3e5c514c68812fba0e64388f9bcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA5ZTIyOTBkOTk3OTI2N2ViYTI0ZmEzYjhlMDNmNzAwMjVjM2U1YzUxNGM2ODgxMmZiYTBlNjQzODhmOWJjYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTA5ZTIyOTBkOTk3OTI2N2ViYTI0ZmEzYjhlMDNmNzAwMjVjM2U1YzUxNGM2ODgxMmZiYTBlNjQzODhmOWJjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJlOGQ4ZjVkOTc0MGJhMGU3MzAzOTAyOWVkNWU0MjQ4YTBjMTIyYmQwZmNhYzU3ZjE2ZDYwOGZmN2JkNmQ1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTNkMjRiNzRhY2ZiMGQ3MDE2NzQ1NTk1MjMzNWQwNjRlNDUyMzkyMjllNjk0YTliZTBkODdhOTgxOTRhZjI3NyJ9"
         },
         {
-          "resource": "repo://src/components/Toolbar.tsx#L325-L330",
+          "resource": "repo://src/components/Toolbar.tsx#L326-L331",
           "version": "repo-lines-v1:sha256:eabcd5be942e583f622b7a868e0cee4e2bb52adaf8f0e753aa0dbe10c93cb024:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkwODg1MzBjNmFmMDBjMDA4MjIyZmM3OGEyZmI5ODlhZjljNzFjODYyY2JhNWE2YjQzN2NlMWYwYWRjNmJjOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNhNDhkNTcyZTMwOWVlZTM5YjE4MGQxMDE1ZWYzMmVhYzI2MDQ0NzdjZjU4ZjEyYWZjZGZkN2E3NDI3N2M1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODAzNGFlOWZjMTgzNjc1MDY4MzA5MDA2ZDg5MjE3NmU2MTY1ODI2MzdlMmNlMzI1MWRiY2NlOWFjMzllNTgzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQyYzQ2MDEyMDAzZDg4Y2MzYmZhNzJjOTRmYTQ0NjkyNWMwYWU3ZDE3NjhlNDNiZTEyODMxODFhZTA2NzExYiJ9"
         },
         {
-          "resource": "repo://src/components/Toolbar.tsx#L369-L390",
+          "resource": "repo://src/components/Toolbar.tsx#L370-L391",
           "version": "repo-lines-v1:sha256:7d0e42c74f09d5f7b4da1741776989d355ce77b9a1a07688d18394a79359d394:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MjY4ZDQ2YmU2OGQ5NTlkZGMyYzI1M2ZhNzUxYzA5ZWJmZmQ0NmY0YzBhOGQyYjVhZWM4ZWFkMjQ3NGFhMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyNjczYTI1MGNmYzA3MjY2ZmQ4MTIzNjU5MGJiODYyZjJhZTJhNTkwMjNjNzAwMjVkZGY2YzM3Mjk4YTliNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3Zjg3N2E0NjQzNjc3MDRjMzc1YjNlMmU3Mjc3ZjQ5M2NhZTMyN2Q2NTUxYjNkNjY3MDZjNDk4YjZkMDViYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZDQzNjViMGMxNDk2ZDZiOWRhNmRkZjIyMjMzYWYxMmRiMDFjMjc0NjRlZGE0MzhhNmI2ZDBlMjY3YmM4NDgifQ"
         }
       ]
@@ -122,7 +122,7 @@
       "evidence": [
         {
           "resource": "repo://src/components/GraphView.tsx",
-          "version": "repo-file-v1:sha256:ed1cb7d9046a2958a869e37040bde45e0c70d9ccea74aa7b1c53fec00e27a5b7"
+          "version": "repo-file-v1:sha256:64950e6f72f0b00fed6befa430023dc248d71d7c726ed9cfd357c0904317a3b4"
         },
         {
           "resource": "repo://src/model/graphStats.ts",
@@ -136,13 +136,47 @@
       "evidence": [
         {
           "resource": "repo://src/state/resultSettings.ts",
-          "version": "repo-file-v1:sha256:4ccb6c2260eae3d41465ba736da8491266018d1466c75b72512258ad00e51899"
+          "version": "repo-file-v1:sha256:f452b9c705b517f97bba365cf432edc25dca691d9a12392e23ceb65ba565cb0a"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a56c777b5894da2bb435ad30ad2b33d",
+      "statement": "toTable writes one row per paper with numbered columns (name 1 to name n, n being the most values in any paper) for fields with several values. It never merges values into one cell, and toTableCsv reuses the graph csv writer so the formula guard applies.",
+      "evidence": [
+        {
+          "resource": "repo://src/model/graphTable.ts#L47-L80",
+          "version": "repo-lines-v1:sha256:8dfe6472a6e84f383fc3b5d29191217ef557c30c96644ca9867f63cc8722546b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWUwZjVlYjgxMzRkNGRiOTE1NTE5YTM2ODk4NTU5Nzk3Njc4ZDhmMTRhOGQ2Y2UzNmEwZDg1ZWM3OWRlOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0OTZlNjA1ZmU1ZDhjZTllZjI2NzdlZjljZjg4ODhlNzA3ZjBlOTQ5MGFhODYwOGI0OWY3NWY2YzZmYTg5ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d70732f2689b4d76858e5569772b90f3",
+      "statement": "toXlsx imports exceljs lazily and writes sheets Answers, Summary (counts per value plus chart image), Agreement (only with two or more reviewers), Charts and one tab-coloured sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula.",
+      "evidence": [
+        {
+          "resource": "repo://src/model/graphWorkbook.ts#L145-L208",
+          "version": "repo-lines-v1:sha256:f6c1841358c797811d12cf5843336c397902c2002c4d0fe739ae62796cf764b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZGY0NzgyMDk2ZTU4N2JmOTI3YmE3OGViZWU0YTQ5NTEyNjMwM2M5MDZiZTMwNTc4MjNjY2IzOTRmMDMyOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNGJlMTNkZWVhODBkYjg1ZTkyNTIxNzEyYjM3YTJkMDdmZDA0N2E4ZGNlNjMxM2RkNjk0OWNlYjMwNmZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_018838916be149f888d062baf10ed1ff",
+      "statement": "Workbook charts come from an injected ChartRenderer. renderBarChart draws bar charts on a canvas and returns PNG bytes, or null without a 2D context, in which case only the image is skipped.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/chartImage.ts",
+          "version": "repo-file-v1:sha256:26f55fb12b62a66c3224c76c170b68a1040996f6233fb05f6ca5b49d0dcdfb92"
+        },
+        {
+          "resource": "repo://src/model/graphWorkbook.ts#L21-L27",
+          "version": "repo-lines-v1:sha256:43a26ecda43c5c2d10f37d6257336e3057f1669f593e64d6f8e3d898e19c0642:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNiYmY3ZTA0NWIxYzBlMmVhYmVjMjBkYjc1NmFhZDYxNjY5NTU2MmM0ZmZiZTBlZjM2NGYxOGIyNGI4MWJkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM2ZDk0OGI4NWM3MWY3ZDY5M2ExNDc4OGVmMzYyYmE5N2IwYTEwYWY5NzkxNzBiNWE1NGRjY2Y3YTk5N2VlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYyN2E1YjY2NmJkMTRjOGRiNmM5ZGExYWUxNDU4NzgzYjlmMmJhZTdjZTc4NjQzOTBjM2I3NGQzYWMyM2E4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTZmOGY0ZmMyM2YyYzc0NmJmNGZkMDk5NGNlOWUwZWE5OGE3MDVhM2NlMmUxOThjYzQzODFiOWMyMDZjOTY3NCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T08:29:20.744Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

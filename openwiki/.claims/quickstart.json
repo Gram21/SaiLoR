@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5fd6f6ec6e261d70a5abb43009865c3b20730381bfd3d49df30cccc7afab7a66",
+  "pageVersion": "sha256:d1bb6db07d99f8845cb49d72913a090343d9749336f2b46c9b270fb7e371bfe4",
   "claims": [
     {
       "id": "claim_73038aa7de1248059ddba1afcb29f3d4",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:1d3021fa92ca3fe7436698135d21241795af5910861c38c72132b9947111a444"
+          "version": "repo-file-v1:sha256:9e84abc28b10a23084cee234f4bd7cd3b9182bb066ecc3610fd86875208f0742"
         },
         {
           "resource": "repo://src/model/project.ts",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:1d3021fa92ca3fe7436698135d21241795af5910861c38c72132b9947111a444"
+          "version": "repo-file-v1:sha256:9e84abc28b10a23084cee234f4bd7cd3b9182bb066ecc3610fd86875208f0742"
         },
         {
           "resource": "repo://src-tauri/src/project.rs",
@@ -39,7 +39,7 @@
       "statement": "A screening project names its per-paper files screening-consolidated.json / screening-<n>.json instead of consolidated.json / reviewer-<n>.json, so screening and annotation project files are distinguishable at a glance while sharing the same layout.",
       "evidence": [
         {
-          "resource": "repo://README.md#L181-L184",
+          "resource": "repo://README.md#L157-L160",
           "version": "repo-lines-v1:sha256:b5b9c805001de851b7dc6f552c9119476ac40f3a3c8cecdce1630cc5a0f8ea06:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIxZjdmZjIxMTE4MmFmYzE2MDJjZTZjN2VkZDBmM2YzMjIwMDBjMGJhMWY4NTg2YjcxMzNjZTY0Y2Y1ZDMzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY1NTU0M2JhOThkMGRhZWIyYTVmMzdkMjFlNmYwYTczZWI0ZDk0MGIzZGVhYjhlMGZmNGM1MTljNTJiZTg0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjQ0MmUxZTA4OWM4NjM5ZWFjZjJmMzE0ZGQwZGQ5MWZhYTg2ZDUwMWQ4OTEzZWVkMWNjNDAxNGViYjQ5MDNkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTkxNjdiOTg3MDA1MWIzZjI0NTY0ZmUyYzQwZGI1ODFmMTY3ODdkNjQwOGIyNjExMGY3ZDRmNmUyZGM4YmUwNiJ9"
         },
         {
@@ -58,7 +58,7 @@
         },
         {
           "resource": "repo://src-tauri/tauri.conf.json",
-          "version": "repo-file-v1:sha256:d58981dd51684e80427abe57c22e4a58283856f712a944a4949a855b590ab4e7"
+          "version": "repo-file-v1:sha256:0bf804c837e1fb9c077c0dfea013bde1814bc4098f6335a2a946fe19d55616ae"
         },
         {
           "resource": "repo://src/App.tsx",
@@ -94,11 +94,11 @@
         },
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bd283c484937e0f6570f24f755e80b2bf54fa65402a941c154f1a10c911c6647"
+          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
         },
         {
           "resource": "repo://src-tauri/src/pdf.rs",
-          "version": "repo-file-v1:sha256:baa8f2b11160a9762a72bc60c5423bab6e842059402630b7ead5d19c0464bb95"
+          "version": "repo-file-v1:sha256:39f19daba7c0be169d0a6088ed3b7368afaf20968e5af1da9f948cb2edcaefe6"
         }
       ]
     },
@@ -112,7 +112,7 @@
         },
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bd283c484937e0f6570f24f755e80b2bf54fa65402a941c154f1a10c911c6647"
+          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
         }
       ]
     },
@@ -212,7 +212,7 @@
         },
         {
           "resource": "repo://src/model/validate.ts",
-          "version": "repo-file-v1:sha256:d7968cda16b5ef9ea078247f5faafe786da596d91c7d3f3056dc0dd8f5456e2f"
+          "version": "repo-file-v1:sha256:ae1112f418f16c74ba82647e31a04afd7f006f669a009c82747b6c5ec60bfa85"
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:60d2b21c3e71aefc611532ef2047fc165131b7dafc9a4bb110b9f3a98cc1a7ca"
+          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
         }
       ]
     },
@@ -239,11 +239,11 @@
           "version": "repo-lines-v1:sha256:b1165f002e01885e30482a736b5a5ecd2f629a0409bbf9c26dd2d4ef652ad317:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjExNjVmMDAyZTAxODg1ZTMwNDgyYTczNmI1YTVlY2QyZjYyOWEwNDA5YmJmOWMyNmRkMmQ0ZWY2NTJhZDMxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjExNjVmMDAyZTAxODg1ZTMwNDgyYTczNmI1YTVlY2QyZjYyOWEwNDA5YmJmOWMyNmRkMmQ0ZWY2NTJhZDMxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2YwOTNkNjg0NGQyZjk4NGEyOWExYjJmZjViYjI1OWJkOTUwNzI3MDViYjZiYjNhM2MyNzBjYjhjMWU1MjUyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWFiNzk0ZjFjYTFhZmYxMGViNzQzOTNjYWNiZWNkNmY0OTk0ODE2M2E4MDA0ZTJjMmE2ZjIxZjU2ZjY1Yjg4MSJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L3241-L3286",
+          "resource": "repo://src/state/store.ts#L3243-L3288",
           "version": "repo-lines-v1:sha256:42a5faf8fe6fdcf704f9b9de05018812841a2437d1f40ce763a5b977649993e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZTAxOTRmZGVkZWU4Yzc5ZThkYWFjZGZhMDdiZTM3MzBlYTdhNjA0YmQzNjhiMWUwNzMxY2IzZmU5Nzg4NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMGY1NTY5MmI0Zjk2ZTk2NDBlNzU2M2YzYjgwMjRmYzEwMjE1NzkxNmFhM2ZmMzJjZjRkNTQ1OGJjMDFjMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZTQ2ZDhhMzViMThlNGZhODJmZWYxMjM1ODlhZTQwZGQ1MmVjOGJmZDVmNmM1ODQ4NmRjMjRiMmIzMjQ4ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViYjU0NWRjYjYyNWQ0ZWE4MjI1MGNjYmVkNjM4MDkxYWE3Njk1NzgzYTQ2MDNhYTFjZGQwNjE4NjJiNGFkNDgifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L3287-L3361",
+          "resource": "repo://src/state/store.ts#L3289-L3363",
           "version": "repo-lines-v1:sha256:d5cd49277875cc2057faaefc61162a52e998e9fd4d6cf7e4d2f4e110d9d7e61a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Y2E0YTc2ZmRmMGUzYmNiYTU2NzFkYzhjMGQ3MzhmZWRjYmYyNWQ5MTRiNTVlYWQxZTBhMzA0NmQ4NzdjNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YzQ4NjVkMGFmMzZmODA4ZmQ1Nzk5ZTg1NmEwMGRmNGY3YzQ4MmY5MDJhMDgxYjgzOTI2OGFlOWZjYTM0ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5OTNhY2I0MmE3M2E4N2RjYjA3N2UzMDAxMWMzMTgxODg3MmU2NDIxMjQ0MWViNDdhZTA3MTZkMDVkOTcyNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMDU5NDFhZWM4MzRiYzVmZjBmNmQ2ZTU3OTQwZGJlNzM1NzY4ZDZhZWU3NDE3MGU0YzFlOGNiZDNiMTcxYTAifQ"
         }
       ]
@@ -315,7 +315,7 @@
           "version": "repo-lines-v1:sha256:9f683a9c62fe03fabe920477b88be641774b0c7d0e78ff327e6db56d0cf614a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNmU2ZDgzNGRlZTk3Y2E0YzIzZmFlNjhkZTQyNTAwNGQ3Yzc4MmNhYTFmZDY4YjAyMTY3MzM4ZjllMWFlMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MDM4YTc2MjI4ODhkM2JhNzI1NzM0Mjg2MWU4MWY0NmM5NmVlYTVlOGNiNTBkZDczMDM0NDRmODA0Y2IwZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNDFmMDc3NzNjMWQ5ZDQ2ODA2MmU5MzlhZWQxZThmNjEwMDM3N2JmMTdjZWY0ZDZjNDc2YmQ1MDNjMzc5ZDMifQ"
         },
         {
-          "resource": "repo://src-tauri/tauri.conf.json#L38-L45",
+          "resource": "repo://src-tauri/tauri.conf.json#L39-L46",
           "version": "repo-lines-v1:sha256:6bed4e24a2f23c11931be7e12ac51a719208f2e8459660fcbf2e6c472a5619ae:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5MTY2YzM4MDkyMzAyZjYzMTIzZDA1NjBlMWZmNmYxYmYyMmY0NzYwMzBiNmExMTI2MTViOTVhMTM0YjRhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDhmNTk4NzhjOTdkNmZmMGU4YzNjNjlhN2Y3ZjM5MTA2NWQ4MTgxOTdiMTkzYmUxNzQ3ZWQxYTUwN2NmYjIzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -323,7 +323,7 @@
           "version": "repo-lines-v1:sha256:65e2d34361422f14d9771266ad7e625bdc9d90f7183a6f2592fd41b3e5792297:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNjgzMjY3ODY1NDRkNzhiMWU4MjZiNDVhNTBjZTUzZjY0N2VjY2IwNGQzMTc3ZmE5OWU1MTZiOTlmYWRlNjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMzJlODUzOGI0MWYyOTkwYjJmMjc5ZjQxYzNjOTgxYzkyOTM0OTdkMWYzY2I1OTcyNzg1MDFjZTIxNzM0ODgifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L2753-L2793",
+          "resource": "repo://src/state/store.ts#L2755-L2795",
           "version": "repo-lines-v1:sha256:aaa835e1511f765ad166c1ab206587d0d917f44c3052b1b4cad9807021ef6ccd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkN2JhZDI3MmIwYTBjNTdmODQwYmFiYWU3YmNlN2RhNmQzMWU3MTUyODM1MDgwZWY0Nzg3OGMzMmY2OWFjMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZWIzMmI4ZjU4OTA2YWMwNjZiYTJhODFiYzIzNjIzNWEyMjIwNzE0N2Q2OGQ5MjNiMTdlMDhhNDRmYTBlMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwYTYwZDIzZWFhODZmOGY1MmI3YThjYmQ5N2E2M2NiOWE2ZjNjMDMwYWU5ZjZjMjU4YzFhZWRhNWE0MDAxNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlZDUzZGY2NjQwZjI2YTIwNWU5ZTNjMzgxZWNjN2JiY2QyMWQ2YzAyYmIyZGIzMGU3YzM1ZjRjMmVhZjI5NmEifQ"
         }
       ]
@@ -334,7 +334,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:bd283c484937e0f6570f24f755e80b2bf54fa65402a941c154f1a10c911c6647"
+          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
         },
         {
           "resource": "repo://src/App.tsx",
@@ -356,17 +356,17 @@
       "evidence": [
         {
           "resource": "repo://src/components/DiagramView.tsx",
-          "version": "repo-file-v1:sha256:352cd6a2eb43ec74fba5727ca7966e91303969d89f2160073e6b77837e0d0da1"
+          "version": "repo-file-v1:sha256:72f892283315df7869a54fa8bed2f57d94719597b48bd1f0c6b5569afbf679b8"
         },
         {
           "resource": "repo://src/model/diagram.ts",
-          "version": "repo-file-v1:sha256:899a3b2960772b05fd9ab717df2246484b4354373c387bf771267616f6c36532"
+          "version": "repo-file-v1:sha256:2acd66c7a084858de09a1fc24e0b03385f753ad478e69013685f8770e452a5d0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-09T14:02:19.724Z"
+    "at": "2026-12-10T09:00:50.269Z"
   }
 }

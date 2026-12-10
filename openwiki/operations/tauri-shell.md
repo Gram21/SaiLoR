@@ -10,6 +10,8 @@ sources:
     resource: repo://docs/tauri-migration.md
   - id: openwiki-source-fcc2f35df23dc8a50c340699
     resource: repo://e2e/probe.test.mjs
+  - id: openwiki-source-385ee36fdde9cea63f7a3a74
+    resource: repo://scripts/ci/bundle.sh
   - id: openwiki-source-7d9c2c95cd6f848332130fbd
     resource: repo://src-tauri/build.rs
   - id: openwiki-source-00ff4b2512b6dbfa268cbfa4
@@ -54,10 +56,10 @@ sources:
     resource: repo://src/platform/desktop.ts
   - id: openwiki-source-6caeef66ec21bf4ae91fe55c
     resource: repo://src/platform/tauri.ts
-generated: { by: "claude-code", at: "2026-11-09T14:02:19.724Z" }
+generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-09T14:02:19.724Z
+    at: 2026-12-10T09:00:50.269Z
 ---
 
 # Tauri Shell, IPC and Self-Update
@@ -129,8 +131,8 @@ sides (`gitPullBegin`, `gitLogDiff`, `gitHeadContent`, …) go through the same 
 renderer always sees post-assembled project text.
 
 **Binary export.** `export_write_bytes` (`pdf.rs`) writes bytes the renderer built, such as the graph
-PNG and the diagram PNG and PDF (see [diagrams](../workflows/diagrams.md)). The export dialogs accept
-only the extensions `txt`, `jsonld`, `ttl`, `graphml`, `csv`, `svg`, `png` and `pdf`. Like `text_write`, it accepts only a path from an export dialog this session (`export_target`) and
+PNG, the answers `.xlsx` workbook and the diagram PNG and PDF (see [diagrams](../workflows/diagrams.md)). The export dialogs accept
+only the extensions `txt`, `jsonld`, `ttl`, `graphml`, `csv`, `xlsx`, `svg`, `png` and `pdf`. Like `text_write`, it accepts only a path from an export dialog this session (`export_target`) and
 refuses a symlink. It is listed in `main.rs`, in `COMMANDS` in `build.rs`, and in
 `capabilities/default.json`.
 
