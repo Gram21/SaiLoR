@@ -28,11 +28,11 @@ const trees = {
 describe('toTable', () => {
   const project = { schema: SCHEMA, papers: [paper({ authors: ['A', 'B'], year: 2020, venue: 'ICSE', doi: '10.1/x' }), paper({ id: 'p2', title: 'Two' })] }
 
-  it('writes one row per paper and numbered columns for repeated values', () => {
+  it('writes one row per paper, the authors in one cell and numbered columns for repeated values', () => {
     const [head, row, empty] = toTable(project, trees)
-    expect(head).toEqual(['id', 'title', 'authors 1', 'authors 2', 'year', 'venue', 'doi', 'Relevant', 'Method', 'Note', 'Tool > Name 1', 'Tool > Name 2'])
-    expect(row).toEqual(['p1', 'One', 'A', 'B', '2020', 'ICSE', '10.1/x', '', 'Survey', '', 'Ant', 'Make'])
-    expect(empty).toEqual(['p2', 'Two', '', '', '', '', '', '', '', '', '', ''])
+    expect(head).toEqual(['id', 'title', 'authors', 'year', 'venue', 'doi', 'Relevant', 'Method', 'Note', 'Tool > Name 1', 'Tool > Name 2'])
+    expect(row).toEqual(['p1', 'One', 'A; B', '2020', 'ICSE', '10.1/x', '', 'Survey', '', 'Ant', 'Make'])
+    expect(empty).toEqual(['p2', 'Two', '', '', '', '', '', '', '', '', ''])
   })
 
   it('guards a formula in a CSV cell', () => {

@@ -91,6 +91,18 @@ describe('toXlsx', () => {
     expect(book.getWorksheet('Answers')!.getRow(1).getCell(1).value).toBe('id')
   })
 
+  it('puts the agreement chart on the Agreement sheet', async () => {
+    const specs: ChartSpec[] = []
+    const two = { ...project, reviewers: 2, papers: [paper({ reviews: { '1': tree({ Method: [{ value: 'Survey' }] }), '2': tree({ Method: [{ value: 'Experiment' }] }) } })] }
+    const bytes = await toXlsx(two, trees, async (s) => { specs.push(s); return { png: new Uint8Array([1]), width: 960, height: 200 } })
+    const { Workbook } = await import('exceljs')
+    const book = new Workbook()
+    await book.xlsx.load(bytes.buffer as ArrayBuffer)
+    expect(book.getWorksheet('Agreement')).toBeDefined()
+    expect(specs.some((s) => s.title.startsWith('Agreement'))).toBe(true)
+    expect(book.getWorksheet('Charts')).toBeUndefined()
+  })
+
   it('writes a text cell that starts with "=" as text', async () => {
     const bytes = await toXlsx({ ...project, papers: [paper({ title: '=1+1' })] }, {}, async () => null)
     const { Workbook } = await import('exceljs')

@@ -53,28 +53,28 @@ export function numbered(keys: string[], rows: Map<string, string[]>[]) {
   }
 }
 
-/** One header row, then one row per paper. A field or the authors with several values get numbered columns ("Name 1", "Name 2"). */
+export const AUTHOR_SEPARATOR = '; '
+
+/** One header row, then one row per paper. The authors share one cell. A field with several values gets numbered columns ("Name 1", "Name 2"). */
 export function toTable(project: TableProject, trees: Record<string, AnnotationValueTree | undefined>): string[][] {
   const columns = fieldPaths(project.schema)
   const data = project.papers.map((p) => {
     const tree = trees[p.id] ?? {}
     const answers = new Map<string, string[]>()
     collect(project.schema, tree, [], {}, tree, answers)
-    answers.set('authors', p.authors)
     return { p, answers }
   })
-  const authors = numbered(['authors'], data.map((d) => d.answers))
   const fields = numbered(columns, data.map((d) => d.answers))
   const rows = data.map((d) => [
     d.p.id,
     d.p.title,
-    ...authors.cells(d.answers),
+    d.p.authors.join(AUTHOR_SEPARATOR),
     d.p.year === undefined ? '' : String(d.p.year),
     d.p.venue ?? '',
     d.p.doi ?? '',
     ...fields.cells(d.answers),
   ])
-  return [['id', 'title', ...authors.head, 'year', 'venue', 'doi', ...fields.head], ...rows]
+  return [['id', 'title', 'authors', 'year', 'venue', 'doi', ...fields.head], ...rows]
 }
 
 export const toTableCsv = (table: string[][]): string => csv(table)

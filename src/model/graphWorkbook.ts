@@ -155,7 +155,7 @@ export function sheetName(raw: string, used: Set<string>): string {
 const IMAGE_SCALE = 0.55
 const ROW_PX = 20
 
-/** An Excel workbook. Sheets: Answers, Summary (numbers and a chart image per field), Agreement (more than one reviewer), Charts, then one sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula. */
+/** An Excel workbook. Sheets: Answers, Summary (numbers and a chart image per field), Agreement (more than one reviewer, with a chart), Charts (papers per year), then one sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula. */
 export async function toXlsx(project: WorkbookProject, trees: Trees, chart: ChartRenderer): Promise<Uint8Array> {
   const { Workbook } = await import('exceljs')
   const book = new Workbook()
@@ -197,24 +197,20 @@ export async function toXlsx(project: WorkbookProject, trees: Trees, chart: Char
     const sheet = addTable('Agreement', [['field', 'n', "Cohen's kappa", "Fleiss' kappa", "Krippendorff's alpha"]])
     for (const a of agreement) sheet.addRow([a.field, a.n, a.cohen, a.fleiss, a.krippendorff])
     sheet.getColumn(1).width = 36
+    const best = (a: AgreementRow) => a.krippendorff ?? a.fleiss ?? a.cohen
+    const rated = agreement.filter((a) => best(a) !== null)
+    if (rated.length > 0) {
+      const title = 'Agreement (Krippendorff alpha, else Fleiss or Cohen kappa)'
+      await addImage(sheet, { title, labels: rated.map((a) => a.field), values: rated.map((a) => Math.round(best(a)! * 1000) / 1000) }, 1, 6)
+    }
   }
 
   const years = new Map<number, number>()
   for (const p of project.papers) if (p.year !== undefined) years.set(p.year, (years.get(p.year) ?? 0) + 1)
-  const charts: ChartSpec[] = []
   if (years.size > 0) {
     const sorted = [...years].sort((a, b) => a[0] - b[0])
-    charts.push({ title: 'Papers per year', labels: sorted.map(([y]) => String(y)), values: sorted.map(([, n]) => n) })
-  }
-  const best = (a: AgreementRow) => a.krippendorff ?? a.fleiss ?? a.cohen
-  const rated = agreement.filter((a) => best(a) !== null)
-  if (rated.length > 0) {
-    charts.push({ title: 'Agreement (Krippendorff alpha, else Fleiss or Cohen kappa)', labels: rated.map((a) => a.field), values: rated.map((a) => Math.round(best(a)! * 1000) / 1000) })
-  }
-  if (charts.length > 0) {
     const sheet = book.addWorksheet(sheetName('Charts', used))
-    let row = 0
-    for (const spec of charts) row += await addImage(sheet, spec, row, 0)
+    await addImage(sheet, { title: 'Papers per year', labels: sorted.map(([y]) => String(y)), values: sorted.map(([, n]) => n) }, 0, 0)
   }
 
   for (const g of groupTables(project, trees)) addTable(g.name, g.table, 'FF8EA9DB')
