@@ -335,4 +335,15 @@ jobs:
             curl -fsS --upload-file "$f" -H "$AUTH" "$BUCKET/$(basename "$f")" >/dev/null
           done
 
-          curl -fsS -X POST "$API/$ID/actions/publish" -H "$AUTH" | jq -r '"Published: " + .links.html + " DOI " + .doi'
+          # A 504 can hide a publish that went through. After each failure,
+          # read the draft state before the next attempt.
+          for _ in 1 2 3; do
+            curl -fsS -m 600 -X POST "$API/$ID/actions/publish" -H "$AUTH" >/dev/null || true
+            sleep 30
+            RESULT=$(curl -fsS "$API/$ID" -H "$AUTH") || continue
+            if [ "$(jq -r .state <<<"$RESULT")" = done ]; then
+              jq -r '"Published: " + .links.html + " DOI " + .doi' <<<"$RESULT"
+              exit 0
+            fi
+          done
+          echo "::error::Zenodo record $ID is not published"; exit 1
