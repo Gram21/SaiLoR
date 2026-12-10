@@ -32,10 +32,10 @@ sources:
     resource: repo://src/model/graphWorkbook.ts
   - id: openwiki-source-e29db6bd8a5de35acbd207c6
     resource: repo://src/state/resultSettings.ts
-generated: { by: "claude-code", at: "2026-12-10T13:34:49.448Z" }
+generated: { by: "claude-code", at: "2026-12-10T13:57:49.107Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-12-10T13:34:49.448Z
+    at: 2026-12-10T13:57:49.107Z
 ---
 
 # Knowledge Graph View
@@ -152,12 +152,13 @@ text or numbers, so a spreadsheet never runs a value as a formula. Sheets, in or
 
 1. **Answers**: the same table as the CSV.
 2. **Summary**: for every field with fixed values (options or yes/no), the paper count per value plus `(no answer)`, and a chart image.
-3. **Agreement**: Cohen's kappa, Fleiss' kappa and Krippendorff's alpha per field, from `agreementInput(project).perField`. The sheet is absent with fewer than two reviewers.
+3. **Agreement**: Cohen's kappa, Fleiss' kappa and Krippendorff's alpha. The first row, `OVERALL`, pools all fields (`agreementInput(project).input`); one row per field follows (`perField`). The sheet is absent with fewer than two reviewers.
 4. **Charts**: papers per year, and agreement per field.
 5. One sheet per repeatable group, with a row per instance and a tab colour. Sheet names pass `sheetName`: at most 31 characters, no `[]:*?/\`, unique.
 
 Charts come from a `ChartRenderer` that `toXlsx` receives. The app passes `renderBarChart` (`src/components/chartImage.ts`),
-which draws up to 40 bars on a canvas and returns PNG bytes, or null without a 2D context. A null result skips the image only.
+which draws up to 40 bars on a canvas at 3x resolution and returns `{ png, width, height }`, or null without a 2D context. A null result skips the image only.
+`toXlsx` sizes each image from its own width and height (scale 0.55), so the aspect ratio is kept, and spaces the next chart by the image height.
 The workbook is project-wide, not limited to the shown subgraph. REQ-DAT-620.
 
 ## Tests and requirements

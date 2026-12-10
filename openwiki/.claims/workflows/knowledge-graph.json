@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8bed0285db3530b5ade418d69373fb86a73bbc7c0244d01f5bf256f62961b6d7",
+  "pageVersion": "sha256:63c24cb1a98829e6dd30a3ef7837ece1037465b82eae7079a2a487c2168aa6f9",
   "claims": [
     {
       "id": "claim_26c0cd6920894404a6dd0ab6f699065a",
@@ -152,31 +152,35 @@
     },
     {
       "id": "claim_d70732f2689b4d76858e5569772b90f3",
-      "statement": "toXlsx imports exceljs lazily and writes sheets Answers, Summary (counts per value plus chart image), Agreement (only with two or more reviewers), Charts and one tab-coloured sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula.",
+      "statement": "toXlsx imports exceljs lazily and writes sheets Answers, Summary (counts per value plus chart image), Agreement (only with two or more reviewers, first row an overall row that pools all fields, then one row per field), Charts and one tab-coloured sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula.",
       "evidence": [
         {
-          "resource": "repo://src/model/graphWorkbook.ts#L145-L208",
-          "version": "repo-lines-v1:sha256:f6c1841358c797811d12cf5843336c397902c2002c4d0fe739ae62796cf764b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZGY0NzgyMDk2ZTU4N2JmOTI3YmE3OGViZWU0YTQ5NTEyNjMwM2M5MDZiZTMwNTc4MjNjY2IzOTRmMDMyOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNGJlMTNkZWVhODBkYjg1ZTkyNTIxNzEyYjM3YTJkMDdmZDA0N2E4ZGNlNjMxM2RkNjk0OWNlYjMwNmZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/model/graphWorkbook.ts#L120-L222",
+          "version": "repo-lines-v1:sha256:40fe4c612a60fbcb07cc6db989a9246a7e09529b3b9a6607d9960122c43cb56c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzFlMGEyYjU3Mjc1OGVlZmEzZDFlMTAyYWJkNGEyYzNhMzc2ODQ3OTA5YjYyYzBjN2E1MTg3ZmIyYmNkNTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkY2Y5NWYyYTJmZjQ1NDQyZTEzNWQwNGY2NmZiMjU0YmE3MDEwZWUzMmJlOGIzYWNhMDAyNzNlMTc3ZDA5ZjIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
     {
       "id": "claim_018838916be149f888d062baf10ed1ff",
-      "statement": "Workbook charts come from an injected ChartRenderer. renderBarChart draws bar charts on a canvas and returns PNG bytes, or null without a 2D context, in which case only the image is skipped.",
+      "statement": "Workbook charts come from an injected ChartRenderer. renderBarChart draws bar charts on a canvas and returns PNG bytes with their width and height, or null without a 2D context, in which case only the image is skipped. toXlsx sizes each image from its own width and height, so the aspect ratio is kept.",
       "evidence": [
         {
           "resource": "repo://src/components/chartImage.ts",
-          "version": "repo-file-v1:sha256:26f55fb12b62a66c3224c76c170b68a1040996f6233fb05f6ca5b49d0dcdfb92"
+          "version": "repo-file-v1:sha256:273d9cc3b1e93e46ef9ed331c11dd2596e052ab5988371fdaefb094ce83a6d96"
         },
         {
-          "resource": "repo://src/model/graphWorkbook.ts#L21-L27",
-          "version": "repo-lines-v1:sha256:43a26ecda43c5c2d10f37d6257336e3057f1669f593e64d6f8e3d898e19c0642:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNiYmY3ZTA0NWIxYzBlMmVhYmVjMjBkYjc1NmFhZDYxNjY5NTU2MmM0ZmZiZTBlZjM2NGYxOGIyNGI4MWJkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM2ZDk0OGI4NWM3MWY3ZDY5M2ExNDc4OGVmMzYyYmE5N2IwYTEwYWY5NzkxNzBiNWE1NGRjY2Y3YTk5N2VlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDYyN2E1YjY2NmJkMTRjOGRiNmM5ZGExYWUxNDU4NzgzYjlmMmJhZTdjZTc4NjQzOTBjM2I3NGQzYWMyM2E4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTZmOGY0ZmMyM2YyYzc0NmJmNGZkMDk5NGNlOWUwZWE5OGE3MDVhM2NlMmUxOThjYzQzODFiOWMyMDZjOTY3NCJ9"
+          "resource": "repo://src/model/graphWorkbook.ts#L155-L180",
+          "version": "repo-lines-v1:sha256:1c1153917fde3b01240deedb8f433ae7c5fd8f2039037a0fd5e0337d325cbd83:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZjFkMDVkY2RjMjU3ODJhNThhMDA1MGJjNTFkNWZmYjMyODVmYzRhYWJmNmZjNTgzYTMwNmYwMmFmYjVlNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MmZmYjQxYmQ2ZmE4ZTAwYTMzMzdhMjFiNWU3MmU1OWIzYzU0NGE4OWQ3OTA4NjNhODg4MzZlYWQ5NGFhZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNGJlMTNkZWVhODBkYjg1ZTkyNTIxNzEyYjM3YTJkMDdmZDA0N2E4ZGNlNjMxM2RkNjk0OWNlYjMwNmZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MTUzODFhNDY3NmFhN2RkODBjNmE1NzE3NmNmMmU2YmFhMWM5MzhjYmZiNDhjODE0ZjE0MWViYWIyZGQ5OGYifQ"
+        },
+        {
+          "resource": "repo://src/model/graphWorkbook.ts#L26-L33",
+          "version": "repo-lines-v1:sha256:3e12f952d4d88bd2505cc2f091204ad9c003d059d6895942f2cb8a659e917cc9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRmNzdmM2JkYzkxNzAzYTc2NjNlNjJhZTg1OGQyODBkNWQ5MzYwYjliZmFlMmMxMjA4NzJiOGM5NjY1NGVjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk0YmY1MzM3OWQ1YzAxNjAwNGU4OGQwNWNmYTlhZWRmZDI4YTUxNmY5NGU0NjI5OWU4OTg3MzQyM2ExMGU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTJhMTNkMDVjNGQ4MGU5OTdhMmVkZjY4NzkyOWRiM2MwZDFhNDNhOTRhZTBkYTUzMDAzMTYyMjdhZDVhMGIzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTZmOGY0ZmMyM2YyYzc0NmJmNGZkMDk5NGNlOWUwZWE5OGE3MDVhM2NlMmUxOThjYzQzODFiOWMyMDZjOTY3NCJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-12-10T13:34:49.448Z"
+    "at": "2026-12-10T13:57:49.107Z"
   }
 }
