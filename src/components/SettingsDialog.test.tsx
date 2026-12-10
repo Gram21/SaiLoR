@@ -85,7 +85,7 @@ describe('SettingsDialog (REQ-UI-90, REQ-UI-100)', () => {
     const close = screen.getByRole('button', { name: 'Close' })
     expect(close).toHaveFocus()
     await user.tab({ shift: true })
-    const last = screen.getByRole('button', { name: 'AI models…' })
+    const last = screen.getByRole('button', { name: 'Check for updates' })
     expect(last).toHaveFocus()
     await user.tab()
     expect(close).toHaveFocus()
@@ -96,7 +96,7 @@ describe('SettingsDialog (REQ-UI-90, REQ-UI-100)', () => {
   it('labels every control', () => {
     act(() => st().setUserSettingsOpen(true))
     render(<SettingsDialog />)
-    for (const name of ['General', 'Language', 'AI', 'Git']) {
+    for (const name of ['General', 'Language', 'AI', 'Updates', 'Git']) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument()
     }
     expect(screen.getByRole('combobox', { name: 'Theme' })).toBeInTheDocument()
@@ -132,6 +132,30 @@ describe('SettingsDialog (REQ-UI-90, REQ-UI-100)', () => {
     expect(useAiStore.getState().settingsOpen).toBe(true)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(st().userSettingsOpen).toBe(true)
+  })
+
+  // [utest->req~plt-461~1]
+  it.each([
+    ['available', 'Version 9.9.9 is available.'],
+    ['current', 'SaiLoR is up to date.'],
+    ['unknown', 'The latest version could not be determined. Check your connection and try again.'],
+  ] as const)('Updates forces a check and reports %s', async (outcome, text) => {
+    const user = userEvent.setup()
+    const check = vi.fn(async () => outcome)
+    useStore.setState({
+      checkForUpdate: check,
+      appVersion: '1.0.0',
+      update: outcome === 'available' ? { latest: '9.9.9', url: 'https://example.com/r' } : null,
+    })
+    act(() => st().setUserSettingsOpen(true))
+    render(<SettingsDialog />)
+    expect(screen.getByText('SaiLoR 1.0.0')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Check for updates' }))
+    expect(check).toHaveBeenCalledWith(true)
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    if (outcome === 'available') {
+      expect(screen.getByRole('link', { name: 'Release notes' })).toHaveAttribute('href', 'https://example.com/r')
+    }
   })
 
   it('Git shows the detected git or the reason it is missing', () => {

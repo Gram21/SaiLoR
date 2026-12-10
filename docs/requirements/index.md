@@ -184,3 +184,4 @@ per category so requirements can be inserted without renumbering.
   REQ-DAT-580 and REQ-DAT-590 added: Validate reports repeated options, empty options and padded node names. Coverage counts recounted (534 in total).
 - **Schema problems once per project (2026-12-09).** REQ-DAT-580 and REQ-DAT-590 revised: each schema problem is reported once, also when no paper is annotated, in a Schema section of the Validate dialog.
 - **Table export (2026-12-10).** REQ-DAT-600, REQ-DAT-610 and REQ-DAT-620 added: a flat answer table as CSV, an Excel workbook with answers, summary, agreement, charts and group sheets, and all export formats in the knowledge graph Download panel, grouped as image, knowledge graph and table formats. REQ-DAT-520 and REQ-UI-260 revised. The coverage counts above include them.
+- **Update check in Settings (2026-12-10).** REQ-PLT-461 added: the Settings dialog has an Updates section with a Check for updates button.

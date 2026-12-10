@@ -1015,8 +1015,9 @@ interface AppState {
   openDisagreementsFromOverview: (paperId: string) => void
   /** Close the paper list, restoring its originating overview when applicable. */
   closeDisagreements: () => void
-  /** Look for a newer release (cached; silent when it can't be determined). */
-  checkForUpdate: () => Promise<void>
+  /** Look for a newer release (cached; silent when it can't be determined).
+   *  `force` skips the cache, for the Settings button. `unknown`: the lookup failed. */
+  checkForUpdate: (force?: boolean) => Promise<'available' | 'current' | 'unknown'>
   /** Start downloading the update found by `checkForUpdate`. Only offered when
    *  `nativeUpdate` is set; a no-op wherever `checkForNativeUpdate` reports unsupported. */
   downloadUpdate: () => Promise<void>
@@ -2751,23 +2752,22 @@ export const useStore = create<AppState>()(
         s.disagreementsReturnToOverview = false
       }),
 
-    checkForUpdate: async () => {
-      const cached = readUpdateCache()
+    checkForUpdate: async (force = false) => {
+      const cached = force ? null : readUpdateCache()
+      let release: UpdateInfo | null
       // Called on every startup so an update notice shows up promptly, not
       // once a day — the short-lived cache below only absorbs a rapid
       // crash-restart loop, it isn't meant to skip real day-to-day launches.
       if (cached) {
-        set((s) => {
-          s.update = updateFrom(APP_VERSION, cached.release)
-        })
+        release = cached.release
       } else {
         // [impl->req~llm-240~1]
-        const release = await fetchLatestRelease(getPlatform().getOsInfo())
+        release = await fetchLatestRelease(getPlatform().getOsInfo())
         writeUpdateCache(release)
-        set((s) => {
-          s.update = updateFrom(APP_VERSION, release)
-        })
       }
+      set((s) => {
+        s.update = updateFrom(APP_VERSION, release)
+      })
       // Only ask the shell's own updater feed whether it can actually download
       // something once the GitHub-API check above has already confirmed a
       // newer version exists — that check stays the single source of truth
@@ -2782,6 +2782,7 @@ export const useStore = create<AppState>()(
           }),
         )
       }
+      return release === null ? 'unknown' : get().update ? 'available' : 'current'
     },
 
     downloadUpdate: async () => {

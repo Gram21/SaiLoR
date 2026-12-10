@@ -1,5 +1,5 @@
 // [impl->req~ui-170~1]
-import { useEffect, useRef, type ComponentType, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useStore } from '../state/store'
 import { useAiStore } from '../state/aiStore'
 import { useGitStore } from '../state/gitStore'
@@ -96,12 +96,49 @@ function GitSection() {
   )
 }
 
+// [impl->req~plt-461~1]
+function UpdatesSection() {
+  const t = useT()
+  const appVersion = useStore((s) => s.appVersion)
+  const update = useStore((s) => s.update)
+  const checkForUpdate = useStore((s) => s.checkForUpdate)
+  const [result, setResult] = useState<'checking' | 'available' | 'current' | 'unknown' | null>(null)
+  const check = async () => {
+    setResult('checking')
+    setResult(await checkForUpdate(true))
+  }
+  return (
+    <>
+      <div className="settings-row">
+        <span>{t('settings.updates.version', { version: appVersion })}</span>
+        <button type="button" disabled={result === 'checking'} onClick={() => void check()}>
+          {t('settings.updates.check')}
+        </button>
+      </div>
+      <p role="status" aria-live="polite">
+        {result === 'checking' && t('settings.updates.checking')}
+        {result === 'current' && t('settings.updates.current')}
+        {result === 'unknown' && t('settings.updates.unknown')}
+        {result === 'available' && update && (
+          <>
+            {t('settings.updates.available', { version: update.latest })}{' '}
+            <a href={update.url} target="_blank" rel="noopener noreferrer">
+              {t('app.update.notes')}
+            </a>
+          </>
+        )}
+      </p>
+    </>
+  )
+}
+
 // [impl->req~ui-110~1]
 // [impl->req~ui-90~1]
 export const SETTINGS_SECTIONS: Array<{ id: string; title: MessageKey; Body: ComponentType }> = [
   { id: 'general', title: 'settings.section.general', Body: GeneralSection },
   { id: 'language', title: 'settings.section.language', Body: LanguageSection },
   { id: 'ai', title: 'settings.section.ai', Body: AiSection },
+  { id: 'updates', title: 'settings.section.updates', Body: UpdatesSection },
   { id: 'git', title: 'settings.section.git', Body: GitSection },
 ]
 

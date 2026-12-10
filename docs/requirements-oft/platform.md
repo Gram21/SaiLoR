@@ -1072,3 +1072,18 @@ Comment:
 Needs: impl, utest
 
 Tags: Functional, Functional_Suitability, Security
+
+### REQ-PLT-461: Check for updates from Settings
+`req~plt-461~1`
+
+The Settings dialog shall have an Updates section. It shall show the running version and a Check for updates button. The button shall run the release lookup without the 15-minute cache. The section shall report whether a newer version is available, the app is up to date, or the lookup failed. For a newer version it shall link to the release notes.
+
+Comment:
+- **Type:** Functional (ISO 25010: Functional Suitability)
+- **Evidence:** `src/components/SettingsDialog.tsx` (`UpdatesSection`), `src/state/store.ts` (`checkForUpdate`)
+- **Verified by:** `src/components/SettingsDialog.test.tsx` (`Updates forces a check and reports`), `src/state/store.update.test.ts` (`checkForUpdate: forced check`)
+- **Status:** Implemented
+
+Needs: impl, utest
+
+Tags: Functional, Functional_Suitability

@@ -107,3 +107,32 @@ describe('checkForUpdate: native-update gate', () => {
     expect(useStore.getState().nativeUpdate).toBe(false)
   })
 })
+
+// [utest->req~plt-461~1]
+describe('checkForUpdate: forced check', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    useStore.setState({ update: null })
+  })
+
+  it('skips the cache and reports unknown when the lookup fails', async () => {
+    localStorage.setItem(
+      'slr.updateCheck',
+      JSON.stringify({ checkedAt: Date.now(), release: { latest: '99.0.0', url: 'https://example.com' } }),
+    )
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false })))
+    expect(await useStore.getState().checkForUpdate(false)).toBe('available')
+    expect(await useStore.getState().checkForUpdate(true)).toBe('unknown')
+    expect(useStore.getState().update).toBeNull()
+    vi.unstubAllGlobals()
+  })
+
+  it('reports current when the latest release is not newer', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: true, json: async () => ({ tag_name: 'v0.0.1', html_url: 'https://example.com' }) })),
+    )
+    expect(await useStore.getState().checkForUpdate(true)).toBe('current')
+    vi.unstubAllGlobals()
+  })
+})

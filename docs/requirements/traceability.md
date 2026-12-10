@@ -619,6 +619,7 @@ inspection only.
 | REQ-PLT-458 | Set the project folder only for a known project | Non-functional · Security | `src-tauri/src/project.rs` (`set_dir`, `project_set_dir`) | `src-tauri/src/project.rs` (`set_dir_refuses_a_project_that_was_not_opened`) | — | — |
 | REQ-PLT-459 | Load project files off the main thread | Non-functional · Performance | `src/platform/projectJobs.ts`<br>`src/platform/offMain.ts`<br>`src/platform/assemble.ts` | `src/platform/projectJobs.test.ts`<br>`src/state/progressiveLoad.test.ts` | — | — |
 | REQ-PLT-460 | Read system fonts for the diagram PDF | Functional · Functional Suitability, Security | `src-tauri/src/pdf.rs` (`pdf_system_font`, `font_candidates`, `nth_readable_font`)<br>`src/platform/desktop.ts` (`readSystemFont`) | `src-tauri/src/pdf.rs` (`pdf_system_font_picks_nth_readable_candidate`)<br>`src/platform/tauri.test.ts` (`invokes exactly the commands main.rs registers`) | commit `85c9ef3` | — |
+| REQ-PLT-461 | Check for updates from Settings | Functional · Functional Suitability | `src/components/SettingsDialog.tsx` (`UpdatesSection`)<br>`src/state/store.ts` (`checkForUpdate`) | `src/components/SettingsDialog.test.tsx` (`Updates forces a check and reports`)<br>`src/state/store.update.test.ts` (`checkForUpdate: forced check`) | — | — |
 
 ## Coverage statistics
 
