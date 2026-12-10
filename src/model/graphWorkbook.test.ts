@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { resolveSchema, type AnnotationDef } from './schema'
 import { normalizeTree } from './annotations'
 import type { Paper } from './project'
-import { agreementRows, groupTables, sheetName, summarize, toXlsx, type ChartSpec } from './graphWorkbook'
+import { OVERALL, agreementRows, groupTables, sheetName, summarize, toXlsx, type ChartSpec } from './graphWorkbook'
 
 const SCHEMA = resolveSchema([
   { name: 'Relevant', type: 'boolean' },
@@ -59,6 +59,13 @@ describe('agreementRows', () => {
     expect(row.field).toBe('Method')
     expect(row.n).toBe(1)
   })
+
+  it('starts with an overall row over all fields', () => {
+    const two = { ...project, reviewers: 2, papers: [paper({ reviews: { '1': tree({ Method: [{ value: 'Survey' }] }), '2': tree({ Method: [{ value: 'Experiment' }] }) } })] }
+    const rows = agreementRows(two)
+    expect(rows[0].field).toBe(OVERALL)
+    expect(rows[0].n).toBeGreaterThanOrEqual(rows.find((r) => r.field === 'Method')!.n)
+  })
 })
 
 describe('sheetName', () => {
@@ -74,7 +81,7 @@ describe('toXlsx', () => {
   it('writes Answers, Summary, Charts and one sheet per group, with a chart image per summary field', async () => {
     const specs: ChartSpec[] = []
     const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-    const bytes = await toXlsx(project, trees, async (s) => { specs.push(s); return png })
+    const bytes = await toXlsx(project, trees, async (s) => { specs.push(s); return { png, width: 960, height: 200 } })
     expect(specs.map((s) => s.title)).toEqual(['Relevant', 'Method', 'Papers per year'])
     const { Workbook } = await import('exceljs')
     const book = new Workbook()

@@ -23,8 +23,14 @@ export interface ChartSpec {
   labels: string[]
   values: number[]
 }
+export interface ChartImage {
+  png: Uint8Array
+  /** Size of the drawing in CSS pixels, before the scale for the sheet. */
+  width: number
+  height: number
+}
 /** Draws a bar chart as PNG, or returns null where no drawing is possible. */
-export type ChartRenderer = (spec: ChartSpec) => Promise<Uint8Array | null>
+export type ChartRenderer = (spec: ChartSpec) => Promise<ChartImage | null>
 
 export const NO_ANSWER = '(no answer)'
 const GROUP_SEPARATOR = ' > '
@@ -111,6 +117,8 @@ export function groupTables(project: Pick<WorkbookProject, 'schema' | 'papers'>,
   })
 }
 
+export const OVERALL = 'Overall (all fields pooled)'
+
 export interface AgreementRow {
   field: string
   n: number
@@ -124,13 +132,15 @@ const value = (usable: boolean, input: MetricInput, f: (i: MetricInput) => { val
 /** Per-field agreement, or an empty list for a project with one reviewer. */
 export function agreementRows(project: WorkbookProject): AgreementRow[] {
   if (project.reviewers < 2) return []
-  return agreementInput(project as Project).perField.map((f) => ({
-    field: f.label,
-    n: f.unitCount,
-    cohen: value(cohenKappaApplicable(f.input).usable, f.input, cohenKappa),
-    fleiss: value(fleissKappaApplicable(f.input).usable, f.input, fleissKappa),
-    krippendorff: value(krippendorffAlphaApplicable(f.input).usable, f.input, krippendorffAlpha),
-  }))
+  const built = agreementInput(project as Project)
+  const row = (field: string, n: number, input: MetricInput): AgreementRow => ({
+    field,
+    n,
+    cohen: value(cohenKappaApplicable(input).usable, input, cohenKappa),
+    fleiss: value(fleissKappaApplicable(input).usable, input, fleissKappa),
+    krippendorff: value(krippendorffAlphaApplicable(input).usable, input, krippendorffAlpha),
+  })
+  return [row(OVERALL, built.unitCount, built.input), ...built.perField.map((f) => row(f.label, f.unitCount, f.input))]
 }
 
 /** A sheet name Excel accepts: at most 31 characters, none of `[]:*?/\`, and not used before. */
@@ -142,8 +152,8 @@ export function sheetName(raw: string, used: Set<string>): string {
   return name
 }
 
-const IMAGE = { width: 480, height: 260 }
-const IMAGE_ROWS = 14
+const IMAGE_SCALE = 0.55
+const ROW_PX = 20
 
 /** An Excel workbook. Sheets: Answers, Summary (numbers and a chart image per field), Agreement (more than one reviewer), Charts, then one sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula. */
 export async function toXlsx(project: WorkbookProject, trees: Trees, chart: ChartRenderer): Promise<Uint8Array> {
@@ -157,11 +167,14 @@ export async function toXlsx(project: WorkbookProject, trees: Trees, chart: Char
     sheet.views = [{ state: 'frozen', ySplit: 1 }]
     return sheet
   }
+  /** Places the chart at the row and returns the number of rows it covers. */
   const addImage = async (sheet: ReturnType<typeof addTable>, spec: ChartSpec, row: number, col: number) => {
-    const png = await chart(spec)
-    if (!png) return
-    const id = book.addImage({ buffer: png as never, extension: 'png' })
-    sheet.addImage(id, { tl: { col, row }, ext: IMAGE })
+    const img = await chart(spec)
+    if (!img) return 0
+    const ext = { width: Math.round(img.width * IMAGE_SCALE), height: Math.round(img.height * IMAGE_SCALE) }
+    const id = book.addImage({ buffer: img.png as never, extension: 'png' })
+    sheet.addImage(id, { tl: { col, row }, ext })
+    return Math.ceil(ext.height / ROW_PX) + 1
   }
 
   addTable('Answers', toTable(project, trees))
@@ -172,8 +185,8 @@ export async function toXlsx(project: WorkbookProject, trees: Trees, chart: Char
     for (const f of summary) {
       const start = sheet.rowCount
       for (const [v, n] of f.counts) sheet.addRow([f.path, v, n])
-      for (let i = sheet.rowCount - start; i < IMAGE_ROWS; i++) sheet.addRow([])
-      await addImage(sheet, { title: f.path, labels: f.counts.map(([v]) => v), values: f.counts.map(([, n]) => n) }, start, 4)
+      const rows = await addImage(sheet, { title: f.path, labels: f.counts.map(([v]) => v), values: f.counts.map(([, n]) => n) }, start, 4)
+      for (let i = sheet.rowCount - start; i < rows; i++) sheet.addRow([])
     }
     sheet.getColumn(1).width = 30
     sheet.getColumn(2).width = 24
@@ -196,11 +209,12 @@ export async function toXlsx(project: WorkbookProject, trees: Trees, chart: Char
   const best = (a: AgreementRow) => a.krippendorff ?? a.fleiss ?? a.cohen
   const rated = agreement.filter((a) => best(a) !== null)
   if (rated.length > 0) {
-    charts.push({ title: 'Agreement per field (Krippendorff alpha, else Fleiss or Cohen kappa)', labels: rated.map((a) => a.field), values: rated.map((a) => Math.round(best(a)! * 1000) / 1000) })
+    charts.push({ title: 'Agreement (Krippendorff alpha, else Fleiss or Cohen kappa)', labels: rated.map((a) => a.field), values: rated.map((a) => Math.round(best(a)! * 1000) / 1000) })
   }
   if (charts.length > 0) {
     const sheet = book.addWorksheet(sheetName('Charts', used))
-    for (const [i, spec] of charts.entries()) await addImage(sheet, spec, i * IMAGE_ROWS, 0)
+    let row = 0
+    for (const spec of charts) row += await addImage(sheet, spec, row, 0)
   }
 
   for (const g of groupTables(project, trees)) addTable(g.name, g.table, 'FF8EA9DB')

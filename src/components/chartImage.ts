@@ -21,7 +21,7 @@ export const renderBarChart: ChartRenderer = async ({ title, labels, values }) =
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   const n = Math.min(labels.length, MAX_ROWS)
-  const dpr = 2
+  const dpr = 3
   const h = TOP + n * ROW + 16
   canvas.width = W * dpr
   canvas.height = h * dpr
@@ -52,5 +52,5 @@ export const renderBarChart: ChartRenderer = async ({ title, labels, values }) =
   })
   ctx.textAlign = 'left'
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  return blob ? new Uint8Array(await blob.arrayBuffer()) : null
+  return blob ? { png: new Uint8Array(await blob.arrayBuffer()), width: W, height: h } : null
 }
