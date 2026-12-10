@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d1bb6db07d99f8845cb49d72913a090343d9749336f2b46c9b270fb7e371bfe4",
+  "pageVersion": "sha256:1f35b8e46d6e9cb0d2e51dbadd7a69eec601457a4670ac0a0bd7392f5bcddd4a",
   "claims": [
     {
       "id": "claim_73038aa7de1248059ddba1afcb29f3d4",
@@ -94,7 +94,7 @@
         },
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
+          "version": "repo-file-v1:sha256:25e5a561455c37b1eb77d8d40d2000281be2a47d5eb01ff0bdd3b8ae7b0304e4"
         },
         {
           "resource": "repo://src-tauri/src/pdf.rs",
@@ -112,7 +112,7 @@
         },
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
+          "version": "repo-file-v1:sha256:25e5a561455c37b1eb77d8d40d2000281be2a47d5eb01ff0bdd3b8ae7b0304e4"
         }
       ]
     },
@@ -334,7 +334,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
+          "version": "repo-file-v1:sha256:25e5a561455c37b1eb77d8d40d2000281be2a47d5eb01ff0bdd3b8ae7b0304e4"
         },
         {
           "resource": "repo://src/App.tsx",
@@ -367,6 +367,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "at": "2026-12-10T13:34:49.448Z"
   }
 }

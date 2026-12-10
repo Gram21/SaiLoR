@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b71632d4d293c04b467f2d67877265435a60548dba1c9de57e84d0c24ed0b86b",
+  "pageVersion": "sha256:2368adbe805e28d4afa731cd9be9ab68ee2bd17b942a76235e7e971f08fdca43",
   "claims": [
     {
       "id": "claim_a799479f74b040edb4ff5b74a4e0afe3",
@@ -106,7 +106,7 @@
       "evidence": [
         {
           "resource": "repo://CITATION.cff",
-          "version": "repo-file-v1:sha256:27f72808307270f4dbda1e03445fb83bbfb0e259d2757c31614b92ee14854d77"
+          "version": "repo-file-v1:sha256:80f1295abfb3817490917512fe880f67e92ae2cc84517f72543d764f150298b6"
         },
         {
           "resource": "repo://site/index.html#L294-L317",
@@ -117,6 +117,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "at": "2026-12-10T13:34:49.448Z"
   }
 }

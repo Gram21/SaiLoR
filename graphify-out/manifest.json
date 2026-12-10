@@ -3444,9 +3444,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1796909389.4551222,
-    "seen": 1796909392.364206,
-    "ast_hash": "93018fc7a577922b12b77bf1d0c645fd",
+    "mtime": 1796909769.4405565,
+    "seen": 1796909777.875375,
+    "ast_hash": "935b64ed157c6eaf22cbc5d8cce4413a",
     "semantic_hash": ""
   },
   ".github/workflows/technical-report.yml": {
@@ -3498,129 +3498,129 @@
     "semantic_hash": ""
   },
   "openwiki/.claims/Home.json": {
-    "mtime": 1796893787.24583,
-    "seen": 1796898700.176497,
-    "ast_hash": "7c87aba92216d76a24b90214dc454f27",
+    "mtime": 1796909751.7153263,
+    "seen": 1796909777.875382,
+    "ast_hash": "4a15ffcf900e29f078dc87afd3ad68c9",
     "semantic_hash": ""
   },
   "openwiki/.claims/architecture.json": {
-    "mtime": 1796893787.2436352,
-    "seen": 1796898700.176497,
+    "mtime": 1796909751.7131784,
+    "seen": 1796909777.8753831,
     "ast_hash": "170d04868f2c40b3e6cb167b37ba7013",
     "semantic_hash": ""
   },
   "openwiki/.claims/concepts/annotation-schema.json": {
-    "mtime": 1796893787.2443104,
-    "seen": 1796898700.176498,
+    "mtime": 1796909751.7138247,
+    "seen": 1796909777.8753831,
     "ast_hash": "9580d0c1ca59aafa605aca304e707bca",
     "semantic_hash": ""
   },
   "openwiki/.claims/concepts/data-model.json": {
-    "mtime": 1796893787.2449532,
-    "seen": 1796898700.176499,
+    "mtime": 1796909751.7144673,
+    "seen": 1796909777.875384,
     "ast_hash": "5b4c6b6c10d0c73abddd9a09be7e8d91",
     "semantic_hash": ""
   },
   "openwiki/.claims/concepts/progressive-loading.json": {
-    "mtime": 1796893787.2454054,
-    "seen": 1796898700.176499,
+    "mtime": 1796909751.7148912,
+    "seen": 1796909777.875385,
     "ast_hash": "296c3dbfed14d39ef5b0bb9b2a1b0ec0",
     "semantic_hash": ""
   },
   "openwiki/.claims/operations/build-release.json": {
-    "mtime": 1796893787.246353,
-    "seen": 1796898700.1765,
-    "ast_hash": "a8e9d7ae49d7b6781f8c7f6e359e127f",
+    "mtime": 1796909751.715852,
+    "seen": 1796909777.875386,
+    "ast_hash": "46e2ff9488ac2cdff1dce2588eed64ea",
     "semantic_hash": ""
   },
   "openwiki/.claims/operations/demo-and-site.json": {
-    "mtime": 1796893787.2467973,
-    "seen": 1796898700.1765,
-    "ast_hash": "716cb00950db323c2963c1cd8283bf37",
+    "mtime": 1796909751.716352,
+    "seen": 1796909777.875386,
+    "ast_hash": "4d3b932e5d16a17c98e1d34d91a41517",
     "semantic_hash": ""
   },
   "openwiki/.claims/operations/tauri-shell.json": {
-    "mtime": 1796893787.2473962,
-    "seen": 1796898700.176501,
+    "mtime": 1796909751.7169404,
+    "seen": 1796909777.875387,
     "ast_hash": "b61df3b8e4a5a07f2131fd5a601835a4",
     "semantic_hash": ""
   },
   "openwiki/.claims/quickstart.json": {
-    "mtime": 1796893787.247829,
-    "seen": 1796898700.176502,
-    "ast_hash": "f41b3e58c4164923c8dcf00b2cafc3c3",
+    "mtime": 1796909751.7174888,
+    "seen": 1796909777.875387,
+    "ast_hash": "326d60ca4a3e319fac7b3dc9394a1501",
     "semantic_hash": ""
   },
   "openwiki/.claims/testing.json": {
-    "mtime": 1796893787.248383,
-    "seen": 1796898700.176502,
-    "ast_hash": "de48c1c12ccfc956fadb7907b6b68753",
+    "mtime": 1796909751.718391,
+    "seen": 1796909777.8753889,
+    "ast_hash": "ab982d456f4023668ae4433f735d2771",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/ai-screening.json": {
-    "mtime": 1796893787.2487714,
-    "seen": 1796898700.176503,
+    "mtime": 1796909751.7188556,
+    "seen": 1796909777.8753889,
     "ast_hash": "a10963e21cc149f924a88a0cb9c880f0",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/consolidation.json": {
-    "mtime": 1796893787.2494414,
-    "seen": 1796898700.1765041,
+    "mtime": 1796909751.7194262,
+    "seen": 1796909777.87539,
     "ast_hash": "2d8457ee14b2ef774cb41dee75accb6b",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/diagrams.json": {
-    "mtime": 1796893787.2498071,
-    "seen": 1796898700.176505,
+    "mtime": 1796909751.7198598,
+    "seen": 1796909777.875391,
     "ast_hash": "dbc6d6bf81dcd11dcb9994c91cb9994e",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/git-integration.json": {
-    "mtime": 1796893787.250261,
-    "seen": 1796898700.176505,
+    "mtime": 1796909751.7203734,
+    "seen": 1796909777.875392,
     "ast_hash": "50b7abd39d278837052e322fac59995a",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/knowledge-graph.json": {
-    "mtime": 1796893787.2506323,
-    "seen": 1796898700.176506,
-    "ast_hash": "140543fa06c0201bc415fc2ccc2d94c4",
+    "mtime": 1796909751.7208385,
+    "seen": 1796909777.875393,
+    "ast_hash": "ac72c09a95499a31613f3abeb5561bfa",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/llm-annotation.json": {
-    "mtime": 1796893787.2511497,
-    "seen": 1796898700.176507,
+    "mtime": 1796909751.721471,
+    "seen": 1796909777.875393,
     "ast_hash": "24c45f81e7d8a2d65e2165df0cd69ed8",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/local-models.json": {
-    "mtime": 1796893787.2515423,
-    "seen": 1796898700.176508,
+    "mtime": 1796909751.7219307,
+    "seen": 1796909777.875394,
     "ast_hash": "e7dcf86830ffb64070db923eee88f521",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/pdf-viewing.json": {
-    "mtime": 1796893787.251993,
-    "seen": 1796898700.176508,
+    "mtime": 1796909751.7224398,
+    "seen": 1796909777.875395,
     "ast_hash": "67ebed29c0168d2bba77f494fcff612d",
     "semantic_hash": ""
   },
   "openwiki/.claims/workflows/screening.json": {
-    "mtime": 1796893787.2524462,
-    "seen": 1796898700.176509,
+    "mtime": 1796909751.7229366,
+    "seen": 1796909777.875396,
     "ast_hash": "fe7ec942f1dce29aaaa7c263a3221caa",
     "semantic_hash": ""
   },
   "openwiki/.last-update.json": {
-    "mtime": 1796893787.2716806,
-    "seen": 1796898700.1765099,
-    "ast_hash": "6cd1cd0eb18950a421e317f161976b0c",
+    "mtime": 1796909751.874676,
+    "seen": 1796909777.875396,
+    "ast_hash": "b76cf7c7cef90d27f7f6e7533989f042",
     "semantic_hash": ""
   },
   "openwiki/.page-manifest.json": {
-    "mtime": 1796893787.2713346,
-    "seen": 1796898700.1765099,
-    "ast_hash": "95da1908ae335c4a8cdb40ce10272559",
+    "mtime": 1796909751.7447422,
+    "seen": 1796909777.8753972,
+    "ast_hash": "f1b8768b50aac1863ab213e4117594f2",
     "semantic_hash": ""
   },
   "package.json": {
@@ -3882,14 +3882,14 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796893249.185134,
-    "seen": 1796898700.1769311,
+    "mtime": 1796909688.4538486,
+    "seen": 1796909777.875818,
     "ast_hash": "f0e1d58d38346ac944c03f8412df9035",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796893249.1851456,
-    "seen": 1796898700.1769311,
+    "mtime": 1796909688.4538486,
+    "seen": 1796909777.875819,
     "ast_hash": "99996d75757818595ae242dc94b59d72",
     "semantic_hash": ""
   },
@@ -4032,9 +4032,9 @@
     "semantic_hash": ""
   },
   "openwiki/Home.md": {
-    "mtime": 1796893306.9524667,
-    "seen": 1796898700.176949,
-    "ast_hash": "9b9f83dbf8f395541aa52b5591617044",
+    "mtime": 1796909699.2940304,
+    "seen": 1796909777.875836,
+    "ast_hash": "2221f144802ec2f2f9f1fb78f84dd9d9",
     "semantic_hash": ""
   },
   "openwiki/INSTRUCTIONS.md": {
@@ -4080,15 +4080,15 @@
     "semantic_hash": ""
   },
   "openwiki/operations/build-release.md": {
-    "mtime": 1796893787.211796,
-    "seen": 1796898700.176954,
-    "ast_hash": "36ef3405bdfdd43d1d71861dd23cf41f",
+    "mtime": 1796909751.6759877,
+    "seen": 1796909777.875842,
+    "ast_hash": "33f53ba018a2956b7171b625de09392c",
     "semantic_hash": ""
   },
   "openwiki/operations/demo-and-site.md": {
-    "mtime": 1796893598.4996917,
-    "seen": 1796898700.176955,
-    "ast_hash": "6759ef0f1a51a1011c0faf636d2ac03d",
+    "mtime": 1796909725.8601062,
+    "seen": 1796909777.875842,
+    "ast_hash": "55358e6953d5f33e4559642be5482f90",
     "semantic_hash": ""
   },
   "openwiki/operations/index.md": {
@@ -4104,15 +4104,15 @@
     "semantic_hash": ""
   },
   "openwiki/quickstart.md": {
-    "mtime": 1796893787.2142286,
-    "seen": 1796898700.176957,
-    "ast_hash": "0f3ab6e789daa5d8992fa811b9e35b31",
+    "mtime": 1796909747.8629084,
+    "seen": 1796909777.8758452,
+    "ast_hash": "b7feae041d59970d30ca216c67475798",
     "semantic_hash": ""
   },
   "openwiki/testing.md": {
-    "mtime": 1796893787.2156248,
-    "seen": 1796898700.176957,
-    "ast_hash": "c3fd51bfd7d029d14cc62df4dd6cd646",
+    "mtime": 1796909729.2762682,
+    "seen": 1796909777.8758452,
+    "ast_hash": "dca36f516a38fab0a782cfea8badc11e",
     "semantic_hash": ""
   },
   "openwiki/workflows/ai-screening.md": {
@@ -4146,9 +4146,9 @@
     "semantic_hash": ""
   },
   "openwiki/workflows/knowledge-graph.md": {
-    "mtime": 1796893787.2190475,
-    "seen": 1796898700.176961,
-    "ast_hash": "7f85c93f71704888d5736523f0cd4631",
+    "mtime": 1796909751.6851661,
+    "seen": 1796909777.875849,
+    "ast_hash": "1fc32b1081186302df51870bf222b060",
     "semantic_hash": ""
   },
   "openwiki/workflows/llm-annotation.md": {

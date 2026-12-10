@@ -117,7 +117,7 @@ sources:
 generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+    at: 2026-12-10T13:34:49.448Z
 ---
 
 # Testing Strategy

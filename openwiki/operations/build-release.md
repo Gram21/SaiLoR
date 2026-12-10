@@ -41,10 +41,10 @@ sources:
     resource: repo://vite.config.ts
   - id: openwiki-source-742c2ed7fe09ab88b9fb143a
     resource: repo://vite.probe.config.ts
-generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
+generated: { by: "claude-code", at: "2026-12-10T13:34:49.448Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+    at: 2026-12-10T13:34:49.448Z
 ---
 
 
@@ -248,7 +248,11 @@ The jobs:
    GitHub release notes rendered to markdown as the description, GPL-3.0-only
    license, and an `isIdenticalTo` related identifier. New versions start from
    the previous version's files (which are deleted and replaced), and publishing
-   on Zenodo is permanent.
+   on Zenodo is permanent. Zenodo can answer a call with a 504 although the work
+   went through, so the job retries the new-version call three times and then
+   reuses an existing unpublished draft of the concept record. It also retries
+   the publish call three times and reads the record state after each attempt;
+   state `done` counts as published.
 
 The updater flow at runtime is covered by
 [Tauri Shell](tauri-shell.md) and the `plugins.updater` config above: the app

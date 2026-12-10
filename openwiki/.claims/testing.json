@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:af1ff7f1a9545c07fddb67ef0953768f8707e255fff7bd6825f8a04099764a50",
+  "pageVersion": "sha256:f11f7886fe3de72b845325131ace427bb3899ed97ebad73dc0653cc40793fb78",
   "claims": [
     {
       "id": "claim_963822971b6d42aaad66333527580c8a",
@@ -314,7 +314,7 @@
         },
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
+          "version": "repo-file-v1:sha256:25e5a561455c37b1eb77d8d40d2000281be2a47d5eb01ff0bdd3b8ae7b0304e4"
         },
         {
           "resource": "repo://vite.config.ts",
@@ -536,7 +536,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
+          "version": "repo-file-v1:sha256:25e5a561455c37b1eb77d8d40d2000281be2a47d5eb01ff0bdd3b8ae7b0304e4"
         },
         {
           "resource": "repo://vitest.mutation.config.ts",
@@ -581,6 +581,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "at": "2026-12-10T13:34:49.448Z"
   }
 }

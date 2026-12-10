@@ -1,7 +1,7 @@
 # Graph Report - slr-helper  (2026-12-10)
 
 ## Corpus Check
-- 702 files · ~1,136,083 words
+- 702 files · ~1,136,355 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 147 file(s) not represented in the graph (top: .toml 107, (none) 12, .tex 11)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9aa3e3b2`
+- Built from commit: `feceb1cd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -291,6 +291,8 @@
 10. `useEditorStore` - 93 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Tech Stack` --references--> `SlrBridge`  [INFERRED]
+  openwiki/quickstart.md → src/platform/bridge.ts
 - ``slr-file://` serving (`protocol.rs`)` --references--> `DesktopAdapter`  [INFERRED]
   openwiki/operations/tauri-shell.md → src/platform/desktop.ts
 - `Why a misbehaving model cannot corrupt a project` --references--> `AiApplyResult`  [INFERRED]
@@ -299,8 +301,6 @@
   openwiki/concepts/annotation-schema.md → src/model/schema.ts
 - `Architecture` --references--> `PlatformAdapter`  [INFERRED]
   README.md → src/platform/adapter.ts
-- `Phase 1 — Bridge abstraction (about 1 week)` --references--> `TauriAdapter`  [INFERRED]
-  docs/tauri-migration.md → src/platform/tauri.ts
 
 ## Import Cycles
 - 2-file cycle: `src/model/diagram.ts -> src/model/diagramSvg.ts -> src/model/diagram.ts`
@@ -1249,7 +1249,7 @@ Nodes (3): REQ-CON-410: Align repeated entries independent of entry order, REQ-C
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `jobs` connect `jobs` to `release.yml`, `build`, `checksums`, `release`?**
-  _High betweenness centrality (0.228) - this node is a cross-community bridge._
+  _High betweenness centrality (0.226) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `t()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`t()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `About`, `CloseWindow`, `Fullscreen` to the rest of the system?**
@@ -1257,7 +1257,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Rust Docs/Builders` be split into smaller, more focused modules?**
   _Cohesion score 0.07259407259407259 - nodes in this community are weakly interconnected._
 - **Why does `with` connect `with` to `steps`?**
-  _High betweenness centrality (0.209) - this node is a cross-community bridge._
+  _High betweenness centrality (0.222) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `useT()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`useT()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `vitest` be split into smaller, more focused modules?**

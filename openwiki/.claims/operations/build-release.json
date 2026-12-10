@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0218e4e459221e4443c37a9691e288a7c95c1bff5afdd2bcbe58a6b29a05bb54",
+  "pageVersion": "sha256:8b3be76732164e917c568ea43aea57a84ac6a7b1bf3b3ce5ba0dafad91a20723",
   "claims": [
     {
       "id": "claim_d512433d8b114757b964025df55ab19f",
@@ -28,7 +28,7 @@
       "evidence": [
         {
           "resource": "repo://package.json",
-          "version": "repo-file-v1:sha256:d5ee5d86e20a85ae965b082b31e9a2e4a0f3205ee87df8b68e9ac8e5c27b9d7f"
+          "version": "repo-file-v1:sha256:25e5a561455c37b1eb77d8d40d2000281be2a47d5eb01ff0bdd3b8ae7b0304e4"
         },
         {
           "resource": "repo://vite.config.ts#L50-L72",
@@ -55,8 +55,8 @@
       "statement": "`package.json` declares `allowScripts: { \"esbuild@0.25.12\": true }`, permitting only esbuild's install script to run while blocking all other post-install scripts.",
       "evidence": [
         {
-          "resource": "repo://package.json#L54-L56",
-          "version": "repo-lines-v1:sha256:721b13f80ec524911a40161f1b2ca9dc89d98334f7881ec1b3c76b8600b71843:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM2YTVhMDllYTUzM2MyZjEwN2E4NjgyMGI4MDY4ZWQyYjllZjZlNzgzYTdkMzIyNTQ3MTYwMDU3ZThjNzA3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWI0N2FiYmExZWJjZjQ3MDZjOGRiMDk0ODU4ZDI4YmVkZDk2YjYxMjIxYjVjOWJmZTIwNDg4NWQ5M2I3ZWIzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
+          "resource": "repo://package.json#L53-L57",
+          "version": "repo-lines-v1:sha256:7874359ed24798524cd22ab545b5b99f43aeb9143a1bde6f1fb7439aa1d7e34c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY4MzJiMjFmNjFiYzNjYTBiZTQxNTE2OTgzZjI4ZTJlMWIwNGNiOWE3NTEyNjk4MGIyZGJlNTA3YzA5NzY4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZkYmZlMWYyNjc5ODk0YTY1YTlhYTQ1YjU1MTczNjhiNjVhZWI5MjQ1N2M5ZDUxNmE0NThhNmEzM2Y1OGYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY4Yjc1NGU0NThlNTYzNjc3ZTQ1NmQ3Mjg4ZTFmZDRhMGM3NjhjYjY4NTAxZWMwZWY1OGJlMDA1ZWM0MmE1OCJ9"
         }
       ]
     },
@@ -216,11 +216,11 @@
     },
     {
       "id": "claim_f28be39b9fdb400f9ff1caf8bb45a706",
-      "statement": "On a published release, `release.yml`'s `zenodo` job archives the release on Zenodo as a new version of the existing concept record (recid 23804729, shared concept DOI): a `git archive` source zip plus all release assets, with the GitHub release notes (rendered to markdown) as description, GPL-3.0-only license, and an isIdentifiedTo related identifier; a new version starts from the previous version's files and publishing on Zenodo is permanent.",
+      "statement": "On a published release, `release.yml`'s `zenodo` job archives the release on Zenodo as a new version of the existing concept record (recid 23804729, shared concept DOI): a `git archive` source zip plus all release assets, with the GitHub release notes (rendered to markdown) as description, GPL-3.0-only license, and an isIdenticalTo related identifier; a new version starts from the previous version's files and publishing on Zenodo is permanent. The job retries the new-version call three times, then reuses an existing unpublished draft of the concept record, and retries the publish call three times, reading the record state after each attempt and treating state done as published.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L263-L326",
-          "version": "repo-lines-v1:sha256:b9093e688cfd9774c5fc5fdfade728bc3fae01a8672e7fd8550a0d34a09a1453:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTg1MzhhMDg1ZjBlZThmZGNmYTZlNTMxOTM1MzE1NTRmZjAyOTAxYWJlYTAyYjU5MjdjNWUxYWEzN2JiODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MGIzYTM2MTA5MmM4YWQ4YTA4OWQwMmZjNmI2NjJkMjE2NDg5NzkzMzA1MDkzMTA4ZWVhNmY5ZTE3YWI2ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzY5NGEwZTRkMjk5YjdmOWZiMTBmOTVjYzM4YmU5ZDE1MzQ2NTQ3OGFlZGM0NzFhZTM0YmI3YzkxMGU1YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/release.yml#L263-L349",
+          "version": "repo-lines-v1:sha256:84d5e931dcbdde515c3db16b85d52d1397a853ca3e6f88faf72ba61a5520586b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTg1MzhhMDg1ZjBlZThmZGNmYTZlNTMxOTM1MzE1NTRmZjAyOTAxYWJlYTAyYjU5MjdjNWUxYWEzN2JiODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OWIzYTRjNWJhMTRmMGQ0NjM0ZjZhMjE4YWNjNTYxNWVhOGNhM2QzZjdhMWQ2ZGVkYjljZGJjNzY0YTI3MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzY5NGEwZTRkMjk5YjdmOWZiMTBmOTVjYzM4YmU5ZDE1MzQ2NTQ3OGFlZGM0NzFhZTM0YmI3YzkxMGU1YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -289,6 +289,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "at": "2026-12-10T13:34:49.448Z"
   }
 }

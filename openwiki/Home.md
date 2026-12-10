@@ -33,7 +33,7 @@ sources:
 generated: { by: "claude-code", at: "2026-11-02T08:58:22.323Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+    at: 2026-12-10T13:34:49.448Z
 ---
 
 # SaiLoR — Developer Documentation
