@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:63c24cb1a98829e6dd30a3ef7837ece1037465b82eae7079a2a487c2168aa6f9",
+  "pageVersion": "sha256:24c4de30b04dd68eb7d367ed244d58305605c1c3b23bbd614b7260dc51d7795e",
   "claims": [
     {
       "id": "claim_26c0cd6920894404a6dd0ab6f699065a",
@@ -142,21 +142,21 @@
     },
     {
       "id": "claim_8a56c777b5894da2bb435ad30ad2b33d",
-      "statement": "toTable writes one row per paper with numbered columns (name 1 to name n, n being the most values in any paper) for fields with several values. It never merges values into one cell, and toTableCsv reuses the graph csv writer so the formula guard applies.",
+      "statement": "toTable writes one row per paper. The authors share one cell joined with AUTHOR_SEPARATOR ('; '). Schema fields with several values get numbered columns (name 1 to name n, n being the most values in any paper) and are never merged into one cell. toTableCsv reuses the graph csv writer so the formula guard applies.",
       "evidence": [
         {
-          "resource": "repo://src/model/graphTable.ts#L47-L80",
-          "version": "repo-lines-v1:sha256:8dfe6472a6e84f383fc3b5d29191217ef557c30c96644ca9867f63cc8722546b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWUwZjVlYjgxMzRkNGRiOTE1NTE5YTM2ODk4NTU5Nzk3Njc4ZDhmMTRhOGQ2Y2UzNmEwZDg1ZWM3OWRlOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0OTZlNjA1ZmU1ZDhjZTllZjI2NzdlZjljZjg4ODhlNzA3ZjBlOTQ5MGFhODYwOGI0OWY3NWY2YzZmYTg5ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/model/graphTable.ts#L47-L79",
+          "version": "repo-lines-v1:sha256:314f1f5a1ecfb214a738c6679d8110aeb6e6d708d7d4a686ea1f3fb545455fd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNWUwZjVlYjgxMzRkNGRiOTE1NTE5YTM2ODk4NTU5Nzk3Njc4ZDhmMTRhOGQ2Y2UzNmEwZDg1ZWM3OWRlOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0OTZlNjA1ZmU1ZDhjZTllZjI2NzdlZjljZjg4ODhlNzA3ZjBlOTQ5MGFhODYwOGI0OWY3NWY2YzZmYTg5ODgifQ"
         }
       ]
     },
     {
       "id": "claim_d70732f2689b4d76858e5569772b90f3",
-      "statement": "toXlsx imports exceljs lazily and writes sheets Answers, Summary (counts per value plus chart image), Agreement (only with two or more reviewers, first row an overall row that pools all fields, then one row per field), Charts and one tab-coloured sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula.",
+      "statement": "toXlsx imports exceljs lazily and writes sheets Answers, Summary (counts per value plus chart image), Agreement (only with two or more reviewers: an overall row that pools all fields, then one row per field, with an agreement chart beside the table), Charts (papers per year only, created only when papers have years) and one tab-coloured sheet per repeatable group. Cells are text or numbers, so a spreadsheet never runs a value as a formula.",
       "evidence": [
         {
-          "resource": "repo://src/model/graphWorkbook.ts#L120-L222",
-          "version": "repo-lines-v1:sha256:40fe4c612a60fbcb07cc6db989a9246a7e09529b3b9a6607d9960122c43cb56c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYzFlMGEyYjU3Mjc1OGVlZmEzZDFlMTAyYWJkNGEyYzNhMzc2ODQ3OTA5YjYyYzBjN2E1MTg3ZmIyYmNkNTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkY2Y5NWYyYTJmZjQ1NDQyZTEzNWQwNGY2NmZiMjU0YmE3MDEwZWUzMmJlOGIzYWNhMDAyNzNlMTc3ZDA5ZjIzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://src/model/graphWorkbook.ts#L120-L218",
+          "version": "repo-lines-v1:sha256:3c55b976646210295af75b177944823de8b94d11286509103ec493752f189003:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMWUwYTJiNTcyNzU4ZWVmYTNkMWUxMDJhYmQ0YTJjM2EzNzY4NDc5MDliNjJjMGM3YTUxODdmYjJiY2Q1OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjZjk1ZjJhMmZmNDU0NDJlMTM1ZDA0ZjY2ZmIyNTRiYTcwMTBlZTMyYmU4YjNhY2EwMDI3M2UxNzdkMDlmMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -170,7 +170,7 @@
         },
         {
           "resource": "repo://src/model/graphWorkbook.ts#L155-L180",
-          "version": "repo-lines-v1:sha256:1c1153917fde3b01240deedb8f433ae7c5fd8f2039037a0fd5e0337d325cbd83:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZjFkMDVkY2RjMjU3ODJhNThhMDA1MGJjNTFkNWZmYjMyODVmYzRhYWJmNmZjNTgzYTMwNmYwMmFmYjVlNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MmZmYjQxYmQ2ZmE4ZTAwYTMzMzdhMjFiNWU3MmU1OWIzYzU0NGE4OWQ3OTA4NjNhODg4MzZlYWQ5NGFhZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNGJlMTNkZWVhODBkYjg1ZTkyNTIxNzEyYjM3YTJkMDdmZDA0N2E4ZGNlNjMxM2RkNjk0OWNlYjMwNmZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MTUzODFhNDY3NmFhN2RkODBjNmE1NzE3NmNmMmU2YmFhMWM5MzhjYmZiNDhjODE0ZjE0MWViYWIyZGQ5OGYifQ"
+          "version": "repo-lines-v1:sha256:cdfa57e022a37c462c761f997500377fc2a9ba78c7b7aa0d3efce7bf0e242537:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZjFkMDVkY2RjMjU3ODJhNThhMDA1MGJjNTFkNWZmYjMyODVmYzRhYWJmNmZjNTgzYTMwNmYwMmFmYjVlNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MmZmYjQxYmQ2ZmE4ZTAwYTMzMzdhMjFiNWU3MmU1OWIzYzU0NGE4OWQ3OTA4NjNhODg4MzZlYWQ5NGFhZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNGJlMTNkZWVhODBkYjg1ZTkyNTIxNzEyYjM3YTJkMDdmZDA0N2E4ZGNlNjMxM2RkNjk0OWNlYjMwNmZhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5MTUzODFhNDY3NmFhN2RkODBjNmE1NzE3NmNmMmU2YmFhMWM5MzhjYmZiNDhjODE0ZjE0MWViYWIyZGQ5OGYifQ"
         },
         {
           "resource": "repo://src/model/graphWorkbook.ts#L26-L33",
@@ -181,6 +181,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-12-10T13:57:49.107Z"
+    "at": "2026-12-10T14:56:17.544Z"
   }
 }

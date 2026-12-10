@@ -32,10 +32,10 @@ sources:
     resource: repo://src/model/graphWorkbook.ts
   - id: openwiki-source-e29db6bd8a5de35acbd207c6
     resource: repo://src/state/resultSettings.ts
-generated: { by: "claude-code", at: "2026-12-10T13:57:49.107Z" }
+generated: { by: "claude-code", at: "2026-12-10T14:56:17.544Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-12-10T13:57:49.107Z
+    at: 2026-12-10T14:56:17.544Z
 ---
 
 # Knowledge Graph View
@@ -142,7 +142,7 @@ Escaping functions (`turtleString`, `xmlText`, `csvCell`) keep reviewer-written 
 
 `toTable` (`src/model/graphTable.ts`) writes one header row and one row per paper: id, title, authors, year, venue, DOI, then
 one column per schema field. Nested fields are named by their path joined with ` > `. Only visible, recorded answers count.
-A field with several values is never merged into one cell. `numbered` gives it columns `name 1` to `name n`, where n is the
+The authors share one cell, joined with `AUTHOR_SEPARATOR` (`; `). A schema field with several values is never merged into one cell. `numbered` gives it columns `name 1` to `name n`, where n is the
 most values in any paper. `toTableCsv` reuses the graph `csv` writer, so the formula guard applies. REQ-DAT-600.
 
 ### Excel workbook
@@ -152,8 +152,8 @@ text or numbers, so a spreadsheet never runs a value as a formula. Sheets, in or
 
 1. **Answers**: the same table as the CSV.
 2. **Summary**: for every field with fixed values (options or yes/no), the paper count per value plus `(no answer)`, and a chart image.
-3. **Agreement**: Cohen's kappa, Fleiss' kappa and Krippendorff's alpha. The first row, `OVERALL`, pools all fields (`agreementInput(project).input`); one row per field follows (`perField`). The sheet is absent with fewer than two reviewers.
-4. **Charts**: papers per year, and agreement per field.
+3. **Agreement**: Cohen's kappa, Fleiss' kappa and Krippendorff's alpha. The first row, `OVERALL`, pools all fields (`agreementInput(project).input`); one row per field follows (`perField`). A bar chart of the best coefficient per field (Krippendorff alpha, else Fleiss or Cohen kappa) sits beside the table. The sheet is absent with fewer than two reviewers.
+4. **Charts**: papers per year only. The sheet is absent when no paper has a year.
 5. One sheet per repeatable group, with a row per instance and a tab colour. Sheet names pass `sheetName`: at most 31 characters, no `[]:*?/\`, unique.
 
 Charts come from a `ChartRenderer` that `toXlsx` receives. The app passes `renderBarChart` (`src/components/chartImage.ts`),
