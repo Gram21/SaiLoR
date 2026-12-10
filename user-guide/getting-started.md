@@ -384,6 +384,7 @@ Use the view like this:
 - Click **Nodes** to open the node list. The list is closed when the view opens.
   The list is a keyboard alternative to the canvas. It shows 200 nodes; **Show more** adds 200 more.
 - Click **Export…** in the graph toolbar to save the graph as JSON-LD, RDF Turtle, GraphML or CSV.
+- Use the **Table formats** group to save the answers as a flat CSV or an Excel workbook. This is not a graph. The table has one row per paper. The workbook also has sheets for the summary with charts, the agreement of the reviewers and each repeatable group.
 - Press Escape or click × to close the view.
 
 <p align="center">

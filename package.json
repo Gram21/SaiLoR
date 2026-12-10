@@ -24,6 +24,7 @@
     "@tauri-apps/api": "^2.12.4",
     "d3-force": "3.0.0",
     "d3-quadtree": "3.0.1",
+    "exceljs": "^4.4.0",
     "immer": "^10.1.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

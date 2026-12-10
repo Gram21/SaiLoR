@@ -1,24 +1,20 @@
 // [impl->req~dat-520~1]
 import { useEffect, useState } from 'react'
 import { useStore } from '../state/store'
-import { getPlatform } from '../platform'
-import { buildGraph, defaultGraphSeat, graphTrees, toCsvEdges, toCsvNodes, toGraphMl, toJsonLd, toTurtle } from '../model/graph'
+import { defaultGraphSeat } from '../model/graph'
 import { useT } from '../i18n'
 import '../styles/ai.css'
 import { Modal } from './Modal'
 import { GraphSeatSelect } from './GraphSeatSelect'
-
-type Format = 'jsonld' | 'ttl' | 'graphml' | 'csv'
-
-const FORMATS: Format[] = ['jsonld', 'ttl', 'graphml', 'csv']
+import { GRAPH_FORMATS, TABLE_FORMATS, exportGraphFormat, type ExportFormat, type ExportMessage } from './graphExport'
 
 export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
   const project = useStore((s) => s.project)
   const t = useT()
-  const [format, setFormat] = useState<Format>('jsonld')
+  const [format, setFormat] = useState<ExportFormat>('jsonld')
   const [seat, setSeat] = useState(() => (project ? defaultGraphSeat(project) : '1'))
   const [busy, setBusy] = useState(false)
-  const [messages, setMessages] = useState<{ ok: boolean; text: string }[]>([])
+  const [messages, setMessages] = useState<ExportMessage[]>([])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -33,37 +29,9 @@ export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
   const runExport = async () => {
     setBusy(true)
     setMessages([])
-    const graph = buildGraph(project, graphTrees(project, seat))
-    const files: [string, string][] =
-      format === 'csv'
-        ? [
-            ['knowledge-graph-nodes.csv', toCsvNodes(graph)],
-            ['knowledge-graph-edges.csv', toCsvEdges(graph)],
-          ]
-        : [[`knowledge-graph.${format}`, { jsonld: toJsonLd, ttl: toTurtle, graphml: toGraphMl }[format](graph)]]
-    const platform = getPlatform()
-    const done: { ok: boolean; text: string }[] = []
-    try {
-      for (const [name, text] of files) {
-        const path = await platform.pickTextExportPath(name, format)
-        if (!path) {
-          if (done.length) done.push({ ok: false, text: t('exportGraph.notSaved', { name }) })
-          break
-        }
-        const res = await platform.writeTextFile(path, text)
-        done.push(
-          res.ok
-            ? { ok: true, text: t('app.export.saved', { path: res.path }) }
-            : { ok: false, text: t('app.export.saveFailed', { error: res.error }) },
-        )
-        if (!res.ok) break
-      }
-    } catch (err) {
-      done.push({ ok: false, text: t('app.export.saveFailed', { error: String(err) }) })
-    } finally {
-      setMessages(done)
-      setBusy(false)
-    }
+    const done = await exportGraphFormat(project, seat, format, t)
+    setMessages(done)
+    setBusy(false)
   }
 
   return (
@@ -75,22 +43,24 @@ export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <div className="modal-body">
-        <fieldset>
-          <legend>{t('exportGraph.format')}</legend>
-          {FORMATS.map((f) => (
-            <label key={f}>
-              <input
-                type="radio"
-                name="export-graph-format"
-                checked={format === f}
-                onChange={() => setFormat(f)}
-                disabled={busy}
-              />
-              <span>{t(`exportGraph.${f}` as const)}</span>
-            </label>
-          ))}
-        </fieldset>
+        {(
+          [
+            ['exportGraph.group.graph', GRAPH_FORMATS],
+            ['exportGraph.group.table', TABLE_FORMATS],
+          ] as const
+        ).map(([legend, formats]) => (
+          <fieldset key={legend}>
+            <legend>{t(legend)}</legend>
+            {formats.map((f) => (
+              <label key={f}>
+                <input type="radio" name="export-graph-format" checked={format === f} onChange={() => setFormat(f)} disabled={busy} />
+                <span>{t(`exportGraph.${f}` as const)}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
         {format === 'csv' && <p>{t('exportGraph.csvHint')}</p>}
+        {(format === 'tablecsv' || format === 'xlsx') && <p>{t('exportGraph.tableHint')}</p>}
         <GraphSeatSelect project={project} value={seat} onChange={setSeat} disabled={busy} />
         {messages.map((m, i) => (
           <p key={i} className={m.ok ? undefined : 'ai-error'}>

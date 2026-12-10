@@ -460,6 +460,22 @@ describe('GraphView', () => {
     expect(String(saved.writes[0][1])).toMatch(/^<svg /)
   })
 
+  // [utest->req~dat-610~1]
+  it('groups image, knowledge graph and table formats in the download panel and exports a table without the image area', async () => {
+    open()
+    render(<GraphView onClose={() => {}} />)
+    await waitForLabel('Alan Turing')
+    await userEvent.click(screen.getByRole('button', { name: /Download/ }))
+    for (const name of ['Image', 'Knowledge graph formats', 'Table formats (not a graph)']) expect(screen.getByRole('group', { name })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'RDF Turtle (.ttl)' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'CSV table, one row per paper (.csv)' }))
+    expect(screen.queryByRole('radio', { name: /^Whole graph/ })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    await waitFor(() => expect(saved.writes).toHaveLength(1))
+    expect(saved.picks[0]).toEqual(['answers.csv', 'csv'])
+    expect(String(saved.writes[0][1]).split('\r\n')[0]).toMatch(/^"id","title","authors 1"/)
+  })
+
   it('opens the existing export dialog and closes with Escape', async () => {
     open()
     const onClose = vi.fn()

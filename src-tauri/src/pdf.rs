@@ -337,7 +337,7 @@ pub async fn pdf_pick_export_path(
 fn text_export_extension(extension: Option<&str>) -> Result<&'static str, String> {
     let ext = extension.unwrap_or("txt");
     [
-        "txt", "jsonld", "ttl", "graphml", "csv", "svg", "png", "pdf",
+        "txt", "jsonld", "ttl", "graphml", "csv", "xlsx", "svg", "png", "pdf",
     ]
     .into_iter()
     .find(|known| *known == ext)
@@ -797,6 +797,7 @@ mod tests {
         assert_eq!(text_export_extension(None), Ok("txt"));
         assert_eq!(text_export_extension(Some("ttl")), Ok("ttl"));
         assert_eq!(text_export_extension(Some("graphml")), Ok("graphml"));
+        assert_eq!(text_export_extension(Some("xlsx")), Ok("xlsx"));
         assert_eq!(text_export_extension(Some("svg")), Ok("svg"));
         assert_eq!(text_export_extension(Some("png")), Ok("png"));
         assert_eq!(text_export_extension(Some("pdf")), Ok("pdf"));

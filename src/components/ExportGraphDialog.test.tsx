@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event'
 
 const picks: [string, string | undefined][] = []
 const writes: [string, string][] = []
+const binary: [string, Uint8Array][] = []
 let pickResult: string | null = '/out/file'
 let cancelPick = 0
 
@@ -23,6 +24,10 @@ vi.mock('../platform', () => ({
     },
     writeTextFile: async (path: string, text: string) => {
       writes.push([path, text])
+      return { ok: true, path }
+    },
+    writeBinaryFile: async (path: string, bytes: Uint8Array) => {
+      binary.push([path, bytes])
       return { ok: true, path }
     },
   }),
@@ -55,6 +60,7 @@ function open(reviewers: number, consolidated: boolean) {
 beforeEach(() => {
   picks.length = 0
   writes.length = 0
+  binary.length = 0
   pickResult = '/out/file'
   cancelPick = 0
   useStore.setState({ project: null })
@@ -114,5 +120,22 @@ describe('ExportGraphDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Export' }))
     expect(picks).toHaveLength(1)
     expect(writes).toHaveLength(0)
+  })
+
+  it('writes the table formats under their own group, one file each', async () => {
+    open(1, true)
+    render(<ExportGraphDialog onClose={() => {}} />)
+    expect(screen.getByRole('group', { name: 'Table formats (not a graph)' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'CSV table, one row per paper (.csv)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    expect(picks).toEqual([['answers.csv', 'csv']])
+    expect(writes[0][1].split('\r\n')[0]).toBe('"id","title","authors","year","venue","doi","Method"')
+    expect(writes[0][1]).toContain('"Survey"')
+    await userEvent.click(screen.getByRole('radio', { name: 'Excel workbook with summary, agreement and charts (.xlsx)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Export' }))
+    expect(await screen.findByText(/Saved to .*\.xlsx/)).toBeInTheDocument()
+    expect(picks[1]).toEqual(['answers.xlsx', 'xlsx'])
+    expect(binary).toHaveLength(1)
+    expect(Array.from(binary[0][1].slice(0, 2))).toEqual([0x50, 0x4b])
   })
 })

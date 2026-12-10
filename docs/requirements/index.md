@@ -54,14 +54,14 @@ per category so requirements can be inserted without renumbering.
 
 | Category | Requirements |
 |---|---|
-| Data model & editor (DAT/EDT) | 97 |
+| Data model & editor (DAT/EDT) | 100 |
 | Annotation UI, paper list, PDF (ANN/LST/PDF/UI) | 93 |
 | Screening (SCR) | 39 |
 | Consolidation (CON) | 61 |
 | Git integration (GIT) | 67 |
 | LLM annotation (LLM) | 104 |
 | Platform & shell (PLT) | 73 |
-| **Total** | **534** |
+| **Total** | **537** |
 
 ## Method & evidence notes
 
@@ -124,7 +124,7 @@ per category so requirements can be inserted without renumbering.
   person dialog, the paper and seat limits, Finish and the consolidation gate.
 - **Languages (2026-11-03).** REQ-UI-110 to REQ-UI-130 and REQ-PLT-400 added for the language setting, the
   translated interface, the complete language files and the translated native menus. REQ-UI-90 revised for the
-  Language section. The coverage counts above were not recounted.
+  Language section. The coverage counts above include them.
 - **More languages (2026-11-03).** REQ-UI-110 revised for Chinese (Simplified), Persian, Spanish, French,
   Italian, Portuguese and Japanese. REQ-UI-120 revised for plural forms. REQ-UI-130 and REQ-PLT-400 revised
   for all language files and menu tables. REQ-UI-140 added for the right-to-left layout of Persian. The
@@ -142,39 +142,39 @@ per category so requirements can be inserted without renumbering.
   `config.pdfFolder` and `config.crossrefLookup` settings, the scan by file hash and the proposals.
   REQ-ANN-200, REQ-ANN-210 and REQ-LST-90 added for the confirmation dialog, the scan triggers and the
   "missing" badge. REQ-GIT-600 added for the merge by PDF hash. REQ-PLT-420 added for the desktop scan.
-  The coverage counts above were not recounted.
+  The coverage counts above include them.
 - **Settings in the help (2026-11-05).** REQ-UI-150 added for the "Settings…" item in the Help menus and
-  the "Open settings" button in the Help dialog. The coverage counts above were not recounted.
+  the "Open settings" button in the Help dialog. The coverage counts above include them.
 - **Toolbar rework (2026-11-05).** REQ-UI-160 and REQ-UI-170 added for the project-only toolbar entries, the Export menu
-  and the hidden AI entries. REQ-LLM-830 and REQ-DAT-490 moved their entry point. The coverage counts above were not recounted.
+  and the hidden AI entries. REQ-LLM-830 and REQ-DAT-490 moved their entry point. The coverage counts above include them.
 - **Editor tabs and preview (2026-11-05).** REQ-EDT-300 to REQ-EDT-320 added for the project editor tabs,
-  the preview of the draft schema and the list of schema problems. The coverage counts above were not recounted.
+  the preview of the draft schema and the list of schema problems. The coverage counts above include them.
 - **AI evaluation (2026-11-05).** REQ-LLM-820 to REQ-LLM-832 added for the per-field comparison of the
   AI seat with the consolidated answers, the AI evaluation dialog, its CSV export and its empty state. The coverage counts above include them.
 - **AI prompt overrides (2026-11-05).** REQ-LLM-790 to REQ-LLM-795 added for the project-level role, field help and examples of the AI prompt. The coverage counts above include them.
 - **CI scripts (2026-11-05).** REQ-PLT-430 added: every CI job runs from a script. The coverage counts above include it.
 - **Project website (2026-11-07).** REQ-PLT-444 added for the GitHub Pages site and its deployment. The coverage counts above include it.
-- **Demo start (2026-11-07).** REQ-PLT-452 and REQ-PLT-453 added for the demo start on the paper with a PDF in reviewer seat 1, and the neutral notice for a paper without a PDF. The coverage counts above were not recounted.
+- **Demo start (2026-11-07).** REQ-PLT-452 and REQ-PLT-453 added for the demo start on the paper with a PDF in reviewer seat 1, and the neutral notice for a paper without a PDF. The coverage counts above include them.
 - **Knowledge graph view (2026-11-06).** REQ-UI-190 to REQ-UI-210 added for the knowledge graph view in the Export menu,
-  its query syntax and the sub-graph limit. The coverage counts above were not recounted.
+  its query syntax and the sub-graph limit. The coverage counts above include them.
 - **Knowledge graph performance (2026-11-06).** REQ-UI-210 revised: the 300-node limit is removed. The view
   draws on a canvas, culls to the visible area, and calculates the layout in a background worker.
   REQ-UI-190 revised for "Reset view", the node tooltip and the "Show more" button of the lists.
   The requirement count did not change.
 - **Knowledge graph relations (2026-11-06).** REQ-UI-220 added for the edge colours and line styles per type,
-  the arrowheads, the edge tooltip, the selection highlight and the edge-type legend. The coverage counts above were not recounted.
+  the arrowheads, the edge tooltip, the selection highlight and the edge-type legend. The coverage counts above include them.
 - **Knowledge graph Cypher query (2026-11-06).** REQ-UI-230 and REQ-UI-240 added for the read-only Cypher subset
-  in the knowledge graph query box and its limits. The coverage counts above were not recounted.
+  in the knowledge graph query box and its limits. The coverage counts above include them.
 - **Knowledge graph Cypher worker (2026-11-06).** REQ-UI-250 added: Cypher queries run in a background worker
   with cancellation and a 20 second timeout. REQ-UI-230 revised: one `MATCH` clause uses each relationship at most once,
   text comparisons are case-sensitive, and the help text states both. REQ-UI-220 revised: the edge colours follow
-  theme changes. The coverage counts above were not recounted.
+  theme changes. The coverage counts above include them.
 - **Knowledge graph menu and image (2026-11-07).** REQ-UI-260 added for the image download (SVG, PNG; visible section or whole graph).
   REQ-UI-160 and REQ-UI-190 revised: the Export menu is now the Graph menu with the view first, and the Save menu has the graph export.
-  REQ-DAT-490 and REQ-DAT-520 revised: the consolidation is a selectable seat. The coverage counts above were not recounted.
+  REQ-DAT-490 and REQ-DAT-520 revised: the consolidation is a selectable seat. The coverage counts above include them.
 - **Result view and diagrams (2026-11-08).** REQ-UI-270 to REQ-UI-390 added: the Graph menu is now the Result view menu with the tabs
   "Knowledge graph" and "Diagrams"; diagrams are counted from the knowledge graph in a worker and export to SVG, PNG, PDF and CSV. Diagrams have a paper filter, horizontal bars and shares of 100 %; the graph opens a paper, saves Cypher tables, filters node types and shows statistics; diagrams export as vector PDF; the result view keeps its settings across sessions.
-  REQ-UI-190 revised. The coverage counts above were not recounted.
+  REQ-UI-190 revised. The coverage counts above include them.
 - **Coverage recount (2026-12-09, source at `7260338`).** The coverage table now matches the heading count of each file
   (529 in total; the table had read 493). The traceability matrix has a row for every requirement (REQ-PLT-460 was missing).
   REQ-UI-320 evidence and REQ-PLT-42 test name corrected. Spot checks of REQ-EDT-110 to -170, REQ-GIT-30, -40, -50, -400, -530,
@@ -183,3 +183,4 @@ per category so requirements can be inserted without renumbering.
   REQ-EDT-110, -120 and -150 revised: bulk assign tops up partly assigned papers and stores `personsPerPaper`.
   REQ-DAT-580 and REQ-DAT-590 added: Validate reports repeated options, empty options and padded node names. Coverage counts recounted (534 in total).
 - **Schema problems once per project (2026-12-09).** REQ-DAT-580 and REQ-DAT-590 revised: each schema problem is reported once, also when no paper is annotated, in a Schema section of the Validate dialog.
+- **Table export (2026-12-10).** REQ-DAT-600, REQ-DAT-610 and REQ-DAT-620 added: a flat answer table as CSV, an Excel workbook with answers, summary, agreement, charts and group sheets, and all export formats in the knowledge graph Download panel, grouped as image, knowledge graph and table formats. REQ-DAT-520 and REQ-UI-260 revised. The coverage counts above include them.
