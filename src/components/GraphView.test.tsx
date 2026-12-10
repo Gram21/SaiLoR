@@ -473,7 +473,7 @@ describe('GraphView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Export' }))
     await waitFor(() => expect(saved.writes).toHaveLength(1))
     expect(saved.picks[0]).toEqual(['answers.csv', 'csv'])
-    expect(String(saved.writes[0][1]).split('\r\n')[0]).toMatch(/^"id","title","authors 1"/)
+    expect(String(saved.writes[0][1]).split('\r\n')[0]).toMatch(/^"id","title","authors","year"/)
   })
 
   it('opens the existing export dialog and closes with Escape', async () => {
