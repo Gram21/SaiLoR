@@ -8,6 +8,12 @@ import { Modal } from './Modal'
 import { GraphSeatSelect } from './GraphSeatSelect'
 import { GRAPH_FORMATS, TABLE_FORMATS, exportGraphFormat, type ExportFormat, type ExportMessage } from './graphExport'
 
+const hints: Partial<Record<ExportFormat, ('exportGraph.csvHint' | 'exportGraph.tableHint' | 'exportGraph.xlsxHint')[]>> = {
+  csv: ['exportGraph.csvHint'],
+  tablecsv: ['exportGraph.tableHint'],
+  xlsx: ['exportGraph.tableHint', 'exportGraph.xlsxHint'],
+}
+
 export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
   const project = useStore((s) => s.project)
   const t = useT()
@@ -57,10 +63,9 @@ export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
                 <span>{t(`exportGraph.${f}` as const)}</span>
               </label>
             ))}
+            {formats.some((f) => f === format) && hints[format]?.map((h) => <p key={h}>{t(h)}</p>)}
           </fieldset>
         ))}
-        {format === 'csv' && <p>{t('exportGraph.csvHint')}</p>}
-        {(format === 'tablecsv' || format === 'xlsx') && <p>{t('exportGraph.tableHint')}</p>}
         <GraphSeatSelect project={project} value={seat} onChange={setSeat} disabled={busy} />
         {messages.map((m, i) => (
           <p key={i} className={m.ok ? undefined : 'ai-error'}>
@@ -76,7 +81,6 @@ export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
           </button>
         </div>
       </div>
-      
     </Modal>
   )
 }

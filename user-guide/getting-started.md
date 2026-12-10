@@ -363,7 +363,7 @@ Edges connect each paper to its authors, venue, keywords, answers and cited pape
 
 To open the graph view, click **Result view ▾** and then **Explore knowledge graph**.
 The result view has the tabs **Knowledge graph** and **Diagrams**. Click a tab to switch.
-The **Save ▾** menu has the item **Knowledge graph**, which exports the graph as a file.
+The **Save ▾** menu has the item **Export**. It opens a dialog with two groups: **Knowledge graph** and **Spreadsheet**.
 
 <p align="center">
   <img src="screenshots/knowledge-graph-nodes.png" alt="The knowledge graph view with the Nodes drawer open on the left, one paper selected, and the side panel with its details and neighbours" width="900">
@@ -384,7 +384,7 @@ Use the view like this:
 - Click **Nodes** to open the node list. The list is closed when the view opens.
   The list is a keyboard alternative to the canvas. It shows 200 nodes; **Show more** adds 200 more.
 - Click **Export…** in the graph toolbar to save the graph as JSON-LD, RDF Turtle, GraphML or CSV.
-- Use the **Table formats** group to save the answers as a flat CSV or an Excel workbook. This is not a graph. The table has one row per paper. The workbook also has sheets for the summary with charts, the agreement of the reviewers and each repeatable group.
+- Use the **Spreadsheet** group to save the answers as a flat CSV or an Excel workbook. The table has one row per paper. The workbook also has sheets for the summary with charts, the agreement of the reviewers and each repeatable group.
 - Press Escape or click × to close the view.
 
 <p align="center">

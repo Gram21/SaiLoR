@@ -161,7 +161,7 @@ describe('toolbar entries that need a project or AI', () => {
   it('keeps the knowledge graph export out of the Result view menu and the toolbar', async () => {
     st().loadFromText(annotationProjectJson({ ai: false }), null, 'test.json')
     render(<Toolbar />)
-    expect(screen.queryByRole('button', { name: 'Knowledge graph' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /^Result view/ }))
     const items = screen.getAllByRole('menuitem').map((i) => i.textContent ?? '')
     expect(items[0]).toMatch(/^Explore knowledge graph/)
@@ -173,7 +173,7 @@ describe('toolbar entries that need a project or AI', () => {
     st().loadFromText(annotationProjectJson({ ai: false }), null, 'test.json')
     render(<Toolbar />)
     await userEvent.click(screen.getByRole('button', { name: /^Save/ }))
-    await userEvent.click(screen.getByRole('menuitem', { name: /^Knowledge graph/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Export/ }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
