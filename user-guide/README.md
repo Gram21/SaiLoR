@@ -27,6 +27,7 @@ the project JSON that will silently eat your changes if you don't know about it.
 | [Screening](screening.md) | The fast include/exclude pass that usually comes before annotation, AI proposals, and starting the next phase from it |
 | [Working with several reviewers](multi-reviewer.md) | Independent reviewers, Consolidation, agreement statistics, disagreements, metadata corrections, strict mode, AI evaluation, reviewer-seat identity |
 | [Setting up a project](project-editor.md) | Building the annotation schema, adding papers, importing references, duplicate detection, project settings, strict mode, the review protocol, the AI prompt |
+| [Upgrading from 1.x](upgrading-from-1x.md) | What to do, keep and enter again when you move from SaiLoR 1.x to 2.0 |
 | [Git support](git.md) | Cloning, committing field by field, pulling, switching/creating branches, the merge summary and undo, and resolving merge conflicts (desktop app only) |
 
 ## Quick start

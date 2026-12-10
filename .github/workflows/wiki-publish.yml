@@ -166,7 +166,7 @@ jobs:
           # space-separated list of "src:dest" pairs rather than an associative array:
           # this script only needs to loop over it, never look up one specific entry, so
           # the extra portability (no bash-4-only syntax) costs nothing.
-          GUIDE_PAGES="README:User-Guide things-to-know:Guide-Things-To-Know getting-started:Guide-Getting-Started screening:Guide-Screening multi-reviewer:Guide-Multi-Reviewer project-editor:Guide-Project-Editor git:Guide-Git"
+          GUIDE_PAGES="README:User-Guide things-to-know:Guide-Things-To-Know getting-started:Guide-Getting-Started screening:Guide-Screening multi-reviewer:Guide-Multi-Reviewer project-editor:Guide-Project-Editor git:Guide-Git upgrading-from-1x:Guide-Upgrading-From-1x"
           for pair in $GUIDE_PAGES; do
             cp "user-guide/${pair%%:*}.md" "stage/${pair#*:}.md"
           done

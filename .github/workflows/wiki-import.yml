@@ -182,7 +182,7 @@ jobs:
           # each page back to user-guide/$src.md, before the general openwiki rsync
           # below, so the flat pages neither collide with an openwiki page of the
           # same name nor get left behind under their published name.
-          GUIDE_PAGES="README:User-Guide things-to-know:Guide-Things-To-Know getting-started:Guide-Getting-Started screening:Guide-Screening multi-reviewer:Guide-Multi-Reviewer project-editor:Guide-Project-Editor git:Guide-Git"
+          GUIDE_PAGES="README:User-Guide things-to-know:Guide-Things-To-Know getting-started:Guide-Getting-Started screening:Guide-Screening multi-reviewer:Guide-Multi-Reviewer project-editor:Guide-Project-Editor git:Guide-Git upgrading-from-1x:Guide-Upgrading-From-1x"
 
           # Cross-page links (`[Screening](Guide-Screening)`) back to their original,
           # unflattened form (`[Screening](screening.md)`) — same "no trailing `)`/`#`
