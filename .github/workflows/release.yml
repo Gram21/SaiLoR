@@ -341,7 +341,7 @@ jobs:
             curl -fsS -m 600 -X POST "$API/$ID/actions/publish" -H "$AUTH" >/dev/null || true
             sleep 30
             RESULT=$(curl -fsS "$API/$ID" -H "$AUTH") || continue
-            if [ "$(jq -r .state <<<"$RESULT")" = done ]; then
+            if [ "$(jq -r .state <<<"$RESULT")" = "done" ]; then
               jq -r '"Published: " + .links.html + " DOI " + .doi' <<<"$RESULT"
               exit 0
             fi
