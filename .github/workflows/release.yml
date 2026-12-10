@@ -307,7 +307,19 @@ jobs:
           # Concept record: all SaiLoR versions share this DOI. Its API URL
           # redirects to the latest published version.
           LATEST=$(curl -fsSL "https://zenodo.org/api/records/${CONCEPT_RECID}" | jq -r .id)
-          DRAFT_URL=$(curl -fsS -X POST "$API/$LATEST/actions/newversion" -H "$AUTH" | jq -r .links.latest_draft)
+          # Zenodo may answer 504 although it created the draft. Retry, then
+          # look for an unpublished draft of this concept record.
+          DRAFT_URL=""
+          for _ in 1 2 3; do
+            DRAFT_URL=$(curl -fsS -X POST "$API/$LATEST/actions/newversion" -H "$AUTH" | jq -r '.links.latest_draft // empty') || true
+            [ -n "$DRAFT_URL" ] && break
+            sleep 20
+          done
+          if [ -z "$DRAFT_URL" ]; then
+            DRAFT_URL=$(curl -fsS "$API?status=draft&size=100" -H "$AUTH" \
+              | jq -r --arg c "$CONCEPT_RECID" '[.[] | select(.conceptrecid == $c)] | sort_by(.id) | last | .links.self // empty')
+          fi
+          [ -n "$DRAFT_URL" ] || { echo "::error::No Zenodo draft for concept $CONCEPT_RECID"; exit 1; }
           DEPOSITION=$(curl -fsS "$DRAFT_URL" -H "$AUTH")
           ID=$(jq -r .id <<<"$DEPOSITION")
           BUCKET=$(jq -r .links.bucket <<<"$DEPOSITION")
