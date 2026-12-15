@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c601416e6748b621f3b47b6783b1bea7048dd48761497840d98a9e310c139ff7",
+  "pageVersion": "sha256:3cf9367dc25c02a4e847b6d9104f16807e870756ec12417fd16918aa4ef5db38",
   "claims": [
     {
       "id": "claim_ab1fe5303e484c8b909906a80d750159",
@@ -166,15 +166,23 @@
     },
     {
       "id": "claim_5617dd2433ff4c799e5496cf56c6ac89",
-      "statement": "Once the consolidator has committed an answer under a node, alignConsolidationNode freezes that node and runs widenAlignment instead of re-matching; widenAlignment only adds reviewers absent from every slot's members, never moves an existing one, and recurses only into slots a newcomer landed in.",
+      "statement": "Once the consolidator has committed an answer under a node — or hand-remapped its slots (remapConsolidationEntry marks touched slots manual, and hasManualSlot treats any manual slot as frozen) — alignConsolidationNode freezes that node and runs widenAlignment instead of re-matching; widenAlignment only adds reviewers absent from every slot's members, never moves an existing one, and recurses only into slots a newcomer landed in.",
       "evidence": [
         {
-          "resource": "repo://src/consolidate/align.ts",
-          "version": "repo-file-v1:sha256:f0c19a5f9c14f961f2bbfdc172e647205d8d7847bdaf25960f58d1bbb2162c74"
+          "resource": "repo://src/consolidate/align.ts#L429-L442",
+          "version": "repo-lines-v1:sha256:65251d0e04fa4b5705cfd338eba40bdf9a695983fa7ed529fd171e23beae81a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxODY2MTQ3YjE4OTE3NmUxZTU0ZWNlMjUwNjVmZDE3MjljNzBlYmU1OTRkYTVmZjk3MThiMzc2M2UyZDA1OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMDk3NGNhOGJjODdiOGI0MTBkYThiYTQ5YzliZjdkZDUwZDEyNGRkMWJjNTY0MDU1MDliMmZlNTllOGJhOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1YzNlOWExMDhlMmJjYzMxOGMwMTE0NDgyNzg3ZjgwOGI5ODE4MWI0N2JlYjkyNmZhNmVjM2M4MTFlNWVjYWEifQ"
         },
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/consolidate/align.ts#L561-L579",
+          "version": "repo-lines-v1:sha256:587ce354149ca3be26bc1eb6ecba35880f67b6f476073f0bcc85ac8f9fc03ded:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4Mjg5ZGFhZjhmYTliYzY5ZjdhYjAzMjI4YTQwOGJiZDdhZThiNjMwNzU2MjAzNGM1YTQ5MTIzNGU0NzZiMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiOWNmYTJlNzEyM2U1NjdkOTU0YjViZDIxYTEyMjk1NTAzNDBjZDI4ZDg2ZDFiODExMmE2ZDRmM2Y1ODk1ZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlMDBkYWQ4YTg4N2NkNmM4MDFmZGE5N2NiY2I2NDJhNzk0MDY0OTNjN2UyZmJhYWEzOWFkZjkzMGNhOTg4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3647-L3654",
+          "version": "repo-lines-v1:sha256:5eb641642d8e102befe80c773a908b128df2333ab98a9653c8f0c6ccc37b3321:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZGRjYWJmMWYxZTE4NDJiYTFmZWFmY2RlZDAwNmIyYzU0ZWYzM2IyYWVhNzVjZTI0YTQ5YTY5OWRhYTU2MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ3ZTM5MGI5NTVmZmNmZjVkZWJlMTRjNGU3ZDFiNWNmMGMzYzQxZGQ1NGRhNWE1NGJlODc3NDkxYmE4MGUzNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjkwZjA2MWI5MTg5ZmQ0MGYzNGRhYTljMWQxZWE4NGU4OTE3MjBhNmNjMTUxYTE0OGEzOTM3MjU0NWEwNDc2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWFkNTFmMDI5NWUyODUxOTFmMGE5MjM5NTg5ZWE1NTgzZDRkZjI3NzhjMGIxMmI1NGNlYTUwYmFmNmIzYzA4MyJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3670-L3679",
+          "version": "repo-lines-v1:sha256:fa07473e88bb9f5807c232a87cd4ab6df50409aa7fbacc7bf4ddb0f9b47d3e07:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1YjAxMWQ1MzQxMDllNmM1ZjQ0YWU2MGE3MWI1NjRlYzllMTJmNDc3NmZjNjdhM2M1MDE3ODNmMzRmN2EwYzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMWRlNzZmZTkwNWY1OTM3NDg5ZmY4OGMxN2YzODVmYjMzOWM3YzM5MjVhYzI2NGQwY2Q0NDg5MmYwOThlYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwY2U2Y2FlN2JjZTdmNjUwYTEwZjE0OTEyNzJkYTQ3OGFlMTE0ZTgwMDA0MTFjMDJkZDM1ZjRlNmMxOTI0OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3MGFkMGY1YjkxZjQ0NmM2MTFmNmNkNzQ2M2MyZWEwMTQzMjI3ZDA5MWU4ZWFlYjc1OWVlZjVkZTZjYzRlMjYifQ"
         }
       ]
     },
@@ -347,8 +355,16 @@
       "statement": "adoptAllUnanimousAnnotations runs over the whole project paper by paper, aligning every alignable node before adopting, yielding to the browser between papers, as one undo entry; it refuses on screening projects and while another run is active, and publishes progress to unanimousRun.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/state/store.ts#L4249-L4265",
+          "version": "repo-lines-v1:sha256:f2417e2bb1d3dcbc12e89f714f8b77b381e07e4a438af064b8d9285042558e93:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YjNjMDMzZDEwZTNjYjA4YmMxNDMxYzgyYjg3ZjRlMjYwNTRhNzM1NTI3NjNjYjgwNGY1ZDU5NzRmNzQ1NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZDJjYzVkZGVkZmI1ZTViYmEyYmM2NGVjY2E3MGZjMGVkMmFlNWRhNGI2MDMxNTJmNjNiODRmNGFkOWI2NzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYWQ2NjYzYzI3NmNiYTg2MzM5NmEwN2MzZjRiMThmMWM2ZWMzODgxZmUxOGM3OTgwYTcxNjQ2MGI0NWNmMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNzRkNDc5MGNkMmM2OGM3NDg2MjRjMWM5OWM1N2I0YjczMGU3NmFmYWM2NzQwMjliNjZmM2RmNGFmNDFkYTQifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4268-L4297",
+          "version": "repo-lines-v1:sha256:c276eed09bb6c3ba766bd555fc35a7973bf31bfd2b8f1e096ed775bbef9fab09:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzN2FjMmZmZTQ1OGQ2ZmNmYmZkMmI1N2NjZmZkMGJkMjU1MjI1NjNhNTYzNzY5MDc0MTE5YTk4YzRjMGM1MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiNWRiZTZlNmY5ZjkxMDRmYzg2YjkwMGI3MDU4ZTA1YWU4Zjc0YWM1ZjIyZTAzYjE1NmI5MDQxYTg5MDAyMjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlYzVkM2UyZWYzYjBiNjMxY2I0NDBiZGVlZjQ4MmE5YWZiMTc4YmYyYjVhNWJlZjE5MGFhY2QyMmQ0ZGExMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3NWY5NmNlNjRmZDQ2Y2JiZDNmZTMxZjIwOTkzYmM4ZTRlOTE1OWVmNWZmYTUyYzRlMGY0YjEyZDk0NTJjM2MifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4307-L4318",
+          "version": "repo-lines-v1:sha256:6aa8b9e173dcc3fd34805398397ce267d0f477575c18de9021c5bf29dd050f9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNmNlNTdkZjZhMjk3ODk0ZGUxNjQ3YTI2NDMwNjYwNGRjZjIwZTI4NTU4MGU1NDQ5MmYxZjM2ZmEwZTc5OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MTQ1ZDk4YmIwOGMyYzVmYThmM2RlYTg3Mzc1MjdjYWJiMDZlNTY5OWE4NTIxZGRjZTQ2M2ZkNDMyZjk0ZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4OGNmYWRkZDA2YjA0YmJhYjdhNTRhMTNkZjQ2NWY5MjRkNDk5YzBiYjg4ZTM4ODhjNjM0MWFkMDExNTg5OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMifQ"
         }
       ]
     },
@@ -499,10 +515,60 @@
           "version": "repo-file-v1:sha256:7c30107b03f3e40fb60ed2bebcad04cc1ffdec3f4a0900c09cff7052e79c47d5"
         }
       ]
+    },
+    {
+      "id": "claim_66ccab1adaaf4369915cec82f3ea051e",
+      "statement": "remapConsolidationEntry lets the consolidator correct a wrong match from the compare popup: it puts a reviewer's own entry (or none, for null) into a chosen slot, a sibling slot that held that entry takes the reviewer's previous entry instead, both touched slots are marked manual (freezing the node against automatic re-matching), and the touched slots' nested mapping is re-derived for the new entry pair — widenAlignment refolds the moved reviewer into the frozen nested child slots while child nodes without a nested mapping are matched fresh with alignNode; ConsolidationDialog renders this as one select per reviewer with entry previews and a no-entry option.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/ConsolidationDialog.tsx#L281-L306",
+          "version": "repo-lines-v1:sha256:3ebeb6b41e66a6ac3a41b452f7251a485adc04ca9407496f4deebe8c3335be76:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhNDcyYTY4OGEyOGYwMzRlNGY4MjA5YzY2NzVmZTZlMWFjNjUyOTViZmJkYjJmODNkN2NkZmQ3OTA4ODYxMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNGY1YTAwMDRlZTYyYmQxZGQ1OWYzZjdkZWM2MjM0YzA2ODUzNzEyOTFkNzhhYzJjMjZlMjdjM2YzZjkwMzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1NzViZTYyNWMzMjgyOTY2NDY4MDE3ZGUwZjYzN2IxYmI3ZTAyNTBjNWU3ZjZlMmVlMzcwNTc5NGE0ZDVjZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYzA4NGVkYWVmYTUwOTk2M2ZkZDlmZWU0Njk5ZWQwZWEzMGQwYTVjNzJhNGMyMmIyYjc3YjllMjE1YWQwYzIifQ"
+        },
+        {
+          "resource": "repo://src/state/store.align.test.ts#L517-L521",
+          "version": "repo-lines-v1:sha256:46ab42a14e825f0292ea1c6e40989e01719de9b52917274f937d47147da32824:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJjYjcwMTRjMDZlMmYxMmJhN2EyMzk3ZGMzNGRkN2JiODQzMmM2NDdmNjYzZDAxOWE3YWRjNDZhNjUyYjZmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhYjcyMDhhMmViYTA1ZWEwZjJlYjk1N2Q1NDNmZjYyMzU5MGM0MmQzZmEwMzQxN2FkMzUzMzgyZWRhZjExNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg1MmVjNDFjNzk1NTNhMTZjNmExZmQ5ZDFhMzFjMjgxZmJmMzZlOTIwMzdiOThiZTEyNWMxODJhZWZhOWM2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGVkZjRlYzFhZGY1YjVkNGQwYmVkNzhhNGQ4MmIwYTI3NWRlZWM2YjMwMGQyNjliNDE1YTkxMzJhMjZmNGEzNyJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1152-L1163",
+          "version": "repo-lines-v1:sha256:9c3a179099c1bbe3234ea00f0f496b6b774e5bb6bf25c282a4fa9b64afa978e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1ZTY2OWY4YTE4ODQwOWRiM2ViNjAzMzUyYjgzNzEwOWVjYTQ4Y2JhOTFmYzA1Mzg3MDk3ZjY2OTdlMTMyMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZWM2ZTNkNWZjNDUzOTUyZWQ0MjQ4MjQ3NjcyOGJhYzQ0YjE4ODY4N2NlMzliOGQ4ZDFhNWZmOWYyNGFhYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZTE1ODc1MWM0YmIwZjViZWY5ZDgzOGQ5ZTc0NjliYTQxMjgwMzFjMzhjZGY1M2NhNGRjMjYwYzVhNWMxNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhYzZlMDJlZjQyM2U0MTNkOWMyOTMzYzI2YTg2Y2RmNDA4MmRlN2JmYjM2NWE3MmUwMDE1ZjdkYzY4YzE0NmQifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3709-L3765",
+          "version": "repo-lines-v1:sha256:ac204d9b132dd2dcdbfdfa29e0cfa9f3f725a0a0094b287e7d333c03653a6319:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMjE1OGZkZmJhNDMxMmFhYTMxYzkwNzMxN2E4NGVkMmM3MjNjZjlkMWE3NGExZmI2MGM2MTczOTkzMDJiY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlNDkyMWIzYjUzYjM3ZjQ3NWY4ZmVmYzVlZGUwMTRlODAyZjNkY2UzZmM0MTAwZTYxZDg3Njg2MDA2MTRjNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViOWI2OGY4N2U2ODU3ZWI5NDEzYzBjYTRkZDdjZmY4YTdiOTJkNWNlNGU0MzIwY2I2Mjc2NjQ4ODNiN2Q2Y2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8c2c490b13b40008c52595f94c54729",
+      "statement": "adoptAllUnanimousAnnotations skips a paper whole when any alignable node is in the frozen state (consolidatorHasAnswered): alignment would decline to re-match that node, so the paper's entry order is unvouched and reading across it at a fixed index would invent agreement rather than find it; recovering the rest of the paper would cost a full match per blocked node for little gain.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/store.ts#L4284-L4296",
+          "version": "repo-lines-v1:sha256:c8c3f875b50a7abfa59b08317e200b3beaf92e9a2e82de7f532ebdfde0748c8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1ZDNhYjg3NmI2OTM0M2M4NmQ4ZWYwOGRhMzU5MzRkOWY4OTA3MTlmY2FkYzJhOGNmYjU2ODdiMzQyNTE0ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YTY4Yjk2Mzg0ZGJlMzJmNTVlZjg3MWUyZWE5ODg4YzM2NzQ2NDM2YTM1YTczZmYwNzNjY2I3MjkwNTBjMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYjUwNzJlNDExYTE2MjY2ZTg4MGU1YTBkOWUzZDUwYTgxZGYzOGRmNTQwMGRiOTAyZjYxODQ2NTNmMGY3ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhOTMxMGFjNTgyY2ExNzg1M2M4NDQwNjgyNzIyNDY3MDlhYTFjNzlhMTlmNDQ4ODRhZWEzZTkwMGQ2M2ViYmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6084f65b1ae74ad49acf93ccd00de74e",
+      "statement": "A batch adopt-unanimous run is stopped by stopUnanimousRun — called from undo and redo, whose history entry would otherwise be inconsistent with the writes the run would go on to make — which sets running=false and interrupted=true so the summary can say its totals cover only what was adopted before the stop; closing or replacing the project clears unanimousRun outright, which doubles as the loop's per-paper bail-out check.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/store.ts#L1272-L1284",
+          "version": "repo-lines-v1:sha256:0398a5f8ca6994fe065dd5db8ef6db9ca13bc65a651bb1d69ef3581fdf099fd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwMDAzYWQ3Y2VjZGIzOTYxMTYwMDE4ODM1ZWYyYThiZGVhOTVmYjhlNjdhODcyMGJhNjJjZjkzZjNjYzlhZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzMDBkODUwMDYzNzRkNmVkNTAxNDU2Y2Y4MmRiZDMyOTJlZTlhMjkyNmQxNGNkNjk0ZmUwNmM2YTM3NWE4MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMjQwMjRmYTA2ZDE4MWJmZDBmMjIxZTExOTM1OTZlOWM5MmYwZmQ1ZDMwNjVmNTUzZjYwY2NmOTE5NGYzYjgifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4329-L4343",
+          "version": "repo-lines-v1:sha256:8fac61fda19bcac512d25d550171cc54487eb1d5f9b02b4c90bbf405e78fccda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MWI0YzdlNDQzY2U1YzJjZjgwMmQwOTllNWFkNTdhMDBhYWQ1NWUxNTc5MDY4Y2Q0ZTcxNWRiNTQzNGQxNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmYjIzNDQ3OTg3NmRmNWFmYWQ4YjRmOTJkOGJhYWI0OTJlZGUzYTg5ZjdkZWM0MzU0NTRiNjgxOTY3OGEyY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMWJiNDEwNTQ4NTg4YzYzY2Q2ZWM1ZDE2YmIzZDI1Zjg0ODhlMTBjYTM5ZjM3NDBhNzcyNTMzZDY2ZjdkNjkifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4345-L4348",
+          "version": "repo-lines-v1:sha256:ec901f1c98390ce17f10e062d28f6cdeeae63bcfe2d5e87c31d8bceaebe61721:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDc5NmQ0NGZlNWExN2VjYTc3YjFhMzEwOGQ0MjljOTMwMzMyZDMyYWNjZmIzNWZmMWQ1NDA2YzI2ZWFhOWY1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWQ5YTk4ZWY1OTdkMzFhNTkwNTE2M2YwMjNlZDFkZWIwNzQ3YTM2NjQyNTE2ZWI2ZDJkNDBiNGQzZmQ1YzViYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmQyNTQ0YThjNWQ3ZTMxNTk2ZTk0NGE5YTNkNDFlYTk3OWI3ZDliZTYyZDBiNDY0MjY1ZDViMmNmOWVhYjc2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRlZjY5ZWYyYzE0MjkyYTZlMGEwNmMzMzAyZTI2YzJmNzIyZjM5M2MyZWRmOGE3NzUxMGNhMjQ4NTE3OTFlNyJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

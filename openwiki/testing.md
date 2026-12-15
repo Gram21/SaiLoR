@@ -6,6 +6,8 @@ tags: [testing, vitest, rust, cargo, integration-tests, e2e, tauri-driver, git-s
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-9043de9bc3084f27219ef8bd
+    resource: repo://.github/workflows/mutation.yml
   - id: openwiki-source-4d1d392666be6dfdd7a91a2e
     resource: repo://.github/workflows/release.yml
   - id: openwiki-source-87c40e58e3e1d9dab55c989c
@@ -88,6 +90,10 @@ sources:
     resource: repo://src/state/store.marks.test.ts
   - id: openwiki-source-38684af70a28fa56af27cf8e
     resource: repo://src/state/store.test.ts
+  - id: openwiki-source-89409d7a9c0280067e058c1a
+    resource: repo://src/state/store.ts
+  - id: openwiki-source-4c080c64935ebe89b9b1dcad
+    resource: repo://src/state/store.update.test.ts
   - id: openwiki-source-ad89e4b33ca7c46aa4f601da
     resource: repo://src/test/integration/annotationSplit.integration.test.tsx
   - id: openwiki-source-0c2cf9efb3a6a56942fd02d7
@@ -114,10 +120,10 @@ sources:
     resource: repo://vitest.integration.config.ts
   - id: openwiki-source-6369b39e1545dd104877b6e7
     resource: repo://vitest.mutation.config.ts
-generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T13:34:49.448Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Testing Strategy
@@ -238,6 +244,17 @@ run, a run that writes nothing leaves no trace). `gitStore.test.ts` stubs the
 full `GitPlatform` shape and drives `runPull`'s orchestration — dirty guard,
 pull classification, parse boundary, merge, resolution dialog — through each
 branch via `beginPullResult`/`finishPullResult`.
+
+Two store suites stand out because they cannot mock what they test. The
+focused gate for the update check is `src/state/store.update.test.ts`: it pins
+the native-update gate of `checkForUpdate` (`store.ts`) — `checkForNativeUpdate`
+(the call that would actually let the shell's updater start a download) fires
+only after the ordinary GitHub-API check has confirmed a newer version exists,
+on every OS including macOS, while the shell decides per bundle — and the
+forced check (`checkForUpdate(true)` skips the cache, reports `unknown` when
+the lookup fails). It seeds the `slr.updateCheck` localStorage cache directly
+because `fetchLatestRelease` hits the real network unmocked in this repo's
+tests; the forced checks are the exception, and stub `fetch` themselves.
 
 **Git and consolidation — `src/git/*.test.ts`, `src/consolidate/*.test.ts`.**
 `merge.test.ts` builds base/ours/theirs fixtures through the real `loadProject`
@@ -630,19 +647,37 @@ Two further checks keep the tests honest. They sit beside the four layers rather
   requirement has both. `scripts/ci/trace.sh` runs the converter self-test
   (`scripts/oft/selftest.py`), the conversion and the trace; the `trace` CI job
   gates it.
-- **Mutation testing.** `npm run test:mutation` runs Stryker over `src/model/**` and
-  `src/llm/cost.ts`/`parse.ts` with `vitest.mutation.config.ts`. That config excludes
-  wall-clock `*.perf.test.*` files, because they fail on instrumented code. Stryker
-  is run by hand, not in CI, and keeps its incremental state in `.cache/stryker/`.
+- **Mutation testing.** `npm run test:mutation` (`package.json` v2.1.1,
+  Stryker 10.1.1) runs Stryker over `src/model/**` and
+  `src/llm/cost.ts`/`parse.ts` with `vitest.mutation.config.ts`. That config
+  excludes wall-clock `*.perf.test.*` files, because they fail on instrumented
+  code. Stryker is run by hand, not in CI, and keeps its incremental state in
+  `.cache/stryker/`.
 - **Perf tests.** `src/components/PaperList.perf.test.ts` pins that a large paper
   list stays fast; the default unit run includes it.
+
+### `mutation.yml` — the manual mutation run
+
+```yaml
+# .github/workflows/mutation.yml
+on: { workflow_dispatch: }
+```
+
+A `mutation.yml` workflow exists as a **manual** entry point (`workflow_dispatch`
+only): a full run takes far longer than the CI gates in `scripts/ci.sh`, so
+mutation testing is not a push/PR gate. Its single `mutation` job (ubuntu, Node
+24, `npm run test:mutation`, up to 120 minutes) runs Stryker and uploads the
+`.cache/stryker/mutation.*` report as a `mutation-report` artifact even on
+failure.
 
 ### `release.yml` — not a test gate
 
 Release installers are built by
 [release.yml](operations/build-release.md#release-githubworkflowsreleaseyml)
-from a `v*` tag (preflight, draft release, five-target build, the
-`latest.json` merge and platform check, checksums/SBOMs, Zenodo archiving on publish) — it re-runs **no**
+from a `v*` tag (preflight — tag matches `package.json` 2.1.1, updater pubkey
+and signing secret present — draft release, five-target build, the
+`latest.json` merge and platform check, checksums/SBOMs, Zenodo archiving on
+publish) — it re-runs **no**
 test suite. The test gates above apply to pushes and pull requests; a tag push
 triggers neither, so what reaches a release is whatever passed CI on the code
 the tag points at.

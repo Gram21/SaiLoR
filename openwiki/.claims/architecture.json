@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:57ae4933879075e457c301da8594339ade865613ab689103d240fcf593bc61cc",
+  "pageVersion": "sha256:f76d8187f6b78e55b2a85398a9f6eae7a9f7f1fb2afb4045ca30f9179df0fb90",
   "claims": [
     {
       "id": "claim_77c235236a4f499f9da38bd07202a799",
@@ -62,7 +62,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
         }
       ]
     },
@@ -109,7 +109,7 @@
           "version": "repo-lines-v1:sha256:325da85ee50e66e2ba7da5cfbe2bd1b5dc984d28ccb450c4a1dcfd51e01a0c26:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTgzYTlmMWQ1YjJhNzM4ZDg5YmRmMmMzZTEwODk3ZjJlNTg3OGNhY2UyOGQxZmExZDRkZTg3Y2NkZGIyYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmODRiMTFmNTZhZWU5OWMzMGYwYThjYjYwNGRlZWFlMDUzYWQ2MTVkYjUwNTg4MWM3OGQyNDMxNDVkNTM3YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NTdlN2U0YWFlMWVhYzQwYmZlNDZlYTEzY2U2MjMwYWIzYTAzNGE3MmNmMzY2MzdmNDRiYmNjNzE0OTY4YzYifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L1543-L1543",
+          "resource": "repo://src/state/store.ts#L1544-L1544",
           "version": "repo-lines-v1:sha256:37625c1886040c92ef9da2effadee956cad8f0a24a421990cf05969af15daa0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2MjVjMTg4NjA0MGM5MmVmOWRhMmVmZmFkZWU5NTZjYWQ4ZjBhMjRhNDIxOTkwY2YwNTk2OWFmMTVkYWEwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2MjVjMTg4NjA0MGM5MmVmOWRhMmVmZmFkZWU5NTZjYWQ4ZjBhMjRhNDIxOTkwY2YwNTk2OWFmMTVkYWEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY2YTA5YWQ1MzY5NGU5ZmE5ZTNkYWU4NDllMDI1YjJjNmEyMzVhNmRlOGM0ZThhOTMwNjU3MTM4NGMxZmFiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTdmODg0MDg2OTg2MGI1MDIyZGRlZjMyNmQ2YTdjMWE3ZGFlNmZlYjA0YTA1ZDZkN2VhNzkwZDI2ODFjNGY3MyJ9"
         }
       ]
@@ -120,7 +120,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
         }
       ]
     },
@@ -165,7 +165,7 @@
           "version": "repo-lines-v1:sha256:d567511be56d732a1e1981990e785b160fe695fe9199c8a91a6a817e6d8a2021:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU2NzUxMWJlNTZkNzMyYTFlMTk4MTk5MGU3ODViMTYwZmU2OTVmZTkxOTljOGE5MWE2YTgxN2U2ZDhhMjAyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU2NzUxMWJlNTZkNzMyYTFlMTk4MTk5MGU3ODViMTYwZmU2OTVmZTkxOTljOGE5MWE2YTgxN2U2ZDhhMjAyMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTYyMTA2ZmVjZmRkMmYwMmE4NTdmZjhjNGY3ZTkyZTA4OTlkMDk3YWZmNmZmYzlhZDFlMWIxYWQ1ZTM1N2I2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYyNjYxMGZhYjI5Nzc1ZjM5ZjM3ZjViZmE0ZjQ5MDMwZGM1YmU4YzJhMTkwMjMxZjlhMTdmNzhkMDI2OTNiMCJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L1091-L1099",
+          "resource": "repo://src/state/store.ts#L1092-L1100",
           "version": "repo-lines-v1:sha256:a25a89a09b75c6100a2b770e368cb0a8db27fa6cd2098b2bb6b9d0fd0bb1305c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ1Y2Q0OWVhNWFmNTk3NmM0MjBlNzJjN2I5ZGY2ZDkxNjgwNzA0OTk4MDAwZGI2MTU2MGY0ZmVhZmI5NDllMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg0MzQ3MTE0YmU3Mjk5NzJjMjc1NzdhZDI2YzM4ZWY3YzNhNThlMThiMDU4ODZkYzk1NDdhNjQyZGFmMzY3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY1YWQ4MGQ2NWZmOGFmNmU1MGRjZmE3NjlkZmJmMGVhZGFiYjY4NjQ5YTc4MjBmMTQ2OTkzMjNhMjU5YzViMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjZiZTNmZTg4YzdlYmU5ZGU1MGIwMmU3MWQwZjk3YTlkMTE1YjFkY2NjMTAzNmIwOGZmYjVmN2I1MzlkYmEzZCJ9"
         }
       ]
@@ -245,7 +245,7 @@
       "statement": "currentTree(project, currentReviewer, paper, create?) is the single routing decision every mutating action and reader goes through: single-reviewer → paper.annotations; Consolidation → paper.annotations (the tree that ships); a numbered reviewer → paper.reviews[N]; nobody picked on a multi-reviewer project → null. Mutating actions pass create=true (safe inside immer set) while read-only computations pass nothing.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L4449-L4492",
+          "resource": "repo://src/state/store.ts#L4450-L4493",
           "version": "repo-lines-v1:sha256:b9ccf9da9a288fd21a1cbbb15476a38a6ae7741e3ba684fb6afca9b3bcf3e765:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYWQxYTE5ZmFiYzUxNTljY2U4ZjBmZmJmZjMwNjM0NjFiMTRlMTY4ZWY1NDM1NDJmYzk4MmRjOGM2ZTM3NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkOTAxZTdlMDM1ZTk2NDUxNjJhMWQ4MGZiZDE0OWUzYzMxYjc5ZmE4YTVmYjg2YTQ1NGM3MzVjZGJkNDRhNGYifQ"
         }
       ]
@@ -273,7 +273,7 @@
           "version": "repo-file-v1:sha256:7e86471173c010c3cd4cc09109333ed23bdd4e101d21bbd66f4c96f47d547480"
         },
         {
-          "resource": "repo://src/state/store.ts#L3842-L3852",
+          "resource": "repo://src/state/store.ts#L3843-L3853",
           "version": "repo-lines-v1:sha256:35ce8dbe31abf013227b8d7e3bfb8414df20bf70339b146ad2f9c85a8a1677a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNWIyODFjMmQ0NzA5ZmY0ZmI1MWM1YzJjNzM1NDQ5ZGE1ZGVhODEyNThjMTc5MGVhMzc2OTc4MmRiYTYyZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YTcyNzI2M2YyNzc5ZWZlODI4NTUwZGI3MGE1ZjQ5MTUzMjAyNDVmYzljZGNiMjQ1ODcxYWY0NmU5ZWNkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMjc3ZDRjMTJlZjA4MmM5ZWViM2ExZjczNjUxOWM3MDU3ZDkwNzZjNWZiZjM3YjEwZmM5Yjg0ODE5YTQ2MWYifQ"
         }
       ]
@@ -327,10 +327,54 @@
           "version": "repo-file-v1:sha256:3d6bcc201b120770423336c2f87dd98da3d4676097486d8c1cfc1729ef72a064"
         }
       ]
+    },
+    {
+      "id": "claim_f24450b1fd714d80b0600accbc2110ef",
+      "statement": "The main store owns the update-check state machine: checkForUpdate(force?) fetches the latest GitHub release via src/model/version.ts's fetchLatestRelease(getPlatform().getOsInfo()), sets s.update = updateFrom(APP_VERSION, release) (APP_VERSION injected from package.json by vite.config.ts), caches the result — including a null — in localStorage under slr.updateCheck for CHECK_INTERVAL_MS (15 minutes), and only once a newer version is confirmed calls platform.checkForNativeUpdate() to set nativeUpdate from its {supported} answer. It returns 'available' | 'current' | 'unknown' ('unknown' when the release lookup failed); force skips the cache, which is how the Settings dialog's Updates section forces a fresh check, while App.tsx calls it once per launch (skipped in DEMO_MODE). src/state/store.update.test.ts pins the gate: with a cached null release, checkForNativeUpdate must not fire.",
+      "evidence": [
+        {
+          "resource": "repo://src/App.tsx#L124-L128",
+          "version": "repo-lines-v1:sha256:66ea690d87205ddc4000e7d33f0b2ef6017e16ed1ea4680c0f465d5c8d7e4e06:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY2ZDFiMmE2MTIwMDVjZTQ0MTJmMzNhY2Q5YjJkMWY1YTY2YjlhMTNlMTNlZGYyYWJlYjE3MjA3MTY1OWI0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmMxYjkxYWM1NjEzZjRjNDNjZmNkZDNkZDM1ZTY1OTU5NDAwNTVlMzViY2ViMzNmNWM4MjM4NmE0N2RiMDhhMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMzMjg5YjJiMjlmZWU5NDcxOWQzNTcxNTY0NGMyYTM1ZDk2NmI5MDM3MTJmMDJiMjMyMjg4MDQ0YzRhMTIyYSJ9"
+        },
+        {
+          "resource": "repo://src/components/SettingsDialog.tsx#L100-L115",
+          "version": "repo-lines-v1:sha256:d083fdcb54f65937e59d563928c7b11cc47b451e52ae70277b9c97c4b4a21774:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkYmVlYzZkMzkxNjZkYWRiMTg4MjA5MWZhYWE2M2VjZTJkMDdlYWRhNGQ1ZjU0MjM3Y2QzMTFmMDc5YjMxOTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNjcyYzJhZjcxYjJjMTliNzg2NDYyMTM4YTMwMTRiNzE5ZmU1MGUyODFhYTZlZTg2MmEyMDY3YzY5ZjFkNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlMzQ5MTYyYzBhN2M5NzMwYTc0NDA3OTI2MTVhMzNlYjJmYmMwNjAxOGRmYjU4MjY4YzkyYTllYzA4MjUzYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzYmNmNWQxMDFkMWJlMDZhNTg0OTI4ZmI5NTVjMmRjMTAyYWRkYmM0MzdjNWY5NzIyNzMwMjI2OTMwOGU1OGEifQ"
+        },
+        {
+          "resource": "repo://src/model/version.ts#L152-L197",
+          "version": "repo-lines-v1:sha256:e6f8d5d059b4cdeac87d154d5a950477e0ddbc98ca7750b706b8ed9277297bbc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOTgwN2I4Mzc1YjQzNTU0N2E3NTk0MDk3OTMzZTkwNTY3MDE5NTI4YmZhZGZiN2M0YzBlNGI1Mjk4MTBkY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzQ5MDcwYzQ5NGI3MWZkYWM0OWMwYWRmYmI3ZGM4MzFmNzY3ZWEyODkyY2MxOTc3ZGY5MWY3YWI5YzZiNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2753-L2786",
+          "version": "repo-lines-v1:sha256:bf639b4e94e3651aac52afe6c51a9d878502dad3da3e35a2d5e6886fc1c0be31:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NzdkMmYwMzFlOThiNWU5MTFjNWFkNGZiOWIyMTg2YTkzMjUyMmU4ZjQ2ZWU0MGJhYmZhZTNkYTAwZmMxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NjQ1ZDllYmRkMDhlMWJiMjRiOTgzNTdjOTRjNmRiMjk5ZjNiNDJjMzY0OWMwYjkyMDdkNDA0NjlkYzZhYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1OTMzMjkwMzRmNWIyMzVmNzc2ZDY5N2IwNjRkODJmNzc4MTE5MzlkZTliNTA3ZGExMzcwZTNkMzYyOWEzZTYifQ"
+        },
+        {
+          "resource": "repo://src/state/store.update.test.ts#L57-L110",
+          "version": "repo-lines-v1:sha256:cf10db221909f945a0d6dae538ac232d987e0300d003f4cccc1a25e75a61c782:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYmJiNTM4YzhiMjAzMzZkZjJkNzA2NGE1Mzc0YWUzYThmNDM4ZjY3NjlkNDY4ZDM4YTVhZTJjZmE4YjZlMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMTkyMGIwY2VhYzY5ZDIzMDJiMDE3MTEwZjEwMTBjNDA1ZjZlNjZiODI4NmZkOTI2NWZhNmQxOTQ1ZGQ0NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhZDkzYzI2N2ViMTk5ZmMxNWYxYzAwYjY1MDgwMDkzYTVlNjkzODY4OTMwYzAzMGMxYWYyOTAzODdjODY3MDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3415ed6c387c46438280a6e4c45d5906",
+      "statement": "The download/install half of the update machine lives in the same store: downloadUpdate() clears updateError then delegates to the bridge's update:download, installUpdate() delegates to update:install, and the noteUpdateProgress/noteUpdateDownloaded/noteUpdateError actions (progress → updateProgress; downloaded → updateProgress 100 + updateReady; error → updateError + updateProgress null) are wired by useCloseGuard from the bridge's replace-subscribed update:progress / update:downloaded / update:error events — not meant to be called from UI code directly.",
+      "evidence": [
+        {
+          "resource": "repo://src/hooks/useCloseGuard.ts#L44-L46",
+          "version": "repo-lines-v1:sha256:238e951970f174b6e2efcd3c8388c5c48d9b437440c9340801f0bc5f12ae093f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFhMmE4NzE0MGU2ODRiNWYyZTk5ZDhmM2I5ZTIxYTMzMjgxNWEzNGE4ZDdiZTExY2NiOGM2NWY3ZGFiMzgzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNhOWEzMDg4YjM2MTEwODk1MmI3MjFjZmJkZDQ1MDdkOWM5ODcxY2U4OGJmNTUxODlkMTM1NWM2NGJkNjViMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzU0NmI2MzgxNGNiODcwYTkzZGU2YTA2YjkxNjE3NWFlNDdjZWFmZWI2ZGVmODgzODk1NjUzZjVlNTlhNTBiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWM3MjFkZTI0NzgwMTk3MDBiMTMxY2Q2Njg2YWU0ZmM3YmFiZWVmYzg4NmNmYmRkZTE5NzIxMThlNDU5MzQ4OCJ9"
+        },
+        {
+          "resource": "repo://src/platform/tauri.ts#L230-L235",
+          "version": "repo-lines-v1:sha256:b00832ceb09eba907dfc472a585f2639929f62aeb54459600bc74aaf945bbb56:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMyNTA1OWFlNThkODBmZTcwNmVjNWM5NmVmOWZjNzEwNjg2ODMxMmZkYjZhZDJhN2I5OGJlNjI2Mjc0Y2Q5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcxNzA3YzM1NDdhMTdlZmIxNjdjMjdhZDhmMmQxYzljMjZmYmViMTg1MzE3YjhhZWIxOGM1NTUzN2U0Y2MxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE5OWFhZTljMzQzM2FiN2I3MjEzNDNmZjc3N2IxMGYxZjY2NWJkY2FjZWE4Y2JlMTJhZWY5MTY3YmViNzQwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNjOTU4OWIwZmY0YTBhZjRlZTc4YWUzMzA5ZTBhM2I5ZmI2YjcwNDc1NTBlZTE5NmVlNTM5YTgxYmY4NTg2MCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2788-L2813",
+          "version": "repo-lines-v1:sha256:acaf3b885464a9dac90a8a10c10f1cf8e465d898b49d418bfd3ea1ec6ecdd201:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMzk5MzYyOGZmMmE4YWQ4MDJiNDU5Nzc1NmIyM2EyNWViMDM5MGNlYjQ2OTJkOWYzYjA2ZTdkZDdiZWM5MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyNzdjODE5NjQ3MTYxMTZhOWU5ZmIxNzBlMTliNmZkYjg2YjQ1YzZiOWVmZjAxNGFhODVjNjA5ZGM1MzFkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2MmQyY2EzMTVlNmY4NWQzYzA5OTAxNzc5YWI0ZTc4ZjA5OTEzMWRiNzM1Njg3NTdmMmJmMzUxZjkzYzZhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NzA4M2VhMjA5YjJkYThjYjBiMDk5Mzk5NDIyMWI1MmI3MmY4ZTdlNjgzZTI3M2IzMDg4MWNiOGMzNjhkOGEifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

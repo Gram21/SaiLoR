@@ -42,10 +42,10 @@ sources:
     resource: repo://src/state/store.save.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "claude-code", at: "2026-11-02T08:58:22.323Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Project Data Model
@@ -86,12 +86,12 @@ The serialized project is split into two layers:
 - **`<annotationsDir>/<paperId>/…`** — one folder per paper, holding the
   per-paper-per-reviewer annotation files:
 
-| File                                                         | Holds                                                                                                       | When it exists                       |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `consolidated.json`                                          | the consolidated/`annotations` tree, plus `aiUsage`, `equal`, `alignment`, `consolidationSync`, `finished`  | when the annotations tree has content or any of the others is non-empty |
-| `reviewer-<n>.json`                                          | reviewer `n`'s own `annotations` tree and `finished` flag                                                  | when that tree has content or the flag is set |
-| `marks-consolidated.json`                                    | the consolidated/Consolidation seat's `marks`                                                               | when `marks` is non-empty            |
-| `marks-<n>.json`                                             | reviewer `n`'s own `reviewMarks`                                                                            | when that list is non-empty          |
+| File                      | Holds                                                                                                      | When it exists                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `consolidated.json`       | the consolidated/`annotations` tree, plus `aiUsage`, `equal`, `alignment`, `consolidationSync`, `finished`  | when the annotations tree has content or any of the others is non-empty |
+| `reviewer-<n>.json`       | reviewer `n`'s own `annotations` tree and `finished` flag, plus their `metadataOverrides`/`metadataIgnored` (seat metadata) and strict-mode `finishedAt`/`reopenedAt` lock stamps | when any of those is set (tree has content, flag ticked, metadata recorded, seat locked) |
+| `marks-consolidated.json` | the consolidated/Consolidation seat's `marks`                                                              | when `marks` is non-empty                                               |
+| `marks-<n>.json`          | reviewer `n`'s own `reviewMarks`                                                                           | when that list is non-empty                                             |
 
 A screening project swaps the `reviewer-`/`consolidated` prefixes for
 `screening-<n>.json` / `screening-consolidated.json` — same layout, a different
@@ -201,6 +201,7 @@ interface Project {
   schemaVersion: string | null
   schemaHistory: SchemaHistoryEntry[]
   annotationsDir: string | null
+  refusedAnnotationsDir?: string   // a file-given folder name that failed annotationsDirProblem
   aiEnabled: boolean
   finishCheckbox: boolean
   reviewers: number
@@ -208,6 +209,11 @@ interface Project {
   papers: Paper[]
   screening: ScreeningConfig | null
   extra: Record<string, unknown>
+  strict?: StrictConfig            // strict mode settings, absent when the file has none
+  metadataEdit?: MetadataEditMode  // who may correct paper metadata; absent means off
+  pdfFolder?: string
+  crossrefLookup?: boolean
+  promptOverrides?: PromptOverrides
 }
 ```
 
@@ -258,6 +264,8 @@ interface Paper {
   reviewMarks: Record<string, PdfMark[]> // per-reviewer highlights
   finished: boolean                      // consolidated seat's sign-off
   reviewsFinished: Record<string, boolean>  // per-reviewer sign-off
+  reviewMetadata?: Record<string, SeatMetadata>  // per-seat metadata overrides/ignored proposals
+  reviewsLock?: Record<string, SeatLock>         // per-seat strict-mode lock stamps (finishedAt/reopenedAt)
   unknownSchemaFiles?: string[]          // per-file keys read under an unknown version
   extra: Record<string, unknown>
 }
@@ -339,12 +347,13 @@ mind.
 
 `AiUsageRecord` (`{ provider, model, appliedAt }` plus optional `mode`,
 `judge`, `rounds`, `verdicts`, `fewShot`, `edited`, `rechecked`,
-`webSearches`, `reviewer`) is a permanent AI-usage disclosure — one entry per
-AI pass that actually wrote something, append-only, oldest first. Unlike the
-session-only "unconfirmed" `aiMarks` in the store, it survives into the saved
-file. See [`llm-annotation.md`](../workflows/llm-annotation.md) for what
-each mode records and [`ai-screening.md`](../workflows/ai-screening.md) for
-the screening proposal pass.
+`webSearches`, `unverifiedQuotes`, `promptVersion`, `reviewer`) is a
+permanent AI-usage disclosure — one entry per AI pass that actually wrote
+something, append-only, oldest first. Unlike the session-only "unconfirmed"
+`aiMarks` in the store, it survives into the saved file. See
+[`llm-annotation.md`](../workflows/llm-annotation.md) for what each mode
+records and [`ai-screening.md`](../workflows/ai-screening.md) for the
+screening proposal pass.
 
 `ProjectProvenance` records where a project's papers came from when built by
 importing from another project (today only `kind: 'screening-import'`): the
@@ -628,9 +637,11 @@ in the single-blob shape `loadProject` already parses, so the read path reuses
 - **`assembleLegacyProjectJson(meta, paperFiles)`** splices each paper's
   consolidated/reviewer/marks files back into its `papers[i]`, lifting
   `annotations`, `finished`, `aiUsage`, `equal`, `alignment`,
-  `consolidationSync`, `marks`, `reviews`, `reviewsFinished`, and the per-file
-  `schemaVersions` into the whole-project shape. A paper with no files on disk
-  gets an empty entry.
+  `consolidationSync`, `marks`, `reviews`, `reviewsFinished`,
+  `reviewMetadata`/`reviewsLock` (from the per-reviewer files'
+  `metadataOverrides`/`metadataIgnored` and `finishedAt`/`reopenedAt`), and
+  the per-file `schemaVersions` into the whole-project shape. A paper with no
+  files on disk gets an empty entry.
 - **`projectFromFiles(meta, files)`** is the same reassembly wrapped in
   `loadProject` — the inverse of `splitProjectFiles`, used by the git layer's
   snapshot reads and by the stale-save clash resolution.
@@ -726,14 +737,16 @@ Per-paper-per-reviewer files are written **only when the tree holds content**
 (`hasContent` — a real answer *or* orphaned answers under a removed schema
 node), and deleted when empty:
 
-- `reviewer-<n>.json` — written when reviewer `n`'s tree has content (`has`)
-  *or* their `finished` flag is set (a reviewer who ticked the box and then
+- `reviewer-<n>.json` — written when reviewer `n`'s tree has content (`has`),
+  their `finished` flag is set (a reviewer who ticked the box and then
   cleared a field still said something; dropping the file would silently
-  un-say it). Otherwise `text: null` → delete if present, unless the file on
-  disk does not parse as JSON (`isDeletableAnnotationText`): the read path
-  maps an unparseable annotation file to "absent", so reconciling that slot
-  away would unlink the only copy of, say, a reviewer tree committed with
-  git conflict markers in it.
+  un-say it), they hold seat metadata (`metadataOverrides`/`metadataIgnored`),
+  or their seat is locked (`finishedAt`/`reopenedAt`). Otherwise
+  `text: null` → delete if present, unless the file on disk does not parse as
+  JSON (`isDeletableAnnotationText`): the read path maps an unparseable
+  annotation file to "absent", so reconciling that slot away would unlink the
+  only copy of, say, a reviewer tree committed with git conflict markers in
+  it.
 - `consolidated.json` — written when any of the consolidated `annotations`
   (has content), `aiUsage`, `equal`, `alignment`, `consolidationSync`, or
   `finished` is non-empty; otherwise `null`.
@@ -749,10 +762,10 @@ vanish on the next save.
 `splitProjectFiles` also honors the "lowering the reviewer count must not
 delete a reviewer's tree" contract: the set of reviewer slots it emits is the
 union of `1..reviewers` and every reviewer number the paper still holds a tree,
-marks list, or finished flag for (including ones above the current count), so
-a reviewer who left the project still has their tree written — and it
-reappears if the count is raised back. Single-reviewer projects emit no
-per-reviewer files at all.
+marks list, finished flag, metadata record, or lock stamps for (including ones
+above the current count), so a reviewer who left the project still has their
+tree written — and it reappears if the count is raised back. Single-reviewer
+projects emit no per-reviewer files at all.
 
 ## The five-state annotation vocabulary
 

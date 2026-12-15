@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0d7b4816f58c83f0610aec8498a5d25570d39cba955fb7f4e181402b585ef1c6",
+  "pageVersion": "sha256:0c4ed32d63a9e5689b80facab2e965d3c74e1ea3021d814c6d6d61a6f68eb5cf",
   "claims": [
     {
       "id": "claim_8e1b0de973ac4945a86e1a1a44c12f8a",
@@ -290,7 +290,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
         }
       ]
     },
@@ -343,7 +343,7 @@
       "statement": "applyAiSuggestions is the only place model output reaches the project data and guarantees: it never overwrites the reviewer (a field answered since or a path that no longer resolves is skipped), the whole fill is one undo step, and a run that writes nothing leaves no trace.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L3677-L3688",
+          "resource": "repo://src/state/store.ts#L3678-L3689",
           "version": "repo-lines-v1:sha256:e93a51e8444965856834f4e0803cfb85512d0ed36f91905b7a4662d144aacb7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYjZmNjk1MjlhMmIyNGE3NTI0ZmNlOTEwNWYyOTk4YWM0YTFkZWMxYjkwNjNlOTc4NmZhZTdiMjIxOTUxZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNmRjNjI3MTUyMWZkZjk1MDA0NWJmZDJhYTJhNmFkMDYyMzBmYmUxYThkYjZmM2NhZjJiMjU2MTAzYzA1MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWViMjcwMzJiZWJlMjFlMWNmNGRmOTIzZjBkNzIzZDZlMjUwYjFmYmI3NmI3NTNkMjc3MWIwMjJiZDZjMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNmJjZjVlMWJkOTRkNGFhZDQ1ZTBhNDMxMzQ2NzY1MjliNmY1ODNkYmY5ODg3ZWMxMzI1ZWE0NDRmYjJjNzAifQ"
         }
       ]
@@ -354,7 +354,7 @@
       "evidence": [
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
         }
       ]
     },
@@ -368,7 +368,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
         }
       ]
     },
@@ -446,11 +446,11 @@
     },
     {
       "id": "claim_3f337e8e94a0423cb31ccaf6e1053d16",
-      "statement": "The llm:call handler re-derives the configured origin and refuses to send the key unless the request URL scheme is http/https and matches the base scheme, and the origin matches exactly — preventing a compromised renderer posting the key to a host of its choosing, and avoiding a file: base authorizing any file: target.",
+      "statement": "The llm:call handler re-derives the configured origin and refuses to send the key unless the request URL scheme is http/https and matches the base scheme, the origin matches exactly, and — a further rule — a keyed call over plain http is allowed only to a local host, so a remote key-bearing target must use TLS; this prevents a compromised renderer posting the key to a host of its choosing and a file: base authorizing any file: target.",
       "evidence": [
         {
-          "resource": "repo://src-tauri/src/llm.rs#L364-L385",
-          "version": "repo-lines-v1:sha256:90e0ff55bc7c982e88000979a5ddbdf4de2a816a298c7cbd43285c7349b1737e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNTIxY2M2NGYwNTU4NmI5ZDIyZmExYTQyZTYwN2EwMGM4MDQ4MTVkMDRkOWYxOTQzMTBjZjI4YjFjODEyZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MjdkZGM3MjFiM2JkOTc3NWRkZDljNDZlYjllMDI1NmI5OGVhYjA1NTI2YWE0MDgzYjg2YTY2NDBlMjZlMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhMjEwM2I1ZWFmZDVkMjQxNDk2NTUwZWZiNjlhYzc4MzAzMDAzY2YzMmRkZDM4N2VkODA0OTllNDk1OTQ5YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllOTI2ZmI3YmZiN2Y0ZDAyNzUzNGFjMWRhYzZlMzBjMmRjZjhjYWI4YmZmMDcwZGRkZDFmODFmMDE3YzFjODgifQ"
+          "resource": "repo://src-tauri/src/llm.rs#L391-L405",
+          "version": "repo-lines-v1:sha256:defff12bbe9ef88e96b2597962fdf2b90e67d3732de3c2b1a892f8970ed0ae0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNDgyNGU2ZTZjMWI4ZTk2ODAyNmZjMDc2NGFhMTM2ZmQ3ZDlkOThkNjM5MWY0MDg3ODhkMGVlMTQ1N2NjZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NzMzMzI5NzZjZDI0ZWI0ZjlkZTU3MDZmZmE2ZjZjODQzM2I1Mzg0NGY5ZTY1MDU5ZTUzZGI0NTcxOTNkYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5N2UyOWQ0ZmI0NjdkMzM1MzY3MmE5MjNkNzQ0MDYwOGIwZGViZTljODFmZDk4NTIxOTZiMmZlNTdiMTYzNDAifQ"
         }
       ]
     },
@@ -480,15 +480,19 @@
     },
     {
       "id": "claim_c4069dcbfa7a4fc595aab0e2bdbc80e2",
-      "statement": "An API key never lives in the renderer: LlmConfig has no apiKey field; the Rust shell stores keys in the OS keychain via the keyring crate (service 'SaiLoR', entry 'llm:<id>'), and configs persist in config_dir/SaiLoR/llm-config.json (mode 0600, Mutex-serialized) with a \"keyring\": true marker per keyed entry; legacy Electron safeStorage blobs cannot be decrypted, so keys must be entered once more; the renderer only sees hasKey/noKey.",
+      "statement": "An API key never lives in the renderer: LlmConfig has no apiKey field; the Rust shell stores keys in the OS keychain via the keyring crate (service 'SaiLoR', entry 'llm:<id>'), and configs persist in ~/.sailor/llm-config.json — the app's data dir, hidden on creation — written atomically via a .json.tmp file with mode 0o600 on Unix, the read-modify-write serialized by a FILE: Mutex; invalid numeric/flavor/account-id fields are stripped rather than written; a legacy Electron safeStorage blob cannot be decrypted, so keys must be entered once more; the renderer only sees hasKey/noKey.",
       "evidence": [
         {
-          "resource": "repo://src-tauri/src/llm.rs",
-          "version": "repo-file-v1:sha256:eda19de2fd0ff99b2da2f06b1db4a69241034a04dced506314bcddcc7e22824f"
+          "resource": "repo://src-tauri/src/llm.rs#L157-L168",
+          "version": "repo-lines-v1:sha256:05fa505fa62ebe752582406f0ea770cb60e4f8d1c3c34dcdcfcc51f321373ece:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkYjU2MjdmNmJjMWEyNDk5YTlmOTVjMTI3MjYwZDA1ZDI0YmRkNmZkMGViNTcyZTA2ZTBiYWQ4MTU2NDEzNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODRkNGQ3ZDFkMjY1Zjk3OTAxMTNlMDgzNTk0N2E2NDc0NmRhZDAwNzhjZGQ0MDcwMGUzN2UyOTdhYzJiMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNjBlNDAxNmY1NDQ5YTU0ZmI0ZDJiOWQ4MjFkYjY2MDM0NTdlZmEwMzNlMzkxMjQ4OTEzMTJiMTcwYTg4NzQifQ"
         },
         {
-          "resource": "repo://src/llm/types.ts",
-          "version": "repo-file-v1:sha256:d3a0a5484e4c66c6e1453b7915de030b81ed8d7482e939fe2713832e1333991f"
+          "resource": "repo://src-tauri/src/llm.rs#L250-L256",
+          "version": "repo-lines-v1:sha256:c0674b8f1db8872837ea025d4942cbc1bc35076e4b5c8d8f20bb16da6a63885d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzYwNmJkNTFiNTk2Mzk5MjYxZTc5MTgyZTA0N2I3OGM1ZjllZWZkYzQxN2E3YzBmMWE0MjNjOTQzNGYwZmRhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNiZDYxMjVjYmNiNTNkOWY0ZDg2MzVlMjQ4MmQ3ZmQ2YTViMjc5ZjNlYjA0MjYzMmIyNzU2NDQyYzE4ZmU0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBiYzY1ZWMwMjhmNmUzYzgwZmEzMzA3NDc0Y2JjNDY5NjZkNmQxYzIyNmQ2MDBhMzM0ODZhNTNjNTY4ZmJjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY4NDlkYWFkYjhhNTAxNzAwNjVhNGRiMTYwNDQzOTQ5MDgxZjQ0NzZhNzRhODVmZjliM2NjYTJlZmFmYTZhMyJ9"
+        },
+        {
+          "resource": "repo://src-tauri/src/llm.rs#L496-L496",
+          "version": "repo-lines-v1:sha256:14bc2ceab995694dae75bd0c335e7ec1c50f9a20d3826b4f607a0a5d00345be2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiYzJjZWFiOTk1Njk0ZGFlNzViZDBjMzM1ZTdlYzFjNTBmOWEyMGQzODI2YjRmNjA3YTBhNWQwMDM0NWJlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTRiYzJjZWFiOTk1Njk0ZGFlNzViZDBjMzM1ZTdlYzFjNTBmOWEyMGQzODI2YjRmNjA3YTBhNWQwMDM0NWJlMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ExZDQyNTAwYzFlMTU5ZDI0Zjk2MGFhNjUwMWIzNjI2MjE2OGQ4YmFjZDViOTZhZTEwZTNmYzJkZjQ4Zjk2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmVjMDlhOTkwYWE4MGYyMTdhYmFiMTRhZmRhNzFmNzljOTQ5NzdmYjcyNmNiMzNmNzBkZmQzNzM1YWY2MDA4OCJ9"
         }
       ]
     },
@@ -651,10 +655,142 @@
           "version": "repo-file-v1:sha256:8422e293ee5a28b4a65406b2dfdde266ab3bc72cc3dddbb0c4916ddcdb142798"
         }
       ]
+    },
+    {
+      "id": "claim_5b091a7240a4481494183d11cd73e8b4",
+      "statement": "Prompt-mode rows start ticked when they carry no confidence or a confidence at/above the threshold and their quote passed the offline evidence check (evidenceCheck !== 'notFound'), so a hallucinated quote starts unticked even at high model confidence.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L1030-L1034",
+          "version": "repo-lines-v1:sha256:361ee5f45a72b8ffb813fc9527f8b8949826e81f5262383d83755f78fdb1f633:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzE2NzEyMjE2YmI3NTA5OGRmZTk2MjgyY2Y4NjIyYzgxMDA1NTVjOTk3NWM3OGEzYWEzOThkODY5OGEyODI2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThhNzMwNmQ0MzZlOGU2ODhjNzhjNmE1NjM1YWU5ODI5MzBhMGQ0MDIxZjkyYzVkZTUwNGQ0OGRjZTExMmQzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjA0NmIzYTZkNjNkYTM2MGVhOTgwNDgwY2Y5YzMxM2NlYjc3ODY2Y2UzYWU4MzEzZTBlZTkyODRiNGI3ZDA1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWE1ZmY2N2M1YjNiNDM1NzdkZDI1MTY3MzAzOWUzZDI5YmIxOThkOGE2Y2M4NWUzOWRkNTYxZGE5NGRhYWEyNiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a65b3e0f9b634182a65d27fb2ff7352a",
+      "statement": "Few-shot examples are picked automatically, not by hand: finished papers of the few-shot source seat — Consolidation when a multi-reviewer project has finished work there, else the seat the human reviewer has selected, never the AI's own seat — ordered most-answered-fields-first, with the current paper excluded, up to slr.llm.fewshot's count (default 2, range 1-5).",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L631-L649",
+          "version": "repo-lines-v1:sha256:48aa14472b7570ddc3ceed657cb635abb53765ce04a49b2524d06040f027a3c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZjVmZDExMTA3NjE2YzcxMmM0OTcxODRhMDhiOWU0N2E2ZWVlMjlkMTM5YzI5NDJjNTZkNDkxMmNiYzkxNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlY2UwNGUyOWZkNTFmMmNlOGI5M2EzNmNiYjFjNmNhYTIxNGYwNzFhMGYzNjlkYTU2ODhkZDliMDJiODhhZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjODgzZThhOGFhNmQ2MzE5M2ZlMWM0ZDYxZWI0MDFlMDFiMDRhMDNmY2RkYjY4ZTEwMTgyYjVhY2NlODgxNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMmNlM2ZkYzMyNTAzNjNhYmFlNzQwMGZlMTUzZWM4NTNiMmIwYTVhZTFlMDEyOTc2MTJiMGI3Y2JiNDMyN2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4e8b6589edd74d5f848335bb1d600971",
+      "statement": "The few-shot prompt block (~6000 characters by default, truncated by dropping whole trailing lines) lists each example's title, an 800-character abstract excerpt, and its answered fields as 'path: value' lines, under a header stating they are worked examples of the team's conventions, not evidence and never to be copied into the current paper.",
+      "evidence": [
+        {
+          "resource": "repo://src/llm/fewshot.ts#L1-L60",
+          "version": "repo-lines-v1:sha256:865369766a01471b47b8a4b32e4e60e125c9289d737f3f09e2b3ecd7b18cdbae:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmOWQyNmQ3NWNmNWU3ZmY3YTc4Y2E1NWQ4NzY5YTM2YWUyNzI0MmZjZGQ5NTg1OTQ4NTYyOTI0YjkxYzYxNmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjZGQ5ODZmYzU5MGY2NTlhMmU4NjdlYzNkNzUyZmNjMTQ2YWNlOTc2Y2I3NzJlZWZhMmExMTc2ZDEwZmU4MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4OGY0ZmY0NGEyNGVjZmQ0YWIzMmFjZmUzMDRjNjk1Njc1NjQxYjVlMjkxNTllYzA2MzM5NTgzMjZiMjdhMmIifQ"
+        },
+        {
+          "resource": "repo://src/llm/fewshot.ts#L57-L77",
+          "version": "repo-lines-v1:sha256:8fbccdcd4659664e31eb01498f69f1ebac1ceb26dd828428f36cf30da725f2ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmN2IyOTAxNjM4ZmE3ZDM0YmRmZDBlYzFjMTRhNGQwOGJhN2VjMDg0MjU5ZmRkN2Q3MzBlOTdhZmQxZTg2ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZjVmZDExMTA3NjE2YzcxMmM0OTcxODRhMDhiOWU0N2E2ZWVlMjlkMTM5YzI5NDJjNTZkNDkxMmNiYzkxNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3YjU0ZDg2MmM2MzJhZWNkYjQyMDczNWJhMWNjNjk3NDM5ZDk3ZWFhMzAwN2RjZjcxM2I5M2Y5ODUwODU3M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYmFhYjViZjU1NGE0ZTY1NWZjZWMxNDg0N2M1OTg3OGQxMzgyZTRmMTNkZmI4M2IzMjA1YmE0ODcwMTYxOTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0480c04fcc484c92a70af0ca14edc57b",
+      "statement": "Reasoning-effort detection mixes a response-read source (Anthropic capabilities.effort, Google thinking flag, OpenRouter supported_efforts) with model-ID patterns (OpenAI o[0-9]/gpt-5 excluding -chat, Groq gpt-oss, xAI grok-4.5, Mistral small/medium) that must be revisited as models ship; DeepSeek and openai-compatible are deliberately offered no reasoning control at all rather than one that silently does nothing.",
+      "evidence": [
+        {
+          "resource": "repo://src/llm/models.ts#L18-L91",
+          "version": "repo-lines-v1:sha256:201a7fce9ee8d136fe68f89c3807e3f04aadab87aaf34a545c1214a1abfb817c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MmY0OWY2NDgyMDEwYmExZDhkNWRjY2QzNzJiMWVhNzliNmVhMzUyMTA1NzkyN2RmMDkwNDdhMzVjMDUxMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ZTNmMjM4ZTk2NWQyMzMxNDJiZWIzMmNmNzM2NzIwNTMwYzM1MmFmZmI2N2FjMmVhYzAzNzk5NTk3OWZiN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_41beceb8163741a2bb561312faab31cf",
+      "statement": "Classify mode does not fail a paper on a scanned PDF (unlike prompt/agent mode): for a small-context System One model only the title/abstract may fit anyway, so missing text just means the boolean/choice questions are answered from less state.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L2420-L2425",
+          "version": "repo-lines-v1:sha256:523889242ba93af9314c995a642c0b3dfab0271f8f0560060ea0291b66a08b6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDcyNjc3NmUxMzkzNzgzOTVlMDAyOGRkYTczNWVkNmY2ZDk3OTRmZDA4ODVkYWI3NGNhOGMxYmQ0ZmI3ZjM4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGZjNzFjNTJjN2QwZGQzOGI2YzJhYWUxYjFlNmIxYzA3ZTYxMWE0NTQ5ZmEzNzIxNWUxYzQwODBiNzllMWE3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjc5YmI5ZDQ0MmZkY2EzYTEwNjVhOTIzOWYzYzkzNmU2MGU3ZjQzZjhiMDBkMzQ0ZWM1NjYzY2JjMzUwNTJjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUwMTdjN2E4M2M2ZjcxZDVkYjIyMWRmYjA4NTBlMWM5MTFmMzE3ZmVjMThhMDZlMTQyNDcyNGRhYWMzMmQ0NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec05c6d7fc14412390fc7b84d08cff3d",
+      "statement": "Every agent round must end in exactly one submit_annotations call: the loop nudges a plain-text reply toward it, and when the model answers directly it accepts prompt-mode JSON as a fallback submission; every tool call gets a result before the next turn or a revision round's request is rejected.",
+      "evidence": [
+        {
+          "resource": "repo://src/llm/agent.ts#L182-L196",
+          "version": "repo-lines-v1:sha256:2fc67786ef0572f64b905d6f62934e5e3077512ae12829f88cdec28c0fd69020:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZGFmMmE1YzQwZmVlZGZmMTFkNTIzYjgzZDI1OTY1ZDY1NmI1ZjhjM2E2MmY2MzA2NzMzZTg5YTRkZjdmYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMWU4YzdjMWVjYjU5NDA5OTZlNWUxMmI2Y2MyZTE5MDRhZjYzOTUwNjgxNjFkOWVmMjIwMTJiZDU3OGUzMjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ZjY2NGJlMmZjZmJlNWVmMjE4ZTlmMjFmOTFhZjU2ODI4OWEyNDNlZWIwYzhiNzlkNDhmNzlkOWFiYmIxOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwMmQ1ZmYwYTZkZWRkZDA1NWI3ODQ3N2Y4ZGY1ZmIyZjQ1NDliNzY1MzA4NDk3ZTUyNTVkNmZjNTJlYzJhZWQifQ"
+        },
+        {
+          "resource": "repo://src/llm/agent.ts#L248-L258",
+          "version": "repo-lines-v1:sha256:9438bfc3cf73baeba31d3bd907664bb80ba77ec2aeb5cac72a3cf420139d0c3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZWFlOWEzMDVhZjA4NzRkMmQ5ZDYyMTAwYzgxZjJjZTgyZWFkOTRmNDk3NjM5YTE4ZDU3NTgxNTJiZjhiMGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NjhmMjRlN2Y4Yjk2OTAyOTIwYTlhYzE0NDhmYzU1MGVjYmMwODEyN2FiMTUzNDEwZjI1ZGIxODdiMmIxNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4MGM5YWQ3OTRkMTgyYmZjZmM3ZGMzZDExYTY5NWQzY2E2MDk3MjIwMzM3NmRjYjY4NjNhZDNiOThiNjIxM2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7cedb779d4145e190f28e5dcb65f688",
+      "statement": "The judge also lists 'missed' fields the paper plainly answers but the agent left empty, and it is told to judge web-search-sourced values conservatively because their quotes could not be checked against a fetched page.",
+      "evidence": [
+        {
+          "resource": "repo://src/llm/judge.ts#L108-L113",
+          "version": "repo-lines-v1:sha256:8dc19faeba5fe5c1785ee409b38e81953c08876f7c9dd6c266bb69af44e82acc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNiM2I3Y2E0NDEyZmFkMTM2MjM3NjkwZDliNzFkYmJjOGQwN2UxNDYzNWFmMDMxY2IwM2RmMGJiYzk1ZjI2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmJmMzg0YmRmNDM5NGEyYzY5NjNlYzlmMDU1NzIxMzlkZTJlZDhkMGY3ZWU2NzFjNWY1ZDA0N2M2ZmY3ZjU4MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjk5NGNjZDYwNzhkYjc3ZTdiMjM2Y2E4YWFiMDM3ZDQxNDFmMjI0YzEyNmIzNzEwMTU4ZDkyMzY1ZDc5Mzk1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDE1MDg3ZjBhMzhjMjI4YTNjZmM0OTFhMmZiZWMyYjU0YjQ1ZmU2YTdjOTllZTc5ZGQxZTUwNTE1YTIzNzYwOCJ9"
+        },
+        {
+          "resource": "repo://src/llm/judge.ts#L40-L52",
+          "version": "repo-lines-v1:sha256:f10cef03dba66d11462d0f7b7a477124f417d2d1824abd154f99d680aab2e04d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkZjdiNDgwNjkyMDhjZGU4YWNjNTg0YzVhNTc3Yjg4NjVhOTJkYjZiZWM1NjQxNjFjM2MyNjU1ODhjMTU4MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhZWM5YThjMjU2MDc5NDAyYjAwMTk2ZjYyMGU0NTg3YTVmZTllZmE4ZWRlMmVhZjkzODEwOTZiNTUxYzc4NjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0N2MwY2Q0YjQyZmUxOGI1ZWFkMWE2ZGE1OTBhZWU4MmI3YmJjYzRkN2I1ZjMzYzRiN2NmYmIxNjI3YzhlYzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e1768a8e3d04998b536354e85f1a203",
+      "statement": "The AiUsageRecord's promptVersion joins the prompt-template versions that produced the applied values (extract-1 / agent-1+judge-1 / recheck-1) plus an overrides-<hash> tag when the project defines prompt overrides; classifies record only the System One version, and unverifiedQuotes counts applied values whose quote the offline check could not confirm.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L2061-L2070",
+          "version": "repo-lines-v1:sha256:53d5628091b9775e742238b97bf2d4a39c9fb0d759a4b0ea99b0c76fc13eed83:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MGIzNjM4OWE1YzU3YTg0MTJiZDNlZGMxYzBlOTcwNmY4NDA5NTNlZmZlNmY1ZWFlYzVlODhjZGIxNDcwZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOTdlZTIxNjFhZjJlZTRhMTkzNzA3MmZkNjk0N2E4MTI5NTE4MTBiMGE1ZjI4OTlhMjJkNTBjM2I4ZWRmYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4YmQ4NDNiMzFlYWYxMzdlMTA0NzM4NGQzMWI1NzUzNTY5MjUzMzYxOGNjYjk3ODkyZjc0Y2Y3OTBmOTkzMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmNTcwYzJlZWVmMjcwZjdiN2UxODgwMzg2YjlkZDQzN2I1YTdiYjE1YTAxNWU5NWZlNTljNDkyNjRiYWY0Y2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c31f976414e44b32b89e71d8087d184a",
+      "statement": "Closing or replacing the open project aborts a running AI flow outright via a projectGeneration subscription on the main store, which also prevents feedback being written into the newly opened project.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L2560-L2565",
+          "version": "repo-lines-v1:sha256:b8cb7ecc03e49a76bd9fe0ad4997a853d551ef75b065b8ead7029d6f19b010b9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ3Y2NhNzBhODUwMGU0ZjE0ODY1MGFjYmUzNTM4ODkwODUyMzJiMTIxMGU5MTdlNzRkZWU3NDEyNGEzMTA5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQxNTY5ZmEzYWU4NDBiZDI4YmVhYzVmM2U4MDcwZTQzN2ZjMjY2MmExYTI3OTNiOWY1NzExNWZjMDc0MjZmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWNjYjE4N2JiMmQ2NWZmMjA2MDYyYTM2ZGM3MjcxZWUzOTQwOGE4ZWI4MWZlNmMyZDVhMWJmYWRhMmE3YmZhYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_da83fba843d84685a5ee8e6613dc4b8f",
+      "statement": "Resuming a persisted batch filters the remaining papers against the candidates the project still yields; when none remain (all done or no longer candidates) the run goes straight to the review screen instead of re-running.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L1870-L1892",
+          "version": "repo-lines-v1:sha256:40d9f42b8d7aa694f57fe7af0a77ccb707f7c62a009dfcef91f72eba01d084fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZDg5ZDAyMjk4YjgyOWQzNzEyZmE0MmQ0ZGFhYzcxMWRjYzBkMDA3NzNlMGI1ODk0MDNhNDMwMzJkMzhjMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwM2UyMWU5YzQ2ZjA4NTg0M2E5OTVmNjA3OTFkZjAwZDlmZmNkYjBjMWM0MmQ0ODYwMzY4NWQ5MDFiZmY2ZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZTVlMDU1MDI2MWIyM2UwOWQzZGFhNTNhYjEwMjRlMDQzODZlZWJiNDZkMmQxMDVhOTQwMDVjOTdjN2ZkYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjOWNlZDc1MDBkZGUzYjBmN2VkN2ExZjJkZjhkNjIwMDAyODZjMDc0YzQ0OGJiOTBkNzNiMzI1ZmZlMGQ4OTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ea1a4669a6784af4b61d9caef3f9de6a",
+      "statement": "fetchModels never attempts openai-compatible or systemone (supportsModelListing false): there is no safe-to-assume list-models endpoint/shape for an arbitrary self-hosted server, and a closed-form decision model has no chat model list, so the reviewer types the model name and it is never validated for those providers.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L1661-L1662",
+          "version": "repo-lines-v1:sha256:d46bdc73b2f66d6319f93dc53a037a5e9d2893a8a145b6ed2cc5b241bc015a8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWIzOGU1ZjAwZTZiZTFkNmFhYWY2NmM1N2VmY2E0ZjM4ZDc4ZTVlNThiMzg0NDIwNDNjNDQ1YmFjMzZlMTQ0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWJmMTAzMmUwMjU4NzRhZjE1M2JlMDRmNzg1NWRmY2ZhODQwZTcyZDA0NWZjZTZhNDkwMjlmNTY0YTlhYjk2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFjZDY1YTQ4MzI2YjRiNzI3MDdlODc2YTE3YWJmY2E5NmRlMjI3NWM2MWNhN2JjNmUzZjMxMGNkN2ZiYmM5OCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bd3dc126e444ab2aaa688815d51617c",
+      "statement": "Verify setup saves the target first (the key must be stored before use), and for a System One target sends one tiny noul connectivity question ('Is this a connectivity test?') reporting P(true), instead of a chat-model 'Reply with OK'.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L1621-L1634",
+          "version": "repo-lines-v1:sha256:e3e3103c4ebdd8394b23dab07f86fcf64ef3411820e619f5bbbd1f7081d30be3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMWNiYzI4NWMwNmIxZjcwNjQ2NjVkYTM0MTExOTA4ZTFmNjU2NjRhMDViNGNkYThiM2YxMjBkZDY4ZWVkMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZDJlOTlhYzE4NDRlNmRlNmRmMmNjYzAyOGU4ZWU1MDNiMTEyMGE3YTRkZmMyZjgwNWNmYjYxZDFmMDI3NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkZjZhZmQxNTQ1OTE3YWI3NjJjYTIwODcyNmY4NzhiZmExMzVjNGY4NDYxMjVjNmYyMThkZTk4MzUwMzFlMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NDQyODEwOTU4M2QzNDk2NTNhZDU1ZDczNjM3YmE5MWM1Y2QwZTA4ZWFiNTgwMjIwZjE0NzU3N2Y0MzU5ODYifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

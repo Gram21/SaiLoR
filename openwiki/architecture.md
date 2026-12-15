@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: SaiLoR Architecture
-description: Deep dive into SaiLoR's architecture — the Tauri shell (renderer vs Rust process split), why the web SPA runtime was discontinued (desktop-only now), the PlatformAdapter seam over the SlrBridge/Tauri transport, the split project.json + annotations/ on-disk storage format, the four Zustand stores, the Zustand store with undo/redo (incl. PDF marks), reading-position persistence, the component tree, multi-reviewer consolidation with stored alignment, git integration (the Rust shell spawns git), the src-tauri Rust module map, and build wiring.
+description: Deep dive into SaiLoR's architecture — the Tauri shell (renderer vs Rust process split), why the web SPA runtime was discontinued (desktop-only now), the PlatformAdapter seam over the SlrBridge/Tauri transport, the split project.json + annotations/ on-disk storage format, the four Zustand stores, the main store with undo/redo (incl. PDF marks) and its update-check state machine (checkForUpdate/downloadUpdate/installUpdate), reading-position persistence, the component tree, multi-reviewer consolidation with stored alignment, git integration (the Rust shell spawns git), the src-tauri Rust module map, and build wiring.
 tags: [architecture, platform-adapter, state-management, tauri, rust-backend, git, split-storage]
 sources:
   - id: openwiki-source-99b0214e9f2113a0f6a2cf92
@@ -16,12 +16,18 @@ sources:
     resource: repo://src/App.tsx
   - id: openwiki-source-e9545c0696c205b4aba178dd
     resource: repo://src/components/ConsolidationUpdatePrompt.tsx
+  - id: openwiki-source-0b31e41acc8ab5a1150cf4cc
+    resource: repo://src/components/SettingsDialog.tsx
   - id: openwiki-source-9df9b7428d5782efa091aa62
     resource: repo://src/git/fetchPolicy.ts
+  - id: openwiki-source-91abab17cd60dc4816614abd
+    resource: repo://src/hooks/useCloseGuard.ts
   - id: openwiki-source-0ceabf617af8f1528c762ea3
     resource: repo://src/hooks/useUpstreamPolling.ts
   - id: openwiki-source-95bfccfd0c712f6e72040e0d
     resource: repo://src/main.tsx
+  - id: openwiki-source-5ba7c57d04e439c852618f54
+    resource: repo://src/model/version.ts
   - id: openwiki-source-24c09c3b54387889db23d752
     resource: repo://src/platform/adapter.ts
   - id: openwiki-source-bddbb7f6aca9d2392d629f42
@@ -36,6 +42,8 @@ sources:
     resource: repo://src/platform/offMain.ts
   - id: openwiki-source-eaa560a5d319edfbd4aad953
     resource: repo://src/platform/projectJobs.ts
+  - id: openwiki-source-6caeef66ec21bf4ae91fe55c
+    resource: repo://src/platform/tauri.ts
   - id: openwiki-source-9b49ad2f97827d5ed9890232
     resource: repo://src/platform/unsupported.ts
   - id: openwiki-source-876d93ca738ea8e9f2e60629
@@ -50,6 +58,8 @@ sources:
     resource: repo://src/state/settings.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
+  - id: openwiki-source-4c080c64935ebe89b9b1dcad
+    resource: repo://src/state/store.update.test.ts
   - id: openwiki-source-81cf84df6b5988f0684554d1
     resource: repo://tsconfig.app.json
   - id: openwiki-source-98d5ddb014a0fd4d678f6f2a
@@ -58,10 +68,10 @@ sources:
     resource: repo://tsconfig.node.json
   - id: openwiki-source-5e1b077422a94ae165e88e4e
     resource: repo://vite.config.ts
-generated: { by: "claude-code", at: "2026-11-07T10:50:01.257Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Architecture
@@ -406,6 +416,18 @@ The entire app state lives in a single Zustand store with immer middleware:
 
 **`src/state/store.ts`** → `useStore`
 
+The store's action surface also owns the **app update state machine** (see "Update check" and
+"In-app self-update" below): `checkForUpdate(force?)` fetches the latest GitHub release through
+`src/model/version.ts` (caching the result — including a `null` — in the `slr.updateCheck`
+localStorage key for `CHECK_INTERVAL_MS`, 15 minutes), sets `update` from `updateFrom(APP_VERSION,
+release)`, and only once a newer version is confirmed gate-calls the adapter's
+`checkForNativeUpdate` (the bridge's `update:check`) to learn whether the shell can self-update,
+setting `nativeUpdate`. The download/install half is `downloadUpdate()` (clears `updateError`,
+then `update:download`), `installUpdate()` (`update:install`), and the event-wired
+`noteUpdateProgress`/`noteUpdateDownloaded`/`noteUpdateError` actions (see "In-app self-update").
+The store unit test `src/state/store.update.test.ts` pins the gate's first half: with a cached
+`null` release, `checkForNativeUpdate` must never fire.
+
 ### State Shape
 
 | Field | Type | Purpose |
@@ -433,11 +455,13 @@ The entire app state lives in a single Zustand store with immer middleware:
 | `recents` | `RecentEntry[]` | Recently opened projects (max 5, from `platform.getRecents()`) |
 | `helpOpen` | `boolean` | Help dialog visibility |
 | `past` / `future` | `HistoryEntry[]` | Undo/redo stacks for annotation edits (session-only, capped at 100). Each entry is `{ project, paperId }`; thanks to immer's structural sharing, snapshots are cheap references |
-| `update` | `UpdateInfo \| null` | A newer GitHub release exists (set by `version.ts`'s check; the banner renders when non-null) |
 | `aiMarks` | `Record<string, true>` | Fields the AI filled and the reviewer has not looked at yet, keyed `` `${paperId}::${canonicalPath}` `` for a single-reviewer project, or `` `${paperId}::${reviewer}::${canonicalPath}` `` for a multi-reviewer one (see "AI marks" below). Session-only: it lives *beside* the project, so `serializeProject` cannot see it |
+| `update` | `UpdateInfo \| null` | A newer GitHub release exists (set by the store's `checkForUpdate` action via `version.ts`; the banner renders when non-null) |
+| `nativeUpdate` | `boolean` | The adapter's `checkForNativeUpdate` reported the running install can be auto-updated — asked only *after* `checkForUpdate` has confirmed `update`; drives the Download/Restart branch of the update notice (see "In-app self-update" above) |
+| `appVersion` | `string` | The running version (`__APP_VERSION__`, injected from package.json at build time); read-only in the store, shown on the start screen and in the Settings dialog |
 | `updateProgress` | `number \| null` | Native self-update download progress (0–100), once started. `null` before any download and after an error. Session-only (see "In-app self-update" above) |
 | `updateReady` | `boolean` | The native self-update has finished downloading and a restart would install it. Session-only |
-| `updateError` | `string \| null` | The native self-update's download/check failed; cleared on the next attempt. Session-only |
+| `updateError` | `string \| null` | The native self-update's download/check failed; cleared by the next `downloadUpdate`. Session-only |
 | `currentReviewer` | `string \| null` | Which reviewer's tree is shown/edited — `"1".."N"`, `"consolidation"`, or `null`. Always `null` for a single-reviewer project; also starts `null` for a multi-reviewer one until picked (see "Multiple reviewers & Consolidation" below). Persisted per project in `localStorage` with a remembered-per-paper map and a paper-fingerprint check (so a stale seat isn't restored against a changed paper list); not an undo step, does not set `dirty` |
 | `consolidationTarget` | `{ path, name, index } \| null` | The field the Consolidation "compare" popup (`ConsolidationDialog`) is showing, or `null` when closed. Session-only |
 | `consolidationUpdatePrompt` | `string \| null` | The paper id `ConsolidationUpdatePrompt` is asking about — the reviewers changed something since Consolidation's automatic steps last ran and the consolidated tree already holds answers, so the scheduler cannot proceed silently. Session-only |
@@ -475,7 +499,9 @@ The entire app state lives in a single Zustand store with immer middleware:
 - **`zoomInPdf()` / `zoomOutPdf()` / `resetPdfZoom()`** — adjusts `pdfZoom` by ±0.2 (clamped to 0.4–3.0, rounded to 2 decimals) or resets to 1; session-only, not persisted
 - **`applyAiSuggestions(suggestions)`** — writes the reviewer-approved AI proposals into the current paper as **one undo step**, and marks every field it wrote (see "AI-assisted annotation" below)
 - **`confirmAiMark(paperId, canonicalPath)`** — drops one AI mark; the reviewer clicked into that field (or its label)
-- **`undo()` / `redo()`** — swap the current project snapshot with one from the `past`/`future` stack (and switch to the affected paper). The mutating actions push a snapshot before applying; consecutive edits to the *same* field coalesce into one undo step (a module-level `lastFieldKey` tracks this), while add/remove/paper-switch reset it. PDF mark mutations (`addHighlight`/`setMarkComment`/`setMarkColor`/`removeMark`/`linkMarkToField`/`unlinkMarkFromField`) each push their own snapshot too — `setMarkComment` coalesces consecutive keystrokes into one step via the same `lastFieldKey` mechanism (keyed as `mark-comment:<id>`). History is cleared on project load.
+- **`undo()` / `redo()`** — swap the current project snapshot with one from the `past`/`future` stack (and switch to the affected paper). The mutating actions push a snapshot before applying; consecutive edits to the *same* field coalesce into one undo step (a module-level `lastFieldKey` tracks this), while add/remove/paper-switch reset it. PDF mark mutations (`addHighlight`/`setMarkComment`/`setMarkColor`/`removeMark`/`linkMarkToField`/`unlinkMarkFromField`) each push their own snapshot too — `setMarkComment` coalesces consecutive keystrokes into one step via the same `lastFieldKey` mechanism (keyed as `mark-comment:<id>`). History is cleared on project load and on `resyncProjectFromDisk`.
+- **`checkForUpdate(force?)`** — the update-check state machine (see "Update check" above): fetch-or-cache the latest GitHub release, set `update`, and — only once a newer version is confirmed — gate-call `checkForNativeUpdate` to set `nativeUpdate`. Returns `'available' | 'current' | 'unknown'`.
+- **`downloadUpdate()` / `installUpdate()` / `noteUpdateProgress(p)` / `noteUpdateDownloaded()` / `noteUpdateError(msg)`** — the download/install half of the same machine (see "In-app self-update" above); the `note*` actions are wired from the bridge's update events by `useCloseGuard`, not called from UI code.
 - **`setHelpOpen(open)`** — shows/hides the help dialog
 - **`selectReviewer(reviewer)`** — switches `currentReviewer` and persists the choice per project. A view switch: no undo step, no `dirty`
 - **`openConsolidation(path, name, index, returnToDisagreements?)` / `closeConsolidation()`** — open/close the compare popup for one field; when `returnToDisagreements` is set, `closeConsolidation` reopens the per-paper disagreement list
@@ -600,7 +626,7 @@ The **grab-from-PDF** button (⧉) reads `useStore.getState().pdfSelection` and 
 
 ### Update check
 
-The start screen shows the running version at the bottom (`SaiLoR v2.0.0`) and, when a newer release exists, a notice linking to it. `src/model/version.ts` fetches `api.github.com/repos/Gram21/SaiLoR/releases/latest` and compares the tag with `__APP_VERSION__` — injected from `package.json` by `vite.config.ts`, so package.json stays the single source of truth for the version.
+The start screen shows the running version at the bottom (`SaiLoR v{appVersion}`) and, when a newer release exists, a notice linking to it. The check itself is now a **main-store action**: `checkForUpdate(force?)` in `src/state/store.ts` owns the update-check state machine end to end — the state fields, the gated native-update call, and the download/install actions (see "In-app self-update" below). It fetches `api.github.com/repos/Gram21/SaiLoR/releases/latest` through `src/model/version.ts`'s `fetchLatestRelease` and compares the tag against `APP_VERSION` via `updateFrom` — `__APP_VERSION__` is injected from `package.json` by `vite.config.ts`, so package.json stays the single source of truth for the version (the store also exposes it read-only as `appVersion`). `App.tsx` calls `checkForUpdate()` once per launch (skipped in `DEMO_MODE`), and the Settings dialog's *Updates* section calls it with `force: true` to bypass the cache; the action answers `'available' | 'current' | 'unknown'` — `'unknown'` when the release lookup itself failed — for that UI.
 
 **This only works while the repository is public.** GitHub answers **404** to an unauthenticated request for a private repo's releases, and the app is *distributed* — embedding a token to get around that would ship a credential to every user, so we don't. The check is therefore written to fail silently: a 404 (private), 403 (rate-limited), network error, draft release, or unparseable version all yield `null`, and the app simply shows no notice. It starts working the moment the repo is made public, with no code change.
 
@@ -615,18 +641,18 @@ tenth pre-release and then inverted — `"rc.10" < "rc.2"` lexicographically —
 never offered `rc.10`, and a user on `rc.10` was offered `rc.2` *as an update*, with a live download
 button. The project ships pre-release versions, so this was live rather than theoretical.
 
-The result — *including a `null`* — is cached in `localStorage` (`slr.updateCheck`) for 15 minutes (`CHECK_INTERVAL_MS` in `version.ts`), so a private repo or an offline launch doesn't re-request on every startup, and the 60-requests-per-hour unauthenticated rate limit is never a concern.
+The result — *including a `null`* — is cached in `localStorage` (`slr.updateCheck`) for 15 minutes (`CHECK_INTERVAL_MS` in `version.ts`), so a private repo or an offline launch doesn't re-request on every startup, and the 60-requests-per-hour unauthenticated rate limit is never a concern. The cache lives in `store.ts` itself (`readUpdateCache`/`writeUpdateCache`, which parse leniently and swallow any storage failure), and only `force` skips it — which is also why a forced check can honestly return `'unknown'` on a failed lookup: the cache was never consulted, so the failure is this attempt's own.
 
 ### In-app self-update (tauri-plugin-updater)
 
 Where the updater is supported the same notice turns into a real in-app updater: instead of the manual "Download for …" link the banner shows a **Download update** button, a live progress percentage while downloading, and finally a **Restart to update** button. On platforms where it is not, the manual download link from the previous section is used instead.
 
-The mechanics run on top of **`tauri-plugin-updater`**, registered in `src-tauri/src/main.rs` and wired through the bridge + adapter seam; `src-tauri/src/update.rs` owns the support decision:
+The mechanics run on top of **`tauri-plugin-updater`**, registered in `src-tauri/src/main.rs` and wired through the bridge + adapter seam; `src-tauri/src/update.rs` owns the support decision. The *state machine* lives in the main store: `checkForUpdate` (described under "Update check" above) fetches the release, sets `update`, and — only when a newer version exists — calls the adapter's `checkForNativeUpdate` to learn whether the shell's updater can actually download it:
 
-- **Two sources of truth stay separate.** The GitHub-API check above (`version.ts` / `checkForUpdate`) remains the *only* thing that decides "is there an update" — it sets `useStore.update`, which is what renders the banner at all. Only once it has confirmed a newer version exists does `checkForUpdate` *additionally* call `checkForNativeUpdate` — and only when the adapter's update capability reports support. That call hands control to the updater's own feed purely to drive the download/install mechanics, never to re-decide whether an update exists. The store unit test (`src/state/store.update.test.ts`) pins the first half of this gate: `checkForNativeUpdate` must not fire when no newer version is found.
+- **Two sources of truth stay separate.** The GitHub-API check above (`checkForUpdate`, via `version.ts`) remains the *only* thing that decides "is there an update" — it sets the store's `update` field, which is what renders the banner at all. Only once it has confirmed a newer version exists does `checkForUpdate` *additionally* call the adapter's `checkForNativeUpdate` (the bridge's `update:check` command) — that call hands control to the updater's own feed purely to drive the download/install mechanics, never to re-decide whether an update exists, and its `{ supported }` answer is what sets the store's `nativeUpdate` flag. The store unit test (`src/state/store.update.test.ts`) pins the first half of this gate: `checkForNativeUpdate` must not fire when no newer version is found.
 - **Nothing runs automatically.** The updater's auto-download and auto-install-on-quit behaviors are not enabled. A download only starts when the renderer calls `update:download` (the reviewer clicked "Download update"), and installing only happens on `update:install` ("Restart to update"). `checkForNativeUpdate` itself never starts a download.
 - **Platform support is decided in the shell.** `update.rs` computes `self_update_supported` from the updater's own install-mode detection: AppImage, NSIS, MSI, and **App** (the macOS bundle) installs are supported; deb/rpm and unbundled/development runs report `{ supported: false, manual: true }` — those users always get the manual download link, and the renderer never has to guess. `install` additionally refuses while the project has unsaved changes ("Save your project before you install the update."), so an app restart can't discard work.
-- **State.** `useStore` carries three session-only fields for this flow — `updateProgress` (`number | null`, 0–100, capped), `updateReady` (`boolean`, the download finished and a restart would install it), and `updateError` (`string | null`, cleared on the next attempt). `downloadUpdate` / `installUpdate` are the user-triggered actions; `noteUpdateProgress` / `noteUpdateDownloaded` / `noteUpdateError` are wired from the bridge's events (Tauri `update:progress` / `update:downloaded` / `update:error`, subscribed with `replace` so an in-flight download is never tracked twice) by `useCloseGuard` (see Hooks below) and are not meant to be called from UI code directly.
+- **State.** `useStore` carries the whole update-check machine: the check result `update` (`UpdateInfo | null`, set by `checkForUpdate` and never rendered when null), the gated `nativeUpdate` capability flag, and three session-only download-flow fields — `updateProgress` (`number | null`, 0–100, capped), `updateReady` (`boolean`, the download finished and a restart would install it), and `updateError` (`string | null`, cleared by the next `downloadUpdate`). `downloadUpdate` / `installUpdate` are the user-triggered actions (`downloadUpdate` clears `updateError` first; `installUpdate` delegates to the bridge's `update:install`); `noteUpdateProgress` / `noteUpdateDownloaded` / `noteUpdateError` are wired from the bridge's events (Tauri `update:progress` / `update:downloaded` / `update:error`, subscribed with `replace` so an in-flight download is never tracked twice) by `useCloseGuard` (see Hooks below) and are not meant to be called from UI code directly — `noteUpdateDownloaded` pins `updateProgress` to 100, `noteUpdateError` nulls it.
 - **UI.** `src/App.tsx` picks the branch with the adapter's update capability: when `checkForNativeUpdate` reports support it renders the download/progress/restart buttons and an `update-error` notice; everything else falls back to the manual `pickInstaller` link. On a download failure the banner keeps the release-notes link so the user can still update manually.
 
 The updater finds its feed through `tauri.conf.json`'s `plugins.updater` block (endpoint + signing public key), and downloads are **signature-verified before install**: the updater plugin checks updates against the configured Ed25519 public key baked into `tauri.conf.json` at build time — a `requireSignedVersion` gate means an unsigned or foreign-signed manifest is refused outright, so anyone who can publish a release cannot also feed the client a fake one without the matching key. A signature failure surfaces as `update:error` and leaves the manual download link available. The key and endpoint are maintained with the release workflow — see [operations](operations/build-release.md).
@@ -2850,10 +2876,10 @@ App appearance is controlled by a settings module that persists to `localStorage
 
 ## App Initialization (`src/App.tsx`)
 
-1. Every hook (`useKeybindings()`, `useDirtyGuard()`, `useCloseGuard()`, `useWindowTitle()`, `useConsolidationAlignment()`, `useAutosave()`, `useUpstreamPolling()`) and every store selector is called at the top level, unconditionally — React's rules of hooks require this even though most of them are meaningless outside the Tauri shell.
+1. Every hook (`useKeybindings()`, `useDirtyGuard()`, `useCloseGuard()`, `useWindowTitle()`, `useConsolidationAlignment()`, `useAutosave()`, `useUpstreamPolling()`) and every store selector is called at the top level, unconditionally — React's rules of hooks require this even though most of them are meaningless outside the Tauri shell. An effect calls `checkForUpdate()` once per launch (skipped in `DEMO_MODE`), filling the store's update-check state.
 2. **The discontinuation gate**: `if (!isTauri() && !DEMO_MODE) return <the "use the desktop app" welcome screen>` — checked *after* the hooks above but *before* any project-opening UI (`Toolbar`, the workspace, the welcome screen's "Open project…" button, drag-and-drop) is reached. See the Overview's discontinuation note. There is no `?project=<url>` auto-load any more — that loader (`loadFromUrl`) was deleted along with the rest of the browser build.
 3. Past the gate (Tauri shell only): renders `Toolbar` always. If a project is loaded, renders the three-pane workspace; otherwise shows a welcome screen with an "Open project…" button and, if there are recent projects, a clickable list of them wired to `openRecent(id)`.
-4. `ErrorPanel` is always rendered (renders null when no error). The self-update notice renders from the store's `update`/`updateProgress`/`updateReady`/`updateError` state — a native **Restart to update** flow when `nativeUpdate` is set (download percent while in flight), otherwise the manual **Download for {label}** link from `pickInstaller`.
+4. `ErrorPanel` is always rendered (renders null when no error). The self-update notice renders from the store's `update`/`nativeUpdate`/`updateProgress`/`updateReady`/`updateError` state — a native **Restart to update** flow when `nativeUpdate` is set (download percent while in flight), otherwise the manual **Download for {label}** link from `pickInstaller`.
 
 ## Build Configuration
 
