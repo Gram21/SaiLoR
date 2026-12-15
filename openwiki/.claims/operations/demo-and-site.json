@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2368adbe805e28d4afa731cd9be9ab68ee2bd17b942a76235e7e971f08fdca43",
+  "pageVersion": "sha256:b1319e8d11f8516b52a5a4b87965a619f2acfa1cc844fa0bc398b400848b0cda",
   "claims": [
     {
       "id": "claim_a799479f74b040edb4ff5b74a4e0afe3",
@@ -74,15 +74,15 @@
     },
     {
       "id": "claim_ea7cc9b6863e4a90945d30f70c00824d",
-      "statement": "scripts/ci/pages.sh builds the demo, assembles _site/ from site/ plus dist-demo/ under demo/, and runs scripts/check-site-links.js on it; .github/workflows/pages.yml runs the script on pushes to main and release/2.0.0 and deploys _site through the GitHub Actions Pages actions, never cancelling a deployment in progress.",
+      "statement": "scripts/ci/pages.sh builds the demo, assembles _site/ from site/ plus dist-demo/ under demo/, and runs scripts/check-site-links.js on it; .github/workflows/pages.yml runs the script on pushes to main and on manual dispatch and deploys _site through the GitHub Actions Pages actions, never cancelling a deployment in progress.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/pages.yml",
-          "version": "repo-file-v1:sha256:692208782650b20e012018c74b2e1228f526bd457a0e1cf9bd493e675d342796"
+          "resource": "repo://.github/workflows/pages.yml#L6-L21",
+          "version": "repo-lines-v1:sha256:0c8e6ac5ff60e8ba78c7b2a1e5584428e8c3b5c0a823a353459e11d217b84125:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ4NThlMjJjYzJjOTY3YjQyMTUwZmE1NTA1NjJhMmM4MzljMmNlYmNhYWI5MWNhYmRmNmY0ZGEwMjAwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmOTQyYTkyMzIxNzM0YzMzYmZkZWE0NmQ3OGNiMjRhMTFmOGUyNmZhM2M2YTI3N2UxM2I0NjIyNDZkNWRhODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0MWYzYWRlMmNlMTBkNGY2OTkwNzkyYzdhZTQwYTJiMjY2NjM4NTNkZTQyODNlYmNlMmQzYzI4MGFlNjY3OGQifQ"
         },
         {
-          "resource": "repo://scripts/ci/pages.sh",
-          "version": "repo-file-v1:sha256:5309ec5fe706884b17439f363fc4ce3b251d6bd3fb75cc5193a684509c2aac95"
+          "resource": "repo://scripts/ci/pages.sh#L6-L20",
+          "version": "repo-lines-v1:sha256:2fcce759d091b7185b85bfed56d2c351885005718145f4c9fe7b4b2ad332e545:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyODFjMjlhMjUyNzUxN2MxNDZhNTM5YzNmOWJiN2U5OWY2NjRkMTgyMTRmNzY4NTU5ODY0ODQwZWRmZTEwYTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyNzQwMjQ1NDAyMjIwNDM3NmQwMTY3NDMyZTUzMTI2Mzc0OTQ3YTg5MmUzODk0NGYwMGU2NzEwZWVkMzgzZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -102,11 +102,11 @@
     },
     {
       "id": "claim_a644f491f99e46e5866bf2422ea5f57b",
-      "statement": "The project site has a How to cite section with the Zenodo concept DOI and a BibTeX block with a VERSION placeholder, and CITATION.cff holds the same citation data for GitHub.",
+      "statement": "The project site has a How to cite section with the Zenodo concept DOI (10.5281/zenodo.23804729) and a BibTeX block with a VERSION placeholder, and CITATION.cff holds the same citation data for GitHub, with its version field now reading 2.1.1 after the 2.1.1 bump.",
       "evidence": [
         {
-          "resource": "repo://CITATION.cff",
-          "version": "repo-file-v1:sha256:80f1295abfb3817490917512fe880f67e92ae2cc84517f72543d764f150298b6"
+          "resource": "repo://CITATION.cff#L10-L23",
+          "version": "repo-lines-v1:sha256:3639fb50f62cc9cb2c463c8deb899aac7f1e33f134bfef3ee025fbdeda6034c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2MTAyNTMzMjU0NDM0YWM2MTA1NDYzMWJmZjgyMWIxZGEwNzcyMGY1NzZiNjBmNTcyOTUyNmRlNGFkMGI4OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4YjBlMjAzOTk4ODMwNDM5MWRjYmJhZGI5ZDFmYjRhMThiYWI3M2M0Njc0NTc2OTQ5NzQ3MzdhZTM0YjI2OTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwNDZiYjc3NDllNDAxNDAyMzI4OGM2MGIyN2ZhYjA0ZDc3NzlhM2JmYzRkOGE1YTkxYmI1MjU5ZmNkZTkwNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MzNiOTE2YmIyZDRmYmM3Nzc1YmVkNGI0NDFjYThiOTljNjJjZWMzYjVjN2VjNDVlOTNhY2RhOTIwMWQzOTQifQ"
         },
         {
           "resource": "repo://site/index.html#L294-L317",
@@ -116,7 +116,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T13:34:49.448Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

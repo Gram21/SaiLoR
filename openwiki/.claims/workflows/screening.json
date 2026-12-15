@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fad35429a0078caf457add561a5b9611f26b55b20fa763fa33b9371657686aef",
+  "pageVersion": "sha256:902044ab0907759eee7449fe0fa661bbace78173565a8407e7d7eae3ed12f16c",
   "claims": [
     {
       "id": "claim_0bfba0ad57324c858d4748e034707d01",
@@ -140,11 +140,15 @@
     },
     {
       "id": "claim_fb2b17e6c10f410bbc1684974ca99aa1",
-      "statement": "The store's validate action appends screeningIssues to ordinary schema validation issues over the original project (not the remapped papers) because screeningIssues reads decision and reason together rather than a single active tree.",
+      "statement": "The store's runValidation action appends screeningIssues(project, currentReviewer) to the ordinary schema validation issues (and missing-seat issues) over the original project — not the remapped papers it feeds validateProject — because screeningIssues does its own seatTree routing and reads the decision and reason together rather than a single active tree; the combined list is what opens in the ValidationDialog.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/screening/validate.ts#L11-L21",
+          "version": "repo-lines-v1:sha256:1bafef1b7d0e6327461c3a0d28c4d8a7b4028e5105030e92f5203bda7e6910d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYWVkNjA5ODk5M2IwNWExZTFlMzJiM2Q2OTlkYjYyNDY1NDBiNGE2MDFhNzMyN2I2ZmMxOGI3MzE1ZmM2ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MDQ0NjBlMTJiZTI1NmY2ZmNjOWQzNGZjMjVkNzI3YjU0NjVhYjZjYTQ1YjZhMWIxZjk1MTdjOTdiODhlNmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMWJlNzBkNDA4YTFlZjdhZDE0ZDY1YTQxNDk3ZTRiYjE0NjcyOTQ2MGNlN2Y1OTFjNTc4YzZmYjRmOWU3ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlODQ0ZGVkNWI0YzU3NThjOTIzYWE1NzlkNDlhYTFiNzI4MmE3M2MxMGUxYzkxNTg1OTkzYWJhYzU3OTA0YTAifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2609-L2638",
+          "version": "repo-lines-v1:sha256:ddafe18d6983255598eb99e2db9c0272e1d7b08f43a4a893d3f429355f8ad7f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzU1MmFiNTcxNDk0YjM5OWIxODE5OTYyMmRiZTNiMzgyNmViNjFmY2QxZjc0Y2ZiMTJhYmNmODhlNGY3MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlYmM3YmUxNTExZWRiNjE2OWZjYmNlYzM1NjA5MGEyNDJmODUxZjg3NzI1MGZiODg3MzExNmJjNzc0Y2NiZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNzc3OTdlNzE0ZTNjYTMyOTVkYThkNmVlYjRmNDViNWQyODRkMzFhOGNhZGIwMjU4YmYzNzQwNDkyYmRlMTMifQ"
         }
       ]
     },
@@ -187,22 +191,34 @@
           "version": "repo-lines-v1:sha256:83628c8e32da37a1aa81719079de51d379cd4bd348686fa1de3669d2dab486ca:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODY4MDEwYTYzN2Q2MWMzNWUzNGMxM2YyNjk5MGE1NmI2NzA4N2ExZjgzYzFhYjMxYjlkMTc1ZWU3M2Q4YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NzdhMmI5NDM4ZjgyNWFiOWY1ZWIyOTJkNWYzYmY1YzRhZDBjMWVmZTcxMTZmMDA0OGE1OGIwMDg2NjAxYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3MjI2ODM0MGE4ZDA2YTIzMTYyODQ2OTAxMWZkMTNmY2Y2ZWViYzMxYWU2NGEyNjEyYTFhYTM3NmNmZDgzZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NDE1ZWIyZTc1NzMxYWRlNDc1MDk5Nzg4MDRjYThiNGU0NmE0NTNiYzQ4ZjI0NmVkOTk1OWVhMWQ2ODg4ZmMifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L3883-L3930",
+          "resource": "repo://src/state/store.ts#L3884-L3931",
           "version": "repo-lines-v1:sha256:3d215009b6db3d5edfb7f4c2c47573132eb74d811564f8158aad5308c778d6cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjEyOWZhNDNmYjU1YWFhYjU0NTJkMGRiNTIxMGM2NjBjYzA2OGZlZjgxOGNmMDQ4ZjlmYzFlNjk2ZGY0NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmYTlmYzI5YWU5ZWQwZmRkNDVlMTIwNGU4MTMxMzBkZTA1Y2IzOTY1YWRmZDNlNGQ2NTQ0NjQyMzE0ZDQ5NzgifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L1194-L1196",
+          "resource": "repo://src/state/store.ts#L1195-L1197",
           "version": "repo-lines-v1:sha256:64bc056ce3b19a7c01c998a56b1cd1f772d1ed4c1906fd8ea9e842f5dd8b00a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY4NjU3ZjMwZTgyMmI1NTI2NzZmYTM4NDI2MWMzNTBjNDE2MDQ5MGM5ZDg4MTExODAwMDFjZWQ4NTY0YmM5MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzE4MDE1ZmY1ZjgzYTYyYTRlNDBiNTFmMzIxMGMzYWY2ZTdkMDk0ZTA2MjcxMmI1OWI2YWQ3NGEyNDkzNzcxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGMwZGU4MjM0MGRlMjdlMDRlNzkwNjk5NzlmZWI5ZjYzNjUwYTM0Y2VjYTczOWFhNzIwODY2YWVmZmFlYjAxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVkYjU2OTlmNTdkMzhhNTZiNGUxZTU0ZGYwYzg0MmY3ZGFhYTE0YjgwY2YyNGU2NTU5MDhlZjJiZTQ3MGYxMCJ9"
         }
       ]
     },
     {
       "id": "claim_a034991eafd8446b92347aa926680a45",
-      "statement": "adoptAllUnanimousScreening iterates every paper calling adoptUnanimousValues with coalescing so the batch is one undo step, returns the filled-paper count, and is synchronous because screening has no repeatable node (unlike the annotation path's adoptAllUnanimousAnnotations).",
+      "statement": "adoptAllUnanimousScreening iterates every paper calling adoptUnanimousValues with coalescing so the batch is one undo step (coalesce turns true only after the first paper that actually changed), returns the filled-paper count, and is synchronous because a screening schema has no repeatable node to align — unlike adoptAllUnanimousAnnotations, which must align each paper before reading it, so it is async and yields between papers behind a unanimousRun progress state.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/state/store.screening.test.ts#L230-L267",
+          "version": "repo-lines-v1:sha256:d7b304daf1fbf08211cb65f00db9634069b08dde76f7d9d8a5bf0403bdca4fdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzYjI5MzQxNTIyOGM1N2NkNTEwYWVmMDYwYjc0OTk2YjQzN2RjZmI1Yzg5ZWQ5ODYyNDk4NjRhZGUyZGNiZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0NzI4NTcyMGYxMmU4MjkwN2QxNzUxMGRkM2JkN2E5Mjg2MjBjNDliMGRjN2IwMTgwZTViMGUyZTE1NDAyYzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3MGRjNzdjNTM4ODkzZWYyYTNjYzAyMzYzZjljNWE0Njc5MDRjNTdkYzJmMTM5NjllZDVhYjZiY2Y0YzEwNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNmQ1NDE2ZTlmZjk3ZDBlZjZmNjhkMzdhNzI4ZWVjYTQ3YjQxOTRlOWZjMDk4MGFiZGY3NmUwMDM2NjEyODgifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1219-L1232",
+          "version": "repo-lines-v1:sha256:abf0680e954f5281019a8bb21ca8ba40c3e9dc71bd7e5f13fad7480f394ecc42:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhZWRjZTM0YTk5OWM0ZDJlZWJlYTM3N2FmNzE2NWFiYmU2MjllZGM3NDgwMzI3ZjM0NjY4YmQzNzA1NDU3MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTY5MzBmYmFiYTNlNTQwNWI2YmQyNmVjNWVlNWFmYjdlYTIxMjZmZjA0OWQ1ODFiZjVkZDkyYjliZjgzOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxYTlhOGRlYzViOTI2OTcxOGVhODE3ZWI1ODcxZjhiNmUxNzIwY2NmYTQ5YjgwM2RlZTg5NDJjYzkwOTE1MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NjJjZTM2OWNmMDMwOTYyNjgzYWJjNDhkZTFmYzRiYzY3ZTYxNzk5NzFkYmQ4MDIyYWRkMjUzZDg2ZmMzZGQifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4232-L4247",
+          "version": "repo-lines-v1:sha256:0dc43c77fbef35995f8417ab7f8a272814d2af4cc79712b8f04fd2b1e381743f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZDlkNGU4OGJmZGVmZDJmYjljYWFmNjkyZjdjYjZhZTgyZjk5ODZhYWQ4ZDViOTc0NzRhNzk2YTM4YTgyMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiYzYxOWQxZGMzMDYxNjgxOTNhYzNjZDM2OGNkOWFhMzQ0ZGE0YTcwZDYzMDc3NzdkMjg3NGZmMTQ5NWFiODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ODBmM2UzOWRiMmY5Zjk3NGIwZTE4NjZmMzM1MzE1YjZkOTQxYWE0YzFkZWFhMGMyMjlhM2E3MmU2MzBmY2QifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4248-L4290",
+          "version": "repo-lines-v1:sha256:f1b2582c70c9ee9fc164d88aaa9f64d7685fc08fe0feeb903c46ca32de7e7ac4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MzJhYWQ0NDAxMDBjYmZlZDQ2ZTAwYTVjMDFkZjE5ZGY2ODMyMjlkOGRmYTIzZWJkOTVlNWE5NzQ5YjQwZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3ZWI2MDg2NTY2YTM0MjJhODkzMGUwOGMxNWQ5YTA3OGU5MDA5MzM5MDRkMjczZGNjOTAxYTI0NTAyYzUxZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjNDYxYzQ1YTcxMzI3MmFmYjRmMmE2NzBmMDhlNzQwN2ZiNjljNWI5NDY2MWIzMjZmZWJiZTIxMjJkOWVlOWYifQ"
         }
       ]
     },
@@ -340,11 +356,31 @@
     },
     {
       "id": "claim_38ebe61c66f84ea6b7decaa6582861ba",
-      "statement": "loadScreeningMarks runs after openProject/openRecent (never after resyncProjectFromDisk), only for a project with provenance kind 'screening-import' that is not itself a screening project and has a saved path; it asks the platform for the screening source sibling, parses it, and stores screeningMarksByPaper keyed by the importing project's paper ids, treating an unreadable or missing source as simply no marks; screeningMarks is cleared by closeProject and loadFromText.",
+      "statement": "loadScreeningMarks runs after openProject/openRecent (never after resyncProjectFromDisk, which re-reads project data in place), only for a project with provenance kind 'screening-import' that is not itself a screening project and has a saved path; it asks the platform for the screening source sibling, parses it, and stores screeningMarksByPaper keyed by the importing project's paper ids (abandoning the write if the saveHandle changed mid-read), treating an unreadable or missing source as simply no marks; screeningMarks is cleared by closeProject and loadFromText.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/state/store.screeningMarks.test.ts#L38-L57",
+          "version": "repo-lines-v1:sha256:8796e9cc3706f042ea70fa9fb545c3932ceff6eb3eaae202cc9fc215659e3d5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYTdlOGQxNjhhYzIzMWUzNzE3MzZiMWNhMGJlMTQ1Yzk3NDgxMTZjZjY3MDUxY2NjZTFlM2ZlZWRlYzQ3ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0NzcxYTNmYWMzN2E3YjRlMTgzMDc3Njk2MGQ1OWNkOGVhMWFlNTljMTBhYmFlNzY3NGU3OTg3YjBmMzIwNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1648-L1648",
+          "version": "repo-lines-v1:sha256:922b88dc0b44bf2b9cd396a8d95eb40df72f751b2b1c3b246ef936b03dd63872:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyYjg4ZGMwYjQ0YmYyYjljZDM5NmE4ZDk1ZWI0MGRmNzJmNzUxYjJiMWMzYjI0NmVmOTM2YjAzZGQ2Mzg3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyYjg4ZGMwYjQ0YmYyYjljZDM5NmE4ZDk1ZWI0MGRmNzJmNzUxYjJiMWMzYjI0NmVmOTM2YjAzZGQ2Mzg3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2I5N2U3MDUyN2M3Y2RmOTJjMTY5ZmViYzYxYmE5MmE3ODdjMDcyNTU2N2E1NDQ0ODJhMDkyMjVjNWMyMGQ3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmYxZTkwYTNlYWM4MjNjN2E5OTlmMzAxMTg4MjU1NWU0MWM5OTQ3ODI4NWU1NGM4OTFjN2RmN2Y0ZWU5ODQyNSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1756-L1759",
+          "version": "repo-lines-v1:sha256:52c0c0cd05b88630e1a67dd2ce1742c8d64d7245512bf470a67bdaf793858aaa:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMxNjJkMmEzMzFlMWJmMjkwZWMzYWY4NjVkZDMxNzIzZDI1NjUxMDI0YmY5Njc2YzM0ZWExM2ViMmJkMzA1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcyNjZiMjkyMTVlMTRjNmE3NTQ1ODgwZGYyN2JlNjBhZjcxZGYwYjQxOTYzZTIxMDY2MDc2YWJkYjg3NmM2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjdiZDgyOGNiZjk1ZjhmOWY3N2YwZmU1N2M1ZDExMDBhY2U5ZWU0NzYyYTIxNWZhMDg1NjMxMzdmZmY2YjU3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ2MDE5OWY0ZjlhNWQ3NjkyZTQwNmMwNjJkNWJhNGFkOWE0NzUxYjQ3MDY3NjQzYzM3Yjk1NTUyNTRmOTFmMSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1862-L1862",
+          "version": "repo-lines-v1:sha256:922b88dc0b44bf2b9cd396a8d95eb40df72f751b2b1c3b246ef936b03dd63872:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyYjg4ZGMwYjQ0YmYyYjljZDM5NmE4ZDk1ZWI0MGRmNzJmNzUxYjJiMWMzYjI0NmVmOTM2YjAzZGQ2Mzg3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIyYjg4ZGMwYjQ0YmYyYjljZDM5NmE4ZDk1ZWI0MGRmNzJmNzUxYjJiMWMzYjI0NmVmOTM2YjAzZGQ2Mzg3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2I5N2U3MDUyN2M3Y2RmOTJjMTY5ZmViYzYxYmE5MmE3ODdjMDcyNTU2N2E1NDQ0ODJhMDkyMjVjNWMyMGQ3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDdkZmQzZjhlYjc4N2NjN2EyOTAxOTM2NGZmNGE4NzFhYWU2NGYwMzAxMWJlOTUyZjc3OWEyNTMxNGQ3ZmVlNCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1933-L1936",
+          "version": "repo-lines-v1:sha256:f69e6e1b1b91caa872f26f7dd43db516fbab13da27da9030ce2c014b5cec720d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNkMGJhYTUxM2MzMjJiMTk4MjEwODliYTkxNmU4NmMyMTVmMzU3MWU3OTdiYzBmYTY3YWMzYTcwZTUxMTIwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQxYTBkMDczNjhmNDMwYzg5NTlmYzcyYmNlZDg2OTZhMjc4NTJkMjY5NGUzZWQ1OTBkMTJiNzY3NGQ3MjM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzBhY2EyNTVmOWE4ZTY4N2RkMjcwNTNkYWJjMjg2NjM1NWU3YTk3YWFhMWRhM2YxYTRjMDVhMjJhYWI2OTE1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDI3MzAxNTJmZGUzOTEwYWJmZTY2ZGNjN2VhMTZhYjE4OWZhMGI1YjQ0OGUyNTc5NTFiOTc1ZDc4ZTZiNjJhMiJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2275-L2290",
+          "version": "repo-lines-v1:sha256:24dcea9f5d11a5b9c55233d5224c1fa600023bc2568b0b48cec975eb398f439c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZjI0NjNlMjFkN2NiYTJjYjVjNGY2N2QzODY5MDg4NGJmODk1OWYzN2E2NTNlZTZiOWVlZDU0ZGU0MGZmMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzU1MmFiNTcxNDk0YjM5OWIxODE5OTYyMmRiZTNiMzgyNmViNjFmY2QxZjc0Y2ZiMTJhYmNmODhlNGY3MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwY2ZmZjdiNGY1NWY1ODNhMmI1MmU1MDMwNmM4M2NiMDY1Y2RhZDdmZWE4NDVlZTY2ZWE2OWNmZmFhOTc2MDkifQ"
         }
       ]
     },
@@ -427,7 +463,7 @@
           "version": "repo-lines-v1:sha256:355658478d2ebc8a2d47e6466f7b17995cea5aa770627287b1e08b235d54f7fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5NDk0NmZiMmQyMzBlZThiNDZjNzkxNGY5MzRmODZiYjk1MDk2YWY3NTkyNDcxZmM4YjY2YTJiYjI5ZTRlZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViOTRhOGFlOTM4ZDE5MThjMWFjMTlhMTRiNzY0NDk1NGQ2Yjg2OTkwZDI2YTFiZTZmMjc1ZDUxNTM0MTRmNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMmM4ZGFiZDQ2MmYwN2NjMmZhZTViY2ExNDQ0YzUwMGMxZTkxM2UzYTE2Zjg5MTlkMjNiMzNiZjIyMWU4MWYifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L3966-L4018",
+          "resource": "repo://src/state/store.ts#L3967-L4019",
           "version": "repo-lines-v1:sha256:7733f1e2637b33cafa87fb036c3fb038eaf4f989a654c93fa7ec318ef76a412f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZTc3Nzg3YzExY2Y3MDVmYzdlM2I2MjNjZjk0MDk4NDJkNzkwZWRkZTAxYTY2NzI0OGRiMzFkYjNiY2M5ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlZDExYTIyNzQ1NGNhN2U1NDhiMDc3YzZiYWE1ZjZhYjNiYWM4YTVhYTY4NDdjZDg1YmI4NzAyMzllNTFjZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3MWZhOTJjNTJmYzA4Y2UwZDMyM2VhNmI4ODk4YzcyMWJhNzg4ODQ5ZWJiYzg2MjljYTE3M2ViYmU0MTZiNzMifQ"
         },
         {
@@ -463,14 +499,40 @@
           "version": "repo-lines-v1:sha256:73e953d5efd6615e59767371c7266b02ccac36e2af9fdb3192dce390781ac125:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWEzMzBlNGVkNmFiZWU0YWQ4YmVjNTAxYmE5M2RlNzM5Njk4NzNlZTlmMGI4NjBmZmIzNzcxODYyNzk4Zjg5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QxYjI0MTA2NDFiNDZmYjU1NDc5YmZhYzEzOGZlYTZmMTE4OTIyYjBiZmU3MmY4Y2ViNDhiOTg0Zjk0MWQ0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQxZjlhZjgyZTMyYjViN2MzMDdlYTRhNDRiZTNmYjY3NjViYjg5OWU4YmE0YWQxMTQzYWNiODYyODE0NTkxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ5MTM3NTI3ZDAwMGQ1YWEwMTAzYTkyZDk0MmJjZGM4NDYzODZmNmM5MmE4YzJjODczZWRhYWFlYmQwZGMyNSJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L4476-L4496",
+          "resource": "repo://src/state/store.ts#L4477-L4497",
           "version": "repo-lines-v1:sha256:436de8737cc91f8d90b5fda3cf25dae7be28e18b5c5af4fc9a7f8802567f9741:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMzkyMjA4NGZjOWQzNmM1MWMxYzFiMzZlOTdiOWMyNTZlYzRmMTBiYzFmMzhlODgzNDVhYTY2NDMzNmRjYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkMjZlNjM0NTUyM2Q3MmZiNDY3ZjhiYzE0NDhlNzNkMTk5M2YzZDBkYzg1NWUxNGJkYzQzMjZhNjIyNmQ3OWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d559d9dcf1e44e8983e5d3bf2244203",
+      "statement": "resolveScreeningImport's target:'start' write initializes the editor draft's undo stack to empty (s.past = [] / s.future = []) in the same mutation that sets s.provenance, and provenance is part of the editor's undo snapshot (snapshotOf copies it and applySnapshot restores it), so undoing a later edit restores a snapshot that still carries the provenance — and the target:'import' path pushes its one undo entry only after dedup, from the post-import snapshot.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/editorStore.screening.test.ts#L429-L441",
+          "version": "repo-lines-v1:sha256:dc81560a3c3f8126a0337ff1b78f853458995dad3e3f493a440c3eda3b65d0c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1YTE1MjJhYTVkY2QxZjY1NzEwMWFlMzMwZTAzMzllOGQxYWYyNzk4ZGUwZWIzNjdkNzhkMTRhMDMyNTg0NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhZTM5ZDBiMWNlNWRhN2NjNGE1YzE3ZDJjNzNkMDc3MWU5NTQ1ZGZhODM4ODJkOGEyZWJiYzk2YmFjN2ViNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyODc1Y2FkYjNiMWRmOTNhZGM3OTlkZTljODliNzc1OTFmNWM0ZGQzODZkYTJjOTdhMTdmZDhmZDc1NzQ4MmUifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L1340-L1362",
+          "version": "repo-lines-v1:sha256:331d79a74f8908229e4563f4d221988056967cb48c598694f27269d7bd1a3410:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODcxYjMyOGYxMDY2MzJiZDRhODdlMGE5OWZlYjFmODMyNTQzYmJjZmI0NmEwN2M3ZThhZjgyZjJhMDdkZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MjI2MGVlNDAxZDhjYTdiNjkxZjA0MGY0MGI4Y2UxYTAzMTMyZjY0ZDVhNGY2YjA2ZDVjYjU5ZjAyMThlYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1MDM5ODQwNjgyYWNjNTAwMjA5MjhlYzY2YWZmMmRjYjVlMGU4YWUyNDlmMTI1NzQyOWUyMDdkMDdkZGQ3YWUifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L1361-L1382",
+          "version": "repo-lines-v1:sha256:77b60bfda18c17ba8a4ffeeba90e1509e81f79969344d87ea940def98789dc9e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmM2Y5MDI1NGQxMGQ3MmRhMDE4ZDQ0MDc1N2NjNDZlOWM3YzliNWQwOTFhMTRkOGQ0YTY5OGI1ZDNiZTQwNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMTRiZTI1YzRhYzI4ZWU2MDY5NDI5NzkwYWJjOTE2NGJiZTJhMjUzYjg1NmUyOTNmMGEwZGIyM2NhYzkzYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBhMDIyODcyMjc0N2I4NmY5ZTJmMmJjN2M3MDRlYWE4MTU2NmU2MWJkMmZjNjM4YmExYmRlNWZkYjQzOGQ4OWMifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L2595-L2620",
+          "version": "repo-lines-v1:sha256:3dacfe24a7a0415ba294c1a479c5fb9cb289802b395dc0a9932a6d085be777ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YjkyM2MwMDNkNTQ5YWIyOGM2NWQ2MjY4MWZjYTg5YTY2NWIzM2MyZDY4MGQwMWVlODVkYTY0ZWI3YzZkZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5NDVlYmI2OGZiOWMxMzJkYmJmM2U1Y2VjMzg2OWY2Njc0MzEwY2VhNWQ4ZTk3Mzc5Zjg0YTZhMDkwODUxOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiNDM0NmIwM2MzMzczZDdmMzJhZDU5YWU0M2FkNTA3NWJiMzlkNjg3NWM2ZmYwYTVjMTNhNzg0ZjdkZjAzMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyMmYzZmQwYmY1ZDJhMGQ5OTk3NmZlNDkxMTVhYWNkZjNmMmIyNDMxNzg2ZTEwNzQyMjY3NmY2YmU3OTliNjMifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L2665-L2670",
+          "version": "repo-lines-v1:sha256:d133c61c11f21d76c7f0fb9fbe76d8621ae9f58941db9d96f225ffc7ec644976:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWE4MjJlMWFhZDYzYmNjNjgwZjliZDhkMzJmMDcwYjcwOTQ4ZDU4ZmY4ZDEyZTZmZmFiYjg4MmFkNTY5N2M3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBiNWY3NGUyYjEyYjUzMDE5Y2FiYTY5NDJlNDJiNGFmM2YzYmIzNjQ2YThiMmRjNGFjNTQ3OGVhYzQ0NGUyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTRjNjYyMWEyNmMyZjIyZjIzNzZiNjFjZTgwNTg1ZTNlYThkNzUwZjYyZTg3NzVkMGZhOTk1NTU3N2U2YjBhYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmEyM2MyN2FiMzZlMWFlODE1MjM1YWU2NTkxYzZmZWU4YzMxMzUwYTA1NzAwMjVmMDhhZGYwOGNkMjVmOTVhNiJ9"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

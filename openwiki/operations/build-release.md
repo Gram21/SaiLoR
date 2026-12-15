@@ -27,8 +27,20 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-0744bbc5adcd6bd563690bde
     resource: repo://scripts/ci.sh
+  - id: openwiki-source-c25c57379095b0ad9fe628fd
+    resource: repo://scripts/ci/audit.sh
+  - id: openwiki-source-385ee36fdde9cea63f7a3a74
+    resource: repo://scripts/ci/bundle.sh
+  - id: openwiki-source-93970a60348fdc64257df21f
+    resource: repo://scripts/ci/e2e.sh
+  - id: openwiki-source-4ae3260eae5ffa2dca38bd63
+    resource: repo://scripts/ci/lint.sh
   - id: openwiki-source-2f6e34c116f239a0a80c7cae
     resource: repo://scripts/ci/pages.sh
+  - id: openwiki-source-2e4a8f2a59cf3f4131dc22cf
+    resource: repo://scripts/ci/sbom.sh
+  - id: openwiki-source-e4c00e241f6100d7a6d18a3a
+    resource: repo://scripts/ci/trace.sh
   - id: openwiki-source-ca67060e890937010b96de80
     resource: repo://src-tauri/Cargo.toml
   - id: openwiki-source-0abfee918aaf0d7e3ea712fc
@@ -41,10 +53,10 @@ sources:
     resource: repo://vite.config.ts
   - id: openwiki-source-742c2ed7fe09ab88b9fb143a
     resource: repo://vite.probe.config.ts
-generated: { by: "claude-code", at: "2026-12-10T13:34:49.448Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T13:57:49.107Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 
@@ -139,9 +151,16 @@ Local repro goes through the `Makefile` (run `make` for the target list):
 | `make probe` | `npx tauri build --no-bundle --features probe --config src-tauri/tauri.probe.conf.json` |
 | `make check` | `typecheck lint test` (TS typecheck, `cargo fmt --check` + clippy `-D warnings`, JS + Rust unit tests) |
 | `make test-integration` | `npm run test:integration` |
+| `make ci`, `ci-rust`, `ci-bundle`, `ci-e2e`, `ci-trace` | the CI jobs locally: `scripts/ci.sh`, `scripts/ci/rust.sh`, `scripts/ci/bundle.sh`, `scripts/ci/e2e.sh` (needs `tauri-driver`), `scripts/ci/trace.sh`; `make ci-all` runs the subset that works on this OS |
 | `make clean` | removes `dist/`, `dist-probe/`, `cargo clean` |
 | `make report` | `make -C technical-report` (the PDF) |
 | `make docker-linux` | Linux bundles in Docker (below) |
+
+Not a Make target but a manual job: `npm run test:mutation` (Stryker, over
+`src/model/**` and `src/llm/cost.ts`/`parse.ts`) is too slow for CI gates and
+runs by hand via the `mutation.yml` workflow (`workflow_dispatch` only), which
+uploads the HTML report from `.cache/stryker/` — see
+[Testing Strategy](../testing.md).
 
 Installers land in `src-tauri/target/release/bundle/` (`bundle/dmg`,
 `bundle/macos`, `bundle/nsis`, `bundle/appimage`, `bundle/deb`, `bundle/rpm`).
@@ -159,7 +178,13 @@ push-on-every-branch trigger: a branch with an open PR would build twice per
 push. A `concurrency` group on `${{ github.workflow }}-${{ github.ref }}` with
 `cancel-in-progress: true` keeps only the newest commit per ref.
 
-Four jobs:
+Seven jobs. The workflow header names each job's script (`scripts/ci.sh`,
+`rust.sh`, `lint.sh`, `audit.sh`, `trace.sh`, `bundle.sh`, `e2e.sh`) so every
+job can be reproduced locally: a failing job can be run on a developer machine,
+not only re-read from the YAML. The `Makefile` mirrors the same scripts
+(`make ci` = `scripts/ci.sh`, `make ci-rust`, `make ci-bundle`, `make ci-e2e`,
+`make ci-trace`; `make ci-all` runs the jobs that work on the current OS), and
+CI's `lint` job (below) keeps every workflow in the repo actionlint-clean.
 
 - **`build`** (ubuntu-latest, Node 24) runs `scripts/ci.sh` — the
   provider-agnostic single source of truth ("does the app build and pass its
@@ -169,31 +194,46 @@ Four jobs:
   check (`npm run check:wiki`), the project site link check
   (`npm run check:site`), `npm run test:coverage` (unit tests with coverage),
   `npm run test:integration`, the SPA build (`npm run build`), and a guard that
-  fails when `dist/` holds the demo data (`KeimKaplan2026_ICSEBoF`). Unlike the Electron era, integration
-  tests run in the main script too.
+  fails when `dist/` holds the demo data (`KeimKaplan2026_ICSEBoF` — demo
+  branches only survive a normal build when folded away outside `try` blocks).
+  Unlike the Electron era, integration tests run in the main script too.
 - **`rust`** (ubuntu-latest) lints the shell: installs the Tauri system
-  libraries, then `cargo fmt --check` and `cargo clippy --all-targets
-  --all-features -- -D warnings`. Rust *tests* don't run here — they run per OS
+  libraries via `scripts/ci/linux-deps.sh`, then `cargo fmt --check` and
+  `cargo clippy --all-targets --all-features -- -D warnings`
+  (`scripts/ci/rust.sh`). Rust *tests* don't run here — they run per OS
   in `tauri-build`.
+- **`lint`** runs `scripts/ci/lint.sh` — actionlint on the workflows, shellcheck
+  on the scripts, and hadolint on the Dockerfiles; the two tool binaries are
+  downloaded with pinned SHA-256 sums in the job itself.
+- **`audit`** runs `scripts/ci/audit.sh npm` — `npm audit --omit=dev
+  --audit-level=high` over production dependencies.
+- **`cargo-audit`** runs `scripts/ci/audit.sh cargo` (`cargo audit` against
+  `src-tauri/Cargo.lock`) and then **dry-runs the release SBOM script**
+  (`scripts/ci/sbom.sh` into `$RUNNER_TEMP/sbom`) so a broken SBOM step shows up
+  on every PR instead of during a release.
+- **`trace`** runs `scripts/ci/trace.sh` (OpenFastTrace requirement-link
+  check — see [Testing Strategy](../testing.md)) and uploads the report as a
+  `trace-report` artifact even on failure.
 - **`tauri-build`** — a `fail-fast: false` matrix over
   `macos-15, macos-26, windows-latest, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm`. Each runner
   installs the Linux Tauri libraries when applicable, runs
   `cargo test --manifest-path src-tauri/Cargo.toml`, builds the real installer
   bundle (`npx tauri build`) and reports installer sizes, then builds the probe
   (`--no-bundle --features probe --config src-tauri/tauri.probe.conf.json`) and
-  **runs it**: with `SAILOR_PROBE_PROJECT` pointing at
+  **runs it** (`scripts/ci/bundle.sh`): with `SAILOR_PROBE_PROJECT` pointing at
   `samples/project.example.json` and the report at
   `SAILOR_PROBE_REPORT`, it waits up to 60 s for a `RENDER OK | PDF ERROR |
-  RENDER ERROR` line and then asserts the report contains both `RENDER OK` and
-  `-> 403` (the traversal check). On Ubuntu the headless WebView runs under
-  `xvfb-run -a`. The report is uploaded as a `probe-report-<os>` artifact even
+  RENDER ERROR` line and then asserts the report contains `RENDER OK`, the
+  `-> 403` traversal check and a `SAVE OK` round trip. On Ubuntu the headless
+  WebView runs under `xvfb-run -a`. The report is uploaded as a `probe-report-<os>` artifact even
   on failure.
 - **`tauri-e2e`** — `fail-fast: false` over `ubuntu-24.04` and
   `windows-latest` (tauri-driver has no macOS support). It installs
   `tauri-driver --locked` and, on Windows, downloads a matching `msedgedriver`
   for the installed WebView2 version by reading the EdgeUpdate registry key and
-  prepends it to `PATH`. It rebuilds the probe binary and runs
-  `node --test e2e/probe.test.mjs` — under `xvfb-run -a` on Linux; on Windows
+  prepends it to `PATH`. It rebuilds the probe binary (`scripts/ci/e2e.sh
+  build`) and runs the test — `scripts/ci/e2e.sh test` on Linux (under
+  `xvfb-run -a`), i.e. `node --test e2e/probe.test.mjs`; on Windows
   via gsudo at **medium integrity** (`sudo --integrity Medium`), because
   WebView2 ignores the driver's
   `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` in the runner's elevated process, and
@@ -231,8 +271,14 @@ The jobs:
    updater artifacts (`latest.json`, per-platform `.sig` files, installers) are
    **signed with the Tauri updater key and attached to the draft release** —
    not a separate Ed25519 scheme as in the Electron era.
-3. **`latest-json`** (`needs: release, build`) — each build job uploads a
-   per-platform fragment (`latest-<platform>.json`); this job merges all
+   With `uploadUpdaterJson: false`, tauri-action uploads only the signed
+   `.sig` files; the feed itself is assembled later by `latest-json`, so the
+   concurrent builds never rewrite `latest.json` under each other. Each build
+   job then reads its own `.sig` back from the release, matches it against the
+   uploaded signatures to identify its asset, and uploads a workflow artifact
+   `latest-<platform>.json` fragment (platform, signature, download URL) that
+   never touches the release directly.
+3. **`latest-json`** (`needs: release, build`) — this job merges all
    fragments into one `latest.json` with `jq`, asserts it lists all five
    platforms (`darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`,
    `linux-x86_64`, `linux-aarch64`), and uploads it to the draft. Merging in
@@ -272,7 +318,8 @@ sequenceDiagram
   GH->>Rel: find or create draft (support-contract notes, 1.x manual-install note)
   par 5 targets
     GH->>GH: tauri-action build, release config, updater artifacts signed
-    GH->>Rel: attach installers, latest.json, .sig files
+    GH->>Rel: attach installers and .sig files
+    GH->>GH: upload latest-<platform>.json fragment artifact
   end
   GH->>Rel: latest-json: merge fragments, all 5 platforms present
   GH->>Rel: checksums: SBOMs, SHA256SUMS, provenance attestation

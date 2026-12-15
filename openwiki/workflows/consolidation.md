@@ -1,8 +1,8 @@
 ---
 type: workflow
 title: Multi-Reviewer Consolidation
-description: How multiple reviewers' independent annotation trees are aligned by optimal entry matching (align.ts + maxWeightAssignment, similarity metrics), compared field by field through the stored alignment, and reconciled into a single consolidated tree — covering the useConsolidationAlignment scheduler and its consolidationSync gate, growing/freezing/widening the tree, readiness checks, inter-rater statistics, batch unanimous adoption, and the disagreement/export surface.
-tags: [consolidation, alignment, agreement, disagreement, inter-rater, kappa, unanimous, readiness, review]
+description: How multiple reviewers' independent annotation trees are aligned by optimal entry matching (align.ts + maxWeightAssignment, similarity metrics), compared field by field through the stored alignment, hand-remappable when a match is wrong, and reconciled into a single consolidated tree — covering the useConsolidationAlignment scheduler and its consolidationSync gate, growing/freezing/widening the tree, readiness checks, inter-rater statistics, batch unanimous adoption, and the disagreement/export surface.
+tags: [consolidation, alignment, agreement, disagreement, inter-rater, kappa, unanimous, readiness, review, remapping]
 sources:
   - id: openwiki-source-9c47bc2d5a88a325778add4b
     resource: repo://src/components/AgreementDialog.tsx
@@ -52,12 +52,14 @@ sources:
     resource: repo://src/model/metadata.ts
   - id: openwiki-source-6a3b04b3b37bd386f13d04cf
     resource: repo://src/model/strict.ts
+  - id: openwiki-source-193a618ff466d51f819f095d
+    resource: repo://src/state/store.align.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "claude-code", at: "2026-11-02T08:58:22.323Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Multi-Reviewer Consolidation
@@ -303,9 +305,12 @@ slot count.
 `alignConsolidationNode` (the store action) refuses to recompute a node once
 the consolidator has committed an answer under it (`consolidatorHasAnswered` in
 `src/consolidate/readiness.ts`): slot N means a particular thing to them by
-then. It also only lets reviewers who have actually written something on the
-paper vote (`hasAnnotations`), and does nothing when fewer than two have —
-there is no second opinion to match against.
+then. A node the consolidator has *hand-remapped* (`remapConsolidationEntry`
+below, which marks the touched slots `manual`) is frozen the same way — matching
+again would overwrite a correction the consolidator already made. It also only
+lets reviewers who have actually written something on the paper vote
+(`hasAnnotations`), and does nothing when fewer than two have — there is no
+second opinion to match against.
 
 But the freeze must not lock out a reviewer added to the project after it, or
 one who had not started the paper yet — their answers sat in their own tree
@@ -321,6 +326,24 @@ shape is reshaped by `storedAsTreeAlignment` into the `TreeAlignment` form
 *adds* after the freeze are not re-matched for that node — comparing them by
 hand still works, and a stale match is visible where a silently re-pointed
 answer is not.
+
+## Hand remapping
+
+Automatic matching is a suggestion, not a verdict, so the compare popup offers
+the correction: `remapConsolidationEntry` puts a reviewer's own entry (or no
+entry, for `null`) into a chosen slot of the node above the field, and a sibling
+slot that held that entry takes the slot's previous entry instead — the swap
+keeps every entry placed somewhere rather than duplicating or losing one. Both
+touched slots are marked `manual`, which freezes the node: a later automatic
+matching run declines to recompute it, so the correction survives (matching runs
+again — they just leave manual mappings alone). Below the remapped field the
+slot's nested mapping is re-derived for the new pair — `widenAlignment` refolds
+the moved reviewer into the frozen nested child slots (seeded with that reviewer
+stripped out), and child nodes with no nested mapping yet are matched fresh
+with `alignNode` — so nested entries follow the corrected parent instead of
+describing a pairing that no longer exists. The dialog renders this as one
+select per reviewer, listing that reviewer's entries with a preview and a "no
+entry" option.
 
 ## Scheduling
 
@@ -488,6 +511,10 @@ The dialog's actions:
   which records the field as deliberately left open (shown by `Field.tsx`'s
   `consolidation-pending` class) without stranding it; the next ordinary write
   to that field clears the deferral.
+- **Correct the entry mapping** — below the answers, when the field sits in a
+  repeated entry, one select per reviewer reassigns which of that reviewer's
+  own entries the slot holds (`remapConsolidationEntry`; see *Hand remapping*
+  above) — the fix for a match the consolidator can see is wrong.
 - **Mark equivalent** (`toggleFieldEquality`) settles *that* the reviewers
   agreed without recording *what* they agreed on. `closingWouldStrand` catches
   the worst combination — marked equal but no value recorded — and the dialog
@@ -543,12 +570,14 @@ more conservative of the two.
 
 Progress is published to `unanimousRun` (`{ done, total, filled, skipped,
 running }`) rather than returned, driving the button's label while busy and a
-dismissible result notice once it finishes. The run is stopped by
-`stopUnanimousRun` — called from undo and redo, whose history entry would
-otherwise be inconsistent with the writes the run went on to make — and by
-closing or replacing the project, which clears `unanimousRun` and with it the
-loop's own `running` check. `AgreementDialog`'s "Line them up now" button runs
-the same action from the alignment warning banner.
+dismissible result notice once it finishes (`dismissUnanimousRun` clears it).
+The run is stopped by `stopUnanimousRun` — called from undo and redo, whose
+history entry would otherwise be inconsistent with the writes the run went on
+to make — which sets `interrupted` so the summary can say its totals describe
+only what was adopted before the stop; and it stops itself when closing or
+replacing the project clears `unanimousRun`, taking the loop's own `running`
+check with it. `AgreementDialog`'s "Line them up now" button runs the same
+action from the alignment warning banner.
 
 ### Readiness checks
 
@@ -679,8 +708,12 @@ Projects can let reviewers correct paper metadata (`config.metadataEdit`, mode `
   stores membership only; `alignedReviews` is a throwaway projection; callers
   must not write through it.
 - **A frozen node only widens, never re-matches.** Once the consolidator has
-  answered under a node, `widenAlignment` adds absent reviewers without moving
-  existing members or their nested matching.
+  answered under a node — or hand-remapped it (`manual` slots) —
+  `widenAlignment` adds absent reviewers without moving existing members or
+  their nested matching.
+- **A manual mapping is a correction, and corrections are kept.** Slots the
+  consolidator remapped by hand are marked `manual`; automatic matching never
+  overwrites them, and re-matching that node is frozen outright.
 - **The stored mapping is maintained, not just written.** Entry deletion shifts
   or drops the affected memberships; git merges the mapping node by node.
 - **The three agreement consumers must agree.** `comparable()` is shared by
@@ -696,8 +729,9 @@ Projects can let reviewers correct paper metadata (`config.metadataEdit`, mode `
 
 The matching itself is pinned in `src/consolidate/align.test.ts` (order
 recovery, the union case, the `MIN_MATCH_SCORE` floor, nested non-crossing
-matches), the store side in `src/state/store.align.test.ts` and
-`store.batch-unanimous.test.ts` (the reviewers-untouched guarantee, the
-freeze, the align-then-adopt ordering the batch exists to enforce), and the
-scheduler's repeat-visit behaviour in
+matches, widening), the store side in `src/state/store.align.test.ts`
+(`alignConsolidationNode`'s freeze and `remapConsolidationEntry`'s swap +
+manual-marking) and `store.batch-unanimous.test.ts` (the reviewers-untouched
+guarantee, the align-then-adopt ordering the batch exists to enforce, undo
+interrupting a run), and the scheduler's repeat-visit behaviour in
 `src/hooks/useConsolidationAlignment.test.tsx`.

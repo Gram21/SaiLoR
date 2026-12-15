@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:df8801528e1f6c6f56712e8fd9c164edfed8b45c8173708659c47164e56e9d1f",
+  "pageVersion": "sha256:09b8772b96eba1008be5c6772120214e50258bcbef066dddad1544fc6ed8dcfc",
   "claims": [
     {
       "id": "claim_b410c03b2c5e4183ab4744569122404e",
@@ -58,11 +58,19 @@
     },
     {
       "id": "claim_877bd2f020264f16a4faad45fddefb18",
-      "statement": "Every mark mutation (addHighlight, setMarkComment, setMarkColor, removeMark, linkMarkToField, unlinkMarkFromField) pushes its own undo step in the Zustand store; setMarkComment coalesces consecutive keystrokes via the shared lastFieldKey mechanism (keyed mark-comment:<id>), and comment/color/link/unlink changes propagate to every fragment sharing a groupId so a cross-page highlight behaves as one logical mark. unlinkMarkFromField deletes linkedFields back to undefined once the last link is removed so a never-linked mark round-trips byte-identical.",
+      "statement": "Every mark mutation (addHighlight, setMarkComment, setMarkColor, removeMark, linkMarkToField, unlinkMarkFromField) pushes its own undo step in the Zustand store and refuses when the view is read-only or the seat holds locked strict-mode work (isLocked). setMarkComment coalesces consecutive keystrokes via the shared lastFieldKey mechanism (keyed mark-comment:<id>, reset by any other edit); setMarkColor/removeMark/linkMarkToField/unlinkMarkFromField reset lastFieldKey, and the five existing-mark mutations call clearPendingMarkLink so a stale auto-link offer cannot attach to an edited mark. Comment/color/link/unlink changes propagate to every fragment sharing a groupId so a cross-page highlight behaves as one logical mark, and unlinkMarkFromField deletes linkedFields entirely once the last link is removed (absent, never []) so a never-linked mark round-trips byte-identical.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/state/store.ts#L3058-L3241",
+          "version": "repo-lines-v1:sha256:aceada4085bde5d0bcf01e6eb71e29d7328380442033c641e596981b4954538f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNjJiMzkyZDkzODgyYzcyMmIxMjMzMzAwNDk0ZDFiMDBkMDQ3MGNiMTA4NjBiODMyYmNlNmVhYmQ3NzBkOGE5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2YjNjZWZkZjE4NDE5ODk3ZmE0MzJmNzM2ZTEyZWMyZmY2NmYyMjU1ZGNiNmI2NmEyODg1ZGZiYzQzZDQ4OGU1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZGQ2ZDM0ODdlMjkyZWRhOGRmNGQ2MTZhMjgxMjJiNDRkZTJkOWNmY2M2ZGRlOTI1Yzk4ZDBhN2Q1MzZjYzkyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZTg5NDYwZmM2NzE0YWJmNDdkMmM2ODJiNDkwNmQ5OThjYzhkMzQ2YjdlMjAzM2Q5MDllYTNiY2ZhZmUyN2JjIn0"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4431-L4436",
+          "version": "repo-lines-v1:sha256:5bf15451e3435dbc04832f1eb0d5cff757c48dc7f79f0feecada6c3c74946d29:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM3MjExYjQzYzdhZjc0MzZjN2JlYWI3M2Q0MGI0MThlYTg3MTAxOWNiYTMwYzQ5OTMwMjdkMzY5ZjkxMjRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTliNDg4MmFmNDU0NGEyY2I5YzAxZDM5MDgyYThkM2UyN2JiNjU5ZmE1OWRkZGJiMWZjYTk5NTliMDdkNWVmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4NTdiMDFjNzI4ZDFkZjVhMWUwOWMxODNkYmJhMWNkM2NkNGE0MzM5ZjMzYmIwYmFiMDUxZTRmMDNlZDVkOCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L470-L473",
+          "version": "repo-lines-v1:sha256:f0654f54028c6b2ec5288a119f7b73bd91e823bc35478fe02c4d2960b5ad5302:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJhN2I2ZWVmYmRmM2IwZjAwYzdkYzFlYjZlOWFmZDQ5ZWYwYWE4ZTA1MTg3NGM3NDE5Yjk2NDIzNWMzMTJmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzU0Y2IwZmM3YmI1NmMyYjk4YTI2ZDEyZmRhN2E4M2ViZWMwYjJhZTQ0MzZkODk3MGQwZjIxN2E1YjA5ZmNlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDkwMDY1NTVmOGQzZWNiOGNjNjQxN2ZmYWQ4N2VhN2JkOWZmN2I2YTYyMGYzYjY3ZjkxYzMyMTQxODVlOWYzZCJ9"
         }
       ]
     },
@@ -376,19 +384,27 @@
     },
     {
       "id": "claim_07125eb12bdc481bb9d4b86256e7a8d9",
-      "statement": "scanPdfFolder in the store offers only PDFs whose hash is not ignored, known or already stored on a paper (newPdfFiles), so renamed or moved files are not offered again; it reads metadata with extractPdfMeta, optionally adds a Crossref lookup, and PdfFolderDialog lets the reviewer edit, add, skip or ignore each proposal, with addPdfPapers creating the papers as one undo step.",
+      "statement": "scanPdfFolder in the store offers only PDFs whose hash is not ignored, known, or already stored on a paper (newPdfFiles), so renamed or moved files are not offered again; it reads metadata with extractPdfMeta (fetched via getPdfSource with the object URL revoked), optionally adds a Crossref lookup (config.crossrefLookup plus a DOI), merges values PDF info → Crossref → file name via proposeNewPaper, keeps already-offered proposals' reviewer edits across rescans (kept by hash) and auto-opens the dialog only for hashes not offered this session (offeredPdfs). PdfFolderDialog lets the reviewer edit each proposal (edited fields re-sourced as manual), add one or all, skip or ignore, with addPdfPapers deduplicating against papers' hashes and creating the papers as one undo step; ignorePdfs appends to extra.ignoredPdfs in its own undo step.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfFolderDialog.tsx",
-          "version": "repo-file-v1:sha256:a37d8ea1b9caabda4241a67f857f31dd9644948dc292f3e3b2b4321f2120a620"
+          "resource": "repo://src/components/PdfFolderDialog.tsx#L141-L158",
+          "version": "repo-lines-v1:sha256:0dd1b4b375c4ece66fd3fa175bee0099ff7dc47874b81f8fc068080c073fece1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1MGRjN2VhNDFkZGVhMzM0Nzg2NjY0YTI2YTE5YzIwMjY3NGE4YWE2M2ZkZmU3MzU4YWUwYWI4MmUxYjY4YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZjNjZmQxMWRhNjE1MDE5N2FjZWVkMDg0MDZhYzY0YjA1MDM0MGRlN2JjMDQxMjRhNGNiN2VmYTY3MTM0MGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4YzQwOTgxMDhhODZkNjVlNjMxZmFkYTM1ZjhlYmVmODE2MDlmODdlZjFmZGI5NTE4MTI3NjkyMWIzN2QyODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4MzcwYzFiMmI0ODkzYWY3ODc4MjdmOGRiZmI3NGM0NzgzODllZWY5OWI1Mjc2YzJiMzExMTU5NTY0ZDQ1NjQifQ"
         },
         {
-          "resource": "repo://src/model/pdfFolder.ts",
-          "version": "repo-file-v1:sha256:a76e4e9d0a5bab542c273dcdaca7ad9553f12b64a84ddf502da8236eb6e689db"
+          "resource": "repo://src/components/PdfFolderDialog.tsx#L57-L75",
+          "version": "repo-lines-v1:sha256:14b47d3c928c4d8e2a4cb64053adc0c40b6b1b20718cf1b0507bd675e9b13fc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYjRiOTNmNDY4ZDkzMDEyNjdkN2Q0YzI1Y2QzMTMyZGM0ZDEzMmRlNWVmMGE5MTA0MWQ3MmE3MjczYzgwMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MTM5YWFkN2RhMjc4YWNiMzk3MDRjZDM1ODMyOTYyYzdhYzg5ZjliMTE0M2FhYTVhMjE5ZmRlNjgwZGMxMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0Yjc2NzE5NDg3YTYyYjhjM2I4MjdmYTFmY2NlYjUwZDZiOGMwYzhkNjRhYzQzOTJjYjJkOGJhOTQzYjYyODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNzJiZGM2NDIyYjRjZGNmOGI4NDFjMTI4NWE5ZDI4YmZkYmIwNzc4OWY3NjRiMWI3YjUxNjA3ZjZiNTZkOGYifQ"
         },
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/model/pdfFolder.ts#L64-L79",
+          "version": "repo-lines-v1:sha256:5220b012d307d71c1bed90c95d3a63e3087392de982fc1549ba9a6a8eeeaea75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZGFiNWJiOTA4ZWQ0Y2EzZTc2NDAxN2ZlOTRjYmI3MjE5OGMzNDU5NWQ2MjgwZjcyZjA4YzAyMjRjOTNmY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlM2JjMjM5NDY1ZmVmODcxNjIyNjZkNDEzMmUzZDQ5MmVjYTA5YTJlZGQ1NWM4OTU1NWQ3Mjg5YmQ0N2FhN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMDJhMTY2N2IyNzQ2MDExNWZlM2ViMTZjNGQyOWU0NDZjYTY0NGMzNzNlNTczOWE1YzU1N2NmOWY0MTUyNDQifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4098-L4177",
+          "version": "repo-lines-v1:sha256:637e46d1b5261de2553d02c7bbb2078caeeef562b8c19e3ed8be4d05ac7aa7ba:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjMxZjg2OGFmYWJiZmMwYzBmYjYxZDc1ZTMyNmZkNmI5ZGM5NzFkYjc2YmQxOGU3MmQ0YmRmOGFjNjgwOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZTAzYWI1YWU5ZDc5YjgyY2Q5NjQzZTRkMmM0YzU4ZWNkNDM4ODZjN2Q0MmVhMTBkNjZkZjM1NTA1NzBhMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZTY4NDVhZTc3Nzg4M2Q5YmJhZjNhNTA3NWU4OGI0YWE2YzMxOGViYjA2OTQwYjNmMThhMDlkZWQ2NjA2MzcifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4183-L4207",
+          "version": "repo-lines-v1:sha256:e1783d0a998b4758f18aff66ff63f49c756c1e84e31ed2594d9afef2635d777c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZWUyMWQwNzZlYzFhMzQxMjM1YmJiODA5YzEzZDYyMDU3MWFlMzY2ODlmMDFmNTBjNmMxM2I4ZmQ1YmJlYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NzEwMWYyMjIwMGZlODJkZmZkZmQ3MWUxMzg1ZWE4YzM3YjgxZjJhMGEyMGYyZWUzNjAyMjRlYWU5Yjc0MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZDlkYmY4Y2RmMjM4NzFlZWZjZmQ1NmNhZjlkZGFiZTE4OGExNjg0YjkzYzg3YWMzZDdlYmU1YmQ1ODI0MjcifQ"
         }
       ]
     },
@@ -432,7 +448,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

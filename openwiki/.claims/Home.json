@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bde9f78ff1f714e3114357e18526ae2e400acaf2293816a4559c5d7192cdc3e9",
+  "pageVersion": "sha256:b322b0cc7f08330fccf08e125676298e58421b97334670f6c4d4f6aec91a6270",
   "claims": [
     {
       "id": "claim_b007bc47337e4255a24a9724101a405c",
@@ -112,11 +112,11 @@
     },
     {
       "id": "claim_1afbbcc285ca4d959bd36555132820e0",
-      "statement": "SaiLoR 2.0's desktop shell is a Rust Tauri v2 binary built from src-tauri/: main.rs registers all project/annotations/feedback/pdf/paths/webfetch/llm/ollama/local-runtime/git/update/close commands via tauri::generate_handler! plus the slr-file:// URI-scheme protocol, while the renderer (React 19, Zustand, Zod, react-pdf, Vite per package.json) is unchanged in principle from 1.x.",
+      "statement": "SaiLoR 2.x (package.json version 2.1.1, which src-tauri/tauri.conf.json adopts via \"version\": \"../package.json\") is a Tauri v2 desktop app: the Rust shell built from src-tauri/ registers all project/annotations/feedback/pdf/paths/webfetch/llm/ollama/local-runtime/git/update/close commands via tauri::generate_handler! plus the slr-file:// URI-scheme protocol in main.rs, while the renderer (React 19, Zustand, Zod, react-pdf, Vite per package.json) is unchanged in principle from 1.x.",
       "evidence": [
         {
           "resource": "repo://package.json#L1-L60",
-          "version": "repo-lines-v1:sha256:dabc1ea9efbbafa286fa73d40ad8730c505b55d520337176a6ca06c66260368f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "version": "repo-lines-v1:sha256:e3ed3b4e1dd99b237c1f3620ef31bb2d2afc25da16aaecfec0713aefd07b7e08:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         },
         {
           "resource": "repo://src-tauri/src/main.rs#L1-L83",
@@ -125,6 +125,10 @@
         {
           "resource": "repo://src-tauri/src/main.rs#L85-L235",
           "version": "repo-lines-v1:sha256:f99cd6d2d4db14880c6881e639c91db079568b1c09c3d0ce973e587aedc273f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4NGM2NmFmZjBmMTVhMDVmZDM0OGM2OGNiZjVjYTUxMDNjMzg1Njk4MTlmZGNmY2JhZWMwNThhNTFmOWI5ODU5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZjNkZDg3MDNmZmJiY2JmNTE1ZjU1YjcxODIyZGRmZGM4MGZmODgwN2FiMmIwYmM3MGM2ZDliYzJmMmNkNjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src-tauri/tauri.conf.json#L1-L7",
+          "version": "repo-lines-v1:sha256:358ec6090d0fa75203ab7c1d12406f30193f1dd388ce8586151e2d70c4ca5eb8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZmYjA4ZmRhMWFjYjk1N2I2MTE2YmQzNzgxMWExZmU0MWEwMTYxMWMwNjMxZWRiZjc4NmQ2ODg5YTI3YTU1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRlMzdmZTY3YWY1NzE0MzRmYTAyN2IyMjA0ZTAwNTQxMjcxNjQyODQ5NzI2M2MwZTg2ODc5ZmNlNThiMmEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGNjMTI4MDMxMTVlZGVlOTE5OWUwZWU0NGE3MTY2ZTc0MTU1OGFlY2UyODUxZTQ5MTBkMTk1MmEwOTAxYmVmYyJ9"
         }
       ]
     },
@@ -155,10 +159,58 @@
           "version": "repo-lines-v1:sha256:6869cc4e54c4cf753ed47ae8d17b73e4ebb844275a2677d4f20c6b5dd8979291:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhhM2VmMDg5YmIyNzI0MmM5ZDg5MDVjYjM0NmE0YTljMmFiZDhlZTk2NDc3MjQ2MGRmNDFkOWJhYThkZjdlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZhMjBjZWQ4NDQ1YTMwYTUxZjgzZjhhODk0MGZhYTM3NjFiZGRjZGQyNWI0ZTQ0M2UwNWZjYjJkYjJiZTk3MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjA4ZWMyZTBmNWJkY2RkMmNhY2E3ZjQ4ZDUzMWMyMGQ1ZTZmOWQwMDAyY2YxYmU3OTg3MDI5ZWQyM2MzZGU3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2M3OGUyNDI3MjIwNmUxZDgwMTQzNzI3ZmQ5ZWZmYzkzNzBkMmRiMTk3NmZiNDNhYTI2NWE4MTI0YjBlZTM5OSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_ac177f229fad4e17be77e7059a00a154",
+      "statement": "Docker in SaiLoR is not a self-hosting deployment of a web build: Dockerfile.tauri-linux builds the Linux installers (AppImage, deb, rpm), and the sibling Dockerfile.tauri-linux-gui image runs the same compiled desktop binary in a container, exposing it in a browser via noVNC on port 6080 (make docker-gui).",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile.tauri-linux-gui#L1-L12",
+          "version": "repo-lines-v1:sha256:904765911b858a4c11da7bc7bb7c6879a325549f50f95f8eb9f70ff2f65981e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjQ4YmQ3NThhMDRiMjU4MGM2MDIxYTg2ZGZiY2UyMTFmMDE1YTFkZDVjYzRmMzljMTNiNmVjZmUxNTcyOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NjgyNWRkM2VhMzFjYjE4MGFhZGVkNGU1NWZhNTQzZDJlN2Q0MjcxNTljZWQyMjY5Y2U3M2RmZDE5N2NjZDQifQ"
+        },
+        {
+          "resource": "repo://Dockerfile.tauri-linux-gui#L41-L52",
+          "version": "repo-lines-v1:sha256:61028121a97e75ab6af8c20cde31a4facfb9c15c883f2546cbab8fcf948e3da6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZjM3ZDIyOGIxMWNiN2U5NDEyYWI2NDg0ZjNkNGRlZDA2MzEyMmJhNzE5NDE2Mjg1ZjAzM2JjZmM5MjVkZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlODFkMjEwZTZhNjBjYzU0NzEzODllYjYzM2VlZDczYjlkZDU4ZTQ5NWQwMzdkYWUzNTg2YmU3NDNmNTE4NWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://Makefile#L101-L109",
+          "version": "repo-lines-v1:sha256:05fb6d7e9fc7a8b0499d00a144745b0202ab24df7857f092f23961cf2f01179b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjliZDgyODYwMWI3MjVhNzNlNWZjMGI1ZDMxNzg5MWUzMjViM2JlNmJiYzliMzlhM2Y5Yjc2Njk4OTVkOGNiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNmMDRmZTUzOTc4YzZkYTBlYTkwZTViMjRjZDc1MTI5ODc2OTRiODE0OTJjMWQ4M2E2YjdiNTAyYTg1NDZkNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWI4OGQzMmU4MzcxMzc4M2MwM2U2ZjRhZmFiZDk3ZDA5NmE0NGE1ZmU2YmNlYjcwNTQ2NWU2YjgwNWRhNDQ3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://README.md#L874-L885",
+          "version": "repo-lines-v1:sha256:0e35a36c478ec69ae8357b8825fce676baf5c0be016f8bce93209cba7f9cc973:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3NjYzMTdiOGUwNDI0YWY2NzA1MzM4ZDlhZWQ5NWRlYjI3OTI5ZDI0YmUwYjY1ZjBjMDIzYTRhNjZkOTM5OTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwMjQ2NmJmMDJmZTlhYmU5MjgwMTI3ZGVhZjBmYWM1YjY1YTJhOWVjMzIyMmRiNmU4NDQ4YjY1YmUxNTUyZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3ODc2OWNkMTJhNmRhZTUzNGEwOWU3ODkwYWQ2YzE5Mzk4Mjg0NDdkNWRjNzdiZjU1MzY2NWZmODY5YmYzOTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81195150d1584394a8e81ed115441db7",
+      "statement": "The Result view is one modal with two tabs — knowledge graph and Diagrams (ResultView.tsx). The Diagrams tab aggregates graph data into bar, stacked, line, pie, heat-map and bubble charts, builds and renders each chart as SVG in a module web worker via diagramHost (falling back to inline execution where workers are unavailable), and exports it through DiagramView's save path as SVG, PNG, vector PDF or CSV.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/DiagramView.tsx#L126-L157",
+          "version": "repo-lines-v1:sha256:1fa3ed0bf5d8150994b4d7099c7c84ab470f55e7e6cf8e259228b45679757a8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1OTEzOTg2YWUzYTI0ZmNiMjViYjkxNGMwNDA1NjVkZGU2ZjFlN2IwMTcwNzQzMWZjNjIwZGVlZDk2ODA4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2OWMyZjI1NDdkNzRjNjEwMzk1MWQ0YzcyMWNlMGI5MDdhMjljYzVlMWI4MjQzNjIwOGY1NjZiZjY3NDczN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MjUxNzVmOTNhM2E1YjM4MzlkZmY2MWQzYjRlNjNlY2M4ZThlYWFlNWI1Njc1YWQ0Njk1MjI5YTA2YjU3YzgifQ"
+        },
+        {
+          "resource": "repo://src/components/ResultView.tsx#L1-L39",
+          "version": "repo-lines-v1:sha256:790c2026bfb59d0758081a4653d5eaf88c00f9be794d0ff332f483dcf46bd43e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViODM1M2VmNGU2Y2Y4NTM4ODc5N2U0ZDNjMDJmZjcyYTllMDYzNjgxNGM2MDljYjczYWMzMjIwMGVhNDNhNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/model/diagram.ts#L227-L244",
+          "version": "repo-lines-v1:sha256:ad3ff1eba97ca43949cccba7519eae5dacb58d0330780b089ed480fbf60d3d89:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYmFlOWE1NjNhNTBiMzFmMzM1NmNkYjdkYTkxMzBmMWRmYTYwZWZjMzYzNDU0ZmJjMGQ1MDFjMTVhZDQ3MTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZDZkZGUyZWEyMWY1NmY4Yjk2YzE3ODI5ODFhZmI4MTg0MGFmYzU4NzBkNmU4YmFjZjJkMjQ4ZTNhYWFlMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzYTRjOWM2NTZkZWFjMDlkNjdlMWMxM2FmMzU5MDlhZTNiNzIxMjMwNzJhNmQ4YTJkZjNhZmJkZDE2NTgyOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMGY3MjkzZDE1NmE2ZDEyNTI4ZGIxMjkzMzc5ZTUyYTVmODM2NzA0NDI5N2IyMjgyYjk3ZmYyYzg2MDQzOGQifQ"
+        },
+        {
+          "resource": "repo://src/model/diagram.ts#L8-L9",
+          "version": "repo-lines-v1:sha256:c009647d7491eaf493d0132e6f1b41474b691477cc2b749a5394b8e418220901:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDJmYjU2NzAzNjQ2NTQ0ZGYzYzc5NzZlOTg2OWJlZDAwMGJjYzBkMjg4NzEwMmMwZDdmNTViMTJlZmU0MDU1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU3YTFhNWZjYmFkZTI0MzE3ZTk1M2U1MzczOWZiMzRkYmZjMWFiYzY1ZGFmOTgyMzU5NjhkNDE5MGMzNTIwNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFlNGZhZDViYWYwNTNkZGU5YjFhZWY3MzljYWMyN2NmNDI1Y2E1ZmNmODU0MWVlZWMyNTFjMDA4MTgyYmVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNlOGU3ZTQxZDU5NTY0MmFjMjViMjk3OWQ4NjgwZTA4Y2RjZWQwMGQ0NjdjYjhhZThjN2M5NTg0N2MzOWU5NSJ9"
+        },
+        {
+          "resource": "repo://src/model/diagram.worker.ts#L1-L5",
+          "version": "repo-lines-v1:sha256:715cbb175a0486f052ae0df1229ce41559043b135e513c8a29c66486a7d24352:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGE3N2VjOThlYTUwZjMyZTIyMjZjYzk3Y2Y0NTFlMjI3MWY2ZWMzOGFlZDRiMWY0N2RkNWYxMTE3NTAyNDMzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMyYjNhNDAxNmViOTU2OGU5NmVlNmQwZTA2MTEwZjQ0YTUyNWE0NzU5N2Q3OGQ4ZWViMDljZjcyZWU0ZjdkMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T13:34:49.448Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

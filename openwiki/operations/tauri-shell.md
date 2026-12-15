@@ -48,18 +48,32 @@ sources:
     resource: repo://src-tauri/src/webfetch.rs
   - id: openwiki-source-0abfee918aaf0d7e3ea712fc
     resource: repo://src-tauri/tauri.conf.json
+  - id: openwiki-source-54631e6ebf1d3b815c4a5eed
+    resource: repo://src/App.tsx
+  - id: openwiki-source-965c9635d6ca3f86d1889ebe
+    resource: repo://src/components/SettingsDialog.test.tsx
+  - id: openwiki-source-0b31e41acc8ab5a1150cf4cc
+    resource: repo://src/components/SettingsDialog.tsx
   - id: openwiki-source-91abab17cd60dc4816614abd
     resource: repo://src/hooks/useCloseGuard.ts
+  - id: openwiki-source-596acf1dcdabfadb03e3209c
+    resource: repo://src/locales/en.json
+  - id: openwiki-source-5ba7c57d04e439c852618f54
+    resource: repo://src/model/version.ts
   - id: openwiki-source-bddbb7f6aca9d2392d629f42
     resource: repo://src/platform/assemble.ts
   - id: openwiki-source-d1afade4641722495f434a61
     resource: repo://src/platform/desktop.ts
   - id: openwiki-source-6caeef66ec21bf4ae91fe55c
     resource: repo://src/platform/tauri.ts
-generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
+  - id: openwiki-source-89409d7a9c0280067e058c1a
+    resource: repo://src/state/store.ts
+  - id: openwiki-source-4c080c64935ebe89b9b1dcad
+    resource: repo://src/state/store.update.test.ts
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Tauri Shell, IPC and Self-Update
@@ -166,8 +180,8 @@ grouped by module. The registry is the authoritative list of what the renderer c
 | **close / app** | `app_set_dirty`, `app_save_complete`, `app_reload`, `app_set_language` (`close.rs`, `shell.rs`) |
 
 Push events (not commands) come from `app.emit`: `app:requestSave`, `app:undo`, `app:redo`
-(macOS Edit menu), `update:available/progress/downloaded/error`, `ollama:pullProgress`,
-`local:progress`.
+(macOS Edit menu), `app:closeProject`, `app:settings` (menu items),
+`update:available/progress/downloaded/error`, `ollama:pullProgress`, `local:progress`.
 
 **The CI probe feature.** `probe_auto` and `probe_report` exist only under the `probe` Cargo
 feature (`src-tauri/Cargo.toml`: "CI probe commands (`probe_auto`, `probe_report`). Never in a
@@ -175,9 +189,9 @@ release build."). `probe_auto` opens `$SAILOR_PROBE_PROJECT` without a dialog an
 session's project dir so `slr-file` can serve; `probe_report` appends lines to
 `$SAILOR_PROBE_REPORT`. CI builds them with `--features probe --config
 src-tauri/tauri.probe.conf.json` (a `dist-probe` frontend and port 5199), runs the binary, and
-greps the report for `RENDER OK` and the `-> 403` traversal refusal — then
-`e2e/probe.test.mjs` drives the same binary through tauri-driver on Linux and Windows. This is
-the only automated end-to-end check of the `slr-file` protocol; see
+greps the report for `RENDER OK`, the `-> 403` traversal refusal and `SAVE OK` — then
+`e2e/probe.test.mjs` drives the same binary through tauri-driver on Linux and Windows (the
+`tauri-e2e` job). This is the only automated end-to-end check of the `slr-file` protocol; see
 [testing.md](../testing.md).
 
 **Shell wiring (`main()`).** Before the handler list, `main()` installs: the
@@ -405,10 +419,90 @@ dirty state of both stores on every change (`slr.setDirty`), handles `onRequestS
 macOS Edit-menu `app:undo`/`app:redo` to the right store's history, and forwards the update
 events below into the store.
 
-## Self-update (`update.rs`)
+## Self-update: the renderer check and the shell updater
 
-Self-update is user-triggered only, on **`tauri-plugin-updater`**; the feed URL and public key
-come from `tauri.conf.json` and are never renderer-controllable:
+Self-update has two halves with a strict division of labor. The **renderer** decides whether
+there *is* an update, by comparing the running version against the GitHub releases API
+(`src/model/version.ts`, driven by `checkForUpdate` in `src/state/store.ts`); that check is the
+single source of truth for "is there an update". Only once a newer release is confirmed does the
+renderer ask the **shell** — `tauri-plugin-updater` in `update.rs` — whether it can actually
+download and install it; the shell's own feed check only ever drives the download mechanics and
+never decides that a notice should appear.
+
+```mermaid
+sequenceDiagram
+  participant R as renderer store
+  participant GH as GitHub releases API
+  participant S as update.rs shell
+  participant U as tauri-plugin-updater
+  R->>GH: fetchLatestRelease (startup or forced from Settings)
+  GH-->>R: latest tag, or 404/403/offline
+  R->>R: updateFrom compares APP_VERSION
+  alt up to date or lookup failed
+    R-->>R: no notice, result current or unknown
+  else a newer release is confirmed
+    R->>S: update_check via checkForNativeUpdate
+    S->>U: plugin check against the signed latest.json feed
+    U-->>S: Update or none
+    S-->>R: returns supported per bundle, emits update.available when newer
+    R->>S: update_download (Download update click)
+    S-->>R: update.progress percent events, then update.downloaded
+    R->>S: update_install (Restart to update click)
+    S->>S: refuse while dirty, install the stored bytes, restart
+  end
+```
+
+*The two-halves update flow: the GitHub-API check decides whether a notice appears at all; the
+shell's updater decides, per bundle, whether download/install UI is offered — and does the
+mechanics.*
+
+### The renderer-side check (`src/model/version.ts` + `checkForUpdate`)
+
+`checkForUpdate(force = false)` runs once per startup — `App.tsx` calls it in an effect, skipped
+in demo mode — and on demand from Settings (with `force = true`):
+
+1. Unless `force`, it first reads the cache: `localStorage['slr.updateCheck']` holds
+   `{ checkedAt, release }` and stays fresh for `CHECK_INTERVAL_MS` = **15 minutes**
+   (`version.ts`). A `null` release is cached too, so a private repo or an offline launch does
+   not retry on every startup; the window is short enough that a normal day of launches still
+   hits the network (the unauthenticated API allows 60 requests/hour/IP, so the cache mostly
+   absorbs a crash-restart loop).
+2. Otherwise `fetchLatestRelease` asks
+   `https://api.github.com/repos/Gram21/SaiLoR/releases/latest`. The check is written to
+   **fail silently**: a 404 while the repository is private, a 403 when rate-limited, a draft
+   release, offline or a malformed answer all return `null` and simply show no notice — no
+   token is ever embedded in the shipped app, and the check starts working the moment the repo
+   goes public, with no code change.
+3. `updateFrom(APP_VERSION, release)` (`APP_VERSION` is injected from `package.json` at build
+   time) compares versions with `isNewerVersion`: numeric components, then semver §11.4
+   pre-release ordering (`comparePre` — numeric identifiers sort below alphanumeric ones, a
+   longer tag beats its own prefix; the earlier raw-string comparison inverted at `rc.10` vs
+   `rc.2` and would have offered a downgrade). The result lands in the store as `update`
+   (null while up to date or unknowable), and the call returns `'available' | 'current' |
+   'unknown'`.
+4. `pickInstaller` matches release assets against the default Tauri artifact names for this
+   machine (`_x64.dmg`/`_aarch64.dmg`, `_x64-setup.exe`, `_amd64.AppImage`), so the notice can
+   link straight at the right installer; every link that came from the remote API must be
+   `https:` or it is dropped.
+
+### The gate and the download mechanics
+
+Only when `updateFrom` confirmed a newer release does `checkForUpdate` ask the shell —
+`platform.checkForNativeUpdate()` (the `update:check` command), whose result sets `nativeUpdate`
+in the store. This call never starts a download; whether the shell *can* self-update is decided
+per bundle in `update.rs` (next section). `downloadUpdate()` and `installUpdate()` are the only
+paths to `update:download` / `update:install`, both fired from explicit UI clicks.
+`useCloseGuard` (`src/hooks/useCloseGuard.ts`) subscribes to the shell's push events and feeds
+the store: `update:progress` → `noteUpdateProgress(percent)`, `update:downloaded` →
+`noteUpdateDownloaded()` (progress 100 and `updateReady`), `update:error` → `noteUpdateError()`
+(progress reset). The `update:available` event itself has no renderer consumer — the renderer
+already knows the version from the GitHub check; `bridge.ts` declares
+`onNativeUpdateAvailable`, but only the progress/downloaded/error events are wired.
+
+### The shell updater (`update.rs`)
+
+Self-update on the shell side is user-triggered only, on **`tauri-plugin-updater`**; the feed URL
+and public key come from `tauri.conf.json` and are never renderer-controllable:
 
 ```json
 "plugins": {
@@ -440,6 +534,23 @@ The three commands map to a `check → download → install` flow with a `Pendin
 3. **`update_install`** — **refuses while the project is dirty** ("Save your project before you
    install the update."), takes the pending update + bytes, installs, and restarts the app. Any
    error at any stage is emitted as `update:error`.
+
+### What the user sees
+
+- **Welcome-screen notice** (`App.tsx`): shown whenever `update` is set. Where `nativeUpdate` is
+  true it is a real, explicitly user-triggered download + install, never automatic: a
+  **Download update** button (`downloadUpdate`), then "Downloading update… N%" from
+  `updateProgress`, then **Restart to update** once `updateReady` (`installUpdate`, which the
+  shell refuses while the project is dirty). Where the shell reported `supported: false`
+  (a `.deb`/`.rpm` install, an unbundled run) the plain per-installer link from `pickInstaller`
+  stays, falling back to the release page. `updateError` surfaces the failure
+  ("Update download failed — use the link on the release page instead."), alongside the
+  release-notes link.
+- **Settings → Updates** (`UpdatesSection` in `SettingsDialog.tsx`, i18n keys
+  `settings.updates.*`): shows the running version (`appVersion`) and a **Check for updates**
+  button that calls `checkForUpdate(true)` and reports `checking` / `current` / `unknown` /
+  `available` (with the release-notes link) in an `aria-live` status line. This is the on-demand
+  counterpart of the startup check; both share the same cache and the same native gate.
 
 ## Other shell behavior (`shell.rs`)
 
@@ -494,7 +605,14 @@ tauri-build matrix before building installers):
   2 MB cap, against the same mock server.
 - `net.rs` — abort-vs-timeout races in the `Flight` registry.
 
+On the renderer side, `src/model/version.test.ts` covers installer matching and the semver /
+pre-release comparison, and `src/state/store.update.test.ts` pins the native-update gate:
+`checkForNativeUpdate` fires only once a newer release is confirmed (seeded into the
+`slr.updateCheck` cache), runs on every OS, and its `supported: false` keeps `nativeUpdate`
+down so the download link stays.
+
 On top of the unit tests, the probe build (`--features probe`) exercises the real shell:
-CI's tauri-build job opens `samples/project.example.json` through `probe_auto`, renders its PDF
-through `slr-file`, and asserts the traversal request is answered `403`; `e2e/probe.test.mjs`
-drives the same binary over WebDriver on Linux and Windows. See [testing.md](../testing.md).
+CI's tauri-build job opens `samples/project.example.json` through `probe_auto`, does a save
+round trip, renders its PDF through `slr-file`, and asserts the traversal request is answered
+`403`; `e2e/probe.test.mjs` drives the same binary over WebDriver on Linux and Windows. See
+[testing.md](../testing.md).

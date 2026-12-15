@@ -1,9 +1,11 @@
 ---
 type: concept
 title: Annotation Schema and Validation
-description: How a hand-authored schema in project.json becomes a typed, validated annotation form — AnnotationDef/ResolvedDef types, zod validation, field types, cardinality, visibleIf gates, the schema editor's draft lifecycle, required/enum/type/cardinality checks, orphaned-answer recovery, schema-version moves, completeness, and duplicate detection.
-tags: [annotation-schema, validation, schema, completeness, duplicates, zod, orphaned-answers, visibleif]
+description: How a hand-authored schema in project.json becomes a typed, validated annotation form — AnnotationDef/ResolvedDef types, zod validation, field types, cardinality, unique/uniqueBy, visibleIf gates, the schema editor's draft lifecycle, required/enum/type/cardinality/duplicate checks, schema-problem reports, orphaned-answer recovery, schema-version moves, completeness, and duplicate detection.
+tags: [annotation-schema, validation, schema, completeness, duplicates, zod, orphaned-answers, visibleif, unique]
 sources:
+  - id: openwiki-source-57771ec2f8e2fcc75b7e3567
+    resource: repo://src/components/AnnotationPanel.tsx
   - id: openwiki-source-4599b619fa759e59c83c5e95
     resource: repo://src/components/PaperList.tsx
   - id: openwiki-source-6dcdb38541424370473bc2db
@@ -28,6 +30,8 @@ sources:
     resource: repo://src/model/schema.ts
   - id: openwiki-source-8265ce16bf0c745a31657d73
     resource: repo://src/model/schemaVersion.ts
+  - id: openwiki-source-d167c09f718b0f4364641d0a
+    resource: repo://src/model/unique.ts
   - id: openwiki-source-ff5f46fa2216a7ebb3226632
     resource: repo://src/model/validate.ts
   - id: openwiki-source-f7e2548450f906ff26910c43
@@ -36,14 +40,16 @@ sources:
     resource: repo://src/screening/schema.ts
   - id: openwiki-source-fa765b0e395ba25b6016d05a
     resource: repo://src/screening/validate.ts
+  - id: openwiki-source-c1ab92e18d72fec6435ab66e
+    resource: repo://src/state/aiStore.ts
   - id: openwiki-source-f222dc1d70cd27df6524150a
     resource: repo://src/state/editorStore.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "claude-code", at: "2026-11-02T08:58:22.323Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Annotation Schema and Validation
@@ -55,11 +61,12 @@ into an in-memory `ResolvedDef[]` that the form, the validator, the completeness
 dot, and the duplicate detector all consume. This page covers the whole path: the
 authoring types, the zod validation of the raw JSON, the resolution step that
 applies defaults and enforces structural rules, the field/cardinality model, the
-`visibleIf` gate language, the schema editor's draft lifecycle and its
-rename/move machinery, the validation walk (including how answers orphaned by a
-schema rename are carried through rather than lost), the completeness computation
-behind the paper-list dot, the field-usage guard that warns before a schema
-rename orphans answers, and the duplicate detection run at import time.
+per-entry `unique` rule, the `visibleIf` gate language, the schema editor's draft
+lifecycle and its rename/move machinery, the validation walk (including how
+answers orphaned by a schema rename are carried through rather than lost), the
+completeness computation behind the paper-list dot, the field-usage guard that
+warns before a schema rename orphans answers, and the duplicate detection run at
+import time.
 
 The user-facing authoring guide, with copy-paste examples and the full format
 table, lives in `docs/annotation-schema.md`; this page is the implementation
@@ -81,6 +88,8 @@ the file:
 | `required`   | `boolean`                              | `false` | Field the reviewer must fill; ignored on a `boolean` (see below).        |
 | `visibleIf`  | `string \| VisibleIfSpec`              | —       | Gates this node's visibility (see [Visibility gates](#visibility-gates-visibleif)). |
 | `description`| `string`                               | —       | Help note shown on hover.                                                |
+| `unique`     | `boolean`                              | `false` | Repeatable node only: no two entries may hold the same answer.           |
+| `uniqueBy`   | `string[]`                             | —       | With `unique` on a node with children: the child names that decide equality (defaults to all). |
 
 `ResolvedDef` is the same shape with defaults filled in and an `id` assigned:
 
@@ -96,6 +105,11 @@ the file:
   keeps loading.
 - `visibleIf` — normalized into the expanded `VisibleIfSpec` form, with every
   clause that cannot be honored dropped (see below).
+- `unique` / `uniqueBy` — carried through only when `unique` is set
+  (`uniqueBy` only alongside it); `assertUniqueOptions` refuses a `unique`
+  flag on a non-repeatable node (`max === 1`), a `uniqueBy` without `unique`,
+  a `uniqueBy` on a node without children, and `uniqueBy` names that are not
+  children — throwing `SchemaError` with the node's full id.
 - `children` — recursively resolved.
 
 `resolveSchema(defs)` is the public entry point: it runs `resolveDefs` over the
@@ -168,6 +182,42 @@ read/normalize/save:
 - `canAdd`/`canRemove` gate the form's `+ Add` / `×` controls against `max` and
   `min` respectively.
 
+## Per-entry uniqueness: `unique` and `uniqueBy`
+
+A **repeatable** node can additionally be marked `unique`: no two of its entries
+may hold the same answer. It exists for the "list of keywords" / "list of
+authors" shape, where a repeat that means the same thing twice is a data-entry
+mistake rather than two findings.
+
+- **Equality key.** `entryKey`/`subtreeKey` in `src/model/unique.ts` build the
+  comparison key from the entry's `value` plus (for a group) its whole sub-tree,
+  or — when `uniqueBy` names a subset of children — from just those children.
+  A key is `null` when the entry holds no recorded answer anywhere
+  (`isRecordedAnswer`), so empty entries never collide. Free-text strings are
+  compared case-insensitively with whitespace collapsed (a value must be an
+  `options` enum to be compared exactly); booleans/numbers/enum values compare
+  exactly.
+- **Detection.** `duplicateIndexes(def, list)` returns, for each entry that
+  repeats an earlier one, `[its index, the earlier entry's index]`;
+  `validateTree` folds that into the walk as the `duplicate` issue kind
+  ("\"Keywords\" #3 repeats #1. Each entry is allowed once.").
+- **Write-time guard.** `duplicateOnWrite(defs, tree, segs, value)` is the
+  store's gate before a value lands: it simulates the write on a clone and
+  returns a human-readable hint instead of `null` when the result would make
+  two entries equal (an already-repeating entry does not block an unrelated
+  edit). `setFieldValue` and `resolveConsolidationValue` in `src/state/store.ts`
+  surface that hint to the reviewer rather than applying the write.
+- **Suggestion filtering.** `dropDuplicateSuggestions` runs the same check over
+  a batch of proposed values (AI-suggested fills in `src/state/aiStore.ts` and
+  the store's batch-fill paths, and consolidation's `unanimousFills` adoption),
+  splitting them into kept and dropped-with-reason so one bad suggestion does
+  not block the rest — suggestions are applied in order against a working copy.
+
+`unique` on a node with `max === 1` is a `SchemaError` (uniqueness is
+meaningless without repeats), and the schema editor only offers the checkbox
+on repeatable rows (`node.max !== 1`), with the "compare by" child picker
+beneath when the node has children.
+
 ## Resolution: structural rules
 
 `resolveDefs` (in `src/model/schema.ts`) walks the raw `AnnotationDef[]` and
@@ -211,6 +261,11 @@ cross-field rules that the per-field zod constraints cannot express:
 - `options` only on a `string` field,
 - `required` only on a field (one with a `type`).
 
+`uniqueBy` is checked for a non-empty array at the zod layer; the
+cross-references (`unique` must be repeatable, `uniqueBy` must name children)
+live in `assertUniqueOptions` at resolve time, where the node's full id is
+available for the message.
+
 `projectSchema` wraps `config.schema` (optional-and-unbounded at the zod layer,
 because a screening project's schema is derived, not authored) and enforces, in
 its own `superRefine`:
@@ -243,8 +298,8 @@ that currently loads keeps loading.
 A node can be hidden until another field is answered, in one of two on-disk
 forms: a **bare field name** (the shorthand for "hidden until that field has any
 answer") or a full **`VisibleIfSpec`** — `{ mode: 'all' | 'any', conditions:
-[…] }`, where each entry is either a leaf `VisibleCondition` (`{ field, equals?
-}`) or another nested spec, to arbitrary depth. `equals` narrows "has any
+[…] }`, where each entry is either a leaf `VisibleCondition` (`{ field, equals? }`)
+or another nested spec, to arbitrary depth. `equals` narrows "has any
 answer" to "holds one of these values", and only booleans and `string` fields
 with `options` have a closed set to match.
 
@@ -351,7 +406,8 @@ The draft lifecycle:
 - **Rename guard.** A rename commits on blur (`commitRename`): the row
   remembers the name the input had on focus, and if the answers will simply
   follow the node (`answersFollow` — a carried, not-kept move, see below) the
-  confirm is skipped; otherwise `confirmDestructive` counts the papers
+  confirm is skipped and gate conditions that referenced the old name are
+  rewritten (`renameGateRefs`); otherwise `confirmDestructive` counts the papers
   holding answers or PDF-mark links under the old name (over every candidate
   name, because a typed-but-uncommitted rename still leaves papers recording
   the old one) and asks before proceeding, with the "how many commits behind
@@ -364,9 +420,13 @@ The draft lifecycle:
   input so the rename guard fires even for keyboard saves), then `validateDraft`
   (the same zod + `resolveSchema` load-time checks, plus editor-specific ones:
   non-empty named schema, at least one screening reason, valid paper ids/titles/
-  PDFs). On success, `nextSchemaVersion` derives the schema-version stamp (see
-  below), `buildProjectJson` assembles the file, and `savedNodes`/
-  `savedSchemaJson`/`keepHidden` are re-synced from what was written.
+  PDFs, and strict-mode person config). When `brokenGateFields` finds gate
+  conditions whose watched field no longer resolves (the target was removed or
+  moved out of reach), save asks before proceeding rather than writing a
+  silently-broken gate. On success, `nextSchemaVersion` derives the
+  schema-version stamp (see below), `buildProjectJson` assembles the file, and
+  `savedNodes`/`savedSchemaJson`/`keepHidden` are re-synced from what was
+  written.
 
 ### Pending moves: what happens to answers under an edited schema
 
@@ -432,7 +492,7 @@ paper. `canonicalPath` is empty for a paper-level issue that names no field (a
 caught structural error, a screening cross-field rule, or the schema-version
 notice).
 
-The walk produces four issue kinds:
+The walk produces five issue kinds:
 
 - **`required`** — a `required` field whose value is empty. Booleans can never
   be `required`-empty: an unticked box is a real `false`, not "not answered".
@@ -441,26 +501,39 @@ The walk produces four issue kinds:
   the type check's. A `year` out of `[1000, 2100]` is reported as `type`, not a
   new kind, with the expected clause spelling out the bound. A type mismatch
   short-circuits: a mistyped value tells us nothing about requiredness or enum
-  membership, so the field is not also checked for those.
+  membership, so the field is not also checked for those. A node whose stored
+  value is not the instance list the tree shape promises, or whose instance is
+  not an object, is also a `type` issue rather than a crash.
 - **`enum`** — a non-empty string value not in its field's `options` list.
-- **`cardinality`** — a node whose instance count is below `min` or above `max`.
+- **`cardinality`** — a node whose instance count is below `min` or above
+  `max`.
+- **`duplicate`** — an entry of a `unique` node whose comparison key equals an
+  earlier entry's (`duplicateIndexes`; see "Per-entry uniqueness" above).
 
-A fifth kind, **`screening`**, is never emitted by this module's own walk; it
-is emitted by `src/screening/validate.ts` for the two cross-field rules the
-schema language cannot express (excluded with no reason; reason recorded but
-not excluded). A sixth, **`orphaned`**, *is* emitted by this module — but by
-`validateProject`, not the field walk. It names the answers a paper still holds
-under field names the schema no longer describes (see "Orphaned answers"
-below), so a colleague's work sitting there is not silently filed as "not
-started". A seventh, **`schema-version`**, is likewise emitted only by
-`validateProject`: when a paper's file was written under a schema version the
-project's history does not know, its answers could not be carried across the
-renames since, so validation says so (naming which files — a reviewer's answers
-or their PDF highlights — rather than just "this paper"). All three non-walk
-kinds live in the shared `IssueKind` union because `ValidationIssue` and
-everything that renders one (notably `ValidationDialog.tsx`, which labels
-`orphaned` "Hidden by a schema change" and `schema-version` "Unknown schema
-version") is shared across annotation and screening projects.
+Four more kinds never come from the field walk but live in the shared
+`IssueKind` union because `ValidationIssue` and everything that renders one is
+shared across annotation and screening projects:
+
+- **`screening`** — emitted by `src/screening/validate.ts` for the two
+  cross-field rules the schema language cannot express (excluded with no
+  reason; reason recorded but not excluded).
+- **`orphaned`** — emitted by `validateProject`, not the field walk. It names
+  the answers a paper still holds under field names the schema no longer
+  describes (see "Orphaned answers" below), so a colleague's work sitting there
+  is not silently filed as "not started".
+- **`schema-version`** — likewise emitted only by `validateProject`: when a
+  paper's file was written under a schema version the project's history does
+  not know, its answers could not be carried across the renames since, so
+  validation says so (naming which files — a reviewer's answers or their PDF
+  highlights — rather than just "this paper").
+- **`schema`** — also from `validateProject`: problems the resolver accepts but
+  that still read as mistakes, reported once per project with no paper
+  (`paperId`/`paperTitle` empty): a field name padded with spaces (a path that
+  names it will not match), a blank enum option, or a duplicate enum option.
+
+`validateProject` also folds in `missingSeatIssues` at the store layer (see
+below), producing the tenth kind, **`strict`**: while strict mode is active, one
+issue per paper that is short of the configured persons per paper.
 
 ```mermaid
 flowchart TD
@@ -474,18 +547,20 @@ flowchart TD
     Normalize --> Tree["AnnotationValueTree"]
     Tree --> Validate["validateProject / validatePaper"]
     Resolved --> Validate
-    Validate --> Issues["ValidationIssue array<br/>required / type / enum / cardinality / orphaned / schema-version"]
+    Validate --> Issues["ValidationIssue array<br/>required / type / enum / cardinality / duplicate /<br/>screening / strict / orphaned / schema-version / schema"]
     Tree --> Complete["completeness schema, tree"]
     Resolved --> Complete
     Complete --> Dot["paper-list dot + annotationState"]
     Resolved --> Dup["classifyImport duplicates"]
     Resolved --> Usage["countPapersUsingField rename guard"]
+    Resolved --> Unique["duplicateOnWrite write guard"]
+    Tree --> Unique
 ```
 
 The diagram traces the load path from raw JSON through zod, resolution,
 per-file version migration, and tree normalization, and on to the consumers
-that read a resolved schema and a value tree: validation, completeness, and
-the duplicate / field-usage checks.
+that read a resolved schema and a value tree: validation, completeness, the
+duplicate / field-usage checks, and the per-entry unique write guard.
 
 ### Skipping unannotated papers
 
@@ -506,28 +581,33 @@ annotations: …"`) rather than taking the app down — a validation run must
 never crash over a hand-edited file.
 
 The store layer (`runValidation` in `src/state/store.ts`) remaps every paper's
-`annotations` to the tree the current reviewer seat owns (a numbered reviewer's
-own, or the consolidated tree for Consolidation) before calling
-`validateProject`, and appends `screeningIssues` for a screening project, which
-does its own seat routing because it reads the decision and the reason at once
-rather than one active tree.
+`annotations` to the tree the current reviewer seat owns via `currentTree`
+(a numbered reviewer's own, or the consolidated tree for Consolidation) before
+calling `validateProject`, returns early when a multi-reviewer project has no
+seat picked, and appends `screeningIssues` for a screening project plus
+`missingSeatIssues` when strict mode is on — `screeningIssues` does its own
+seat routing over the original project because it reads the decision and the
+reason at once rather than one active tree. The combined list is stored in
+state `validation`/`validationUnannotated` and the dialog opened; both are
+cleared when a project is closed or replaced.
 
-`ValidationDialog.tsx` splits the result into three sections rather than one
-flat list, because the flat list made it hard to find the open paper's own
-issues among every other paper's. **Current paper** is always expanded and
-shows the open paper's issues (or "No problems"); **Other papers** and **Not
-started yet** default to collapsed, each independently expandable by clicking
-its header, with "Other papers" naming the combined problem count across those
-papers. Both of the latter two carry their own paper-title filter (with a
-case-sensitive toggle, mirroring the paper list's own search) and, inside
-"Other papers", each paper is itself collapsed to its title and problem count
-until clicked. Clicking a paper's jump control selects it without closing the
-dialog — every paper jumped to this way is recorded in a browser-style history
-stack with back/forward controls — while clicking an issue itself selects the
-paper, scrolls the annotation panel to that field and flashes it via
-`canonicalPath` (now for 4 seconds, up from the original 1.5), and closes the
-dialog. A paper with no issues shows "No problems", and the dialog notes that
-yes/no fields always count as answered.
+`ValidationDialog.tsx` splits the result rather than rendering one flat list,
+because the flat list made it hard to find the open paper's own issues among
+every other paper's. **Schema** problems (when present) come first in their own
+section, since they belong to the project and no paper; **Current paper** is
+always expanded and shows the open paper's issues (or "No problems"); **Other
+papers** and **Not started yet** default to collapsed, each independently
+expandable by clicking its header, with "Other papers" naming the combined
+problem count across those papers. Both of the latter two carry their own
+paper-title filter (with a case-sensitive toggle, mirroring the paper list's
+own search) and, inside "Other papers", each paper is itself collapsed to its
+title and problem count until clicked. Clicking a paper's jump control selects
+it without closing the dialog — every paper jumped to this way is recorded in a
+browser-style history stack with back/forward controls — while clicking an
+issue itself selects the paper, scrolls the annotation panel to that field and
+flashes it via `canonicalPath` (now for 4 seconds, up from the original 1.5),
+and closes the dialog. A paper with no issues shows "No problems", and the
+dialog notes that yes/no fields always count as answered.
 
 ### Emptiness
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9f29346b6f4404528abb30011f238fd90e9805caffa171d7c22d88b4e765816",
+  "pageVersion": "sha256:abbd0fad3223175354344a4ff857104e1a9789763f84745d5ebf6c5579ecf4c8",
   "claims": [
     {
       "id": "claim_eaef87a5f139424fa5f75b41af39d806",
@@ -46,11 +46,11 @@
     },
     {
       "id": "claim_862ce8b6c0df478b836c2464bb957dde",
-      "statement": "probe_auto and probe_report exist only under the probe Cargo feature and are never compiled into release builds: probe_auto opens $SAILOR_PROBE_PROJECT without a dialog and sets the session project dir, probe_report appends to $SAILOR_PROBE_REPORT; CI builds with --features probe and tauri.probe.conf.json and asserts the report contains RENDER OK and the -> 403 traversal refusal, and e2e/probe.test.mjs drives the same binary through tauri-driver.",
+      "statement": "probe_auto and probe_report exist only under the probe Cargo feature and are never compiled into release builds: probe_auto opens $SAILOR_PROBE_PROJECT without a dialog and sets the session project dir, probe_report appends to $SAILOR_PROBE_REPORT; CI's tauri-build job builds with --features probe --config src-tauri/tauri.probe.conf.json (scripts/ci/bundle.sh), runs the binary, and asserts the report contains RENDER OK, the -> 403 traversal refusal and SAVE OK, and the tauri-e2e job drives the same binary through tauri-driver via e2e/probe.test.mjs on Linux and Windows.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L135-L176",
-          "version": "repo-lines-v1:sha256:5277e11737418bdb4eb527c5390a50c7b418f2149d8584f841312a514eec1896:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTJjNmQ4ODM0NzBkZGRkYTc3OGY4NjgyODg1NDkzZDRmZThlZTg4YTIwYmNhZDZlMGQyMDgxY2QzZjFkZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGE0ZmU4YmNmMWQxYzRhMjY4MjFhZTQxODc5OTIxOGQ2ZTE2NTlkYzZjMDk5YTYxYmY5Y2RhMWMwMGVhNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMDBiOGY2N2JkZjViZWZlMDg1ZTZlMzYwODFiYTI5OTMxNTcyOTY2ZmVjZTQ1Yzg4YjMyMGRmNmZiMjcyZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZTQyYWUwMTk1ZDNiZDIwOTM5Mzc5MzE4MmMyZjk5ZWVkNjg3NmQ2YzM5OWVmMzRkMjhiZTI1ZTQ5NTAyNDMifQ"
+          "resource": "repo://.github/workflows/ci.yml#L134-L227",
+          "version": "repo-lines-v1:sha256:d5b342015abd9e0cf386a2e1b82ecc9749c45dee0c3fe5d5db09b5f0e55cfc93:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4ZmEwMDI3NWU2ZGYyN2Q5NGFmMjRlODdiMDBiZTAyMDRlM2E0ZjQyM2RhZjcwNjFmZGIwNjQ3ZjA1NzJjYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhNzEyMjkzOTZkNGY4MTllMDRmZTJjN2UwYjRlYjA2Njg2OGNkZmI1NzEzN2I5Y2VhYTdlMGFlM2UzODAzZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NmM4N2U0ZjJkMWYzYzZjZWM2MmU2NzVlZDU0N2M2NDk0OTRhMDdiMTk5MGIzNWRkY2E4ZWNmNjQ0ZGE4ZDMifQ"
         },
         {
           "resource": "repo://e2e/probe.test.mjs#L20-L40",
@@ -321,10 +321,76 @@
           "version": "repo-lines-v1:sha256:6d3c2a9fce766f5557486187a258f4b0db27da088914e551999c9ce590257fe2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyOGJlMWU1MTNmMmI4NjYzZWMwNzc3MTI2OWRmNDRjOWQ2MjIyY2I2ODY0Nzc1NTUxMjFlYmM5MDkyOTk5OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlNjdhZjA1NzJmNTFhNDk0ZWI5OWM4OGVkNzI3NzcxODYyZTVjYTBkN2JhNTI0MDAzOWM0ZjlkYjJlYzczMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3NTIwOTE1YTM3MTk2YzczMDkwMmJmZmE1MDhlMWM3OTg0ZTRjNjU4ODU3NjdmNWVjYjAyYjgyN2I1NDc1MzMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_587afa659e1d4d1f94fd5475e2db990d",
+      "statement": "The renderer's update check is the single source of truth for 'is there an update': checkForUpdate in src/state/store.ts consults the GitHub releases API via fetchLatestRelease (src/model/version.ts), which fails silently on 404 (private repo), 403 (rate limit), offline or a draft release by returning null; it runs on every startup (App.tsx effect, skipped in demo mode) and caches the result — including a null one — for CHECK_INTERVAL_MS = 15 minutes under localStorage key 'slr.updateCheck' so a rapid relaunch loop does not burn the 60 req/hour/IP unauthenticated rate limit; updateFrom(APP_VERSION, release) decides whether the store's update notice is set, and pickInstaller matches release assets to the machine's Tauri artifact names (https-only links) for the manual-download fallback.",
+      "evidence": [
+        {
+          "resource": "repo://src/App.tsx#L126-L129",
+          "version": "repo-lines-v1:sha256:b8a9d05f9c6dc744c735d47c2045510dc9b70a0583322c25622f61fbbcfbfdfe:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWY0OTY0OWY3MzgwNWE4NDcyMjZiYTM3N2IwMWY1YmM5NGNlMjRmNzRkMmJkOTUzMTNhY2QxZDkwMDkxZjM1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI5MzBjZmMzMDdjYzU3MWE3ZDY0ZDI0ODQ2NTRlM2I4YzVkOTk5ZmRlMTM5MGMyYzU4MTUyYTU5YWU1NjMyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcyZmQzNTM0ZDkzOGQ0YmQ5YmUzNGQ3MDhiYjYyMmRlMmRmOTVlYzliMzNjYjNmYzVlZTljZWEwMjk5YTI5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc2MjVhNTMzMDcxNDUxYmM4Mjg3ZDI0N2Y5ZWNjZGRhYjkyYWZhMjk1ZWNiOWUzY2UwYjU4YmVhMTI2MTJjMyJ9"
+        },
+        {
+          "resource": "repo://src/model/version.ts#L1-L197",
+          "version": "repo-lines-v1:sha256:cadc3b7fd592f3f3c4201eec1349e32b931dada48adc502c965eddceeba849f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYTZmNDU1ZTJhYTAyM2EyM2VhZDEwODM5OWQ0NjlmNTY0OTNiMWRmYTRmN2YxMjkwYjljMjA3ZTg2YTdjNzk3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L108-L146",
+          "version": "repo-lines-v1:sha256:8a0ce40111fa4e13d69d79b90e8e4e6dc5fa3ba06740dc05d4a9766e32488d28:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMmUzYjI5YTU2OWZhMGM5OGRlZDM5Mzg2OWVlNGMzOWNjZmE2ZmVjY2RmOWQ2NTAxY2QxNmY1NzQ1ZGMxYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxNDY1MTMyZDQ0MTFiY2UxZWFmNjcwNjZiNzQ0ZjFjZGY5M2JmZDc4Yjg4YjcxYjk4MjY5ODRjZmY3MDc0NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmNGFiYTgyMWI3NDU2ZWNkMjc5OGQ3Nzc2N2Q2M2E3NzQwYWZkOTdlM2FiYzliNjE3ZjY5NDJmZDdmOWI2ZGYifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2755-L2785",
+          "version": "repo-lines-v1:sha256:7a985cdfaf3b0d65ad408bc55fd428eb6641849873b0ee8e7a2d3c61270dc097:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YjI0M2E5ZjNhNDE4M2I3OTI5ZDc2MWE0ODFjMmM3YjFkZjU3YTlhOGQ5MmFhYmNlNGE0NTVkMGFkOGNjMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkYjJmMWY3NDFiZjFhNjQ1YzMwNzJjYWQ1MzAzOTg3M2E5MmVlZjA1ZDA0MjIwZThlNDkxODc0ZDE5YmY0MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNWZiNjY3OGRjNDliOTBhYWZmM2IzNGI0MWI1N2QwMDkxZTJhY2M2ZGQ2Y2E2ZmI1YTRhZTk1Y2VmZWVmY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMTMzMDc1ZTE2NDdkOTY4YzAzOTZmNGZjYjFiZjEzZDQ2M2JkOGIyMTIwMzQ1NzVlODE3MThjNjdmMjBlMzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8645581d7f047de9503002835a95b51",
+      "statement": "The shell updater is gated behind the renderer check: only once checkForUpdate has confirmed a newer release does it call platform.checkForNativeUpdate() (the update:check command) and store the result in nativeUpdate — this call never starts a download; downloadUpdate() and installUpdate() are the only paths to update:download/update:install and fire only from explicit UI clicks; useCloseGuard wires the shell's push events into the store (update:progress → noteUpdateProgress, update:downloaded → noteUpdateDownloaded setting updateReady, update:error → noteUpdateError resetting progress), while the update:available event has no renderer consumer because the renderer already knows the version from the GitHub-API check.",
+      "evidence": [
+        {
+          "resource": "repo://src/hooks/useCloseGuard.ts#L43-L46",
+          "version": "repo-lines-v1:sha256:a12770f3f3aa5f7c43b459ae020aad6574ea42a4c47f3951352879f4fd1cebcd:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhkOTAyNWQyMzRjYzA1YmM1NzliNDVhMjYwMTYzOWY1YzU5Y2IzNDZiYjhhNDU3MjI0YWQzY2VmMDdiYTNjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNhOWEzMDg4YjM2MTEwODk1MmI3MjFjZmJkZDQ1MDdkOWM5ODcxY2U4OGJmNTUxODlkMTM1NWM2NGJkNjViMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWE0ZDhiNGVlM2NmNzM3YjQ3OTI2N2I3YWZkZmIxMDQ0MDk1NDMzMjNhYjNkYzY5ZjYwYWY2ZjhlYWMxMTZjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWM3MjFkZTI0NzgwMTk3MDBiMTMxY2Q2Njg2YWU0ZmM3YmFiZWVmYzg4NmNmYmRkZTE5NzIxMThlNDU5MzQ4OCJ9"
+        },
+        {
+          "resource": "repo://src/platform/tauri.ts#L230-L236",
+          "version": "repo-lines-v1:sha256:f063b69274426e6ef0be340e8150c239e7e057f0d91dc7454b6290ec00b1800d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMyNTA1OWFlNThkODBmZTcwNmVjNWM5NmVmOWZjNzEwNjg2ODMxMmZkYjZhZDJhN2I5OGJlNjI2Mjc0Y2Q5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzRlMzljZTE1ODg2MzY1ZDI3NGY1ODk1OThhYzEwN2I1MjZlN2JmNmM3N2QwMTBlNTA5Nzc1YjMwMzU4ODhjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE5OWFhZTljMzQzM2FiN2I3MjEzNDNmZjc3N2IxMGYxZjY2NWJkY2FjZWE4Y2JlMTJhZWY5MTY3YmViNzQwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWYwODgwYTRjN2ExMzQ5M2ZmOWIxYWIyYzJhYjEzMTNjMjU0MzEzNThlNjlmZmE0YTY1MGY1YTI2NGFjNGE5ZSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2786-L2812",
+          "version": "repo-lines-v1:sha256:8b5a76efda74af5dd295f31f2be48334acf70a7b61a093425d2c5cf736ed3857:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYWRlYWYwZTkyMDlhYjAwM2VjYjU2ZDMyZjU1NWEzZjRiYWVkZjA1ZGNiYzc2MWM1OGYyMDg1YzA2OGRiYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjYmIxMGUyYTYzNmRhNjZlNjA5MzA4NTI4YTBmOWIyZDcxMjFlYTMzMjQ0ZmVmMmFhNjMwNGRhZWQ2NmY2NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NzhlMjI2YTUxYTU1YzdhYmM2N2RkNWZkYTVhNjZiZjZhMGRmNTk5ODcxMTE1MzA0NTllMWUzOTYzMmI1NWIifQ"
+        },
+        {
+          "resource": "repo://src/state/store.update.test.ts#L57-L107",
+          "version": "repo-lines-v1:sha256:1e4c3510283ed16088718a35a2105e7e183741a08acca1a532d850b985f11aae:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyYmJiNTM4YzhiMjAzMzZkZjJkNzA2NGE1Mzc0YWUzYThmNDM4ZjY3NjlkNDY4ZDM4YTVhZTJjZmE4YjZlMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwYzBiNzNiOTkyYjhmNDNhMzExZmI1ODk5OGEyYjViNzVlMjJjMjcxMjc0Zjc1Njk4ZjQwMmQ4NWMyOTM1MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjMTkyMGIwY2VhYzY5ZDIzMDJiMDE3MTEwZjEwMTBjNDA1ZjZlNjZiODI4NmZkOTI2NWZhNmQxOTQ1ZGQ0NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2392aa5c1213443c921f14dc2c7d380e",
+      "statement": "Settings → Updates (UpdatesSection in SettingsDialog.tsx, i18n keys settings.updates.*) is the on-demand counterpart of the startup check: it shows the running appVersion and a 'Check for updates' button calling checkForUpdate(true) (forcing a network check past the cache) and reports checking/current/unknown/available with a release-notes link in an aria-live status line; on the welcome screen the notice is a user-triggered Download update button when nativeUpdate is true, then percent progress, then a Restart to update button once updateReady, and when the shell reported the bundle cannot self-update it falls back to the per-installer or release-page link with updateError surfaced separately.",
+      "evidence": [
+        {
+          "resource": "repo://src/App.tsx#L363-L401",
+          "version": "repo-lines-v1:sha256:ef24f5c05852981560f0f9a6e1dbf5dd05afdb7f340bb6cb7befc320517e08d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0NmE2YTYyYTk4NDUxYTAyNjFlYmM2NGVhOTcyNjAxNzYxMjg3NzJiYTdmZDliY2JiZmJiY2I5YzdjMWNkYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmNmRiNGY4MDFjZWY3NDdiOGE3ODc0ZTAzY2ZiYmYyOTM1YWZjYzZhNDdiZjY5ZWVkNTgwMjUzNWNmNzk1MzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlMDg3NWZhMDUwMGE1OTcxZTI2Y2JhMWJkOTM2NDMzMTBjOTQwYzYwMWExYmNjY2IzNWE0NzhlYzIwMWRiZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MzhjZWY5N2MwMzY5ZWE4OTI2NTM1NjIwNGM3ZjA1Mzc4ODcwZjcyY2EyNzA3NTZiMTg4YmJkMjQyNzE3YmQifQ"
+        },
+        {
+          "resource": "repo://src/components/SettingsDialog.test.tsx#L138-L165",
+          "version": "repo-lines-v1:sha256:d46b52f26a5351df9e519013a2b0b5c7bb6d63ad5ee2deec7ce23631dfba8f3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiNmZlYThmNGMzYWNmMWM3MDlmNDVkNTBhY2Y5YjhkYWI1MmY2OTBlNGVkMTNkNDk0Y2I3NTVhZjNiYmFmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNWIyZDJkZjVkNzU4MzZjZjdkZjA4OGY4NjkwMjIwMDQ0NzVhMDdkY2YzMzQ4ZDdhMzI0YzZiOTBhOThhNGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxNTM4N2EzNThkZTQwYzI4ODVkYmFiOTFiNzU1YTgwMWQ0YTVjZTc2NGY3OWVkZjQ0ZThmMTY5YWY5OTc5MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlMDIyY2EwNjgwYTAxY2VjOWU3OGIyMjNmMzU5NGQ5NGVmYmMyOTZjZDQwYzVhOWM3NWE4Zjc1MzU2ZWFiM2EifQ"
+        },
+        {
+          "resource": "repo://src/components/SettingsDialog.tsx#L94-L117",
+          "version": "repo-lines-v1:sha256:4f703b0828435effb9925c5897613ae1f1ead732611727ae49abafd67710952d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZGRiMzMzYjhjYWM4ZWVjYmI0MDYzMDNjMWJiNWYxODQ4ZThiMDA1NDE3YTVkNzBiZjFiODU5YjE4MDUxMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZjNjZmQxMWRhNjE1MDE5N2FjZWVkMDg0MDZhYzY0YjA1MDM0MGRlN2JjMDQxMjRhNGNiN2VmYTY3MTM0MGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NDRkYjZiYzE1YTk2ZWRjNGNkOTZhNWVmMDUyOGE4N2RhZDI1YjFkOGMyYzdjNjcxMzdiOTQ1OTUxMTRlYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkYzM3ZjQ2MmEyNDllYmE4M2RkYmU4NzM2ZTYzOTU1Yjk2NDExY2M5YjMxZDYwZWU0OGQzNjQ4YTFmZWY4MGIifQ"
+        },
+        {
+          "resource": "repo://src/locales/en.json#L36-L41",
+          "version": "repo-lines-v1:sha256:60b6be4c0ba03bea81963e43efeba120ee6159ed298cc8a98ce2c7f188cbc52b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODE4NTdlMmM1YzI5YjNhMDRiOWFlODQ4YzViNjZmNWNlNWVmMzJmYTA5NjM2NWJjZWYzZWY2MjE5YTRhYTY3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDU5OThiYjIyNDU4ZDk2NzlhYjY3NzU0OTUxMmI4ODgxMmFkMWJiN2E0MDJkMWMyNzkxYzc3ZDY3OTNhNTE2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFjNWYxZTY4ZDE1NDUyMzg3ZmMxNTQ1MmZmY2Q3MTYyMzk2OWVhMjQ5YmU5YjExN2M2ZTVlZjIwZWZiYjllYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTExNTM2YjdhOGY5OWQ2ZGFiZWMxOTkwNWJiMmExOWVmY2MzMTNiY2QxYjU4ZGVlMzJlZTczMTU3ZjNkZjE1ZSJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }

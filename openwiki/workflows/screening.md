@@ -60,18 +60,22 @@ sources:
     resource: repo://src/screening/status.ts
   - id: openwiki-source-fa765b0e395ba25b6016d05a
     resource: repo://src/screening/validate.ts
+  - id: openwiki-source-8c6459487bae1e5f2b4509d4
+    resource: repo://src/state/editorStore.screening.test.ts
   - id: openwiki-source-f222dc1d70cd27df6524150a
     resource: repo://src/state/editorStore.ts
   - id: openwiki-source-9de36eae273aef15cabd4bdf
     resource: repo://src/state/store.screening.test.ts
   - id: openwiki-source-ef7081db6ccf2fcb18d86368
     resource: repo://src/state/store.screeningAbstract.test.ts
+  - id: openwiki-source-84922f99cb5fa901e7ed7ace
+    resource: repo://src/state/store.screeningMarks.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "claude-code", at: "2026-11-07T10:50:01.257Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # Screening Mode
@@ -523,8 +527,10 @@ the author's filesystem into every clone; the source's title when it had one), t
 a `counts` snapshot (`included`/`undecided`/`excluded`/`carried`) — a snapshot, not a cache: screening
 continues in the source after the import, so nothing there is derivable from either file later,
 which is exactly why it is stored. `carried` is the number PRISMA's flow diagram wants, and the
-census records the undecided papers it counts even when they were left out. Provenance is not part
-of the undo snapshot, so undoing a later edit cannot take it away.
+census records the undecided papers it counts even when they were left out. Provenance is part of
+the editor's undo snapshot, and the import writes it without pushing an undo entry of its own — so
+undoing a later edit restores a snapshot that still carries the provenance, and there is no
+pre-import snapshot to take it back to.
 
 ## Screening highlights carried into the next project
 

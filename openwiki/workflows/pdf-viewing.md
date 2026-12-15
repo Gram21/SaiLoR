@@ -48,10 +48,10 @@ sources:
     resource: repo://src/platform/tauri.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "claude-code", at: "2026-12-10T09:00:50.269Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
 verified:
-  - by: openwiki/0.7.3
-    at: 2026-12-10T09:00:50.269Z
+  - by: openwiki/0.9.0
+    at: 2026-12-14T23:38:21.729Z
 ---
 
 # PDF Viewer and Marks
@@ -188,14 +188,14 @@ Marks are persisted in the project's annotations folder, one JSON file per revie
 
 ### Undoable mark mutations
 
-Every mark mutation is its own undo step in the Zustand store (see `src/state/store.ts`). Marks ride along inside the project snapshots undo/redo restore, but a mark edit is a separate, lower-stakes concern from an annotation answer — the store's doc comments call this out explicitly.
+Every mark mutation is its own undo step in the Zustand store (see `src/state/store.ts`). Marks ride along inside the project snapshots undo/redo restore, but a mark edit is a separate, lower-stakes concern from an annotation answer — the store's doc comments call this out explicitly. Every one of them refuses when the view is read-only **or the seat holds locked strict-mode work** (`isLocked`, the same guard every field edit uses), and the five mutations on an *existing* mark also call `clearPendingMarkLink` on success, so a stale "just created this mark" auto-link offer can't attach to a mark that was since edited.
 
-- `addHighlight(page, rects, color?, kind?, text?, groupId?)` creates a mark, returns its id (so the caller can open its comment popover right away), pushes a `HistoryEntry`, records the id in `sessionCreatedMarkIds`, and sets `dirty`. It no-ops (returning `null`) when read-only, when there's no project, no rects, or (on a multi-reviewer project) no selected reviewer seat.
+- `addHighlight(page, rects, color?, kind?, text?, groupId?)` creates a mark, returns its id (so the caller can open its comment popover right away), pushes a `HistoryEntry`, records the id in `sessionCreatedMarkIds`, and sets `dirty`. It no-ops (returning `null`) when read-only/locked, when there's no project, no rects, or (on a multi-reviewer project) no selected reviewer seat.
 - `setMarkComment(id, comment)` replaces a mark's comment (`''` clears it). Consecutive keystrokes coalesce into one undo step via the shared `lastFieldKey` mechanism (keyed `mark-comment:<id>`, and any other edit resets it), the same coalescing `setFieldValue` uses. Comment changes propagate to every fragment sharing a `groupId`.
 - `setMarkColor(id, color)` recolors a mark and all its `groupId` siblings, always its own (non-coalesced) undo step.
 - `removeMark(id)` removes a mark and all its `groupId` siblings.
-- `linkMarkToField(markId, path, name, index)` adds a `LinkedField` (no-op if already linked) and propagates to `groupId` siblings.
-- `unlinkMarkFromField(markId, canonicalPath)` removes one link by canonical path, deleting `linkedFields` entirely once the last link is gone (rewritten to `undefined`, never `[]`, so a never-linked mark round-trips byte-identical).
+- `linkMarkToField(markId, path, name, index)` adds a `LinkedField` with the canonical path and a denormalized `displayPath` label (no-op if already linked) and propagates to `groupId` siblings.
+- `unlinkMarkFromField(markId, canonicalPath)` removes one link by canonical path, deleting `linkedFields` entirely once the last link is gone (`delete m.linkedFields`, so it serializes as absent rather than `[]` and a never-linked mark round-trips byte-identical).
 
 ## Field-linking
 
@@ -211,10 +211,10 @@ A project may name a PDF folder (`config.pdfFolder`, a relative path inside the 
 
 1. **Scan (Rust).** `pdf_scan_folder` calls `scan_folder` (`src-tauri/src/pdf.rs`). The folder resolves through `resolve_project_path` and must stay inside the project (`no-project`, `escapes`, `not-found` are the error codes). It lists every `.pdf` below it (`collect_pdfs`, sorted) as `{ path, sha256 }`. For the paper `pdf` paths the renderer passes as `known`, it returns the hash, `"missing"` for a file that is gone, or `null` for a path that cannot be read. Hashes are cached per path by size and modification time (`sha256_file`), so a rescan hashes only changed files.
 2. **Filter (renderer).** `newPdfFiles` (`src/model/pdfFolder.ts`) drops every file whose hash is ignored (`extra.ignoredPdfs`), known, or already stored on a paper (`extra.pdfSha256`). A renamed or moved file is therefore not offered again. `missingPaperIds` marks papers whose PDF is `"missing"`; the paper list shows them.
-3. **Propose.** `scanPdfFolder` in the store reads metadata from each new file with `extractPdfMeta`. If `config.crossrefLookup` is on and a DOI was found, it asks Crossref (`crossrefUrl`, `parseCrossrefWork`). `proposeNewPaper` merges the values in the order PDF info, Crossref, file name and records the source of each field.
-4. **Confirm.** `PdfFolderDialog` lists the proposals. The reviewer edits the fields, then adds the paper, skips it for now, or ignores it for good. `addPdfPapers` creates the papers (`newPaper` makes a unique id from the file name and stores `pdfSha256`) as one undo step. A read-only project cannot add or ignore.
+3. **Propose.** `scanPdfFolder` in the store reads metadata from each new file with `extractPdfMeta` (fetching it through `getPdfSource`, revoking the object URL after). If `config.crossrefLookup` is on and a DOI was found, it asks Crossref (`crossrefUrl`, `parseCrossrefWork`). `proposeNewPaper` merges the values in the order PDF info, Crossref, file name and records the source of each field. Proposals already offered this session keep their reviewer edits when the scan re-runs (`kept` by hash); hashes are recorded in a session-level `offeredPdfs` set, and the dialog opens by itself only when a proposal was not offered before.
+4. **Confirm.** `PdfFolderDialog` lists the proposals. The reviewer edits the fields (unedited drafts keep the found value; edited ones are re-parsed and re-sourced as `manual`, with a per-proposal source label shown), adds one or all at once, skips one for now, or ignores it for good. `addPdfPapers` skips a proposal whose hash another paper already carries, creates the rest via `newPaper` (a unique id from the file name, `pdfSha256` and the metadata sources in `extra`) as one undo step, and drops them from the proposal list; `ignorePdfs` appends to `extra.ignoredPdfs` (its own undo step). A read-only project cannot add or ignore.
 
-A scan runs when a project opens, on every window focus (`App.tsx`) and on the dialog's Rescan button. The dialog opens by itself only for a file it has not offered before this session. A scan does not run while the project is still loading (see [Progressive Project Loading](../concepts/progressive-loading.md)), and a result is dropped if another project replaced this one (`projectGeneration`).
+A scan runs when a project opens and on every window focus (`App.tsx`, only when a `pdfFolder` is configured) and on the dialog's Rescan button. A scan does not run while the project is still loading, while no save handle exists, or while one is already running; a result is dropped if another project replaced this one (`projectGeneration`).
 
 ## Demo notice
 

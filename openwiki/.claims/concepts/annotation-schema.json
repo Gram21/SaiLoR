@@ -1,14 +1,26 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f5bc5e85781ac7414f38990b4e331b4cba6bf6a7b1bd9c8f412af231aed94a2a",
+  "pageVersion": "sha256:20b788c6f0b225ba2fe8fd09e000c55a26d8eae72e8ba4987d971c24f6dd53b5",
   "claims": [
     {
       "id": "claim_1f931ed340c24e66ac3b3f8333417062",
-      "statement": "A hand-authored annotation schema is an array of AnnotationDef nodes under config.schema; resolveSchema(defs) validates and resolves them into ResolvedDef[] with defaults applied (min/max to 1/1-or-null, required forced false on booleans, visibleIf dropped unless it names a real answerable sibling or a straight ancestor), an id assigned from the slash-joined name path, and children recursively resolved.",
+      "statement": "A hand-authored annotation schema is an array of AnnotationDef nodes under config.schema; resolveSchema(defs) validates and resolves them into ResolvedDef[] with defaults applied (min/max to 1/1-or-null, required forced false on booleans, visibleIf dropped unless it names a real answerable sibling or a straight ancestor), unique/uniqueBy carried only when unique is set, an id assigned from the slash-joined name path, and children recursively resolved. assertUniqueOptions additionally refuses unique on a node with max===1, uniqueBy without unique, uniqueBy on a childless node, and uniqueBy names that are not children.",
       "evidence": [
         {
-          "resource": "repo://src/model/schema.ts#L427-L529",
-          "version": "repo-lines-v1:sha256:de92a9667d60eaa6baf1b0a7dad148a9a2166c04d286891d7c49ae0c8faa670f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZTZhYTZmNzI3OTdjNzY5YWY5MTc0YWI2MzczNTAzY2YyZTI1NTRlZTg2NmRhMzdkYmZmYmU2M2FmZDQzYzk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5MzQzYjg1MDU3NDk2MTNjZDI5NTg3ZmVkMWFlZDExM2M2YmU2NTg3MWEwNWMzMDExNGJhN2RhNDQzOWE0ZDRhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NGY1ODI2M2M4OTUyYTdhMWYzODM4YzM4NTc1ZTJhNjZiZjZkOWE0Y2I4NjVhYzQ0ODQ4MWU0YmMxNjQxNDFmIn0"
+          "resource": "repo://src/model/schema.ts#L148-L153",
+          "version": "repo-lines-v1:sha256:b55ad63dc2fd6a2cedc9c5a380dc78f36d2b974a40325f870a86e7c0115e8fc5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjI1ZWE2ZTRkMGEyNjk5ZDY5YTBjMGUwNWNmOTBlNjEyZTFmOTYwY2M2Y2RhZGEyOGZlY2I1ZjhhZmEzZWE3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlMGYyOGI0NjZhMTBhNGVkMTk0YWMzODIyODZjM2Y4NTI3ZDA1MzJjNjZhZmMzNjUzMzEzZWNlYjM2Y2Q5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTAwZjk1NDJmODUxZDExYjQ4Y2MzZjE4MDVhY2Y5N2MzMjIzYjg2OWY1YWZiNGUyOTYzM2I5MjE4MjRhZmYyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdmYzhjYjFmNDQzOGRmYzIwYTRmMTM0ZGQ5ZWUzMjkxNjgyNDIyOGQ3ZGE5NWM2MjYwNDgxNzNiNjIzODNjNCJ9"
+        },
+        {
+          "resource": "repo://src/model/schema.ts#L466-L470",
+          "version": "repo-lines-v1:sha256:47f2db93999f6988d3b41c900088e2ea039d020511f7897371a5ef694ac2795d:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWE2OWRhMzAwZGVhZTNhNTFlOTU3NjRkNDVlNmE2NWUxMzk2YzA3YWQwNWFiN2UwYWNhMmVlMjViZTNmNDhlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODhiOTRlYmM2MmY5NDU2N2I0OWMwYWY1MjczNTRlNWM2NGI4ZGZkNzE1OGI1YmUxM2VkMTg4MzA2MGZiN2YyMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDE5OTg4ODA4MmUwNTU3MGEwN2JiN2IxYjdjYjY0YTY2MDVkZDNlNjQ1YTQxMTM0M2VhYmYyNjIyOTEzM2I4NyJ9"
+        },
+        {
+          "resource": "repo://src/model/schema.ts#L503-L522",
+          "version": "repo-lines-v1:sha256:2b28296cf2ba46ce097ad8a3c7f01eafcd04d909b92ae865812da1185a8e2324:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ODNkMzQxZTIxYzIxMmE0ZDM5NDNjMmY4Y2I3Mzk5NTc0N2ExMWIyZTlmOGUxOGIyZDYzZGFkYzU0OGFkZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllYTUyYTBkM2IzNWZhOGE5ZGQwYjEyYjEzMWE4NTNjYzcyZDJkNmU2ODJmODdlZDcwNWYyMWQ5ZWNkMTZiNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMDU5OGIyYTU3MzBiNjk1YWY1ZWI2OTc2ZGVhYmZmNGMxYzM0MGJlNTJiMGY0Yjg1OTgzM2MxMWUwMzYxNjMifQ"
+        },
+        {
+          "resource": "repo://src/model/schema.ts#L81-L84",
+          "version": "repo-lines-v1:sha256:a27125e06e1f56acac4de6f6d7fe52833e1d33f74c4d13c9e783a16597533353:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzZmMTJiY2UwYWQxNWJhZGYwMjM4ZmFiNDQ5OThlZjRiYTNmZWU0YjY1ZmQ0YzQ4NDU2ZDM1ZTdhZDRlMWYyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmI1MWMzOWJlZjE3ZTE5MjYzNmE0ZTM3NTkyOTY0MDBhYzM4MzQ1MDU3ZDM1NjAyN2I5M2VhNjZjOWY4MjcyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzc3NjdkNmIzMjdjYjMxNDIyYTBhMDA1ZTZjYmQ2YmNjOWE0ZDc4MGQ2YjVkMmExYTE4OTRlYmY4NDMwNGQ2OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTA5YTgyZTJkMTE2Y2EyN2YzOTE5NmJlM2ZmOTVhOWE2M2FkM2EwZWQ2YTY2M2ZkN2E3OThmN2RkMmE0MzdjNCJ9"
         }
       ]
     },
@@ -120,39 +132,67 @@
     },
     {
       "id": "claim_f82fee05683b4beba725586ae02f6956",
-      "statement": "Validation walks a resolved schema against a paper's annotation tree and reports required, type, enum, and cardinality issues; a ValidationIssue carries both a human-readable path and a canonical machine canonicalPath (the formatPath form) so the UI can jump straight to the field, and the walk is deliberately defensive so a broken hand-edited tree surfaces as an issue never a thrown exception.",
+      "statement": "The field walk reports required, type, enum, cardinality, and duplicate issues; a ValidationIssue carries both a human-readable path and a canonical machine canonicalPath (the formatPath form) so the UI can jump straight to the field, and the walk is deliberately defensive so a broken hand-edited tree surfaces as an issue never a thrown exception. A type mismatch short-circuits the required/enum checks, a stored non-list or non-object instance is itself a 'type' issue, and the year range is spelled out in the expected clause.",
       "evidence": [
         {
-          "resource": "repo://src/model/validate.ts",
-          "version": "repo-file-v1:sha256:ae1112f418f16c74ba82647e31a04afd7f006f669a009c82747b6c5ec60bfa85"
+          "resource": "repo://src/model/validate.ts#L221-L257",
+          "version": "repo-lines-v1:sha256:a7f9064fcc2845a791fd41866fbccacd084eaaabfdd2472233ca58d5991103ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMTg1M2Q5ZTVhZTBmMzdhNzU3NjQ3NmE5NDFkMWE4NDRmN2M0ZDNlODJhNDFhZTJjNGI5ZGNkYmZlZjU4NWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1YzZkZjA3NjU5ZWI1ZmU4ZTNlOTQ1ZmQ1N2NjMWM5MTdhMzY0N2Q2NDAyNmVlNTE0OWIwOGM0Y2MyNDNmNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTgwZTk2NGY4M2E0NzNmNDNkNDQzODQ2Mjk0OWQ2OGI1NjAwZmRhNzg3ZjE2Mzc0NWQwMGRlODljYmYzNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjNGY1ZDA1YzMyOWRhMDM4Yzc1MDJhNDkwZTM5NWRjOTU0YTliY2Y3N2UyZWQ0ZTIyYmZjZTM5NzE2ZTcwNTQifQ"
+        },
+        {
+          "resource": "repo://src/model/validate.ts#L326-L359",
+          "version": "repo-lines-v1:sha256:10e2c84c389900efba59f6f197548a84618b135b8c1847e1bf8713c0ff27f871:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NzQ1ZjYxMzRjNDEyZGYxN2RiYTZiNzI5MDgyZGJmOGE3YzE0NDYxNmU0MzIxNTgwMjU2NzY3NjE4ZDI0M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmMmM3Yzg0YzZiY2E3YWNjZjRkNDZjZGUwMDgxOTNiM2JmZWUxNTVkYjFiNjg3MjAwMGVjMDRmZjllYTRmNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlMTYxYWI3YTlmOTEwODljZWUxZTgzMTliOGM3MTkwNGNiNThmNmIxNjNjOWZlNDdmMTlhYjg0YjRlOTE5YmYifQ"
+        },
+        {
+          "resource": "repo://src/model/validate.ts#L422-L422",
+          "version": "repo-lines-v1:sha256:6802085fed0519f97b3eace9ce4b52fa29da78939038265cf67097f127e919aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgwMjA4NWZlZDA1MTlmOTdiM2VhY2U5Y2U0YjUyZmEyOWRhNzg5MzkwMzgyNjVjZjY3MDk3ZjEyN2U5MTlhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgwMjA4NWZlZDA1MTlmOTdiM2VhY2U5Y2U0YjUyZmEyOWRhNzg5MzkwMzgyNjVjZjY3MDk3ZjEyN2U5MTlhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTcxMjAwYTk3NjFkNTc3ZmI5MjA4ZGZiZjc2MmI4ZmRiMjkwZTYyNzE1NDVhYjFlOTUzYTY1MWM1ZDQxYTQ1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWFlYjE3NWUxYjllN2MxMjVhMDI1YmUwZmIxMzhhNzg1Mzk2MTE3NWYxZTI2OTljOTg1MjFlNTZmZWY0MjhkNiJ9"
         }
       ]
     },
     {
       "id": "claim_1ebc5cd1b7b941b7b341406f87d03f0e",
-      "statement": "ValidationDialog.tsx splits results into three sections — Current paper (always expanded), Other papers, and Not started yet (the latter two collapsed by default and independently expandable, each with its own case-sensitive paper-title filter) — rather than one flat list; a paper's jump control selects it without closing the dialog and is recorded on a browser-style back/forward history stack, while clicking an issue itself jumps to the field and closes the dialog.",
+      "statement": "ValidationDialog.tsx splits results into a Schema section first (kind 'schema' issues belong to the project, not a paper), then Current paper (always expanded), Other papers, and Not started yet (the latter two collapsed by default and independently expandable, each with its own case-sensitive paper-title filter); a paper's jump control selects it without closing the dialog and is recorded on a browser-style back/forward history stack (fresh runs reset filters/expansions and seed history with the open paper), while clicking an issue itself jumps to the field and closes the dialog.",
       "evidence": [
         {
-          "resource": "repo://src/components/ValidationDialog.tsx",
-          "version": "repo-file-v1:sha256:80c01acffbd536726b6474ae6483d6636624bedd885fe940774916c25b621b2e"
+          "resource": "repo://src/components/AnnotationPanel.tsx#L102-L117",
+          "version": "repo-lines-v1:sha256:523ca4193dc7f27afe33cc4cbe26d880aed4653cf940b3051dcf99ad11ba2458:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNTYwMThhMjFmMDE5NDgxZGJiNGQ2MGFlNzdkZGQyNjAzM2Q3NTkxZjE0YzZkZDVkZWE3NTAxNjlmZmUyZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOGY2ZmMwODU0Y2UwNWYyNWEwOGFlNTk1YWU2YjBhY2U3OWE4N2JkNDI5NWI0MDhlZGYzNDBmM2I3YzI2NDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3ZTY5MDUyYjg3ZTdjNDBhYzExZTFjMjE4ZjJiNjZjMjhlM2UwZWEzNjBiM2EyNDExMDAxYWYyNDg5M2ZlZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZTg2ZDIyMWI0NGRjYzllZDY5NGY4MDdkY2RiMDFjM2U0OTY2ZjA5MThlZGUzOWUwYmJhMTgzNWFjNGE4ZmEifQ"
+        },
+        {
+          "resource": "repo://src/components/ValidationDialog.tsx#L155-L203",
+          "version": "repo-lines-v1:sha256:e2698c74cd070d877216c864296d054173331916175ae66d3b7fc475a8555f1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyNmEyZGJkOGI5Yjk2YjZjZjNhN2UxOTE5NzYzOGZkZTExN2ZkNDAxNjk0N2UyNmU1ZjQzMjA5MjdiNzliYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjMTM4MTM5N2MyYmQ3Yjg2ZDhiOWYwZmY2NTAxN2JiN2FkZmZkYzY4OTFhODJhMmY1NWE4MjU1OWIwMjJlMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlNGE4ZDRiYmExZGM4MTBlMTY2MzZmNzNjMGU4NWJiMzBiNGRkMTA0MWViYzk5ZmUwYzMxYWRjNDBhN2Y3YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5YWE3MDJkY2I4YTk2MTQxNjkxNjc5N2UxODIzZWU3MTc2ODRhYmZiNDc1OTgyZGNmZTk2YTJjYWI1NzkwMjMifQ"
+        },
+        {
+          "resource": "repo://src/components/ValidationDialog.tsx#L245-L280",
+          "version": "repo-lines-v1:sha256:55bb7181952c465eabf0a43e3ee49d5c4de5ed20258258d84797a97257508d4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwODM4MTJiYzc2MmVjZDFjMWY5ZGQzNTQ5NzhmMTkyNTk1ODA3NzgzYTJmMDNiYmRlNzIwZTQ0MDNlNzczMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMTQwZWYxZmI1Y2Q4NjI0MDk5NGUwZjAxMDg1ZmVmNGQ4YzVlMDYzYTg5NTE4OTYwMGI4MmE0OGMxNWJmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzYTUxMTQzMjU1MTQ3ODA4ZmRkYjlmZDg3NjMzOTFkYzAzYzBlZDVmYTI0YTM3OTcyYTY5OGY4OTExM2ExYmMifQ"
+        },
+        {
+          "resource": "repo://src/components/ValidationDialog.tsx#L359-L366",
+          "version": "repo-lines-v1:sha256:af23ae9a8a3fc3717e07700bb536f5df2f81eaf0639fad1aab94c507e90662dd:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQyOGZmNjQ2NmQ4N2ExOTgyMWQxYmI4MTExODI4YjI3MzE1ZWEzMWVhZGQ0NjEwMzAyZGVhZDM0ZTNhYzZhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGM1ZWM3MTg2YWJlNGM2ODkzNmI2Nzc5MDA0NzliZTRiYzZlN2E2MmZmYzJiNzI1NzYxZTlkMzkxMTFmZjFkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhmMWIxODg5OWRkMDYwYWQzYjU0YTFhNjAwMmZjYmMxNmI3MTY1NDlhOWE0NWRiNTFiZTlkOGU4YzI5YmQ3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGVhYmFmMDkwMjc2MmYwN2JkMWZmNzRmNmMyM2I0NTJlNmRhYzY1YmVjMTdiMWZiMzA4NjAyODc4NTQxNjU0YiJ9"
         }
       ]
     },
     {
       "id": "claim_932e87e44de04efcba90b67d4d3b35fc",
-      "statement": "IssueKind is the shared union 'required' | 'type' | 'enum' | 'cardinality' | 'screening' | 'orphaned' | 'schema-version'. The 'screening' kind is emitted by src/screening/validate.ts (not validate.ts's own walk) for the two cross-field rules the schema language cannot express (excluded with no reason; reason recorded but not excluded). The 'orphaned' and 'schema-version' kinds are emitted by validateProject in validate.ts, not the field walk: 'orphaned' names answers a paper still holds under field names the schema no longer describes, and 'schema-version' reports per-paper files written under a schema version the project's history does not know. They live in the shared union because ValidationIssue and ValidationDialog.tsx (which labels them 'Hidden by a schema change' and 'Unknown schema version') are shared across annotation and screening projects.",
+      "statement": "IssueKind is the shared union 'required' | 'type' | 'enum' | 'cardinality' | 'duplicate' | 'screening' | 'strict' | 'orphaned' | 'schema-version' | 'schema'. The 'screening' kind is emitted by src/screening/validate.ts (not validate.ts's own walk) for the two cross-field rules the schema language cannot express. 'orphaned' and 'schema-version' are emitted by validateProject, not the field walk, and 'schema' is also from validateProject: once per project with no paper, for resolver-tolerated mistakes (a space-padded field name, a blank or duplicate enum option) reported by schemaProblems. The 'strict' kind is added at the store layer via missingSeatIssues, one issue per paper short of persons while strict mode is active. They live in the shared union because ValidationIssue and ValidationDialog.tsx are shared across annotation and screening projects.",
       "evidence": [
         {
-          "resource": "repo://src/components/ValidationDialog.tsx",
-          "version": "repo-file-v1:sha256:80c01acffbd536726b6474ae6483d6636624bedd885fe940774916c25b621b2e"
+          "resource": "repo://src/components/ValidationDialog.tsx#L8-L22",
+          "version": "repo-lines-v1:sha256:2fee4e0739bb3f43fa095256bd43735b532d49dadde47ee3be20ed5048ec8ea9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YTdmNTg1YjUxY2Q3OWNhYjgwNTE3OWI0MjZhMjgyOGMwYWZmMWI0NTc5MGFjMDg0NDI4MmQ5ZDU4ZGZlYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZDk2ZjA4NjEyN2NkY2YxY2QxN2JhMWU5ZjEzNTU3YjMzZDJmZTNjYWYxYjgyYWUzOTQyMWU2NjYxM2Y5ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkNjI1MGU1NDRmMzI2ZjViMGUwYTNhZmMyMjhhNDQzMTgyZjA0M2Y0NGZiZGMxNTgwODA1NmI0YWIwNTYxZTgifQ"
         },
         {
-          "resource": "repo://src/model/validate.ts",
-          "version": "repo-file-v1:sha256:ae1112f418f16c74ba82647e31a04afd7f006f669a009c82747b6c5ec60bfa85"
+          "resource": "repo://src/model/validate.ts#L156-L178",
+          "version": "repo-lines-v1:sha256:4bfeb9fde695ad824a9455650cd2f578a6ca3750b56b4e61367356f4c2f91b04:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MWMwMGMwYjhkYmIwNzBkODg2MjMwNzE5YmQ1NWU3ZDA0ODI0YTRjNjYxNDZhOGNiM2Q3NDE0YmMyZmQwYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxOWQ1OTc3MzZjNWY0N2E0YTM2NmU1NzQxMDRhMGQzNDBmNzZkYzVkMjQ5OWE4NGVlMjAyNzYxYWZjZDVkZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMmNlM2ZkYzMyNTAzNjNhYmFlNzQwMGZlMTUzZWM4NTNiMmIwYTVhZTFlMDEyOTc2MTJiMGI3Y2JiNDMyN2IifQ"
         },
         {
-          "resource": "repo://src/screening/validate.ts",
-          "version": "repo-file-v1:sha256:35de125de3df74451cdc85b8c3604e6f70bff7eb72f83a6e24d02f92208825cf"
+          "resource": "repo://src/model/validate.ts#L25-L48",
+          "version": "repo-lines-v1:sha256:b5361ee29cbed040d1720bb991cdc86709e6777a8a0bb4c1c2fc297e7826366f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2E0NTYwMTA5YzY5YzM2OGU4ODlhM2JjMWVhN2ViNWI1NGRkMjFkYjFhMmIxNmMyM2Y4MTk2YzJlZTY2MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmMTU0NmJkZmIwYTc3OTVmMzMwYTFiZTQyMmI5MWEwMjAyNzViNjk0MDdjNDIzN2FiZDMxMjA0N2VjN2YzNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjYjU0MDVhY2FmNjQ4Y2I0ZDEzMjg3MTFjN2M3MzllYzc3Y2I3NzE1MzRjOTBkMmVlOGY1MTJmMGQ5ZjBkNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhYWUxZWExYmE4OTQ3ZGNhOGUyM2JlOGY1NjE1MTIxOTkyYTg3N2Y0NWY2MmQyNzM4ZGRlNTAyYWE2NDYwYWQifQ"
+        },
+        {
+          "resource": "repo://src/model/validate.ts#L420-L436",
+          "version": "repo-lines-v1:sha256:33fd14bf84769773bdfb8786d396d2ea71e5d628eae38c5e8c3294cba7b887cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNTMzN2Q5ZWQ2NTI0ZTIzMGI1MDk0NTUxYzM3OGMxNTA1NmNiN2ViYjgxZTI4MTc4OGQ0MDUzNWI0YmE1ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YzQ0ZTY2NDc3ZWQ5OGU1ZWMzYWZkMTRhMjI4N2ZmOWFhMWYzZjk1OTQ0MWVmOTlhODk4NjI3MDUyMTkzYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3ZDA0NDQ2MmQzMmQwYjAzYzNiOWI0NDRkNjRkMDYxMmFhYzU1ZmExODczZGY1YmVkYjVhNjE0YjExMDBhNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1NTNkMWQxMzA3ZmZmMDA3NDdiZDI5ZjkyMWFlYzVjOTYzOTk4ODNmNGUzOTZkMTFlMTk4OTRjNWJhZGQzY2YifQ"
+        },
+        {
+          "resource": "repo://src/screening/validate.ts#L17-L51",
+          "version": "repo-lines-v1:sha256:855748952caf221ec67ea62e01ba3215038dc7e9218f3a05b8e2a5f7303fb3fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTNmYWM3MzhiMGJkOTg3N2I4YzEwZjRkNTAwZjRiMmQ4NDUxMTEwZTljMTJhNTlhZmRlZmEyMjFlOGRiZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMDE3NTE3MzNkOTRjMGZhM2U1OTliZTk4NDlkYjQ3ODgzY2FkMTc1OTZmMjFlYzhkNzAyNmU2ZjNhZWI4NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -196,19 +236,47 @@
     },
     {
       "id": "claim_5b48e135682746249932c6f85ca86981",
-      "statement": "countPapersUsingField(papers, path) counts how many papers record a real answer at exactly a field's root-down path across the consolidated tree and every reviewer's own, matching by path (not bare name; an empty path or one with a blank segment matches nothing) and using instanceHoldsAnswer/isRecordedAnswer, which mirror the shared emptiness rule (an unticked boolean and a blank string are not answers); SchemaTreeEditor.tsx uses it, plus countLinksUsingField, to warn before a rename/remove/move that would orphan answers or links.",
+      "statement": "A repeatable node can be marked unique: no two of its entries may hold the same answer. entryKey builds the comparison key from the entry's value plus its sub-tree (or only the uniqueBy-named children), null when the entry holds no recorded answer, with free-text strings compared case-insensitively and whitespace-collapsed while enum/boolean/number values compare exactly; duplicateIndexes feeds the 'duplicate' validation kind, duplicateOnWrite is the store's write-time gate for setFieldValue and resolveConsolidationValue (returning a hint instead of writing, and not blocking an already-repeating entry's unrelated edit), dropDuplicateSuggestions filters batch AI fills and consolidation's unanimousFills in order against a working copy, and SchemaTreeEditor offers the unique checkbox only on repeatable rows (max !== 1) with the uniqueBy child picker beneath.",
       "evidence": [
         {
-          "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
+          "resource": "repo://src/components/SchemaTreeEditor.tsx#L458-L465",
+          "version": "repo-lines-v1:sha256:8d035ca5355115bf533d597295a1e3093f86e381564338946cf668cfc2f15020:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc4NmRjNGQyN2VmMTRjYTliMWU5MGFhNzA4Mjk4YjU4MDg3ODI3MmEzMGE0YTQ4M2Y5MDZkNGJhODRhNGY4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzczNTgzYzdmNDA5YWE5NGY2ZThhNjNmMWJlOGRhMzM0NDI2ODc1YzMxZDc4ZmZiZTEzZDFjN2FlNDQ1YzY4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmYyNDRhNDY0YTY3ZjI2OGE0MzliNDQxOTllNjhmNmJmMzc2ZDc4OWZiZDk4ZDA2OGI1Mzc3NDEzZDVkY2I4OSJ9"
         },
         {
-          "resource": "repo://src/model/annotations.ts#L96-L117",
-          "version": "repo-lines-v1:sha256:dcd90910fa17da5a563c51bd4c0f4e316a7b03100fadee18cba9c417f4632e73:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYmIxNzVjMDcxZmQwNWQzM2M4Zjc0YTdhNTdmZWZlN2U4NDk4ZWI2YWUwZWU4YTI2NmVlZGJmMjg4NTk5YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNDg0M2M5OTM0ZDM3MWNhZDg3ZTBmNGY5YTRlYjc1OWY5OGM1ZTA5OGMzZjU4MzliM2VlN2JkMGU3MjU2YWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NTU1MzljMzliZTc5YzdmYTMzNWY1ZTIyMmQwZjg5OTExMTc0YjRlMTg4NjVkMjU0MTIyNGFkMTkxY2Y3NTIifQ"
+          "resource": "repo://src/components/SchemaTreeEditor.tsx#L541-L560",
+          "version": "repo-lines-v1:sha256:9b849050066d1e2c9db28d8ff3b5ea3c14ce29325aad275ff79fe59a2427f963:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYWQ5NTliMzY1MzQyNzBhNmFiMGQ2ZDI5MzFkOGU4MjA1YWViZDY0MzRhN2I2MGU1ZTM4ODg1N2YxMWJkMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3M2Y3YzIyNWMwMjYxNTg5MWI1OTE2ZDg2OTYwN2U5YTZiYjhkNGMyOTZhYzNiNjBjOGZkMGQwMTBlNmQ3ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5YTE1OTJlZWRmZWI4NTE5Njk5ZGI4ODdiNGMyNzFiNTljYTYxYWZjMDc3ZTFiZDhlODlhZmMzMjQ2NDU1MDcifQ"
         },
         {
-          "resource": "repo://src/model/fieldUsage.ts#L25-L74",
-          "version": "repo-lines-v1:sha256:1da28970ec1d2d329ff808f1ba8a7504fd8d6c8fb099ecf111568f64d0ee0fc9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNWFiMDhmZTY3OThmY2Q0NWNkZjgyZWVjYjA1OWE0YjBjODg1OWViOTdlNzEwYTYzYzc1ZGY4ZTlkYzEzMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NGYyNTVmZTAzMzIzN2ZiYjA4MzRiYTZiZWE3Y2RiNzkyMDZkZmYyZjkwMjExYjU4NmJiYjMzNWI1OWM5YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMjAwYjc4OGJiOTljYTcyYzdjNjYzNDY5MjIxMjNlMmEwMzJjYWRiNmRlY2U5YTVlOTkzYzlmNmEwNzhhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+          "resource": "repo://src/model/unique.ts#L11-L59",
+          "version": "repo-lines-v1:sha256:32123cdc3e0e6236bd50c1fbc579c2fb856688ce9a3aae883161a3183388330d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViM2ViNjc4NTA4YWJhMTYxYjcyODU4MDRkNWNiZTA5ZTAyOTI0MTljMmUxZTk0NmEyY2UwZTYzNzk1N2NlZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkOGJlZGM1Yzc0YmRlOGE5NmNiNGZiNmRlMGUwMGE1MTY4NWI1NDhjMDc1ZjFmMDgwNDQ5NGViN2MxYzdkZmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0MDFhMTVjZGY2YWM4MzQ1ZWFkNWVmZDZlYzk1ODFmYjQ4ODJlNmVmYTZlYWNmMjFiM2U5MDE0MmVkOWFmODUifQ"
+        },
+        {
+          "resource": "repo://src/model/unique.ts#L97-L138",
+          "version": "repo-lines-v1:sha256:08b7bb8ad0a0d0c68425880d36de26d6ee8359772c7700b48ce4c649dcfcdd2a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlZTVmYjBlMzk4ODg1YTVhMDI0ZjRlYTQ2Yjg2ZjYxMmJmZmM5Y2ZkYjAzYWU0MDM2MmVjYWZmMWQ2ZWIyMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4NjAxOGZkMDgyOWZhNzE5Y2NiMTVlNzY1ZGRhYzUyMjdjZGZkYWM0ZTY0MTM5OTBjZTFhYzVhODFlMWMwNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1YzExN2ExOGQxZDVkYTU5MzZlNzg3ZTRjMTA2YWQ0NmI1Y2QzOTAzMmIyYjdlNDFjZGVhYTA0MGE4ZDc4ZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmMTc2YWU2NTYyN2JlZTBkNWFhMTA5MTI1Nzk2MzA0ZTljNDc4NGU3NGFkNDhmMDQ1ZWYzZmMyNDQwOThkNDEifQ"
+        },
+        {
+          "resource": "repo://src/model/validate.ts#L317-L335",
+          "version": "repo-lines-v1:sha256:6bd66ac2c67be49a226b8bc67f777706b9a8f3068ee38c1a5841b23e13bcaccd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxNTM4NmUyY2UzYTQwNWNmMTNmOTdlYjA5YmFiMmJmZmY5OTE4YjJhYjI1MDczNmE0YTMzMWZmZjlhYzUyMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiMWE4ZGFkZTVmYWNjZmNmZWI2OGYyNDQzMDU5NDFjYzAwMzc5MTBjYWVkMmNhMzlmNWRhZjRlYjQ5NWMwZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMWEyMGYxNzhmYWU3YzVkYmZlMTA2MjkwYmQ0NjAzOGNjMGYyNjEwMTMxNDU3OTg1ZWI2ODA5YjFiMGM4YmYifQ"
+        },
+        {
+          "resource": "repo://src/model/validate.ts#L345-L359",
+          "version": "repo-lines-v1:sha256:f1fd06e75c858486347b637631516772abe918c4c828eaac228ae578b88b1bce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NzQ1ZjYxMzRjNDEyZGYxN2RiYTZiNzI5MDgyZGJmOGE3YzE0NDYxNmU0MzIxNTgwMjU2NzY3NjE4ZDI0M2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0NWY2YjIxMGU2YWU1NTk0YWMwZDQzOGJhNTIxMDcwZjQwOTUwYjFhNWU0NjhkMjI5OWNiNjQ5YjQ2ZTExZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlMTYxYWI3YTlmOTEwODljZWUxZTgzMTliOGM3MTkwNGNiNThmNmIxNjNjOWZlNDdmMTlhYjg0YjRlOTE5YmYifQ"
+        },
+        {
+          "resource": "repo://src/state/aiStore.ts#L1046-L1058",
+          "version": "repo-lines-v1:sha256:d56e4f85abc387e255d45ddca25bf462bb2daf578469ff888411ac299455d9f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwM2Q4NDc2MTVhNTU0YWUwZDc3ODVhYzM4NWY4MjFkZGY2NDY0OWZlMTVjMjgzZmVkYWE4Mjg3NTFhZjU5Y2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4NTJjZjZjNDVmZmIwYTU0N2MyOTBmZGVhMDM3MDQ0Y2Q0MGY3N2IxYmVkZGZhZGFlYzk2M2FmYjE4NjUwODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNGQ2M2RmZGRkMjE5Nzk5ZDdjYzIyZThkZWIwZjg1YmFkYTM4ZjIxNmRmNjFhN2NkYjkzNmQ1YjVjMThjMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNzQxNzY3ZjcwZmM1OWVjNmQ1OGM1MWU2MTZmYzA5N2U2MDhhYWY0NTJhY2IyN2I4ZWQxNGM3OTQ2ZGRjMjkifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2824-L2829",
+          "version": "repo-lines-v1:sha256:b47f218e66fd3bde785833b5e03c04358d2b30f45b4692bedab2ced9751c14f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNiOTM1MDMyMzBkMzE4M2FlNDc4MzFiNTUwMjYzMDkxOWFlODhmNDNmYzViZDhhZGY2YjgzYTQ0ZmNlZGU2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJiN2RkZDY1MjQ0NzMzNDRlMjQ1NDMzYWQ3OWU3NjAxMzFiYjI0ZDQwNjA1MGQxOWM2NWM3MDIzMTEyMzZiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBkY2Y5MjFkZWRhMmJkNzljZTk0NTE2YzY4YzcxNjk4YjgyMWYzYWJkNGFkMjc3NDY3ZGU4MzFiZDE4M2Y5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDdkZDEyZmZlYzYyNWE1YjBmODM1ODBkMWIyNmUzYjEzYWQwMGExMzdmMmNjOGEwZWZhYWRjMjc1ZDdiMDMwNCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3596-L3600",
+          "version": "repo-lines-v1:sha256:974459697c7eab8d50a10e85f7fe295d516767d070d78a701e30c9ef34360cb9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmU3YjQwODE5MTJkNzkwOWMxNmIzYzg1Njg5YmNkNmM3YTlkOGIzNmQ1MTU4ZDRmYjQ1NWE3ZjY3YTM0ZjNkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhjNTE3ZDU0NzIyNjdhOWYzYjExZTFhYmZkYmFjODg4ZTQ1N2Q5Zjg5NzRlMTFhMjM1MDYzMTliNzc1OTZkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzgzZmU5ODZkYThiY2YyNDhhMDQ5NWFlYThjMGMzZTdjY2M1ZDk2OWQyZWU0NzNiYjBhMmQzODUwMjBkYTk2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2EyYjI4NWFhZWEzNzNlOWIwMmZmMzM2NDMxMmY1NjU5MzhlNjQ5ODk1MWY0ZDk1MzJiYWNjY2FiMTA0ZDYzNiJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3787-L3792",
+          "version": "repo-lines-v1:sha256:61b6fa9e5c0df32804c456c62ccd0edcb2a8c6cc6aeaf4986b8cdb43d3bde6cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTEyNDZhNzQ5YjQ5ZjVlZmRkM2Y2Yjg4ZWY1MmRiYzg1ZGZjMDE1ZWZiOGZmNzc2YWM1Njk5ZWMwOWFkYTFhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE5NjJiZmRmMGUzM2ExNTVhM2QzMjk3MGE3NmQ5ODRiNDBhZDBkMWYxYTVhNmM3ZTM4YWU0OWNhOTZhYWQ5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWQ1YTM5YzBmYWQ4ODRlOGU5YjJkOTBiOWRkYzZlODNlZTIzOTlkOThmMzhlNTc4NzlmYjM4MzZhZTU1NzhiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmYyMTU5ZWExN2UzNTdjYmViNDIyZTIzZjIzYzhhZjI4NzMxYjk2N2QxOTdiYjc3MzdmZGY2YmEyM2ZjMmE1MiJ9"
         }
       ]
     },
@@ -364,29 +432,45 @@
     },
     {
       "id": "claim_5e147a4d84674a1b904b7a15fb865efe",
-      "statement": "The schema editor's destructive-edit guards run before data is lost: commitRename fires on blur, and unless the pending move is carried-and-not-kept (answersFollow) confirmDestructive counts answers and PDF-mark links over every candidate name and appends the git-store 'behind upstream' caveat; confirmMove warns only when a drag changes the node's parent. save() first calls commitFocusedEdit() so keyboard/native-dialog saves fire the same guard, then validateDraft (the same zod + resolveSchema checks load uses plus editor-specific ones), and on success nextSchemaVersion stamps the version and savedNodes/savedSchemaJson/keepHidden are re-synced.",
+      "statement": "The schema editor's destructive-edit guards run before data is lost: commitRename fires on blur, and unless the pending move is carried-and-not-kept (answersFollow) confirmDestructive counts answers and PDF-mark links over every candidate name and appends the git-store 'behind upstream' caveat, while confirmMove warns only when a drag changes the node's parent. save() first calls commitFocusedEdit() so keyboard/native-dialog saves fire the same guard, then validateDraft (the same zod + resolveSchema checks load uses plus editor-specific ones including strict person config), then asks via brokenGateFields when a gate condition's watched field no longer resolves, and on success nextSchemaVersion stamps the version and savedNodes/savedSchemaJson/keepHidden are re-synced.",
       "evidence": [
         {
-          "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
+          "resource": "repo://src/components/SchemaTreeEditor.tsx#L486-L494",
+          "version": "repo-lines-v1:sha256:782d26f687dd4f2aa0d5a11bb7a0fff1a543612395a0fad3f55607771bc16f07:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWJjZWVjYTgxNmZiZjcyMTFlYTdlNjYzZTliNTUxM2ZkYTM3ZmE0MTQ0MjVlNDFkYmYyNzcwYjBjYjViNTZiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODgwMDVkNTcxMDZhMzYyZWIwMDBkYWYzZGE0Njc0YzgyYjUxOGZmNWEyZTJmNjdlZThlNzU3YTMzM2MyYWY2NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjU1MmQ5MDhkZjdiY2NmZjZiOTllOGE3NjJmZDI1ZmYxYzJjYzg1ZDJiZTcyZmUyNGY2ZjAwMDdhZmMxNzFmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYzNWMwNzk3YWY3NzBjNGViMzZhMWRjNDRmNDVmMmIyYWRhMDRlMjlmOWI3ZTlhOTI4ZDk3YzM5NjU4MzkxNSJ9"
         },
         {
-          "resource": "repo://src/state/editorStore.ts",
-          "version": "repo-file-v1:sha256:da6f5a33b065fed63aeb5f49092e69ea1d967a3a774bec2b59414e1832658773"
+          "resource": "repo://src/state/editorStore.ts#L2783-L2790",
+          "version": "repo-lines-v1:sha256:8fcc3412a801355e1cfd20647d54168b32447c446bcf2ffb1a9e7e99499d8b56:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmMGExY2U0MDNmODMzYWI2MWQ4Y2IzYTJlMGFiNTNmY2UwMzg4YzJmMDYxMTYyYWQwZDNmNWE3YzFjYmM5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA3YTdhNmJmNGZjZjNhZGE4YWM5YTViY2YxOWE0NzYwNmNlYzlhMjYxNWIzNTk4YjJmYjQ3ZDg2ZTNiZDQ1MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Q3NDY3MDZhOTNkYzUzMDk3MjViMGQ0NzMwMGM4NzJjOTFjNzg4NTFjYWQ4Yzk2MWNkMjA4NjVjZDE2NjIzNCJ9"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L384-L398",
+          "version": "repo-lines-v1:sha256:4896b44545993f052a5393393dd332fc556e05ae001db2c4521ae81a295eb97e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNjhjMDQ0YzUwZjUyOTU1MThmZDIwNjk3YWYzNmU1YzUwODBlNjk4NWRhNGMwZDFlYzVmYTNjYzQ4ZGI4ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNDc3YWE5YWRkNTk2NjUzNTIyMGZjNGEyODEwNDY1MDFiYmE3YWNjNzFlMDlmOGZhMDNiMWQ0YzdlOWZkYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NTc5YjliMWNjYmJiOWQ3MjI5MWQwMWU0NTE3YTliODI4YWM3OGVhMjQyYThmNmUzYmExYjA1MTNiY2NlM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNzIyM2IyN2UzZDYzMzcyYWFmOTJlZGVhNGRkNDdmNzQzMzAxNjIxODk4NmU2MzY3ZmRlNDVkNjNlZjRmZWQifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L935-L948",
+          "version": "repo-lines-v1:sha256:ba5b8301c2392e45442fadf125d32db583bd6d44e0d0b8ce5a1d4cdd7c56171a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMWUyYWE1NjI3ZDcwNDkyYWFhMDg4YmI2OTQwYmM3Y2JhZmMzOTUyMTNhODQyY2JhZjY3ZGU5NTBiMjZlMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NTc2YzEzNWQ5YzhkOTE3ZWI4YzdlM2UwYTU5YTMwNzdkZDJjYmQxNTQ5OWEzZGFiMGVlN2QwNGM0ZjkxMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkZWI5ZmVhNmQwMzI1Y2RjOTA4Njc0YWZlZjIyZmY1YjAzYmI0ZGI2NjRmZDUwNGI3ZDczODcwMGJmZjI2YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhNjJlMjMxNGEwYzczZjM2YmJlZjM1ZDVhOTIwODdiZmRiMDI0OGMwYjg4Yjk1YjJmN2U1N2JlYjIwNmI2NzUifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L993-L1005",
+          "version": "repo-lines-v1:sha256:f126d8d1d77dd4a5ac77e6f8bd3e3338abf0eee6c769f9075a99e3474a42d358:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYzdmNTY2ZTAwNGI4ZWFjODhhNjdhNjcwMDliNTM0ODVlOTcwZTFhOGZhMzljODRiMzdmMzE1NjU0NDQ2NTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjOTAyM2QxNGE3NmVlODJiMTJiYWJiNWQ4OGY1YTA0YjZjNzQxZWRmOTg1YmNhZGQ0MTIxZmYzZTViM2QzMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkZDdlZWRjOWJhZWUyZGRkNjBlNTM0NjE3YjQyZjU1MTE1MTc4NWFkOWY1ZjVjMDIwYWNlZmU1ZDEwYzQ2NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMDVmMWEyMjAyZWI2Zjg4OWJmNDVlODFhNGJkYzE1YWI3NDIwMzJiMGQ5ODRhMDA1OGQ4MjI4NmRmNzAzMWUifQ"
         }
       ]
     },
     {
       "id": "claim_a23c145573f044e284436f5e96775265",
-      "statement": "pendingSchemaMoves(savedNodes, draft, keepHidden) diffs the saved schema against the draft by uid and returns one PendingSchemaMove per renamed/moved node: from/to name paths with earlier moves composed in (parents first), carried (true only when every level the move passes through is a single-instance group, since through a repeated group there is no telling which entry an answer belongs to), and kept (the reviewer chose to leave answers hidden). SchemaTreeEditor renders each row's consequence, with setKeepHidden toggling the choice, and it is cleared on save.",
+      "statement": "When a rename's answers simply follow the node (a carried, not-kept move), commitRename skips the confirm and instead calls renameGateRefs, which rewrites every gate condition that watched the renamed field (by bare name, or by absolute path for fields beneath it) to the new name, computed against the old name so already-broken conditions stay broken; declining the confirm puts the old name back.",
       "evidence": [
         {
-          "resource": "repo://src/components/SchemaTreeEditor.tsx",
-          "version": "repo-file-v1:sha256:b594d6ccfacaa5dfae3df803a3692ed5b2438ac8b5a6e5410c6f26634b9975fa"
+          "resource": "repo://src/components/SchemaTreeEditor.tsx#L216-L224",
+          "version": "repo-lines-v1:sha256:5401303b418fb5906dae565eb114ef6a3ba0aac41f13af32dcf85ebbb576a790:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmZkMTc0MDlmYjM5NjEzYTc5ZTU4NjJmMDQ1MjY2NjUxOTA3MTM3NWYxZTM0ZTQ1ZDYxYzQ4MGE0Njk3MTFiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM1YWRiMmE0ZWRkNjljNmE1NTRjMThhZTgxNjZjN2EzZWI2MjU5MzAzZmQ2OWY2NTEzN2ZjZjY3NGRjZmI0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjMyZGEzOTEzMzYyMGNhMjVmODAwYjQwZjg0YWJmMDBjMzZiOTVkMGFiNjVkZjhjYjA0Zjc5ZjY2ZjhmZjhlOSJ9"
         },
         {
-          "resource": "repo://src/state/editorStore.ts",
-          "version": "repo-file-v1:sha256:da6f5a33b065fed63aeb5f49092e69ea1d967a3a774bec2b59414e1832658773"
+          "resource": "repo://src/state/editorStore.ts#L210-L222",
+          "version": "repo-lines-v1:sha256:c9e90c423d6f25fdce3d321525b399de71290ef337bf7edbc2e81b41a1268538:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4YjI4YjU0ZTQ0OWI2NDEwNDRjYzAxNzE2Nzc2MzRkZDhmZWIwNTY3NzUzYTBkMmUwNzBhNzFhNDg1ZDI1ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwYTc1MDA3MzllZmNhNjhjMzAzYjVlMjc0ZmVjMGUzYzUxMWY1ZGIxYTY3MTEyNDJlODQzY2JhMjY5N2U1OGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4OWZhY2M4YTk4ZGU1Mzk5M2JiMWU0OWMzZjkxNGZiNmI5OGRiYmZiNmU3YjQ5NDM3YjZmMDFkODFlNmE3ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4YmM5YmQ0NzBkYzBkYzdjMjQ4NGEzYjBmZWRmZmY5MTdkYjEwYzRmMGNlMmIzMWI4NzMyZDQ5OTdlODBmMzUifQ"
+        },
+        {
+          "resource": "repo://src/state/editorStore.ts#L397-L409",
+          "version": "repo-lines-v1:sha256:dedd3e7c78dd384733438011925bc1bee5e7e630967887e347c5365c3de4f9e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OWMzYTFkYjQwYTljNzRkMTI0Zjc5NDlkODVkZTEwMjNiZGVhMTE2MDRlOWZhYWI5ZjZhZjRkYzUyNzFiNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxZmQ0YWRmMmRiNmVkNzVmMzJiYTBjOWE0ODBhNjQwY2QzMzNiZTI2NWY5MzdjNzdmOTdiYWZlNWRhODhjZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjYWEyZGZmODk0MTkyZjI0YWY1MTY3ZmQ1NzRlMWEwMDU4OWM0NTc4NjYzYzkxMGYwYmQyZTlmMzc5ZTE0NWUifQ"
         }
       ]
     },
@@ -414,15 +498,19 @@
     },
     {
       "id": "claim_540ef72a57214de1b51c1bc7891e382b",
-      "statement": "The store layer's runValidation remaps every paper's annotations to the tree the current reviewer seat owns (a numbered reviewer's own, or the consolidated tree for Consolidation) before calling validateProject, and appends screeningIssues for a screening project, storing the combined list in state.validation/validationUnannotated and opening the dialog.",
+      "statement": "The store layer's runValidation remaps every paper's annotations to the tree the current reviewer seat owns via currentTree (a numbered reviewer's own, or the consolidated tree for Consolidation), returns early when a multi-reviewer project has no seat picked, and calls validateProject; it appends screeningIssues for a screening project (which does its own seat routing over the original project because it reads decision and reason at once) and missingSeatIssues when strict mode is on, then stores the combined list in state.validation/validationUnannotated and opens the dialog; closeProject/loadProject clear both.",
       "evidence": [
         {
-          "resource": "repo://src/screening/validate.ts",
-          "version": "repo-file-v1:sha256:35de125de3df74451cdc85b8c3604e6f70bff7eb72f83a6e24d02f92208825cf"
+          "resource": "repo://src/screening/validate.ts#L17-L51",
+          "version": "repo-lines-v1:sha256:855748952caf221ec67ea62e01ba3215038dc7e9218f3a05b8e2a5f7303fb3fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTNmYWM3MzhiMGJkOTg3N2I4YzEwZjRkNTAwZjRiMmQ4NDUxMTEwZTljMTJhNTlhZmRlZmEyMjFlOGRiZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMDE3NTE3MzNkOTRjMGZhM2U1OTliZTk4NDlkYjQ3ODgzY2FkMTc1OTZmMjFlYzhkNzAyNmU2ZjNhZWI4NzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:12469f8206b72531500f0dd8bbe9b248ad667dd8ac4b243e2e6778fcd9c8ecbb"
+          "resource": "repo://src/state/store.ts#L1772-L1775",
+          "version": "repo-lines-v1:sha256:bf67218ba8ed813b4c65236119383e31c093387dd19f372ca799a04406e192d0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTM4NDZjZTEzZGFhMjM1ZmY4YzNiZjkwYjI1Zjg0NGVmOGZkOGU5ZDhhNzEwMzNmZTcxYzMwMTViZGJjMmUyMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDBlMzdkODhjODI4OWYxOGM2ZmNkODdiZjFmNzI4NThmZTc2NTdiNjkwZTQxYWRmNzJmMjJkM2E1N2Y4MzhmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzE1YzhkMTIyZjAwNjAzNmU3ODU3ZjgzZGI1NWUyYzU2ZmQ4OWYzYmU0MjcxN2NhYWU3OGNiMjhhY2NmZWE4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzI4N2U3ZDgxOTQzYzIyZDNjOWZlNTM1NzkzMmNjMGU0MDI4NzkxZmViZTE1NDk3MzM5MTc5MzAzNWFlYjY5MiJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2611-L2639",
+          "version": "repo-lines-v1:sha256:24d9e8a4d593e620a6574f856c61382b536b4aea553cac8ed81e00d2123b8eab:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZjlkOWMwZTc2OGVhZDBhMWUxN2ExYzFkNjJkNGFkYzBjOTU3NjFiYzczODk0NDE2NDUwZjI0ZjE2ZDFjZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0MzhlYTU2MWRmNjgyY2Y3NGVlM2VmMDdjYmY5YjdmZTg4MzhmMDU3ZTczYmM2NzMwMjgyZmVlNGM2OGJlYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyOTNkYmY4ZDZhYTk4YjM2M2ViZjFiMGM3MTk2NGM5NmRjZDVmOGM1MjgwNGQ1NDY3OTg5ZjM4YjVkMDQ0ZTMifQ"
         }
       ]
     },
@@ -438,7 +526,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.3",
-    "at": "2026-12-10T09:00:50.269Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-14T23:38:21.729Z"
   }
 }
