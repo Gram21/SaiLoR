@@ -34,7 +34,7 @@
 - **[Tauri Shell and IPC](Operations-Tauri-Shell)**
   - [Security model](Operations-Tauri-Shell#the-security-model-authzrs-and-the-slr-file-protocol)
   - [Unsaved-changes guard](Operations-Tauri-Shell#the-unsaved-changes-guard-closers)
-  - [Self-update](Operations-Tauri-Shell#self-update-updaters)
+  - [Self-update](Operations-Tauri-Shell#self-update-the-renderer-check-and-the-shell-updater)
 
 **Workflows**
 - **[Multi-Reviewer Consolidation](Workflows-Consolidation)**
