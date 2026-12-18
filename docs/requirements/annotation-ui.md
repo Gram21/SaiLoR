@@ -282,7 +282,7 @@ export. See the [index](index.md) for the glossary.
 - **Status:** Implemented
 
 ### REQ-PDF-140: Selection through marks
-- **Description:** The system shall allow text selection by dragging across an existing mark while a plain click on the mark still opens its popover.
+- **Description:** The system shall allow text selection by dragging across, or by double- or triple-clicking, an existing mark while a plain click on the mark still opens its popover.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/components/PdfViewer.tsx:719-788`, commit `d4c20e2`
 - **Status:** Implemented

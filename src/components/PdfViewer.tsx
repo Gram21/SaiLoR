@@ -756,6 +756,21 @@ export function PdfViewer() {
       sel.addRange(anchor)
     }
 
+    // Double/triple click: `preventDefault` above also cancels the native
+    // word/paragraph selection, so select that granularity by hand.
+    if (e.detail >= 2 && sel && anchor) {
+      const unit = e.detail === 2 ? 'word' : 'paragraphboundary'
+      sel.modify?.('move', 'backward', unit)
+      sel.modify?.('extend', 'forward', unit)
+      const end = () => {
+        document.removeEventListener('mouseup', end)
+        containerRef.current?.classList.remove('pdf-marks-dragging')
+        setMarkDragActive(false)
+      }
+      document.addEventListener('mouseup', end)
+      return
+    }
+
     let dragging = false
     const DRAG_THRESHOLD_PX = 4
     const onMove = (ev: MouseEvent) => {

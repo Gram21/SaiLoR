@@ -194,4 +194,82 @@ describe('useConsolidationAlignment', () => {
     expect(st().consolidationUpdatePrompt).toBeNull()
     expect(claim()).toBe('Alpha')
   })
+
+  const tags = [{ name: 'Tags', type: 'string' as const, min: 1, max: null }]
+  const tagsJson = (annotations: unknown, reviews: Record<string, unknown>, sync?: string) =>
+    JSON.stringify({
+      version: 1,
+      config: { schema: tags, reviewers: 2 },
+      papers: [
+        { id: 'p1', title: 'Alpha', authors: [], pdf: 'a.pdf', annotations, reviews, consolidationSync: sync },
+      ],
+    })
+  const tagValues = () => (st().project!.papers[0].annotations['Tags'] ?? []).map((i) => i.value)
+  const sameTags = {
+    '1': { Tags: [{ value: 'a' }, { value: 'b' }, { value: 'c' }] },
+    '2': { Tags: [{ value: 'a' }, { value: 'b' }, { value: 'c' }] },
+  }
+
+  it('keeps a multi-value field as edited when only one entry was changed', async () => {
+    act(() => {
+      st().loadFromText(tagsJson({}, sameTags), null, 'test.json')
+      st().selectPaper('p1')
+      st().selectReviewer('consolidation')
+    })
+    const { rerender } = render(<Host />)
+    await settle()
+    expect(tagValues()).toEqual(['a', 'b', 'c'])
+
+    act(() => st().setFieldValue([], 'Tags', 1, 'B!'))
+    act(() => st().selectReviewer('2'))
+    rerender(<Host />)
+    act(() => st().selectReviewer('consolidation'))
+    rerender(<Host />)
+    await settle()
+
+    expect(tagValues()).toEqual(['a', 'B!', 'c'])
+    expect(st().consolidationUpdatePrompt).toBeNull()
+  })
+
+  it('does not refill cleared entries when a paper has answers but no sync point', async () => {
+    act(() => {
+      st().loadFromText(tagsJson({ Tags: [{ value: 'a' }, { value: '' }, { value: 'c' }] }, sameTags), null, 'test.json')
+      st().selectPaper('p1')
+      st().selectReviewer('consolidation')
+    })
+    render(<Host />)
+    await settle()
+
+    expect(tagValues()).toEqual(['a', '', 'c'])
+  })
+
+  it('keeps every entry of an edited multi-value field when the reviewers change and "Update" is chosen', async () => {
+    act(() => {
+      st().loadFromText(tagsJson({}, sameTags), null, 'test.json')
+      st().selectPaper('p1')
+      st().selectReviewer('consolidation')
+    })
+    const { rerender } = render(<Host />)
+    await settle()
+    act(() => st().setFieldValue([], 'Tags', 1, 'B!'))
+    act(() => st().setFieldValue([], 'Tags', 2, ''))
+
+    act(() => st().selectReviewer('1'))
+    rerender(<Host />)
+    act(() => st().setFieldValue([], 'Tags', 0, 'z'))
+    act(() => st().selectReviewer('2'))
+    rerender(<Host />)
+    act(() => st().setFieldValue([], 'Tags', 0, 'z'))
+    act(() => st().selectReviewer('consolidation'))
+    rerender(<Host />)
+    await settle()
+    expect(st().consolidationUpdatePrompt).toBe('p1')
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Update' }))
+    })
+    await settle()
+
+    expect(tagValues()).toEqual(['a', 'B!', ''])
+  })
 })

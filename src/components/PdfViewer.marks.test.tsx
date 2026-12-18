@@ -286,4 +286,27 @@ describe('PdfViewer: selection can drag through a mark (REQ-PDF-140)', () => {
     expect(draggingAtAnchor).toBe(true)
     expect(notCancelled).toBe(false)
   })
+
+  it('selects by word on double-click instead of opening the popover', async () => {
+    render(<PdfViewer />)
+    await screen.findByTestId('pdf-document')
+    act(() => {
+      st().addHighlight(1, [rect])
+    })
+    const markRect = screen.getByTestId('pdf-page-1').querySelector('.pdf-mark-rect') as HTMLElement
+    const scroll = document.querySelector('.pdf-scroll') as HTMLElement
+    const range = document.createRange()
+    vi.mocked(document.caretRangeFromPoint).mockReturnValueOnce(range)
+    const modify = vi.fn()
+    const sel = window.getSelection() as Selection & { modify?: unknown }
+    sel.modify = modify
+
+    fireEvent.mouseDown(markRect, { button: 0, detail: 2, clientX: 10, clientY: 10 })
+    expect(modify).toHaveBeenCalledWith('extend', 'forward', 'word')
+    fireEvent.mouseUp(document, { clientX: 10, clientY: 10 })
+
+    expect(screen.queryByPlaceholderText('Add a comment…')).not.toBeInTheDocument()
+    expect(scroll.className).not.toContain('pdf-marks-dragging')
+    delete sel.modify
+  })
 })
