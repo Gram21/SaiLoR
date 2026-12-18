@@ -1,0 +1,165 @@
+name: Update dependencies
+
+# Once a week, raise the npm dependencies to their latest versions and the Rust
+# dependencies (src-tauri/Cargo.lock) to the latest compatible versions. The
+# result is kept only if it still passes the checks: scripts/ci.sh (type check,
+# tests, build), the npm audit, and for Rust fmt, clippy and the Rust tests.
+#
+# Only npm versions at least seven days old are taken: ncu picks the version and
+# `npm install --before` stops the lockfile from resolving anything newer. Cargo
+# has no such option, so Cargo.lock takes the newest compatible crates.
+# The `update` job runs package code with a read-only token and no credentials.
+# The `publish` job never runs package code: it takes the changed files from the
+# first job, checks them with scripts/check-dependency-update.mjs and is the only
+# job that can write.
+#
+# The result goes into a pull request on the branch `dependency-update`. Each run
+# rebuilds that branch from the default branch. The repository setting "Allow
+# GitHub Actions to create and approve pull requests" must be on. GITHUB_TOKEN
+# pushes start no workflow, so the publish job starts ci.yml on the branch with
+# workflow_dispatch. The full CI (Tauri builds on every OS, e2e, trace, audits)
+# then runs on the pull request head commit.
+#
+# Three attempts: every npm update including majors plus Cargo.lock, then npm
+# minor and patch updates plus Cargo.lock, then npm minor and patch updates only.
+# If none passes, nothing is committed and the run says so.
+#
+# Uses GITHUB_TOKEN, not a PAT.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 3 * * 2' # Tuesdays, 03:23 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Linux dependencies
+        run: scripts/ci/linux-deps.sh
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      - name: Update and verify
+        run: |
+          set -o pipefail
+          verify() {
+            ./scripts/ci.sh &&
+              scripts/ci/audit.sh npm &&
+              scripts/ci/rust.sh &&
+              cargo test --manifest-path src-tauri/Cargo.toml
+          }
+          attempt() {
+            git checkout -- package.json package-lock.json src-tauri/Cargo.lock
+            target=()
+            [ -n "$1" ] && target=(--target "$1")
+            cargo_update=$2
+            npx --yes npm-check-updates@23.1.0 --cooldown 7 -u ${target[@]+"${target[@]}"} &&
+              npm install --before "$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" &&
+              { [ "$cargo_update" = no ] || cargo update --manifest-path src-tauri/Cargo.toml; } &&
+              verify
+          }
+          if attempt "" yes; then
+            echo "Updated all dependencies."
+          elif attempt minor yes; then
+            echo "Updated npm minor and patch versions and Cargo.lock; at least one major npm update breaks the checks."
+          elif attempt minor no; then
+            echo "Updated npm minor and patch versions only; the Cargo.lock update breaks the checks."
+          else
+            git checkout -- package.json package-lock.json src-tauri/Cargo.lock
+            echo "::warning::no dependency update passed the checks; nothing was changed"
+          fi
+
+      - name: Keep the result for the publish job
+        id: result
+        run: |
+          if git diff --quiet -- package.json package-lock.json src-tauri/Cargo.lock; then
+            echo "No change."
+            exit 0
+          fi
+          mkdir "$RUNNER_TEMP/out"
+          cp package.json package-lock.json src-tauri/Cargo.lock "$RUNNER_TEMP/out/"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.result.outputs.changed == 'true'
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}/out
+
+    outputs:
+      changed: ${{ steps.result.outputs.changed }}
+
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Into its own directory, never the workspace: the artifact comes from a job
+      # that ran package code, and anything it holds beyond the three files below
+      # (a replaced script or workflow, say) is dropped, not extracted over the repository.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}/artifact
+
+      - name: Take the dependency files from the artifact
+        run: |
+          [ "$(find "$RUNNER_TEMP/artifact" -mindepth 1 -printf '%f\n' | sort | tr '\n' ' ')" = "Cargo.lock package-lock.json package.json " ] ||
+            { echo "::error::the artifact holds more or less than the three dependency files"; exit 1; }
+          cp "$RUNNER_TEMP/artifact/package.json" "$RUNNER_TEMP/artifact/package-lock.json" .
+          cp "$RUNNER_TEMP/artifact/Cargo.lock" src-tauri/Cargo.lock
+
+      # The artifact comes from a job that ran package code, so it is untrusted:
+      # scripts/check-dependency-update.mjs, from the repository and not from the
+      # artifact, parses the files and allows version changes only.
+      - name: Check the artifact changes nothing but versions
+        run: node scripts/check-dependency-update.mjs
+
+      - name: Open or update the pull request
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git switch -C dependency-update
+          git add package.json package-lock.json src-tauri/Cargo.lock
+          git commit -m "chore: update dependencies"
+          git push --force origin dependency-update
+          if [ -z "$(gh pr list --head dependency-update --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base "$DEFAULT_BRANCH" --head dependency-update \
+              --title "chore: update dependencies" \
+              --body "This pull request raises the npm dependencies and the Rust lockfile. The update job ran scripts/ci.sh, the npm audit, fmt, clippy and the Rust tests on this exact change. The full CI is started on this branch. Review the diff and wait for CI, then merge."
+          fi
+          gh workflow run ci.yml --ref dependency-update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

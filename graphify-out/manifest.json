@@ -786,9 +786,9 @@
     "semantic_hash": "d8b06e13250f1a4df6d77a22b01fe090"
   },
   "src/components/PdfViewer.marks.test.tsx": {
-    "mtime": 1797590192.4914336,
-    "seen": 1797590236.200364,
-    "ast_hash": "54268d795d318088f39918c6b28dfcfd",
+    "mtime": 1797591244.801511,
+    "seen": 1797591260.864565,
+    "ast_hash": "9a4d794c127be04069fccc959d844e22",
     "semantic_hash": ""
   },
   "src/components/PdfViewer.test.ts": {
@@ -3912,44 +3912,44 @@
     "semantic_hash": ""
   },
   "docs/requirements-oft/annotation-ui.md": {
-    "mtime": 1797590192.4793885,
-    "seen": 1797590236.2006478,
+    "mtime": 1797591223.4719515,
+    "seen": 1797591260.864855,
     "ast_hash": "db66b6b00ff31586793048a8c593c526",
     "semantic_hash": ""
   },
   "docs/requirements-oft/consolidation.md": {
-    "mtime": 1796911159.8073816,
-    "seen": 1796914580.237665,
+    "mtime": 1797591223.604876,
+    "seen": 1797591260.864856,
     "ast_hash": "f095d748538f9b225fad2b856ead7669",
     "semantic_hash": ""
   },
   "docs/requirements-oft/data-model.md": {
-    "mtime": 1796914559.7739844,
-    "seen": 1796914580.2376661,
+    "mtime": 1797591223.8760908,
+    "seen": 1797591260.864856,
     "ast_hash": "09257925296568e184ae316bfb65eeef",
     "semantic_hash": ""
   },
   "docs/requirements-oft/git-integration.md": {
-    "mtime": 1796911160.6436882,
-    "seen": 1796914580.237667,
+    "mtime": 1797591224.3854144,
+    "seen": 1797591260.8648572,
     "ast_hash": "687c0ab2c5b29905cd7ccc0a291fe859",
     "semantic_hash": ""
   },
   "docs/requirements-oft/llm-annotation.md": {
-    "mtime": 1796911161.5231895,
-    "seen": 1796914580.237667,
+    "mtime": 1797591225.0898592,
+    "seen": 1797591260.8648572,
     "ast_hash": "90beeb33077d8c8e8409a38fab0d4ef9",
     "semantic_hash": ""
   },
   "docs/requirements-oft/platform.md": {
-    "mtime": 1796920271.688036,
-    "seen": 1796920317.684631,
-    "ast_hash": "31b160260036376c771700e58ce6d81a",
+    "mtime": 1797591225.4722002,
+    "seen": 1797591260.8648582,
+    "ast_hash": "9cc21ab7104c704acd9b9c1b88c20229",
     "semantic_hash": ""
   },
   "docs/requirements-oft/screening.md": {
-    "mtime": 1796911162.1244628,
-    "seen": 1796914580.237668,
+    "mtime": 1797591225.4854734,
+    "seen": 1797591260.8648589,
     "ast_hash": "9c76c8f58d276f07467382cc99523ed3",
     "semantic_hash": ""
   },
@@ -3978,9 +3978,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/index.md": {
-    "mtime": 1796920275.1842396,
-    "seen": 1796920317.684635,
-    "ast_hash": "cce19416444effef810aab1f14811cf1",
+    "mtime": 1797591212.817296,
+    "seen": 1797591260.864862,
+    "ast_hash": "ea862652eca1bc42470aed10d20ab48f",
     "semantic_hash": ""
   },
   "docs/requirements/llm-annotation.md": {
@@ -3990,9 +3990,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/platform.md": {
-    "mtime": 1796920266.0469952,
-    "seen": 1796920317.6846368,
-    "ast_hash": "c4bb2f192557404187cfaf51db69b4ad",
+    "mtime": 1797591223.2759712,
+    "seen": 1797591260.864863,
+    "ast_hash": "7c684dcc7a26aa565283cb8f2a99ce95",
     "semantic_hash": ""
   },
   "docs/requirements/screening.md": {
@@ -4002,9 +4002,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/traceability.md": {
-    "mtime": 1796920271.6887202,
-    "seen": 1796920317.684638,
-    "ast_hash": "5a08183670c0d9ea3fbe4b139c70873a",
+    "mtime": 1797591232.2786293,
+    "seen": 1797591260.864864,
+    "ast_hash": "1ce0426a4a6c10afbdd7631aed3cc1da",
     "semantic_hash": ""
   },
   "docs/tauri-migration.md": {
@@ -4665,6 +4665,24 @@
     "mtime": 1796891095.7414982,
     "seen": 1796898700.1769779,
     "ast_hash": "ef5f18716ee415720f60be6d36420661",
+    "semantic_hash": ""
+  },
+  ".github/workflows/update-dependencies.yml": {
+    "mtime": 1797591132.692367,
+    "seen": 1797591260.8644302,
+    "ast_hash": "b70872263fa438c1bf8b861077a41157",
+    "semantic_hash": ""
+  },
+  "scripts/check-dependency-update.mjs": {
+    "mtime": 1797591099.0060346,
+    "seen": 1797591260.86446,
+    "ast_hash": "846d19658170d0a04b1c1f1c8b6f5272",
+    "semantic_hash": ""
+  },
+  "src/ci/updateDependencies.test.ts": {
+    "mtime": 1797591193.8284233,
+    "seen": 1797591260.864494,
+    "ast_hash": "6308e9382e96685ee62ca0851f7778c1",
     "semantic_hash": ""
   },
   "package-lock.json": {

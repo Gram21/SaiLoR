@@ -503,3 +503,10 @@ self-update, and build targets. See the [index](index.md) for the glossary.
 - **Evidence:** `src/components/SettingsDialog.tsx` (`UpdatesSection`), `src/state/store.ts` (`checkForUpdate`)
 - **Verified by:** `src/components/SettingsDialog.test.tsx` (`Updates forces a check and reports`), `src/state/store.update.test.ts` (`checkForUpdate: forced check`)
 - **Status:** Implemented
+
+### REQ-PLT-470: Update dependencies on a schedule
+- **Description:** The repository shall hold a workflow that runs once a week and on request. It shall raise the npm dependencies to versions at least seven days old, and Cargo.lock to the latest compatible crates. It shall keep the update only if scripts/ci.sh, the npm audit, fmt, clippy and the Rust tests pass. If the update with major npm versions fails, it shall retry with minor and patch npm versions only, and then without the Cargo.lock update. A separate job without package code shall check that the changed files differ in versions only, open a pull request on the branch dependency-update, and start the full CI on that branch.
+- **Type:** Non-functional (ISO 25010: Maintainability, Security)
+- **Evidence:** `.github/workflows/update-dependencies.yml`
+- **Verified by:** `src/ci/updateDependencies.test.ts`
+- **Status:** Implemented. The workflow itself was not run on GitHub yet; the tests cover the version-only check.

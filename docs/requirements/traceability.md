@@ -620,20 +620,21 @@ inspection only.
 | REQ-PLT-459 | Load project files off the main thread | Non-functional · Performance | `src/platform/projectJobs.ts`<br>`src/platform/offMain.ts`<br>`src/platform/assemble.ts` | `src/platform/projectJobs.test.ts`<br>`src/state/progressiveLoad.test.ts` | — | — |
 | REQ-PLT-460 | Read system fonts for the diagram PDF | Functional · Functional Suitability, Security | `src-tauri/src/pdf.rs` (`pdf_system_font`, `font_candidates`, `nth_readable_font`)<br>`src/platform/desktop.ts` (`readSystemFont`) | `src-tauri/src/pdf.rs` (`pdf_system_font_picks_nth_readable_candidate`)<br>`src/platform/tauri.test.ts` (`invokes exactly the commands main.rs registers`) | commit `85c9ef3` | — |
 | REQ-PLT-461 | Check for updates from Settings | Functional · Functional Suitability | `src/components/SettingsDialog.tsx` (`UpdatesSection`)<br>`src/state/store.ts` (`checkForUpdate`) | `src/components/SettingsDialog.test.tsx` (`Updates forces a check and reports`)<br>`src/state/store.update.test.ts` (`checkForUpdate: forced check`) | — | — |
+| REQ-PLT-470 | Update dependencies on a schedule | Non-functional · Maintainability, Security | `.github/workflows/update-dependencies.yml` | `src/ci/updateDependencies.test.ts` | — | — |
 
 ## Coverage statistics
 
-Counts come from `python3 technical-report/trace_stats.py`, recounted on 2026-12-09 at source `7260338`.
+Counts come from `python3 technical-report/trace_stats.py`, recounted on 2026-12-18.
 
 | Metric | Count | Share |
 |---|---|---|
-| Requirements traced | 534 | 100% |
-| With an implementing source link | 508 | 95% |
-| With at least one verifying test | 504 | 94% |
+| Requirements traced | 539 | 100% |
+| With an implementing source link | 513 | 95% |
+| With at least one verifying test | 509 | 94% |
 | Without an automated check (source inspection only) | 30 | 6% |
 | With an introducing/pinning commit | 123 | 23% |
-| With a documentation link | 415 | 78% |
-| Security-related (ISO 25010 Security) | 48 | 9% |
-| Distinct test files linked | 247 | — |
-| Distinct source files linked | 249 | — |
+| With a documentation link | 415 | 77% |
+| Security-related (ISO 25010 Security) | 51 | 9% |
+| Distinct test files linked | 250 | — |
+| Distinct source files linked | 254 | — |
 | Linked files missing at this revision | 0 | — |
