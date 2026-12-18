@@ -786,10 +786,10 @@
     "semantic_hash": "d8b06e13250f1a4df6d77a22b01fe090"
   },
   "src/components/PdfViewer.marks.test.tsx": {
-    "mtime": 1790422841.2142022,
-    "seen": 1794300020.669003,
-    "ast_hash": "d802305c5c0f60d4f4c2691855d34b6a",
-    "semantic_hash": "d802305c5c0f60d4f4c2691855d34b6a"
+    "mtime": 1797338850.5092063,
+    "seen": 1797590135.57988,
+    "ast_hash": "54268d795d318088f39918c6b28dfcfd",
+    "semantic_hash": ""
   },
   "src/components/PdfViewer.test.ts": {
     "mtime": 1787038110.324604,
@@ -798,10 +798,10 @@
     "semantic_hash": "94a4c4d46d993e7d40b70d53588974db"
   },
   "src/components/PdfViewer.tsx": {
-    "mtime": 1794219421.015833,
-    "seen": 1794300020.669004,
-    "ast_hash": "ff2aa7377d04c44ccaff0d355cbc37a3",
-    "semantic_hash": "ff2aa7377d04c44ccaff0d355cbc37a3"
+    "mtime": 1797338850.5088553,
+    "seen": 1797590135.579881,
+    "ast_hash": "270a48a2be1502c20e60b8d29491022c",
+    "semantic_hash": ""
   },
   "src/components/PersonPicker.test.tsx": {
     "mtime": 1794219421.0158954,
@@ -1614,10 +1614,10 @@
     "semantic_hash": "5e89f1861c7b85aeaf37bceda1b300a4"
   },
   "src/hooks/useConsolidationAlignment.test.tsx": {
-    "mtime": 1794219421.0283267,
-    "seen": 1794300020.669077,
-    "ast_hash": "c44986fb4f149805f58891c5eff7b6e5",
-    "semantic_hash": "c44986fb4f149805f58891c5eff7b6e5"
+    "mtime": 1797346540.4927635,
+    "seen": 1797590135.579966,
+    "ast_hash": "02b6708455d247805fc2979ca06dfd99",
+    "semantic_hash": ""
   },
   "src/hooks/useConsolidationAlignment.ts": {
     "mtime": 1794219421.028421,
@@ -3912,9 +3912,9 @@
     "semantic_hash": ""
   },
   "docs/requirements-oft/annotation-ui.md": {
-    "mtime": 1796911159.6685057,
-    "seen": 1796914580.237665,
-    "ast_hash": "ce6a7f2b9f932c894000bc6915752ca5",
+    "mtime": 1797338865.9214382,
+    "seen": 1797590135.5801558,
+    "ast_hash": "db66b6b00ff31586793048a8c593c526",
     "semantic_hash": ""
   },
   "docs/requirements-oft/consolidation.md": {
@@ -3954,9 +3954,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/annotation-ui.md": {
-    "mtime": 1796891738.8537273,
-    "seen": 1796898700.176939,
-    "ast_hash": "1eb899bf2e6a6b599be09b37c597a358",
+    "mtime": 1797338865.9198468,
+    "seen": 1797590135.58016,
+    "ast_hash": "4edb24cb4cfeb10a6297eb3790268c88",
     "semantic_hash": ""
   },
   "docs/requirements/consolidation.md": {
