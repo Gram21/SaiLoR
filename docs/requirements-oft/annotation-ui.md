@@ -636,7 +636,7 @@ Tags: Functional, Functional_Suitability
 ### REQ-PDF-140: Selection through marks
 `req~pdf-140~1`
 
-The system shall allow text selection by dragging across an existing mark while a plain click on the mark still opens its popover.
+The system shall allow text selection by dragging across, or by double- or triple-clicking, an existing mark while a plain click on the mark still opens its popover.
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
