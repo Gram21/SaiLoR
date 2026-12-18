@@ -307,6 +307,6 @@ describe('PdfViewer: selection can drag through a mark (REQ-PDF-140)', () => {
 
     expect(screen.queryByPlaceholderText('Add a comment…')).not.toBeInTheDocument()
     expect(scroll.className).not.toContain('pdf-marks-dragging')
-    delete sel.modify
+    Reflect.deleteProperty(sel, 'modify')
   })
 })
