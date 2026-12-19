@@ -1,5 +1,6 @@
 import type { Paper, Project } from './project'
 import type { ValidationIssue } from './validate'
+import { paperById } from './paperIndex'
 import { t } from '../i18n'
 
 export interface Person {
@@ -166,7 +167,7 @@ export function seatLocked(
   seat: string | null | undefined,
 ): boolean {
   if (!strictActive(project) || !paperId || !seat) return false
-  return !!project.papers.find((p) => p.id === paperId)?.reviewsLock?.[seat]?.finishedAt
+  return !!paperById(project.papers, paperId)?.reviewsLock?.[seat]?.finishedAt
 }
 
 // [impl->req~edt-160~1]

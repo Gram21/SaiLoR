@@ -22,6 +22,7 @@ import {
 } from '../model/annotations'
 import type { ResolvedDef } from '../model/schema'
 import { MARK_COLORS, type MarkRect, type PdfMark, dedupeMarkGroups } from '../model/pdfMarks'
+import { paperById } from '../model/paperIndex'
 import { alignNode, alignableNodes, widenAlignment, type TreeAlignment } from '../consolidate/align'
 import { growConsolidated, toStoredAlignment, storedAsTreeAlignment } from '../consolidate/apply'
 import { unanimousFills } from '../consolidate/unanimous'
@@ -4467,7 +4468,7 @@ function duplicateHint(
 
 function currentPaper(s: AppState) {
   if (!s.project || !s.currentPaperId) return null
-  return s.project.papers.find((p) => p.id === s.currentPaperId) ?? null
+  return paperById(s.project.papers, s.currentPaperId) ?? null
 }
 
 /** Selector: the currently open paper (or null). */
@@ -4502,10 +4503,18 @@ export function useAiMark(path: PathSeg[], name: string, index: number): [boolea
  */
 export function useLinkedMarkCount(path: PathSeg[], name: string, index: number): number {
   const canonical = fieldPath(path, name, index)
-  return useStore((s) => {
-    const marks = dedupeMarkGroups(s.currentPdfMarks())
-    let n = 0
-    for (const m of marks) if (m.linkedFields?.some((l) => l.path === canonical)) n++
-    return n
-  })
+  return useStore((s) => linkCounts(s.currentPdfMarks()).get(canonical) ?? 0)
+}
+
+const linkCountCache = new WeakMap<PdfMark[], Map<string, number>>()
+
+function linkCounts(marks: PdfMark[]): Map<string, number> {
+  let counts = linkCountCache.get(marks)
+  if (counts) return counts
+  counts = new Map()
+  for (const m of dedupeMarkGroups(marks)) {
+    for (const p of new Set(m.linkedFields?.map((l) => l.path))) counts.set(p, (counts.get(p) ?? 0) + 1)
+  }
+  linkCountCache.set(marks, counts)
+  return counts
 }

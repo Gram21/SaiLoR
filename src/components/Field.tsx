@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import {
   deferredConsolidationKey,
   fieldPath,
+  selectCurrentPaper,
   useStore,
   useAiMark,
   useLinkedMarkCount,
@@ -76,7 +77,7 @@ export function Field({ def, path, index, value, ariaLabel }: FieldProps) {
   const ready = useStore((s) =>
     s.project && s.currentReviewer === 'consolidation'
       ? (() => {
-          const paper = s.project.papers.find((p) => p.id === s.currentPaperId)
+          const paper = selectCurrentPaper(s)
           return !!paper && readyToConsolidate(s.project.schema, paper, s.project.reviewers)
         })()
       : false,
