@@ -214,9 +214,9 @@ for the glossary.
 - **Status:** Implemented
 
 ### REQ-CON-310: Per-field agreement breakdown
-- **Description:** When displaying agreement, the system shall additionally report each coefficient per schema field, pooling repeated instances within a field and preserving schema order, with the table copyable as tab-separated values.
+- **Description:** When displaying agreement, the system shall additionally report each coefficient per schema field, pooling repeated instances within a field and preserving schema order, with the table copyable as tab-separated values. The per-field table shall start each row with a checkbox, and a header checkbox shall select or deselect all rows. The dialog shall show, next to each overall coefficient, a "selected fields" coefficient pooled over the ticked fields only. All fields are ticked when the dialog opens.
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/consolidate/agreement.ts:18-40,100-105`, `src/components/AgreementDialog.tsx:44-56,246-304`
+- **Evidence:** `src/consolidate/agreement.ts:18-40,100-105`, `src/components/AgreementDialog.tsx`, `src/consolidate/agreement.ts` (`pooledInput`), `src/consolidate/agreement.test.ts`, `src/components/AgreementDialog.test.tsx`
 - **Status:** Implemented
 
 ### REQ-CON-320: Screening agreement on decision only

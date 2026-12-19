@@ -488,9 +488,7 @@ Tags: Functional, Functional_Suitability
 ### REQ-CON-310: Per-field agreement breakdown
 `req~con-310~1`
 
-When displaying agreement, the system shall additionally report each coefficient per schema field, pooling repeated instances within a field and preserving schema order, with the table copyable as tab-separated values.
-
-The per-field table shall start each row with a checkbox, and a header checkbox shall select or deselect all rows. The dialog shall show, next to each overall coefficient, a "selected fields" coefficient pooled over the ticked fields only. All fields are ticked when the dialog opens.
+When displaying agreement, the system shall additionally report each coefficient per schema field, pooling repeated instances within a field and preserving schema order, with the table copyable as tab-separated values. The per-field table shall start each row with a checkbox, and a header checkbox shall select or deselect all rows. The dialog shall show, next to each overall coefficient, a "selected fields" coefficient pooled over the ticked fields only. All fields are ticked when the dialog opens.
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
