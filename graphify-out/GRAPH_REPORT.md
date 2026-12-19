@@ -1,17 +1,17 @@
 # Graph Report - slr-helper  (2026-12-19)
 
 ## Corpus Check
-- 716 files · ~1,153,953 words
+- 716 files · ~1,153,962 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 147 file(s) not represented in the graph (top: .toml 107, (none) 12, .tex 11)
 
 ## Summary
-- 7748 nodes · 22147 edges · 280 communities (233 shown, 47 thin omitted)
+- 7748 nodes · 22148 edges · 280 communities (233 shown, 47 thin omitted)
 - Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 3032 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `071c9d93`
+- Built from commit: `798dd9bb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -294,16 +294,16 @@
 10. `useEditorStore` - 94 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `REQ-LLM-480: Separate judge model` --references--> `AiDialog()`  [INFERRED]
-  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-480: Separate judge model` --references--> `AiDialog()`  [INFERRED]
-  docs/requirements-oft/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-210: Human review before applying` --references--> `ReviewTable()`  [INFERRED]
-  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-210: Human review before applying` --references--> `ReviewTable()`  [INFERRED]
-  docs/requirements-oft/llm-annotation.md → src/components/AiDialog.tsx
-- `Status verdicts and the field border` --references--> `consolidationFieldStatus()`  [INFERRED]
-  openwiki/workflows/consolidation.md → src/components/ConsolidationVerdicts.ts
+- ``slr-file://` serving (`protocol.rs`)` --references--> `DesktopAdapter`  [INFERRED]
+  openwiki/operations/tauri-shell.md → src/platform/desktop.ts
+- `Architecture` --references--> `PlatformAdapter`  [INFERRED]
+  README.md → src/platform/adapter.ts
+- `Phase 1 — Bridge abstraction (about 1 week)` --references--> `TauriAdapter`  [INFERRED]
+  docs/tauri-migration.md → src/platform/tauri.ts
+- `Hardware probing and backend choice` --references--> `HardwareInfo`  [INFERRED]
+  openwiki/workflows/local-models.md → src/platform/localRuntime.ts
+- `Filter buckets` --references--> `AnnotationFilter`  [INFERRED]
+  openwiki/concepts/data-model.md → src/model/annotationState.ts
 
 ## Import Cycles
 - 2-file cycle: `src/model/diagram.ts -> src/model/diagramSvg.ts -> src/model/diagram.ts`
@@ -1244,7 +1244,7 @@ Cohesion: 0.38
 Nodes (7): allowed_download_url(), download_hosts(), github(), Host, Github, HuggingFace, huggingface()
 
 ## Knowledge Gaps
-- **24 isolated node(s):** `DISPLAY`, `SAILOR_PROBE_PROJECT`, `SAILOR_PROBE_REPORT`, `sailor`, `Save` (+19 more)
+- **24 isolated node(s):** `About`, `CloseWindow`, `Fullscreen`, `Github`, `Minimize` (+19 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2910 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1252,15 +1252,15 @@ Nodes (7): allowed_download_url(), download_hosts(), github(), Host, Github, Hug
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `jobs` connect `jobs` to `release.yml`, `build`, `checksums`, `release`?**
-  _High betweenness centrality (0.258) - this node is a cross-community bridge._
+  _High betweenness centrality (0.272) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `t()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`t()` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `DISPLAY`, `SAILOR_PROBE_PROJECT`, `SAILOR_PROBE_REPORT` to the rest of the system?**
+- **What connects `About`, `CloseWindow`, `Fullscreen` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Rust Docs/Builders` be split into smaller, more focused modules?**
   _Cohesion score 0.07160493827160494 - nodes in this community are weakly interconnected._
 - **Why does `with` connect `with` to `steps`?**
-  _High betweenness centrality (0.228) - this node is a cross-community bridge._
+  _High betweenness centrality (0.257) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `useT()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`useT()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `vitest` be split into smaller, more focused modules?**

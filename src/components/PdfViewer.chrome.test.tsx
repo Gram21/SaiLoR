@@ -94,6 +94,7 @@ const mockPlatform = {
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore, PDF_ZOOM_MIN, PDF_ZOOM_MAX } = await import('../state/store')
+const { safeSet } = await import('../state/settings')
 const { PdfViewer } = await import('./PdfViewer')
 
 const st = () => useStore.getState()
@@ -109,6 +110,7 @@ function projectJson() {
 
 beforeEach(() => {
   mockNumPages = 3
+  safeSet('slr.pdf.singlePage', '0')
   st().loadFromText(projectJson(), null, 'test.json')
   st().selectPaper('p1')
 })
