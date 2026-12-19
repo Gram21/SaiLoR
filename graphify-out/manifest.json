@@ -462,10 +462,10 @@
     "semantic_hash": "102f51477f9c49ea668eeed16b20c3a5"
   },
   "src/components/Field.tsx": {
-    "mtime": 1794219421.0102952,
-    "seen": 1794300020.668973,
-    "ast_hash": "99509a46579460bb8ddb6fe66635f1c3",
-    "semantic_hash": "99509a46579460bb8ddb6fe66635f1c3"
+    "mtime": 1797642607.0317411,
+    "seen": 1797642617.555073,
+    "ast_hash": "0d53bdd6995d3cacfa4c9800c949b108",
+    "semantic_hash": ""
   },
   "src/components/GitCloneDialog.test.tsx": {
     "mtime": 1794219421.0104063,
@@ -762,10 +762,10 @@
     "semantic_hash": "a7d2e7bce85e70da0412e13416c2382c"
   },
   "src/components/PdfViewer.chrome.test.tsx": {
-    "mtime": 1794219421.0152237,
-    "seen": 1794300020.6690009,
-    "ast_hash": "d4245f1a776e8cd9c4dd40a18efb9638",
-    "semantic_hash": "d4245f1a776e8cd9c4dd40a18efb9638"
+    "mtime": 1797642607.0332322,
+    "seen": 1797642617.555105,
+    "ast_hash": "12ab3d6dc0ab206b64b11e8ec4a16051",
+    "semantic_hash": ""
   },
   "src/components/PdfViewer.demo.test.tsx": {
     "mtime": 1794219421.015289,
@@ -780,10 +780,10 @@
     "semantic_hash": "61821dc8b0b24528f3f38ea6ac76e6a6"
   },
   "src/components/PdfViewer.linkPreview.test.tsx": {
-    "mtime": 1788961844.4746363,
-    "seen": 1794300020.669002,
-    "ast_hash": "d8b06e13250f1a4df6d77a22b01fe090",
-    "semantic_hash": "d8b06e13250f1a4df6d77a22b01fe090"
+    "mtime": 1797642607.0343878,
+    "seen": 1797642617.555107,
+    "ast_hash": "12bbc521987334f52b383dea826e384b",
+    "semantic_hash": ""
   },
   "src/components/PdfViewer.marks.test.tsx": {
     "mtime": 1797591244.801511,
@@ -798,9 +798,9 @@
     "semantic_hash": "94a4c4d46d993e7d40b70d53588974db"
   },
   "src/components/PdfViewer.tsx": {
-    "mtime": 1797590192.4918597,
-    "seen": 1797590236.200365,
-    "ast_hash": "270a48a2be1502c20e60b8d29491022c",
+    "mtime": 1797642607.0349898,
+    "seen": 1797642617.555108,
+    "ast_hash": "c6eaf170b059f84f3a804b924fe24f4d",
     "semantic_hash": ""
   },
   "src/components/PersonPicker.test.tsx": {
@@ -2514,9 +2514,9 @@
     "semantic_hash": ""
   },
   "src/model/strict.ts": {
-    "mtime": 1796833431.5412085,
-    "seen": 1796833448.066026,
-    "ast_hash": "3a30f03595414bfbcdf7740be9371473",
+    "mtime": 1797642607.0367744,
+    "seen": 1797642617.555295,
+    "ast_hash": "b79f5450bce5aa15adb70187e65eb315",
     "semantic_hash": ""
   },
   "src/model/title.test.ts": {
@@ -3216,9 +3216,9 @@
     "semantic_hash": "00308a3139539a0dd37d923d19a04bc3"
   },
   "src/state/store.ts": {
-    "mtime": 1796920206.687048,
-    "seen": 1796920317.684605,
-    "ast_hash": "66b470639a7decee869a4978b3132905",
+    "mtime": 1797642607.0377567,
+    "seen": 1797642617.555368,
+    "ast_hash": "9f2423e2deeb16e1f396f73ef2510b62",
     "semantic_hash": ""
   },
   "src/state/store.update.test.ts": {
@@ -3954,9 +3954,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/annotation-ui.md": {
-    "mtime": 1797590192.4798982,
-    "seen": 1797590236.2006521,
-    "ast_hash": "4edb24cb4cfeb10a6297eb3790268c88",
+    "mtime": 1797642607.0301907,
+    "seen": 1797642617.5553951,
+    "ast_hash": "67248165f76dd544666189d910938100",
     "semantic_hash": ""
   },
   "docs/requirements/consolidation.md": {
@@ -4002,9 +4002,9 @@
     "semantic_hash": ""
   },
   "docs/requirements/traceability.md": {
-    "mtime": 1797591232.2786293,
-    "seen": 1797591260.864864,
-    "ast_hash": "1ce0426a4a6c10afbdd7631aed3cc1da",
+    "mtime": 1797642607.030932,
+    "seen": 1797642617.5554,
+    "ast_hash": "ee395e87fbc8bc94bc8dc6b3be41abf6",
     "semantic_hash": ""
   },
   "docs/tauri-migration.md": {
@@ -4683,6 +4683,72 @@
     "mtime": 1797591193.8284233,
     "seen": 1797591260.864494,
     "ast_hash": "6308e9382e96685ee62ca0851f7778c1",
+    "semantic_hash": ""
+  },
+  "src/components/DisagreementOverview.test.tsx": {
+    "mtime": 1797642607.031211,
+    "seen": 1797642617.5550652,
+    "ast_hash": "0e608a5cd061c64faf0666b25099fb00",
+    "semantic_hash": ""
+  },
+  "src/components/GitHistoryDialog.test.tsx": {
+    "mtime": 1797642607.032048,
+    "seen": 1797642617.555077,
+    "ast_hash": "9f9b1a5aba9a30f1182f21b40c0b6bed",
+    "semantic_hash": ""
+  },
+  "src/components/MergeBranchPrompt.test.tsx": {
+    "mtime": 1797642607.0322535,
+    "seen": 1797642617.55509,
+    "ast_hash": "5d2e40dd27e0f2c5e58becd06f78573d",
+    "semantic_hash": ""
+  },
+  "src/components/ReviewerPrompt.test.tsx": {
+    "mtime": 1797642607.0351226,
+    "seen": 1797642617.5551171,
+    "ast_hash": "d10c8d5fe99fb8c003b411a77cfacd35",
+    "semantic_hash": ""
+  },
+  "src/components/ScreeningImportDialog.test.tsx": {
+    "mtime": 1797642607.0352979,
+    "seen": 1797642617.555122,
+    "ast_hash": "6191e5a81308ac78c25671d0b2949c87",
+    "semantic_hash": ""
+  },
+  "src/components/SplitAnnotationsDialog.test.tsx": {
+    "mtime": 1797642607.0354517,
+    "seen": 1797642617.555132,
+    "ast_hash": "52c3d15ceee1965e7a8f871c05ce18d0",
+    "semantic_hash": ""
+  },
+  "src/components/StaleSaveDialog.test.tsx": {
+    "mtime": 1797642607.0355957,
+    "seen": 1797642617.555134,
+    "ast_hash": "674071ea1cd4d81fd5b314cc960e5106",
+    "semantic_hash": ""
+  },
+  "src/components/ValidationDialog.test.tsx": {
+    "mtime": 1797642607.0357454,
+    "seen": 1797642617.555142,
+    "ast_hash": "5c1c766c1501b12c8852bfe433b7d8e9",
+    "semantic_hash": ""
+  },
+  "src/model/paperIndex.test.ts": {
+    "mtime": 1797642607.0358596,
+    "seen": 1797642617.555276,
+    "ast_hash": "9701ada32fc7998aa9778178d0447326",
+    "semantic_hash": ""
+  },
+  "src/model/paperIndex.ts": {
+    "mtime": 1797642607.0359876,
+    "seen": 1797642617.555277,
+    "ast_hash": "31adc69b3c435aaafca50d093ccccfb6",
+    "semantic_hash": ""
+  },
+  "src/state/store.perf.test.ts": {
+    "mtime": 1797642607.037121,
+    "seen": 1797642617.555358,
+    "ast_hash": "c8f62384d129bf4923c2c28f35c4b005",
     "semantic_hash": ""
   },
   "package-lock.json": {
