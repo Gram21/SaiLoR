@@ -16,6 +16,7 @@ import { useEffect, type ReactNode } from 'react'
  * This is the shared harness other `PdfViewer.*.test.tsx` files reuse.
  */
 let mockNumPages = 3
+let mockPageRenders = 0
 
 vi.mock('react-pdf', () => ({
   Document: ({
@@ -41,17 +42,25 @@ vi.mock('react-pdf', () => ({
     children,
     inputRef,
     className,
+    renderMode,
     onRenderTextLayerSuccess,
   }: {
     pageNumber: number
     className?: string
+    renderMode?: string
     children?: ReactNode
     inputRef?: (el: HTMLDivElement | null) => void
     onRenderTextLayerSuccess?: () => void
   }) => {
+    mockPageRenders++
     useEffect(() => onRenderTextLayerSuccess?.(), [])
     return (
-      <div data-testid={`pdf-page-${pageNumber}`} ref={inputRef} className={`react-pdf__Page ${className ?? ''}`}>
+      <div
+        data-testid={`pdf-page-${pageNumber}`}
+        data-render-mode={renderMode}
+        ref={inputRef}
+        className={`react-pdf__Page ${className ?? ''}`}
+      >
         <div className="react-pdf__Page__textContent">
           <span>Page {pageNumber} sample text</span>
         </div>
@@ -184,6 +193,50 @@ describe('PdfViewer: page navigation (REQ-PDF-30)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
     await waitFor(() => expect(pageInput.value).toBe('2'))
+  })
+})
+
+describe('PdfViewer: page memo', () => {
+  it('changing the current page in continuous view does not re-render the pages', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    render(<PdfViewer />)
+    await screen.findByTestId('pdf-document')
+    const pageInput = screen.getByRole('textbox', { name: 'Current page' }) as HTMLInputElement
+    const before = mockPageRenders
+    await userEvent.click(screen.getByRole('button', { name: 'Next page' }))
+    await waitFor(() => expect(pageInput.value).toBe('2'))
+    expect(mockPageRenders).toBe(before)
+  })
+})
+
+describe('PdfViewer: canvas window', () => {
+  const mode = (n: number) => screen.getByTestId(`pdf-page-${n}`).dataset.renderMode
+
+  it('draws canvases only near the current page but keeps every text layer', async () => {
+    mockNumPages = 20
+    Element.prototype.scrollIntoView = vi.fn()
+    render(<PdfViewer />)
+    await screen.findByTestId('pdf-document')
+    expect(mode(1)).toBe('canvas')
+    expect(mode(20)).toBe('none')
+    expect(screen.getByText('Page 20 sample text')).toBeInTheDocument()
+    const pageInput = screen.getByRole('textbox', { name: 'Current page' })
+    await userEvent.clear(pageInput)
+    await userEvent.type(pageInput, '15{Enter}')
+    await waitFor(() => expect(mode(15)).toBe('canvas'))
+    expect(mode(13)).toBe('canvas')
+    expect(mode(12)).toBe('none')
+    expect(mode(1)).toBe('none')
+  })
+
+  it('draws only the shown page in single-page view', async () => {
+    mockNumPages = 5
+    Element.prototype.scrollIntoView = vi.fn()
+    render(<PdfViewer />)
+    await screen.findByTestId('pdf-document')
+    await userEvent.click(screen.getByRole('button', { name: 'Single-page view' }))
+    expect(mode(1)).toBe('canvas')
+    expect(mode(2)).toBe('none')
   })
 })
 

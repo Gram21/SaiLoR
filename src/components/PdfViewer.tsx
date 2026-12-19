@@ -1,7 +1,7 @@
 // [impl->req~pdf-10~1]
 // [impl->req~pdf-185~1]
 // [impl->req~ui-80~1]
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Document, Page } from 'react-pdf'
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
@@ -24,9 +24,9 @@ import '../platform/pdfjs'
 // mutating react-pdf's text-layer DOM. Not in the TS lib yet, so reach for
 // it dynamically and degrade gracefully.
 /**
- * Page cap: no virtualization, every page becomes its own canvas/text/annotation
- * layer, and a hostile PDF can claim millions of pages from a tiny file — see
- * `onLoadSuccess`.
+ * Page cap: every page keeps its own text/annotation layer (only canvases are
+ * windowed, see `CANVAS_MARGIN`), and a hostile PDF can claim millions of pages
+ * from a tiny file — see `onLoadSuccess`.
  */
 const MAX_PDF_PAGES = 5000
 
@@ -331,6 +331,72 @@ function MarkOverlayItem({
 
 const SINGLE_PAGE_KEY = 'slr.pdf.singlePage'
 
+/** Canvases drawn before the current page and after the last page on screen.
+ *  Pages outside that window keep only their text and annotation layers, so
+ *  search, quote jumps, selection and marks still see every page. */
+const CANVAS_MARGIN = 2
+
+/** Draw `page` into a detached canvas `cssWidth` CSS px wide, for a link
+ *  preview whose target page has no drawn canvas (outside the window). */
+async function drawPage(page: PDFPageProxy, cssWidth: number): Promise<HTMLCanvasElement | null> {
+  const viewport = page.getViewport({ scale: (cssWidth / page.getViewport({ scale: 1 }).width) * (window.devicePixelRatio || 1) })
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.floor(viewport.width)
+  canvas.height = Math.floor(viewport.height)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  await page.render({ canvasContext: ctx, viewport }).promise
+  return canvas
+}
+
+const PdfPage = memo(function PdfPage({
+  pageNumber,
+  width,
+  hidden,
+  drawCanvas,
+  pageRefs,
+  onAspect,
+  onTextLayerRendered,
+  children,
+}: {
+  pageNumber: number
+  width: number
+  hidden: boolean
+  drawCanvas: boolean
+  pageRefs: React.RefObject<(HTMLDivElement | null)[]>
+  onAspect: (aspect: number) => void
+  onTextLayerRendered: () => void
+  children: ReactNode
+}) {
+  return (
+    <Page
+      pageNumber={pageNumber}
+      width={width}
+      className={hidden ? 'pdf-page-hidden' : undefined}
+      renderMode={drawCanvas ? 'canvas' : 'none'}
+      onLoadSuccess={(pg) => {
+        const vp = pg.getViewport({ scale: 1 })
+        if (pageNumber === 1) onAspect(vp.width / vp.height)
+        // Page takes no style prop. Without a canvas its div would collapse,
+        // so pin it to the size the canvas would have.
+        const el = pageRefs.current[pageNumber - 1]
+        if (el) {
+          el.style.width = `${Math.floor(width)}px`
+          el.style.height = `${Math.floor((width * vp.height) / vp.width)}px`
+        }
+      }}
+      inputRef={(el) => {
+        pageRefs.current[pageNumber - 1] = el
+      }}
+      renderTextLayer
+      renderAnnotationLayer
+      onRenderTextLayerSuccess={onTextLayerRendered}
+    >
+      {children}
+    </Page>
+  )
+})
+
 /** Middle pane: renders the current paper's PDF and captures text selection. */
 export function PdfViewer() {
   // Subscribe to primitive fields only — the whole paper object changes
@@ -436,8 +502,8 @@ export function PdfViewer() {
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   // Reference hovering: hovering an internal PDF link previews its
-  // destination, copied from that page's already-rendered canvas (every
-  // page is mounted) so no extra pdf.js render is needed.
+  // destination, copied from that page's drawn canvas, or drawn once with
+  // `drawPage` when the page is outside the canvas window.
   const pdfDocRef = useRef<PDFDocumentProxy | null>(null)
   const linkHoverTokenRef = useRef(0)
   // Plain-text "[N]" citations (PDFs without link annotations): the hovered
@@ -679,7 +745,7 @@ export function PdfViewer() {
 
   /** Scroll to a mark's position on its page, centering it like the in-PDF
    *  search's active match. Falls back to `scrollToPage` if not rendered yet
-   *  (shouldn't happen — no virtualization). */
+   *  (shouldn't happen — every page element stays mounted). */
   const scrollToMark = (mark: PdfMark) => {
     const root = containerRef.current
     const pageEl = pageRefs.current[mark.page - 1]
@@ -1190,7 +1256,7 @@ export function PdfViewer() {
 
   /** Copy the preview for a destination point (scale-1 viewport coordinates;
    *  `vx` null when the destination has no x) from page `targetIndex`'s
-   *  already-rendered canvas: fit the crop to the destination's entry
+   *  drawn canvas (or a fresh `drawPage` one): fit the crop to the destination's entry
    *  (`detectEntryBox`, SumatraPDF-style), falling back to a page-wide window.
    *  Returns `null` for an unrendered page or a destination at its very edge. */
   const renderPreview = async (
@@ -1199,11 +1265,14 @@ export function PdfViewer() {
     vx: number | null,
     vy: number,
   ): Promise<LinkPreviewImage | null> => {
-    const canvas = pageRefs.current[targetIndex]?.querySelector('canvas')
-    if (!canvas || canvas.width === 0) return null
-    const vp = targetPage.getViewport({ scale: 1 })
-    const rect = canvas.getBoundingClientRect()
+    const pageEl = pageRefs.current[targetIndex]
+    if (!pageEl) return null
+    const rect = pageEl.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return null
+    const drawn = pageEl.querySelector('canvas')
+    const canvas = drawn && drawn.width > 0 ? drawn : await drawPage(targetPage, rect.width)
+    if (!canvas) return null
+    const vp = targetPage.getViewport({ scale: 1 })
 
     const entry = detectEntryBox(await pageTextItems(targetPage), vx, vy, vp.height)
 
@@ -1481,30 +1550,18 @@ export function PdfViewer() {
   // would tear down and re-render the text layers on every search keystroke).
   const onTextLayerRendered = useCallback(() => setTextRenderTick((t) => t + 1), [])
 
-  // Memoize pages so unrelated re-renders (typing in search, match updates)
-  // reuse the same elements, keeping text layers stable. `marks` is still a
-  // dependency since highlights render as each page's `children`, but that
-  // only touches the cheap overlay `<div>`s, never pdf.js's own rendering.
-  const pages = useMemo(
+  // Each page's mark overlays, memoized so `PdfPage` (memo) only re-renders
+  // when its own props change: unrelated re-renders (typing in search, match
+  // updates) and moving the canvas window leave the other pages untouched.
+  const overlays = useMemo(
     () =>
       Array.from({ length: numPages }, (_, i) => {
         const pageNumber = i + 1
         const pageMarks = marks.filter((m) => m.page === pageNumber)
         const pageScreeningMarks = (screeningMarks ?? []).filter((m) => m.mark.page === pageNumber)
+        if (pageMarks.length === 0 && pageScreeningMarks.length === 0) return null
         return (
-          <Page
-            key={i}
-            pageNumber={pageNumber}
-            width={renderWidth}
-            className={single && pageNumber !== currentPage ? 'pdf-page-hidden' : undefined}
-            onLoadSuccess={pageNumber === 1 ? (pg: { width: number; height: number }) => setAspect(pg.width / pg.height) : undefined}
-            inputRef={(el) => {
-              pageRefs.current[i] = el
-            }}
-            renderTextLayer
-            renderAnnotationLayer
-            onRenderTextLayerSuccess={onTextLayerRendered}
-          >
+          <>
             {pageScreeningMarks.length > 0 && (
               <div className="pdf-marks-overlay">
                 {pageScreeningMarks.map(({ seat, mark }) => (
@@ -1537,11 +1594,31 @@ export function PdfViewer() {
                 ))}
               </div>
             )}
-          </Page>
+          </>
         )
       }),
-    [numPages, renderWidth, single, currentPage, onTextLayerRendered, marks, screeningMarks, flashMarkId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [numPages, marks, screeningMarks, flashMarkId],
   )
+
+  const shownPage = single ? currentPage : null
+  const pagesOnScreen = Math.ceil(paneHeight / Math.max(1, renderWidth / aspect))
+  const drawFrom = single ? currentPage : currentPage - CANVAS_MARGIN
+  const drawTo = single ? currentPage : currentPage + pagesOnScreen + CANVAS_MARGIN
+  const pages = Array.from({ length: numPages }, (_, i) => (
+    <PdfPage
+      key={i}
+      pageNumber={i + 1}
+      width={renderWidth}
+      hidden={shownPage !== null && i + 1 !== shownPage}
+      drawCanvas={i + 1 >= drawFrom && i + 1 <= drawTo}
+      pageRefs={pageRefs}
+      onAspect={setAspect}
+      onTextLayerRendered={onTextLayerRendered}
+    >
+      {overlays[i]}
+    </PdfPage>
+  ))
 
   // Paint the highlights and scroll the active match into view.
   useEffect(() => {

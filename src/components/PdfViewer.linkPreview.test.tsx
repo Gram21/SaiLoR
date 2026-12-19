@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from 'react'
  * getViewport/getTextContent -> canvas crop -> toDataURL.
  */
 let mockNumPages = 1
+const mockPageDraw = vi.fn(() => ({ promise: Promise.resolve() }))
 
 const fakePage1Annotations = [{ id: 'link1', dest: [0, { name: 'XYZ' }, 50, 700, 0] }]
 
@@ -26,11 +27,14 @@ function makeFakePage() {
     }),
     view: [0, 0, 600, 800],
     getTextContent: async () => ({ items: [] }),
+    render: mockPageDraw,
   }
 }
 
 const fakePdfDoc = {
-  numPages: mockNumPages,
+  get numPages() {
+    return mockNumPages
+  },
   getPage: async (_n: number) => makeFakePage(),
   getDestination: async () => null,
   getPageIndex: async () => 0,
@@ -59,9 +63,11 @@ vi.mock('react-pdf', () => ({
     pageNumber,
     children,
     inputRef,
+    renderMode,
     onRenderTextLayerSuccess,
   }: {
     pageNumber: number
+    renderMode?: string
     children?: ReactNode
     inputRef?: (el: HTMLDivElement | null) => void
     onRenderTextLayerSuccess?: () => void
@@ -72,7 +78,7 @@ vi.mock('react-pdf', () => ({
         <div className="react-pdf__Page__textContent">
           <span>Page {pageNumber} sample text</span>
         </div>
-        <canvas width={1200} height={1600} />
+        {renderMode !== 'none' && <canvas width={1200} height={1600} />}
         {pageNumber === 1 && (
           <div className="react-pdf__Page__annotations">
             <section data-annotation-id="link1">
@@ -161,6 +167,22 @@ describe('PdfViewer: reference hover previews (REQ-PDF-150)', () => {
     const tooltip = await screen.findByRole('tooltip')
     const img = tooltip.querySelector('img')
     expect(img).toHaveAttribute('src', 'data:image/png;base64,fake')
+  })
+
+  it('draws a target page outside the canvas window to build its preview', async () => {
+    mockNumPages = 20
+    fakePage1Annotations[0].dest = [19, { name: 'XYZ' }, 50, 700, 0]
+    mockPageDraw.mockClear()
+    try {
+      render(<PdfViewer />)
+      await screen.findByTestId('pdf-document')
+      await userEvent.hover(screen.getByTestId('internal-link'))
+      const tooltip = await screen.findByRole('tooltip')
+      expect(tooltip.querySelector('img')).toHaveAttribute('src', 'data:image/png;base64,fake')
+      expect(mockPageDraw).toHaveBeenCalledTimes(1)
+    } finally {
+      fakePage1Annotations[0].dest = [0, { name: 'XYZ' }, 50, 700, 0]
+    }
   })
 
   it('hides the preview on mouseout', async () => {

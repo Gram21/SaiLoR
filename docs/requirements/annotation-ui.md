@@ -198,9 +198,9 @@ export. See the [index](index.md) for the glossary.
 ## PDF viewer
 
 ### REQ-PDF-10: Render the paper's PDF
-- **Description:** The system shall render the selected paper's PDF with all pages mounted, fit to pane width, capping rendering at 5000 pages while displaying the claimed count.
+- **Description:** The system shall render the selected paper's PDF with all pages and their text layers mounted, fit to pane width, capping rendering at 5000 pages while displaying the claimed count. The system shall draw the page image only for the pages on screen and the 2 pages before and after them. In single-page view, the system shall draw only the shown page.
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/components/PdfViewer.tsx:23,1376-1414,1537-1547`
+- **Evidence:** `src/components/PdfViewer.tsx:31,337-398,1556-1621`
 - **Status:** Implemented
 
 ### REQ-PDF-20: Zoom controls
@@ -288,9 +288,9 @@ export. See the [index](index.md) for the glossary.
 - **Status:** Implemented
 
 ### REQ-PDF-150: Reference hover previews
-- **Description:** When an internal PDF link is hovered, the system shall show a preview image of the destination cropped to the destination entry where detectable, falling back to a page-region crop, capped at 560×240 CSS pixels; external links shall open in the system browser.
+- **Description:** When an internal PDF link is hovered, the system shall show a preview image of the destination cropped to the destination entry where detectable, falling back to a page-region crop, capped at 560×240 CSS pixels; if the destination page has no drawn page image, the system shall draw that page once for the preview; external links shall open in the system browser.
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/components/PdfViewer.tsx:180-218,1109-1218`, `src/model/refPreview.ts:22-152`, commits `1d07bd3`, `80dece2`
+- **Evidence:** `src/components/PdfViewer.tsx:228,341-350,1262-1309`, `src/model/refPreview.ts:22-152`, commits `1d07bd3`, `80dece2`
 - **Status:** Implemented
 
 ### REQ-PDF-160: Export marks into a PDF
