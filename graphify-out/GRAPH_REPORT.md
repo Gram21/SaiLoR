@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `23b8475c`
+- Built from commit: `bf79f5bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -301,16 +301,16 @@
 10. `useEditorStore` - 94 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `REQ-CON-160: Widen frozen alignments for late reviewers` --references--> `widenAlignment()`  [INFERRED]
-  docs/requirements-oft/consolidation.md → src/consolidate/align.ts
-- `REQ-CON-200: Normalize answers for agreement` --references--> `comparable()`  [INFERRED]
-  docs/requirements-oft/consolidation.md → src/consolidate/unanimous.ts
-- `REQ-CON-450: Ask who is working` --references--> `PersonPicker()`  [INFERRED]
-  docs/requirements-oft/consolidation.md → src/components/PersonPicker.tsx
-- `REQ-CON-470: Fix the seat of a person` --references--> `assignedSeat()`  [INFERRED]
-  docs/requirements-oft/consolidation.md → src/model/strict.ts
-- `REQ-CON-480: Switch person without unsaved changes` --references--> `StrictPersonBar()`  [INFERRED]
-  docs/requirements-oft/consolidation.md → src/components/StrictPersonBar.tsx
+- `REQ-LLM-480: Separate judge model` --references--> `AiDialog()`  [INFERRED]
+  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
+- `REQ-LLM-480: Separate judge model` --references--> `AiDialog()`  [INFERRED]
+  docs/requirements-oft/llm-annotation.md → src/components/AiDialog.tsx
+- `REQ-LLM-410: Show judge verdicts and default flagged rows unticked` --references--> `JudgeCell()`  [INFERRED]
+  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
+- `REQ-LLM-410: Show judge verdicts and default flagged rows unticked` --references--> `JudgeCell()`  [INFERRED]
+  docs/requirements-oft/llm-annotation.md → src/components/AiDialog.tsx
+- `REQ-LLM-210: Human review before applying` --references--> `ReviewTable()`  [INFERRED]
+  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
 
 ## Import Cycles
 - 2-file cycle: `src/model/diagram.ts -> src/model/diagramSvg.ts -> src/model/diagram.ts`
@@ -1295,7 +1295,7 @@ Cohesion: 0.67
 Nodes (3): 19.2 Differences from Electron, 19.3 Verification and gaps, 19. Remaining project channels
 
 ## Knowledge Gaps
-- **24 isolated node(s):** `About`, `CloseWindow`, `Fullscreen`, `Github`, `Minimize` (+19 more)
+- **24 isolated node(s):** `DISPLAY`, `SAILOR_PROBE_PROJECT`, `SAILOR_PROBE_REPORT`, `sailor`, `Save` (+19 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2908 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1303,15 +1303,15 @@ Nodes (3): 19.2 Differences from Electron, 19.3 Verification and gaps, 19. Remai
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `jobs` connect `jobs` to `release.yml`, `build`, `checksums`, `release`?**
-  _High betweenness centrality (0.229) - this node is a cross-community bridge._
+  _High betweenness centrality (0.259) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `t()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`t()` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `About`, `CloseWindow`, `Fullscreen` to the rest of the system?**
+- **What connects `DISPLAY`, `SAILOR_PROBE_PROJECT`, `SAILOR_PROBE_REPORT` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `annotations.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.08355367530407191 - nodes in this community are weakly interconnected._
 - **Why does `with` connect `with` to `steps`?**
-  _High betweenness centrality (0.215) - this node is a cross-community bridge._
+  _High betweenness centrality (0.230) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `useT()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`useT()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Rust Docs/Builders` be split into smaller, more focused modules?**
