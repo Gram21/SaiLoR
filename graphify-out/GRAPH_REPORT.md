@@ -1,17 +1,17 @@
 # Graph Report - slr-helper  (2026-12-19)
 
 ## Corpus Check
-- 716 files · ~1,154,701 words
+- 716 files · ~1,154,807 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 147 file(s) not represented in the graph (top: .toml 107, (none) 12, .tex 11)
 
 ## Summary
-- 7750 nodes · 22157 edges · 291 communities (252 shown, 39 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 3033 edges (avg confidence: 0.94)
+- 7750 nodes · 22158 edges · 286 communities (244 shown, 42 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 3034 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c958c570`
+- Built from commit: `23b8475c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -67,9 +67,9 @@
 - GitRun
 - Requirements: LLM-Assisted Annotation
 - localruntime.rs
-- rich
+- aiStore.budget.test.ts
 - GitPlatform
-- ollamaApi.ts
+- LlmSettingsDialog.tsx
 - oftlib.py
 - runtime
 - stashOps.ts
@@ -88,7 +88,7 @@
 - PdfViewer.demo.test.tsx
 - Requirements: Git Integration
 - resultSettings.ts
-- useConsolidationAlignment.test.tsx
+- Field.tsx
 - similarity.ts
 - Requirements: Git Integration
 - tauri.conf.json
@@ -109,11 +109,11 @@
 - strict.ts
 - annotations.ts
 - Requirements: Platform, Desktop Shell & File Handling
-- PdfViewer.test.ts
-- dependencies
+- findQuoteRanges
+- retry.ts
 - Requirements: Multi-Reviewer Consolidation & Agreement
 - AnnotationPanel.tsx
-- NodeName.tsx
+- seatOwner.ts
 - applySplit
 - Requirements: Multi-Reviewer Consolidation & Agreement
 - installed_remove_and_runtime_lookup
@@ -128,7 +128,7 @@
 - Requirements: Screening
 - Action
 - PdfViewer.linkPreview.test.tsx
-- Tauri Shell, IPC and Self-Update
+- isTauri
 - Requirements: Screening
 - manager
 - editorStore.ts
@@ -180,7 +180,7 @@
 - sailor
 - SaiLoR User Guide
 - pdfjs.ts
-- check-wiki-links.js
+- ValidationDialog.tsx
 - compilerOptions
 - TODO: Capture the report screenshots
 - Build SaiLoR from source
@@ -190,7 +190,7 @@
 - Evaluation: Move from Electron to Tauri
 - tauri-build
 - env
-- devDependencies
+- package.json
 - deriveGitInfo.ts
 - stryker.config.json
 - ci.yml
@@ -200,10 +200,10 @@
 - DemoBanner
 - streamPapers
 - release.yml
-- pdfMarks.ts
+- 20. Phase 6 cutover
 - build
 - with
-- package.json
+- store.staleSave.test.ts
 - LlmSettingsDialog.local.test.tsx
 - Requirements: Project File, Schema & Data Model
 - Data model & project editor ([data-model.md](data-model.md))
@@ -211,9 +211,9 @@
 - store.pdfFolder.test.ts
 - Things to know
 - with
-- PdfViewer
+- pdfMarks.ts
 - Annotation value trees
-- demoAdapter.ts
+- demo/project.ts
 - cost.ts
 - wiki-assets/Home.md
 - env
@@ -223,13 +223,13 @@
 - OpenFastTrace migration scripts
 - useCloseGuard
 - build_menu
-- getPlatform
-- GitHistoryDialog.test.tsx
+- PdfViewer.tsx
+- LlmSettingsDialog.test.tsx
 - updates
 - jobs
 - checksums
 - release
-- MergeBranchPrompt.test.tsx
+- MemoryStorage
 - SchemaTreeEditor.tsx
 - Installing a release
 - setup.sh script
@@ -245,15 +245,15 @@
 - stash_list
 - Translations
 - bundle.sh
-- @vitejs/plugin-react
+- Splitter.test.tsx
 - AGENTS.md
 - gui-entrypoint.sh
 - PaperList.test.tsx
 - DesktopAdapter
-- overrides
+- ScreeningSummary.test.tsx
 - PDF Viewer and Marks
 - steps
-- editorStore.annotationsDir.test.ts
+- .checkForNativeUpdate
 - site.js
 - SaiLoR: Software Requirements
 - CLAUDE.md
@@ -262,7 +262,6 @@
 - ci.sh
 - tsconfig.json
 - .hadolint.yaml
-- store.close.test.ts
 - Git Integration
 - Reference import
 - store.metadata.test.ts
@@ -276,9 +275,7 @@
 - trace.sh
 - git-scenarios/README.md
 - allowed_download_url
-- SeatConflictNotice.test.tsx
 - store.corruptFiles.test.ts
-- typescript@^5.7.3
 - fileStamps.ts
 - store.test.ts
 - Completeness & finished state
@@ -287,10 +284,8 @@
 - 22. Reload guard and menu bar
 - 5. Impact and risks
 - reader
-- ConsolidationDialog.test.tsx
 - store.finished.test.ts
 - store.readOnly.test.ts
-- store.recentTitle.test.ts
 - 19. Remaining project channels
 
 ## God Nodes (most connected - your core abstractions)
@@ -306,22 +301,22 @@
 10. `useEditorStore` - 94 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `REQ-LLM-480: Separate judge model` --references--> `AiDialog()`  [INFERRED]
-  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-480: Separate judge model` --references--> `AiDialog()`  [INFERRED]
-  docs/requirements-oft/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-410: Show judge verdicts and default flagged rows unticked` --references--> `JudgeCell()`  [INFERRED]
-  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-410: Show judge verdicts and default flagged rows unticked` --references--> `JudgeCell()`  [INFERRED]
-  docs/requirements-oft/llm-annotation.md → src/components/AiDialog.tsx
-- `REQ-LLM-210: Human review before applying` --references--> `ReviewTable()`  [INFERRED]
-  docs/requirements/llm-annotation.md → src/components/AiDialog.tsx
+- `REQ-CON-160: Widen frozen alignments for late reviewers` --references--> `widenAlignment()`  [INFERRED]
+  docs/requirements-oft/consolidation.md → src/consolidate/align.ts
+- `REQ-CON-200: Normalize answers for agreement` --references--> `comparable()`  [INFERRED]
+  docs/requirements-oft/consolidation.md → src/consolidate/unanimous.ts
+- `REQ-CON-450: Ask who is working` --references--> `PersonPicker()`  [INFERRED]
+  docs/requirements-oft/consolidation.md → src/components/PersonPicker.tsx
+- `REQ-CON-470: Fix the seat of a person` --references--> `assignedSeat()`  [INFERRED]
+  docs/requirements-oft/consolidation.md → src/model/strict.ts
+- `REQ-CON-480: Switch person without unsaved changes` --references--> `StrictPersonBar()`  [INFERRED]
+  docs/requirements-oft/consolidation.md → src/components/StrictPersonBar.tsx
 
 ## Import Cycles
 - 2-file cycle: `src/model/diagram.ts -> src/model/diagramSvg.ts -> src/model/diagram.ts`
 - 2-file cycle: `src/model/metadata.ts -> src/model/project.ts -> src/model/metadata.ts`
 
-## Communities (291 total, 39 thin omitted)
+## Communities (286 total, 42 thin omitted)
 
 ### Community 0 - "annotations.rs"
 Cohesion: 0.08
@@ -332,12 +327,12 @@ Cohesion: 0.07
 Nodes (63): Session, add_annot(), annotation(), collect_pdfs(), colors_dates_and_text_match_pdf_lib(), embed(), embed_marks(), embed_never_changes_an_approved_pdf_outside_the_project() (+55 more)
 
 ### Community 2 - "vitest"
-Cohesion: 0.03
-Nodes (46): @testing-library/jest-dom, @testing-library/react, @testing-library/user-event, vitest, USAGE, writes, saved, EXISTING (+38 more)
+Cohesion: 0.02
+Nodes (57): @testing-library/jest-dom, @testing-library/react, @testing-library/user-event, vitest, USAGE, writes, CFG, mockPlatform (+49 more)
 
 ### Community 3 - "prompt.ts"
-Cohesion: 0.06
-Nodes (71): REQ-LLM-350: Bounded judge review loop, REQ-LLM-450: Few-shot examples from finished papers, REQ-LLM-350: Bounded judge review loop, REQ-LLM-450: Few-shot examples from finished papers, fieldPaths(), abortError(), AgentEvent, AgentInput (+63 more)
+Cohesion: 0.08
+Nodes (48): REQ-LLM-450: Few-shot examples from finished papers, REQ-LLM-450: Few-shot examples from finished papers, LLM-assisted annotation ([llm-annotation.md](llm-annotation.md)), fieldPaths(), answeredLines(), assemble(), buildFewShotBlock(), countAnsweredFields() (+40 more)
 
 ### Community 4 - "metadata.ts"
 Cohesion: 0.17
@@ -345,19 +340,19 @@ Nodes (25): REQ-LST-80: Mark corrected metadata in the paper list, REQ-CON-530: 
 
 ### Community 5 - "LlmConfig"
 Cohesion: 0.02
-Nodes (74): AI-assisted annotation (`src/llm`), Availability is gated twice, and defaults to off, The flow, Why a misbehaving model cannot corrupt a project, Why the call goes through the Rust shell, Response parsing, AgentDeps, AgentResult (+66 more)
+Nodes (76): REQ-LLM-721: Detect silent input truncation, REQ-LLM-721: Detect silent input truncation, Response parsing, abortError(), AgentDeps, AgentEvent, AgentInput, AgentResult (+68 more)
 
 ### Community 6 - "providers.ts"
 Cohesion: 0.06
-Nodes (74): REQ-LLM-720: Ollama native chat with explicit context, REQ-LLM-720: Ollama native chat with explicit context, Change Guidance, Model listing and reasoning effort, The modules, The provider abstraction, ModelPickerProps, ANTHROPIC_WEB_SEARCH (+66 more)
+Nodes (70): REQ-LLM-720: Ollama native chat with explicit context, REQ-LLM-720: Ollama native chat with explicit context, Change Guidance, Model listing and reasoning effort, The modules, The provider abstraction, ModelPickerProps, ANTHROPIC_WEB_SEARCH (+62 more)
 
 ### Community 7 - "Git Repo Setup"
 Cohesion: 0.03
-Nodes (4): GitRun, SplitProject, ProjectFileEntry, SlrBridge
+Nodes (5): GitRun, SplitProject, Host(), ProjectFileEntry, SlrBridge
 
 ### Community 8 - "useT"
 Cohesion: 0.08
-Nodes (45): App Initialization (`src/App.tsx`), Hooks, react, App(), BranchSwitchPrompt(), ClosePrompt(), ConsolidationUpdatePrompt(), DeleteBranchPrompt() (+37 more)
+Nodes (56): Commit history, UI components, react, App(), BranchSwitchPrompt(), ClosePrompt(), ConflictResolutionDialog(), isForeignReview() (+48 more)
 
 ### Community 9 - "graphCanvas.ts"
 Cohesion: 0.08
@@ -372,8 +367,8 @@ Cohesion: 0.05
 Nodes (42): concurrency, cancel-in-progress, group, DEFAULT_BRANCH, GH_TOKEN, jobs, publish, update (+34 more)
 
 ### Community 12 - "ollama.ts"
-Cohesion: 0.12
-Nodes (45): REQ-LLM-722: Local server discovery and model listing, REQ-LLM-723: Curated local model shortlist with consent sizes, REQ-LLM-722: Local server discovery and model listing, REQ-LLM-723: Curated local model shortlist with consent sizes, Model discovery, anthropicReasoning(), groqReasoning(), mistralReasoning() (+37 more)
+Cohesion: 0.11
+Nodes (47): REQ-LLM-722: Local server discovery and model listing, REQ-LLM-723: Curated local model shortlist with consent sizes, REQ-LLM-722: Local server discovery and model listing, REQ-LLM-723: Curated local model shortlist with consent sizes, Model discovery, anthropicReasoning(), groqReasoning(), mistralReasoning() (+39 more)
 
 ### Community 13 - "Ollama & Base URLs"
 Cohesion: 0.09
@@ -409,31 +404,31 @@ Nodes (40): REQ-UI-280: Diagram view and settings, REQ-UI-290: Diagram data aggr
 
 ### Community 21 - "i18n.ts"
 Cohesion: 0.05
-Nodes (52): REQ-UI-110: Language setting, REQ-UI-110: Language setting, REQ-PLT-450: Open the demo in English, REQ-PLT-450: Open the demo in English, Key Actions, Settings & Theming (`src/state/settings.ts`), State Management, State Shape (+44 more)
+Nodes (50): REQ-UI-110: Language setting, REQ-UI-110: Language setting, REQ-PLT-450: Open the demo in English, REQ-PLT-450: Open the demo in English, Key Actions, Settings & Theming (`src/state/settings.ts`), State Management, AiSection() (+42 more)
 
 ### Community 22 - "Cypher Worker"
 Cohesion: 0.06
 Nodes (56): REQ-UI-240: Knowledge graph Cypher limits and safety, REQ-UI-250: Knowledge graph Cypher query in a background worker, REQ-UI-240: Knowledge graph Cypher limits and safety, REQ-UI-250: Knowledge graph Cypher query in a background worker, startCypherWorker(), Params, GraphEdgeType, byType() (+48 more)
 
 ### Community 23 - "fields.ts"
-Cohesion: 0.05
-Nodes (73): REQ-LLM-580: Edit proposals before applying, REQ-LLM-610: Re-check already-filled fields, REQ-LLM-580: Edit proposals before applying, REQ-LLM-610: Re-check already-filled fields, Unanimous answers are adopted (`adoptUnanimousValues`), AI-Assisted Annotation, Extension points, Paths and field selection (+65 more)
+Cohesion: 0.04
+Nodes (90): REQ-LLM-580: Edit proposals before applying, REQ-LLM-600: Collect schema remarks and per-field outcomes as feedback, REQ-LLM-610: Re-check already-filled fields, REQ-LLM-680: Schema feedback saved to the feedback folder, REQ-LLM-580: Edit proposals before applying, REQ-LLM-600: Collect schema remarks and per-field outcomes as feedback, REQ-LLM-610: Re-check already-filled fields, REQ-LLM-680: Schema feedback saved to the feedback folder (+82 more)
 
 ### Community 24 - "tauri.ts"
-Cohesion: 0.06
-Nodes (36): REQ-PLT-230: Renderer sandboxing, REQ-PLT-459: Load project files off the main thread, REQ-PLT-230: Renderer sandboxing, REQ-PLT-459: Load project files off the main thread, Off the main thread, The transport: `SlrBridge` → snake_case commands, Host(), assembler() (+28 more)
+Cohesion: 0.07
+Nodes (35): REQ-PLT-230: Renderer sandboxing, REQ-PLT-459: Load project files off the main thread, REQ-PLT-230: Renderer sandboxing, REQ-PLT-459: Load project files off the main thread, Off the main thread, @tauri-apps/api@^2.12.4, @tauri-apps/api, assembler() (+27 more)
 
 ### Community 25 - "aiStore.ts"
-Cohesion: 0.05
-Nodes (79): REQ-LLM-510: Resume an interrupted all-papers run, REQ-LLM-540: Role-based model assignment remembered per project, REQ-LLM-590: Skip one paper during an all-papers run, REQ-LLM-600: Collect schema remarks and per-field outcomes as feedback, REQ-LLM-680: Schema feedback saved to the feedback folder, REQ-LLM-510: Resume an interrupted all-papers run, REQ-LLM-540: Role-based model assignment remembered per project, REQ-LLM-590: Skip one paper during an all-papers run (+71 more)
+Cohesion: 0.06
+Nodes (70): REQ-LLM-100: Ask only about unanswered fields, REQ-LLM-390: Annotate all papers only after a consequences warning, REQ-LLM-510: Resume an interrupted all-papers run, REQ-LLM-530: Keyless local targets, REQ-LLM-540: Role-based model assignment remembered per project, REQ-LLM-660: Opt-in re-check of filled fields, REQ-LLM-100: Ask only about unanswered fields, REQ-LLM-390: Annotate all papers only after a consequences warning (+62 more)
 
 ### Community 26 - "systemone.ts"
-Cohesion: 0.05
-Nodes (82): REQ-LLM-300: Report run progress, REQ-LLM-380: Switch between prompt and agent mode, REQ-LLM-420: Report token usage after a run, REQ-LLM-520: System One decision models for choice and yes/no fields, REQ-LLM-550: Classify mode, REQ-LLM-560: System One cross-check, REQ-LLM-711: System One question packing and label budgets, REQ-LLM-712: Page-aware paper fitting for small contexts (+74 more)
+Cohesion: 0.07
+Nodes (57): REQ-LLM-380: Switch between prompt and agent mode, REQ-LLM-520: System One decision models for choice and yes/no fields, REQ-LLM-550: Classify mode, REQ-LLM-560: System One cross-check, REQ-LLM-711: System One question packing and label budgets, REQ-LLM-713: Hosted Clef via Cloudflare Workers AI, REQ-LLM-742: Report what the model could not handle (fields, state mode), REQ-LLM-380: Switch between prompt and agent mode (+49 more)
 
 ### Community 27 - "ConflictResolutionDialog.tsx"
-Cohesion: 0.13
-Nodes (19): AutoGrowText(), ConflictDialogLabels, ConflictResolutionDialog(), ConflictResolutionState, ConflictRow(), formatValue(), isForeignReview(), MiddleControl() (+11 more)
+Cohesion: 0.12
+Nodes (17): AutoGrowText(), ConflictDialogLabels, ConflictResolutionState, ConflictRow(), formatValue(), MiddleControl(), Props, aiSeatConflict (+9 more)
 
 ### Community 28 - "bridge.ts"
 Cohesion: 0.12
@@ -448,8 +443,8 @@ Cohesion: 0.24
 Nodes (28): assert_openable(), bare_pair(), branch_switch_begin_abort_finish(), clone_pair(), commit_all(), commit_partial_restores_working_and_write_working(), configure(), contents() (+20 more)
 
 ### Community 31 - "Toolbar.tsx"
-Cohesion: 0.08
-Nodes (41): REQ-UI-270: Result view menu and tabs, REQ-DAT-520: Graph export dialog, REQ-LLM-470: AI reviewer seat, REQ-UI-270: Result view menu and tabs, REQ-DAT-520: Graph export dialog, REQ-LLM-470: AI reviewer seat, ExportGraphDialog(), hints (+33 more)
+Cohesion: 0.07
+Nodes (43): REQ-UI-270: Result view menu and tabs, REQ-DAT-520: Graph export dialog, REQ-UI-270: Result view menu and tabs, REQ-DAT-520: Graph export dialog, AiEvaluationDialog(), ExportGraphDialog(), hints, exportGraphFormat() (+35 more)
 
 ### Community 32 - "Git Branch/Pull Ops"
 Cohesion: 0.05
@@ -477,15 +472,15 @@ Nodes (36): Files, Directories, Files, Build, CI, and Release, Build pipeline, C
 
 ### Community 38 - "alignList"
 Cohesion: 0.13
-Nodes (23): REQ-CON-115: Compare single entries of a repeatable field regardless of similarity, REQ-CON-410: Align repeated entries independent of entry order, REQ-CON-115: Compare single entries of a repeatable field regardless of similarity, REQ-CON-410: Align repeated entries independent of entry order, The alignment pipeline, alignLevel(), alignList(), compareReviewerIds() (+15 more)
+Nodes (22): REQ-CON-115: Compare single entries of a repeatable field regardless of similarity, REQ-CON-410: Align repeated entries independent of entry order, REQ-CON-115: Compare single entries of a repeatable field regardless of similarity, REQ-CON-410: Align repeated entries independent of entry order, The alignment pipeline, alignLevel(), alignList(), compareReviewerIds() (+14 more)
 
 ### Community 39 - "ProjectLocation"
-Cohesion: 0.05
-Nodes (20): ProjectLocation, FixturePaper, LOCATION, mockPlatform, folderPicked, LOCATION, mockPlatform, mockPlatform (+12 more)
+Cohesion: 0.06
+Nodes (18): ProjectLocation, FixturePaper, LOCATION, mockPlatform, folderPicked, LOCATION, mockPlatform, extractPdfMetaMock (+10 more)
 
 ### Community 40 - "agent.ts"
-Cohesion: 0.10
-Nodes (34): REQ-LLM-360: Treat fetched web content as untrusted data, REQ-LLM-620: Provider-native web search (optional, agent mode), REQ-LLM-833: Limit the URLs the agent fetches, REQ-LLM-360: Treat fetched web content as untrusted data, REQ-LLM-620: Provider-native web search (optional, agent mode), REQ-LLM-833: Limit the URLs the agent fetches, AGENT_TOOLS, executeTool() (+26 more)
+Cohesion: 0.09
+Nodes (35): REQ-LLM-360: Treat fetched web content as untrusted data, REQ-LLM-620: Provider-native web search (optional, agent mode), REQ-LLM-833: Limit the URLs the agent fetches, REQ-LLM-360: Treat fetched web content as untrusted data, REQ-LLM-620: Provider-native web search (optional, agent mode), REQ-LLM-833: Limit the URLs the agent fetches, FittedText, AGENT_TOOLS (+27 more)
 
 ### Community 41 - "download_verified"
 Cohesion: 0.15
@@ -521,23 +516,23 @@ Nodes (163): add_and_commit(), ALLOWED_SCHEMES, annotation_authors(), annotation
 
 ### Community 49 - "Requirements: LLM-Assisted Annotation"
 Cohesion: 0.03
-Nodes (68): REQ-LLM-10: Support multiple LLM providers, REQ-LLM-110: Deliver the paper as text or PDF, REQ-LLM-120: Refuse text delivery of image-only PDFs, REQ-LLM-130: Anti-hallucination prompt rules, REQ-LLM-140: Flatten schema text in prompts, REQ-LLM-150: Bind replies to their run, REQ-LLM-160: Discard superseded runs, REQ-LLM-170: Validate every suggestion against the schema (+60 more)
+Nodes (66): REQ-LLM-10: Support multiple LLM providers, REQ-LLM-110: Deliver the paper as text or PDF, REQ-LLM-120: Refuse text delivery of image-only PDFs, REQ-LLM-130: Anti-hallucination prompt rules, REQ-LLM-140: Flatten schema text in prompts, REQ-LLM-150: Bind replies to their run, REQ-LLM-160: Discard superseded runs, REQ-LLM-170: Validate every suggestion against the schema (+58 more)
 
 ### Community 50 - "localruntime.rs"
 Cohesion: 0.08
 Nodes (33): assets(), CANCELLED, CLEF, COMMUNITY, CREATE_NO_WINDOW, DATA_DIR_NAME, digests_and_tags(), download_can_be_cancelled() (+25 more)
 
-### Community 51 - "rich"
-Cohesion: 0.31
-Nodes (17): annotateHelp(), annotateKeys(), commonFaqs(), editorHelp(), editorKeys(), Faq(), HelpDialog(), HelpSection (+9 more)
+### Community 51 - "aiStore.budget.test.ts"
+Cohesion: 0.07
+Nodes (19): FieldTarget, pdfPrompt, project, schema, targets, textPrompt, tree, AiState (+11 more)
 
 ### Community 52 - "GitPlatform"
 Cohesion: 0.06
-Nodes (5): Layer 2 — Integration suite, The Rust shell in `src-tauri/src/git.rs`, Building & testing, Mutation tests, GitPlatform
+Nodes (6): Why desktop-shell-only, Layer 2 — Integration suite, The Rust shell in `src-tauri/src/git.rs`, Building & testing, Mutation tests, GitPlatform
 
-### Community 53 - "ollamaApi.ts"
-Cohesion: 0.09
-Nodes (10): Pull, LocalServerInfo, OllamaRunning, PullProgress, WebFetchResult, LocalServerResult, OllamaApi, OllamaResult (+2 more)
+### Community 53 - "LlmSettingsDialog.tsx"
+Cohesion: 0.13
+Nodes (22): Guided setup panels, react-dom, COMBO_MENU_MAX_HEIGHT, ComboBoxProps, ComboOption, measureWidestLabel(), ContextFields(), hostedPreset() (+14 more)
 
 ### Community 54 - "oftlib.py"
 Cohesion: 0.07
@@ -557,15 +552,15 @@ Nodes (79): REQ-LST-30: Five-state annotation indicator, REQ-LST-40: Annotation 
 
 ### Community 58 - "aiScreeningStore.ts"
 Cohesion: 0.05
-Nodes (72): RFC-9110, REQ-LLM-440: Retry with backoff on rate limits/overload, REQ-LLM-500: Parallel all-papers runs, REQ-LLM-530: Keyless local targets, REQ-LLM-640: Conservative default ticks for screening proposals, REQ-LLM-741: Never apply results from truncated input, REQ-LLM-440: Retry with backoff on rate limits/overload, REQ-LLM-500: Parallel all-papers runs (+64 more)
+Nodes (78): REQ-LLM-420: Report token usage after a run, REQ-LLM-640: Conservative default ticks for screening proposals, REQ-LLM-712: Page-aware paper fitting for small contexts, REQ-LLM-740: Trim the paper to each model's input window, REQ-LLM-741: Never apply results from truncated input, REQ-LLM-420: Report token usage after a run, REQ-LLM-640: Conservative default ticks for screening proposals, REQ-LLM-712: Page-aware paper fitting for small contexts (+70 more)
 
 ### Community 59 - "Annotation form, paper list & PDF ([annotation-ui.md](annotation-ui.md))"
 Cohesion: 0.21
 Nodes (14): REQ-UI-210: Knowledge graph sub-graph and performance, REQ-UI-210: Knowledge graph sub-graph and performance, Annotation form, paper list & PDF ([annotation-ui.md](annotation-ui.md)), Layout and drawing, cull(), hitTest(), cooled(), createLayout() (+6 more)
 
 ### Community 60 - "useKeybindings"
-Cohesion: 0.18
-Nodes (17): REQ-LST-50: Keyboard navigation, REQ-UI-10: Global keyboard shortcuts, REQ-UI-170: Hide AI entries when AI is off, REQ-CON-460: Show only assigned papers, REQ-LST-50: Keyboard navigation, REQ-UI-10: Global keyboard shortcuts, REQ-UI-170: Hide AI entries when AI is off, REQ-CON-460: Show only assigned papers (+9 more)
+Cohesion: 0.16
+Nodes (20): REQ-LST-50: Keyboard navigation, REQ-UI-10: Global keyboard shortcuts, REQ-UI-170: Hide AI entries when AI is off, REQ-CON-460: Show only assigned papers, REQ-LST-50: Keyboard navigation, REQ-UI-10: Global keyboard shortcuts, REQ-UI-170: Hide AI entries when AI is off, REQ-CON-460: Show only assigned papers (+12 more)
 
 ### Community 61 - "duplicates.ts"
 Cohesion: 0.08
@@ -584,8 +579,8 @@ Cohesion: 0.11
 Nodes (38): REQ-DAT-360: Parse BibTeX, RIS, and CSL-JSON, REQ-DAT-360: Parse BibTeX, RIS, and CSL-JSON, Reference-file parsing (`src/model/references.ts`), appendRis(), cleanBibPathSegment(), cleanBibValue(), collapseSpace(), detectFormat() (+30 more)
 
 ### Community 65 - "AiDialog.tsx"
-Cohesion: 0.08
-Nodes (51): REQ-LLM-743: Agent mode requires a large context window, REQ-LLM-743: Agent mode requires a large context window, Guided setup panels, react-dom, AiDialog(), allPapersWarning(), confidenceLabel(), deliveryOf() (+43 more)
+Cohesion: 0.11
+Nodes (38): REQ-LLM-470: AI reviewer seat, REQ-LLM-743: Agent mode requires a large context window, REQ-LLM-470: AI reviewer seat, REQ-LLM-743: Agent mode requires a large context window, How it works, AiDialog(), allPapersWarning(), confidenceLabel() (+30 more)
 
 ### Community 66 - "metrics.ts"
 Cohesion: 0.18
@@ -597,7 +592,7 @@ Nodes (27): content_problem(), feedback_dir_for(), FeedbackFile, file_name_probl
 
 ### Community 68 - "Requirements: LLM-Assisted Annotation"
 Cohesion: 0.03
-Nodes (70): REQ-LLM-100: Ask only about unanswered fields, REQ-LLM-390: Annotate all papers only after a consequences warning, REQ-LLM-660: Opt-in re-check of filled fields, REQ-LLM-100: Ask only about unanswered fields, REQ-LLM-10: Support multiple LLM providers, REQ-LLM-110: Deliver the paper as text or PDF, REQ-LLM-120: Refuse text delivery of image-only PDFs, REQ-LLM-130: Anti-hallucination prompt rules (+62 more)
+Nodes (68): REQ-LLM-300: Report run progress, REQ-LLM-590: Skip one paper during an all-papers run, REQ-LLM-10: Support multiple LLM providers, REQ-LLM-110: Deliver the paper as text or PDF, REQ-LLM-120: Refuse text delivery of image-only PDFs, REQ-LLM-130: Anti-hallucination prompt rules, REQ-LLM-140: Flatten schema text in prompts, REQ-LLM-150: Bind replies to their run (+60 more)
 
 ### Community 69 - "PdfViewer.demo.test.tsx"
 Cohesion: 0.33
@@ -611,13 +606,13 @@ Nodes (61): REQ-GIT-100: Clone a project repository, REQ-GIT-10: Use the user's 
 Cohesion: 0.17
 Nodes (16): Aggregation rules, Rendering and the well-formed SVG invariant, Result view diagrams, Saved settings, Tests, CHART_TYPES, DEFAULT_CONFIG, PALETTES (+8 more)
 
-### Community 72 - "useConsolidationAlignment.test.tsx"
-Cohesion: 0.16
-Nodes (13): REQ-CON-255: Run the automatic steps only once per state of the reviews, REQ-CON-255: Run the automatic steps only once per state of the reviews, Scheduling, When the automatic steps are allowed to run, consolidationMark(), digest(), markParts(), agreed (+5 more)
+### Community 72 - "Field.tsx"
+Cohesion: 0.22
+Nodes (19): REQ-ANN-20: Type-specific field controls, REQ-ANN-20: Type-specific field controls, Field component, AnnotationNode(), ComboBox(), useConsolidationFieldStatus(), Field(), FieldLinkPopover() (+11 more)
 
 ### Community 73 - "similarity.ts"
-Cohesion: 0.26
-Nodes (15): REQ-CON-180: Type-aware value comparison, REQ-CON-180: Type-aware value comparison, Similarity, The core problem: entry matching, blank(), computeStringSimilarity(), levenshtein(), levenshteinRatio() (+7 more)
+Cohesion: 0.25
+Nodes (16): REQ-CON-180: Type-aware value comparison, REQ-CON-180: Type-aware value comparison, Similarity, The core problem: entry matching, agreementMass(), blank(), computeStringSimilarity(), levenshtein() (+8 more)
 
 ### Community 74 - "Requirements: Git Integration"
 Cohesion: 0.04
@@ -632,8 +627,8 @@ Cohesion: 0.26
 Nodes (20): addEdge(), anchor(), build(), chip(), detail(), edgePath(), el(), flowNodes() (+12 more)
 
 ### Community 77 - "Requirements: Platform, Desktop Shell & File Handling"
-Cohesion: 0.03
-Nodes (59): REQ-PLT-10: Desktop-only operation, REQ-PLT-110: Keep project open on failed save, REQ-PLT-11: Single application instance, REQ-PLT-130: Preserve newer changes during save, REQ-PLT-135: Stop saving over externally changed files, REQ-PLT-136: Resolve a save that met changed files, REQ-PLT-140: Recent projects list, REQ-PLT-150: Re-check recents on display (+51 more)
+Cohesion: 0.04
+Nodes (57): REQ-PLT-10: Desktop-only operation, REQ-PLT-110: Keep project open on failed save, REQ-PLT-11: Single application instance, REQ-PLT-130: Preserve newer changes during save, REQ-PLT-135: Stop saving over externally changed files, REQ-PLT-136: Resolve a save that met changed files, REQ-PLT-140: Recent projects list, REQ-PLT-150: Re-check recents on display (+49 more)
 
 ### Community 78 - "pdfFolder.ts"
 Cohesion: 0.17
@@ -676,8 +671,8 @@ Cohesion: 0.04
 Nodes (77): `align.ts` is a structural no-op here, and needs no guard, Matching the reviewers' repeated entries (`src/consolidate/`), Reused verbatim, and the one thing that had to be scoped, Relationships to other pages, Contents, Where to Go Next, Extension points and invariants, Freezing and widening (+69 more)
 
 ### Community 88 - "text.ts"
-Cohesion: 0.12
-Nodes (13): REQ-PLT-453: Show a neutral notice for a demo paper without a PDF, REQ-PLT-453: Show a neutral notice for a demo paper without a PDF, DEMO_BACK_LABEL, DEMO_BACK_URL, DEMO_NO_PDF, DEMO_NOT_AVAILABLE, DEMO_NOT_SAVED, DEMO_READ_ON_ARXIV (+5 more)
+Cohesion: 0.11
+Nodes (23): REQ-PLT-445: Open a bundled demo project at start, REQ-PLT-453: Show a neutral notice for a demo paper without a PDF, REQ-PLT-456: Open a schema editor demo that saves by download, REQ-PLT-445: Open a bundled demo project at start, REQ-PLT-453: Show a neutral notice for a demo paper without a PDF, REQ-PLT-456: Open a schema editor demo that saves by download, demoProjectText(), DEMO_BACK_LABEL (+15 more)
 
 ### Community 89 - "clone"
 Cohesion: 0.18
@@ -695,25 +690,25 @@ Nodes (84): AnnotationNode (recursive renderer), Annotation value tree, In-memor
 Cohesion: 0.04
 Nodes (57): REQ-PLT-10: Desktop-only operation, REQ-PLT-110: Keep project open on failed save, REQ-PLT-11: Single application instance, REQ-PLT-130: Preserve newer changes during save, REQ-PLT-135: Stop saving over externally changed files, REQ-PLT-136: Resolve a save that met changed files, REQ-PLT-140: Recent projects list, REQ-PLT-150: Re-check recents on display (+49 more)
 
-### Community 93 - "PdfViewer.test.ts"
-Cohesion: 0.18
-Nodes (10): Internal-link hover previews, Navigation and current-page tracking, Rendering and zoom, Single-page view, Text-selection capture for field-grabbing, The PdfViewer component, dedupeOverlappingRects(), destinationPoint() (+2 more)
+### Community 93 - "findQuoteRanges"
+Cohesion: 0.25
+Nodes (11): REQ-LLM-460: Jump from evidence to the PDF, REQ-LLM-460: Jump from evidence to the PDF, In-PDF search, Navigation and current-page tracking, Rendering and zoom, Single-page view, The PdfViewer component, isPaperEvidence() (+3 more)
 
-### Community 94 - "dependencies"
+### Community 94 - "retry.ts"
 Cohesion: 0.17
-Nodes (12): dependencies, d3-force@3.0.0, d3-quadtree@3.0.1, exceljs@^4.4.0, immer@^10.1.1, react@^19.1.0, react-dom@^19.1.0, zod@^4.6.7 (+4 more)
+Nodes (15): RFC-9110, REQ-LLM-440: Retry with backoff on rate limits/overload, REQ-LLM-500: Parallel all-papers runs, REQ-LLM-440: Retry with backoff on rate limits/overload, REQ-LLM-500: Parallel all-papers runs, abortError(), backoffDelay(), CallLlm (+7 more)
 
 ### Community 95 - "Requirements: Multi-Reviewer Consolidation & Agreement"
 Cohesion: 0.04
-Nodes (50): REQ-CON-100: Deterministic multi-reviewer alignment, REQ-CON-10: Isolate reviewer seats, REQ-CON-110: Similarity threshold for merging, REQ-CON-120: Persist only slot membership, REQ-CON-130: Grow-only consolidated tree on alignment, REQ-CON-140: Alignment as single undo step, REQ-CON-150: Freeze answered alignments, REQ-CON-160: Widen frozen alignments for late reviewers (+42 more)
+Nodes (49): REQ-CON-100: Deterministic multi-reviewer alignment, REQ-CON-10: Isolate reviewer seats, REQ-CON-110: Similarity threshold for merging, REQ-CON-120: Persist only slot membership, REQ-CON-130: Grow-only consolidated tree on alignment, REQ-CON-140: Alignment as single undo step, REQ-CON-150: Freeze answered alignments, REQ-CON-160: Widen frozen alignments for late reviewers (+41 more)
 
 ### Community 96 - "AnnotationPanel.tsx"
 Cohesion: 0.13
 Nodes (30): Agreement and the disagreement overview, AI is not available in Consolidation, Multiple reviewers & Consolidation, Per-field verdict coloring (`ConsolidationVerdicts`), Readiness: what Consolidation can act on (`readiness.ts`), Semantic equality (`Paper.equal`), Disagreement export, Resolution UI flow (+22 more)
 
-### Community 97 - "NodeName.tsx"
-Cohesion: 0.50
-Nodes (5): DescriptionPopover(), findSingleLink(), NodeName(), LinkifySegment, linkifyText()
+### Community 97 - "seatOwner.ts"
+Cohesion: 0.28
+Nodes (10): SeatConflictNotice(), CONSOLIDATION_SEAT, GitIdentity, ownerLabel(), parseAnnotationAuthors(), sameIdentity(), seatFileFor(), seatTakenByOther() (+2 more)
 
 ### Community 98 - "applySplit"
 Cohesion: 0.22
@@ -721,7 +716,7 @@ Nodes (3): applySplit(), SplitFs, SplitProject
 
 ### Community 99 - "Requirements: Multi-Reviewer Consolidation & Agreement"
 Cohesion: 0.04
-Nodes (50): REQ-CON-100: Deterministic multi-reviewer alignment, REQ-CON-10: Isolate reviewer seats, REQ-CON-110: Similarity threshold for merging, REQ-CON-120: Persist only slot membership, REQ-CON-130: Grow-only consolidated tree on alignment, REQ-CON-140: Alignment as single undo step, REQ-CON-150: Freeze answered alignments, REQ-CON-160: Widen frozen alignments for late reviewers (+42 more)
+Nodes (52): REQ-CON-310: Per-field agreement breakdown, REQ-CON-100: Deterministic multi-reviewer alignment, REQ-CON-10: Isolate reviewer seats, REQ-CON-110: Similarity threshold for merging, REQ-CON-120: Persist only slot membership, REQ-CON-130: Grow-only consolidated tree on alignment, REQ-CON-140: Alignment as single undo step, REQ-CON-150: Freeze answered alignments (+44 more)
 
 ### Community 100 - "installed_remove_and_runtime_lookup"
 Cohesion: 0.29
@@ -736,12 +731,12 @@ Cohesion: 0.14
 Nodes (23): Annotation names and descriptions, Component Tree, Dropdown component, In-app self-update (tauri-plugin-updater), Update check, Self-update: the renderer check and the shell updater, The gate and the download mechanics, The renderer-side check (`src/model/version.ts` + `checkForUpdate`) (+15 more)
 
 ### Community 103 - "store.ai.test.ts"
-Cohesion: 0.13
-Nodes (14): mockPlatform, saveLlmConfig, ann(), apply(), claimOf(), evidence(), findings(), loadAiSeatProject() (+6 more)
+Cohesion: 0.24
+Nodes (12): ann(), apply(), claimOf(), evidence(), findings(), loadAiSeatProject(), mockPlatform, paperById() (+4 more)
 
 ### Community 104 - "refPreview.ts"
-Cohesion: 0.27
-Nodes (10): detectEntryBox(), detectNumericCitation(), EntryBox, findNumericReference(), Line, PreviewTextItem, runExtent(), runText() (+2 more)
+Cohesion: 0.29
+Nodes (9): detectEntryBox(), EntryBox, findNumericReference(), Line, PreviewTextItem, runExtent(), runText(), line() (+1 more)
 
 ### Community 105 - "pdfReadingPosition.integration.test.tsx"
 Cohesion: 0.14
@@ -771,9 +766,9 @@ Nodes (13): Action, action(), About, CloseWindow, Emit, Fullscreen, Github, Mini
 Cohesion: 0.15
 Nodes (6): fakePage1Annotations, fakePdfDoc, GENERIC_RECT, mockPageDraw, mockPlatform, MockResizeObserver
 
-### Community 112 - "Tauri Shell, IPC and Self-Update"
-Cohesion: 0.18
-Nodes (10): LLM targets and API-key handling (`llm.rs`), Migration context, Network plumbing (`net.rs`) and the web-fetch SSRF guard (`webfetch.rs`), Other shell behavior (`shell.rs`), `slr-file://` serving (`protocol.rs`), Tauri Shell, IPC and Self-Update, Tests, The command registry (`main.rs`) (+2 more)
+### Community 112 - "isTauri"
+Cohesion: 0.08
+Nodes (29): createUnsupportedAdapter (`src/platform/unsupported.ts`), Overview, Platform Adapter Pattern, The seam in four layers: SlrBridge → tauriBridge → DesktopAdapter → TauriAdapter, Why the seam still exists, LLM targets and API-key handling (`llm.rs`), Migration context, Network plumbing (`net.rs`) and the web-fetch SSRF guard (`webfetch.rs`) (+21 more)
 
 ### Community 113 - "Requirements: Screening"
 Cohesion: 0.05
@@ -832,8 +827,8 @@ Cohesion: 0.22
 Nodes (6): claimsOf(), mockPlatform, schema, st(), swapped, TEST_USAGE
 
 ### Community 127 - "AgreementDialog.tsx"
-Cohesion: 0.38
-Nodes (7): Inter-rater agreement statistics, copyText(), AgreementDialog(), PerFieldTable(), perFieldTsv(), SelectedResult(), pooledInput()
+Cohesion: 0.42
+Nodes (6): Inter-rater agreement statistics, copyText(), AgreementDialog(), PerFieldTable(), perFieldTsv(), SelectedResult()
 
 ### Community 128 - "store.aimarks.test.ts"
 Cohesion: 0.27
@@ -881,11 +876,11 @@ Nodes (10): disk_free(), model_plan(), ModelPlan, partial_of(), pump(), ring_log
 
 ### Community 141 - "consolidationAndMerge.integration.test.tsx"
 Cohesion: 0.03
-Nodes (49): app, Architecture, Citation, Deployment, Developing with Docker, Diagrams, Git, Keyboard shortcuts (+41 more)
+Nodes (48): app, Architecture, Citation, Deployment, Developing with Docker, Diagrams, Git, Keyboard shortcuts (+40 more)
 
 ### Community 142 - "PlatformAdapter"
-Cohesion: 0.04
-Nodes (29): 20.1 Removed, 20.2 App identity, 20.3 Probe build, 20.4 Renderer, 20.5 Workflows, 20.6 Not done, 20.7 Window title and Close project button, 20. Phase 6 cutover (+21 more)
+Cohesion: 0.03
+Nodes (13): How this wiki is maintained, SaiLoR — Developer Documentation, Pull, LocalServerInfo, OllamaRunning, PullProgress, WebFetchResult, PlatformAdapter (+5 more)
 
 ### Community 143 - "steps"
 Cohesion: 0.09
@@ -908,12 +903,12 @@ Cohesion: 0.11
 Nodes (19): PDF viewer, REQ-PDF-100: Edit marks via popover, REQ-PDF-10: Render the paper's PDF, REQ-PDF-110: Per-seat mark scoping, REQ-PDF-120: Mark edits are undoable, REQ-PDF-140: Selection through marks, REQ-PDF-150: Reference hover previews, REQ-PDF-160: Export marks into a PDF (+11 more)
 
 ### Community 148 - "t"
-Cohesion: 0.07
-Nodes (60): REQ-UI-120: Translated user interface, REQ-UI-120: Translated user interface, How it works, Commit history, UI components, AiUsageDisclosure(), providerLabel(), ContextFields() (+52 more)
+Cohesion: 0.10
+Nodes (45): REQ-UI-120: Translated user interface, REQ-UI-120: Translated user interface, DuplicateReviewDialog(), DuplicateRow(), formatValue(), reasonLabel(), TargetInfo, targetOf() (+37 more)
 
 ### Community 149 - "editorStore.realPdf.test.ts"
-Cohesion: 0.22
-Nodes (5): require, LOCATION, mockPlatform, picked, require
+Cohesion: 0.10
+Nodes (12): after, before, cargoLock, COMPARATOR, GROUPS, lock, RANGE, require (+4 more)
 
 ### Community 150 - "steps"
 Cohesion: 0.10
@@ -960,12 +955,12 @@ Cohesion: 0.29
 Nodes (7): Before you start, Desktop app and online demo, Getting help inside the app, Guide contents, License, Quick start, SaiLoR User Guide
 
 ### Community 172 - "pdfjs.ts"
-Cohesion: 0.25
-Nodes (6): App(), Opened, react-pdf@^9.2.1, @tauri-apps/api@^2.12.4, react-pdf, @tauri-apps/api
+Cohesion: 0.33
+Nodes (4): App(), Opened, react-pdf@^9.2.1, react-pdf
 
-### Community 173 - "check-wiki-links.js"
-Cohesion: 0.38
-Nodes (6): allProblems, checkDir(), results, slug(), stripFrontmatter(), SUBWIKI_PAGES
+### Community 173 - "ValidationDialog.tsx"
+Cohesion: 0.36
+Nodes (9): BackIcon(), ForwardIcon(), IssueList(), JumpButton(), KIND_KEY, matchesQuery(), PaperFilter(), TargetIcon() (+1 more)
 
 ### Community 174 - "compilerOptions"
 Cohesion: 0.11
@@ -1003,9 +998,9 @@ Nodes (15): run, tauri-build, tauri-e2e, os, shell, fail-fast, matrix, defaults 
 Cohesion: 0.12
 Nodes (16): APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_TEAM_ID, ARTIFACT_PATHS, GITHUB_TOKEN (+8 more)
 
-### Community 183 - "devDependencies"
-Cohesion: 0.11
-Nodes (19): devDependencies, jsdom@^25.0.1, @stryker-mutator/core@10.1.1, @stryker-mutator/vitest-runner@10.1.1, @tauri-apps/cli@^2.12.4, @testing-library/jest-dom@^6.6.3, @testing-library/react@^16.1.0, @testing-library/user-event@^14.5.2 (+11 more)
+### Community 183 - "package.json"
+Cohesion: 0.04
+Nodes (56): allowScripts, esbuild@0.25.12, author, dependencies, d3-force@3.0.0, d3-quadtree@3.0.1, exceljs@^4.4.0, immer@^10.1.1 (+48 more)
 
 ### Community 184 - "deriveGitInfo.ts"
 Cohesion: 0.32
@@ -1043,9 +1038,9 @@ Nodes (12): REQ-PLT-440: Open a project in two steps, REQ-PLT-442: Do not save a
 Cohesion: 0.15
 Nodes (12): concurrency, cancel-in-progress, group, name, on, push, release, workflow_dispatch (+4 more)
 
-### Community 193 - "pdfMarks.ts"
-Cohesion: 0.44
-Nodes (6): Defensive parsing and merge, isLinkedField(), isMarkRect(), parseLinkedFields(), parseMarks(), parseReviewMarks()
+### Community 193 - "20. Phase 6 cutover"
+Cohesion: 0.22
+Nodes (8): 20.1 Removed, 20.2 App identity, 20.3 Probe build, 20.4 Renderer, 20.5 Workflows, 20.6 Not done, 20.7 Window title and Close project button, 20. Phase 6 cutover
 
 ### Community 194 - "build"
 Cohesion: 0.15
@@ -1055,9 +1050,9 @@ Nodes (13): defaults, needs, runs-on, strategy, run, os, platform, target (+5 mo
 Cohesion: 0.11
 Nodes (18): with, args, cache, key, merge-multiple, name, node-version, overwrite (+10 more)
 
-### Community 196 - "package.json"
-Cohesion: 0.13
-Nodes (14): allowScripts, esbuild@0.25.12, author, description, @types/d3-force@3.0.10, @types/node@^22.10.5, @types/react-dom@^19.1.0, license (+6 more)
+### Community 196 - "store.staleSave.test.ts"
+Cohesion: 0.22
+Nodes (4): clash, lastSaved(), mockPlatform, written
 
 ### Community 197 - "LlmSettingsDialog.local.test.tsx"
 Cohesion: 0.22
@@ -1087,21 +1082,21 @@ Nodes (11): A smaller one: a Yes/No field can never be reported as missing, AI p
 Cohesion: 0.20
 Nodes (10): with, cache, components, if-no-files-found, name, node-version, path, tool (+2 more)
 
-### Community 204 - "PdfViewer"
-Cohesion: 0.38
-Nodes (10): REQ-PDF-130: Mark cycling in reading order, REQ-PDF-130: Mark cycling in reading order, PdfViewer, Field-linking, Reading order: `sortMarksForCycling`, columnOf(), dedupeMarkGroups(), orderMarksForLinking() (+2 more)
+### Community 204 - "pdfMarks.ts"
+Cohesion: 0.20
+Nodes (19): REQ-PDF-130: Mark cycling in reading order, REQ-PDF-130: Mark cycling in reading order, PdfViewer, Defensive parsing and merge, Field-linking, PDF marks, Reading order: `sortMarksForCycling`, columnOf() (+11 more)
 
 ### Community 205 - "Annotation value trees"
 Cohesion: 0.29
 Nodes (7): Annotation value trees, REQ-DAT-160: Normalize trees on load, REQ-DAT-165: Preserve answers hidden by schema changes, REQ-DAT-166: Schema version, REQ-DAT-168: Report files of an unknown schema version, REQ-DAT-169: Annotations folder confined to the project directory, REQ-DAT-170: Prune only trailing empties on save
 
-### Community 206 - "demoAdapter.ts"
-Cohesion: 0.13
-Nodes (18): REQ-PLT-445: Open a bundled demo project at start, REQ-PLT-454: Bundle a PDF for every demo paper, REQ-PLT-456: Open a schema editor demo that saves by download, REQ-PLT-445: Open a bundled demo project at start, REQ-PLT-454: Bundle a PDF for every demo paper, REQ-PLT-456: Open a schema editor demo that saves by download, consolidatedFiles, DEMO_FILE_NAME (+10 more)
+### Community 206 - "demo/project.ts"
+Cohesion: 0.22
+Nodes (7): REQ-PLT-454: Bundle a PDF for every demo paper, REQ-PLT-454: Bundle a PDF for every demo paper, consolidatedFiles, DEMO_FILE_NAME, DEMO_PDF_FILES, demoPdfUrl(), seatFiles
 
 ### Community 207 - "cost.ts"
-Cohesion: 0.09
-Nodes (33): REQ-LLM-430: Cost estimate from user-entered prices, REQ-LLM-490: Spending cap for all-papers runs, REQ-LLM-670: Optional provider web search in agent mode, REQ-LLM-710: Respect each model's input window, REQ-LLM-430: Cost estimate from user-entered prices, REQ-LLM-490: Spending cap for all-papers runs, REQ-LLM-670: Optional provider web search in agent mode, REQ-LLM-710: Respect each model's input window (+25 more)
+Cohesion: 0.10
+Nodes (29): REQ-LLM-430: Cost estimate from user-entered prices, REQ-LLM-490: Spending cap for all-papers runs, REQ-LLM-670: Optional provider web search in agent mode, REQ-LLM-710: Respect each model's input window, REQ-LLM-430: Cost estimate from user-entered prices, REQ-LLM-490: Spending cap for all-papers runs, REQ-LLM-670: Optional provider web search in agent mode, REQ-LLM-710: Respect each model's input window (+21 more)
 
 ### Community 208 - "wiki-assets/Home.md"
 Cohesion: 0.22
@@ -1135,13 +1130,9 @@ Nodes (7): REQ-PLT-100: Prompt on close with unsaved changes, REQ-PLT-310: Appli
 Cohesion: 0.33
 Nodes (6): app_set_language(), build_menu(), every_menu_label_has_an_entry_in_every_language(), macos_menu(), menu(), tr()
 
-### Community 216 - "getPlatform"
-Cohesion: 0.10
-Nodes (26): REQ-PDF-190: Single-page view, REQ-PDF-190: Single-page view, AiEvaluationDialog(), clearHighlights(), drawPage(), LinkPreviewImage, MarkOpenEvent, MarkOverlayItem() (+18 more)
-
-### Community 217 - "GitHistoryDialog.test.tsx"
-Cohesion: 0.29
-Nodes (4): History, history(), NEWEST, OLDEST
+### Community 216 - "PdfViewer.tsx"
+Cohesion: 0.13
+Nodes (21): REQ-PDF-190: Single-page view, REQ-PDF-190: Single-page view, Internal-link hover previews, Text-selection capture for field-grabbing, clearHighlights(), dedupeOverlappingRects(), destinationPoint(), drawPage() (+13 more)
 
 ### Community 218 - "updates"
 Cohesion: 0.29
@@ -1158,10 +1149,6 @@ Nodes (7): needs, permissions, runs-on, timeout-minutes, checksums, attestations
 ### Community 221 - "release"
 Cohesion: 0.29
 Nodes (7): release, id, tag, environment, if, outputs, runs-on
-
-### Community 222 - "MergeBranchPrompt.test.tsx"
-Cohesion: 0.29
-Nodes (4): branches, idlePanel, Panel, repo
 
 ### Community 223 - "SchemaTreeEditor.tsx"
 Cohesion: 0.10
@@ -1180,8 +1167,8 @@ Cohesion: 0.27
 Nodes (8): AnswerBearingPaper, asTree(), countLinksUsingField(), countPapersUsingField(), linkMatchesPath(), marksOf(), treesOf(), treeUsesPath()
 
 ### Community 228 - "PdfMark"
-Cohesion: 0.22
-Nodes (10): PDF marks, Screening highlights carried into the next project, PdfMark, counterpart(), record(), ScreeningMark, screeningMarksByPaper(), screeningSeatLabel() (+2 more)
+Cohesion: 0.29
+Nodes (7): Screening highlights carried into the next project, counterpart(), record(), screeningMarksByPaper(), screeningSeatLabel(), annotation(), screening
 
 ### Community 229 - "Annotation schema"
 Cohesion: 0.33
@@ -1200,8 +1187,8 @@ Cohesion: 0.20
 Nodes (10): REQ-SCR-40: Normalize reasons on load, REQ-SCR-50: Reject screening projects without reasons, REQ-SCR-40: Normalize reasons on load, REQ-SCR-50: Reject screening projects without reasons, Coverage statistics, How the links were recovered, Link semantics, Requirements ↔ Code Traceability Matrix (+2 more)
 
 ### Community 233 - "store.ts"
-Cohesion: 0.05
-Nodes (107): REQ-ANN-20: Type-specific field controls, REQ-CON-500: Gate consolidation until all persons finish, REQ-CON-540: Lock finished work at the next save, REQ-CON-550: Show locked work read-only, REQ-CON-560: Refuse edits of locked work in the store, REQ-ANN-20: Type-specific field controls, REQ-CON-500: Gate consolidation until all persons finish, REQ-CON-540: Lock finished work at the next save (+99 more)
+Cohesion: 0.04
+Nodes (110): REQ-CON-255: Run the automatic steps only once per state of the reviews, REQ-CON-500: Gate consolidation until all persons finish, REQ-CON-540: Lock finished work at the next save, REQ-CON-550: Show locked work read-only, REQ-CON-560: Refuse edits of locked work in the store, REQ-CON-255: Run the automatic steps only once per state of the reviews, REQ-CON-500: Gate consolidation until all persons finish, REQ-CON-540: Lock finished work at the next save (+102 more)
 
 ### Community 234 - "Online Demo and Project Site"
 Cohesion: 0.29
@@ -1219,9 +1206,9 @@ Nodes (5): Add a language, Add a text, Checks, Translations, What stays in Engli
 Cohesion: 0.50
 Nodes (4): SAILOR_PROBE_PROJECT, SAILOR_PROBE_REPORT, bundle.sh script, step()
 
-### Community 238 - "@vitejs/plugin-react"
-Cohesion: 0.33
-Nodes (4): vite@^6.0.7, @vitejs/plugin-react@^4.3.4, vite, @vitejs/plugin-react
+### Community 238 - "Splitter.test.tsx"
+Cohesion: 0.50
+Nodes (3): Splitter(), SplitterProps, PointerEventPolyfill
 
 ### Community 239 - "AGENTS.md"
 Cohesion: 0.50
@@ -1235,10 +1222,6 @@ Nodes (4): fiveStateProject(), projectJson(), SCHEMA, twoModeProject()
 Cohesion: 0.05
 Nodes (21): REQ-PLT-41: Write only changed files, REQ-PLT-41: Write only changed files, Platform & desktop shell ([platform.md](platform.md)), OsInfo, PdfFolderScan, PdfSource, PickedPdf, SharedAnnotations (+13 more)
 
-### Community 243 - "overrides"
-Cohesion: 0.67
-Nodes (3): overrides, unzipper, uuid
-
 ### Community 244 - "PDF Viewer and Marks"
 Cohesion: 0.18
 Nodes (13): Demo notice, Mark export, Mark lifecycle, PDF Viewer and Marks, Per-session escape approval, Reading-position persistence, Supporting modules, The `slr-file://` serving contract (+5 more)
@@ -1247,21 +1230,13 @@ Nodes (13): Demo notice, Mark export, Mark lifecycle, PDF Viewer and Marks, Per-
 Cohesion: 0.50
 Nodes (4): runs-on, steps, timeout-minutes, cargo-audit
 
-### Community 246 - "editorStore.annotationsDir.test.ts"
-Cohesion: 0.33
-Nodes (4): calls, mockPlatform, PROJECT, users
-
 ### Community 249 - "SaiLoR: Software Requirements"
 Cohesion: 0.40
 Nodes (5): Coverage summary, Files, Glossary, Method & evidence notes, SaiLoR: Software Requirements
 
 ### Community 251 - "adapter.ts"
 Cohesion: 0.02
-Nodes (60): mockPlatform, PROJECT, CFG, mockPlatform, PROJECT, mockPlatform, SaveHandle, RecentEntry (+52 more)
-
-### Community 256 - "store.close.test.ts"
-Cohesion: 0.33
-Nodes (4): existing, mockPlatform, PROJECT, recents
+Nodes (66): mockPlatform, PROJECT, LOCATION, mockPlatform, mockPlatform, SaveHandle, RecentEntry, mockPlatform (+58 more)
 
 ### Community 257 - "Git Integration"
 Cohesion: 0.18
@@ -1282,10 +1257,6 @@ Nodes (3): Git scenarios, One annotations folder, two projects, Samples
 ### Community 272 - "allowed_download_url"
 Cohesion: 0.38
 Nodes (7): allowed_download_url(), download_hosts(), github(), Host, Github, HuggingFace, huggingface()
-
-### Community 273 - "SeatConflictNotice.test.tsx"
-Cohesion: 0.40
-Nodes (4): ANNA, AXEL, mockPlatform, PROJECT
 
 ### Community 274 - "store.corruptFiles.test.ts"
 Cohesion: 0.40
@@ -1315,40 +1286,32 @@ Nodes (4): 22.1 Reload guard, 22.2 Menu bar, 22.3 Verification and gaps, 22. Rel
 Cohesion: 0.50
 Nodes (4): 5.1 Benefits, 5.2 Risks, 5.3 Requirements documents, 5. Impact and risks
 
-### Community 286 - "ConsolidationDialog.test.tsx"
-Cohesion: 0.83
-Nodes (3): openOnStudyType(), projectJson(), st()
-
 ### Community 288 - "store.readOnly.test.ts"
 Cohesion: 0.67
 Nodes (3): PROJECT, st(), studyType()
-
-### Community 289 - "store.recentTitle.test.ts"
-Cohesion: 0.50
-Nodes (3): mockPlatform, stored, titlesOnDisk
 
 ### Community 290 - "19. Remaining project channels"
 Cohesion: 0.67
 Nodes (3): 19.2 Differences from Electron, 19.3 Verification and gaps, 19. Remaining project channels
 
 ## Knowledge Gaps
-- **24 isolated node(s):** `DISPLAY`, `SAILOR_PROBE_PROJECT`, `SAILOR_PROBE_REPORT`, `sailor`, `Save` (+19 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2909 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **39 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **24 isolated node(s):** `About`, `CloseWindow`, `Fullscreen`, `Github`, `Minimize` (+19 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2908 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `jobs` connect `jobs` to `release.yml`, `build`, `checksums`, `release`?**
-  _High betweenness centrality (0.259) - this node is a cross-community bridge._
+  _High betweenness centrality (0.229) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `t()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`t()` has 5 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `DISPLAY`, `SAILOR_PROBE_PROJECT`, `SAILOR_PROBE_REPORT` to the rest of the system?**
+- **What connects `About`, `CloseWindow`, `Fullscreen` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `annotations.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.08355367530407191 - nodes in this community are weakly interconnected._
 - **Why does `with` connect `with` to `steps`?**
-  _High betweenness centrality (0.230) - this node is a cross-community bridge._
+  _High betweenness centrality (0.215) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `useT()` (e.g. with `REQ-UI-120: Translated user interface` and `REQ-UI-120: Translated user interface`) actually correct?**
   _`useT()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Rust Docs/Builders` be split into smaller, more focused modules?**
