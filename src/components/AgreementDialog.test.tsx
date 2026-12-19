@@ -1,7 +1,7 @@
 // [utest->req~con-440~1]
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useStore } from '../state/store'
 import { AgreementDialog } from './AgreementDialog'
 
@@ -68,5 +68,28 @@ describe('AgreementDialog: per-entry table (REQ-CON-440)', () => {
     render(<AgreementDialog />)
     expect(screen.getByRole('heading', { name: 'Per entry' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: 'Findings' })).toBeInTheDocument()
+  })
+})
+
+describe('AgreementDialog: selected fields', () => {
+  it('shows a selected-fields value that follows the per-field checkboxes', () => {
+    const j = JSON.parse(projectJson({ findingsConsolidated: true }))
+    j.config.schema = [
+      { name: 'A', type: 'string' },
+      { name: 'B', type: 'string' },
+    ]
+    j.papers[0].annotations = {}
+    j.papers[0].reviews = {
+      '1': { A: [{ value: 'x' }], B: [{ value: 'x' }] },
+      '2': { A: [{ value: 'x' }], B: [{ value: 'y' }] },
+    }
+    st().loadFromText(JSON.stringify(j), null, 'test.json')
+    useStore.setState({ agreementOpen: true })
+    render(<AgreementDialog />)
+    expect(screen.getAllByText(/Selected fields \(2\/2\)/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByLabelText('Include B in the selected-fields agreement'))
+    expect(screen.getAllByText(/Selected fields \(1\/2\)/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByLabelText('Include A in the selected-fields agreement'))
+    expect(screen.getAllByText('No field selected.').length).toBeGreaterThan(0)
   })
 })

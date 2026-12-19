@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { resolveSchema, type AnnotationDef } from '../model/schema'
 import { normalizeTree, type AnnotationValueTree } from '../model/annotations'
 import type { Paper, Project } from '../model/project'
-import { agreementInput } from './agreement'
+import { agreementInput, pooledInput } from './agreement'
 import { screeningSchemaDefs } from '../screening/schema'
 
 const SCHEMA_DEFS: AnnotationDef[] = [
@@ -418,5 +418,29 @@ describe('per-entry agreement (REQ-CON-440)', () => {
       ],
     })
     expect(agreementInput(project).perEntry).toEqual([])
+  })
+})
+
+// [utest->req~con-310~1]
+describe('pooledInput', () => {
+  const project = makeProject({
+    papers: [
+      makePaper({
+        reviews: {
+          '1': tree({ 'Study Type': [{ value: 'RCT' }], Findings: [{ children: { Claim: [{ value: 'A' }] } }] }),
+          '2': tree({ 'Study Type': [{ value: 'Survey' }], Findings: [{ children: { Claim: [{ value: 'A' }] } }] }),
+        },
+      }),
+    ],
+  })
+  const { perField, input } = agreementInput(project)
+
+  it('pools every field when nothing is excluded', () => {
+    expect(pooledInput(perField, new Set())!.input.units).toEqual(input.units)
+  })
+
+  it('drops excluded fields and returns null when none remain', () => {
+    expect(pooledInput(perField, new Set(['Study Type']))!.unitCount).toBe(1)
+    expect(pooledInput(perField, new Set(perField.map((f) => f.key)))).toBeNull()
   })
 })

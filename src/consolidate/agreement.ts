@@ -122,6 +122,14 @@ export function agreementInput(project: Project): AgreementInput {
   return { input: { raters, units }, unitCount: units.length, skipped, perField, perEntry }
 }
 
+/** Pools the units of every field in `perField` whose key is not in `excluded`. */
+export function pooledInput(perField: FieldAgreement[], excluded: ReadonlySet<string>): FieldAgreement | null {
+  const kept = perField.filter((f) => !excluded.has(f.key))
+  if (kept.length === 0) return null
+  const units = kept.flatMap((f) => f.input.units)
+  return { key: '', label: '', input: { raters: kept[0].input.raters, units }, unitCount: units.length }
+}
+
 function entryUnits(schema: Project['schema'], verdicts: FieldVerdict[], raters: string[]) {
   const entries = new Map<string, { key: string; label: string; answers: Record<string, string[]> }>()
   for (const verdict of verdicts) {

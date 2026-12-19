@@ -3403,6 +3403,17 @@ kbd {
   gap: 8px;
   text-align: end;
 }
+.agreement-metric {
+  flex-wrap: wrap;
+}
+.agreement-result.selected {
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+.agreement-scope {
+  color: var(--muted);
+  font-size: 0.85em;
+}
 .agreement-value {
   font-variant-numeric: tabular-nums;
 }

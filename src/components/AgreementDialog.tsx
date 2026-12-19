@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../state/store'
 import { copyText } from '../clipboard'
 import { rich, tp, useT } from '../i18n'
-import { agreementInput, type AgreementInput, type FieldAgreement } from '../consolidate/agreement'
+import { agreementInput, pooledInput, type AgreementInput, type FieldAgreement } from '../consolidate/agreement'
 import { needsAlignmentCount } from '../consolidate/readiness'
 import {
   cohenKappa,
@@ -100,6 +100,7 @@ export function AgreementDialog() {
   )
 
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const [excluded, setExcluded] = useState<Set<string>>(() => new Set())
   const [copied, setCopied] = useState(false)
   const [copiedEntry, setCopiedEntry] = useState(false)
 
@@ -112,6 +113,7 @@ export function AgreementDialog() {
     if (!open || !built) return
     const usable = new Set(METRICS.filter((m) => m.applicable(built.input).usable).map((m) => m.key))
     setSelected(usable)
+    setExcluded(new Set())
   }, [open, built])
 
   useEffect(() => {
@@ -133,6 +135,21 @@ export function AgreementDialog() {
       return next
     })
   }
+
+  const toggleField = (keys: string[]) => {
+    setExcluded((prev) => {
+      const next = new Set(prev)
+      const allIn = keys.every((k) => !next.has(k))
+      for (const k of keys) {
+        if (allIn) next.add(k)
+        else next.delete(k)
+      }
+      return next
+    })
+  }
+  const showSelected = built.perField.length > 1
+  const pooled = showSelected ? pooledInput(built.perField, excluded) : null
+  const selectedCount = built.perField.filter((f) => !excluded.has(f.key)).length
 
   return (
     <Modal onClose={closeAgreement} className="agreement-dialog">
@@ -196,11 +213,15 @@ export function AgreementDialog() {
                     </label>
                     {result && (
                       <span className="agreement-result">
+                        {showSelected && <span className="agreement-scope">{t('consolidation.agreement.overall')}</span>}
                         {result.value !== null && (
                           <strong className="agreement-value">{result.value.toFixed(3)}</strong>
                         )}
                         {result.note && <span className="agreement-note">{result.note}</span>}
                       </span>
+                    )}
+                    {checked && showSelected && (
+                      <SelectedResult spec={m} pooled={pooled} count={selectedCount} total={built.perField.length} />
                     )}
                   </li>
                 )
@@ -209,6 +230,8 @@ export function AgreementDialog() {
             {built.perField.length > 1 && (
               <PerFieldTable
                 perField={built.perField}
+                excluded={excluded}
+                onToggle={toggleField}
                 title={t('consolidation.agreement.perField')}
                 metrics={METRICS.filter((m) => selected.has(m.key))}
                 copied={copied}
@@ -263,12 +286,16 @@ export function AgreementDialog() {
 function PerFieldTable({
   title,
   perField,
+  excluded,
+  onToggle,
   metrics,
   copied,
   onCopy,
 }: {
   title: string
   perField: FieldAgreement[]
+  excluded?: ReadonlySet<string>
+  onToggle?: (keys: string[]) => void
   metrics: MetricSpec[]
   copied: boolean
   onCopy: () => void
@@ -290,6 +317,16 @@ function PerFieldTable({
         <table className="agreement-perfield-table">
           <thead>
             <tr>
+              {excluded && onToggle && (
+                <th>
+                  <input
+                    type="checkbox"
+                    aria-label={t('consolidation.agreement.selectAllFields')}
+                    checked={perField.every((f) => !excluded.has(f.key))}
+                    onChange={() => onToggle(perField.map((f) => f.key))}
+                  />
+                </th>
+              )}
               <th>{t('consolidation.agreement.field')}</th>
               <th>N</th>
               {metrics.map((m) => (
@@ -300,6 +337,16 @@ function PerFieldTable({
           <tbody>
             {perField.map((f) => (
               <tr key={f.key}>
+                {excluded && onToggle && (
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={t('consolidation.agreement.selectField', { field: f.label })}
+                      checked={!excluded.has(f.key)}
+                      onChange={() => onToggle([f.key])}
+                    />
+                  </td>
+                )}
                 <td>{f.label}</td>
                 <td>{f.unitCount}</td>
                 {metrics.map((m) => {
@@ -324,5 +371,38 @@ function PerFieldTable({
         </table>
       </div>
     </div>
+  )
+}
+
+function SelectedResult({
+  spec,
+  pooled,
+  count,
+  total,
+}: {
+  spec: MetricSpec
+  pooled: FieldAgreement | null
+  count: number
+  total: number
+}) {
+  const t = useT()
+  const scope = <span className="agreement-scope">{t('consolidation.agreement.selected', { count, total })}</span>
+  if (!pooled) return <span className="agreement-result selected">{scope}<span className="agreement-note">{t('consolidation.agreement.noneSelected')}</span></span>
+  const applicability = spec.applicable(pooled.input)
+  if (!applicability.usable) {
+    return (
+      <span className="agreement-result selected">
+        {scope}
+        <span className="agreement-note">{applicability.reason}</span>
+      </span>
+    )
+  }
+  const result = spec.compute(pooled.input)
+  return (
+    <span className="agreement-result selected">
+      {scope}
+      {result.value !== null && <strong className="agreement-value">{result.value.toFixed(3)}</strong>}
+      {result.note && <span className="agreement-note">{result.note}</span>}
+    </span>
   )
 }
