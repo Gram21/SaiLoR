@@ -16,6 +16,8 @@ sources:
     resource: repo://src-tauri/src/net.rs
   - id: openwiki-source-02aa1251fbe9adaeb91923f5
     resource: repo://src/components/AiUsageDisclosure.tsx
+  - id: openwiki-source-bedc404df7a2a28611e56372
+    resource: repo://src/components/ConsolidationOverview.tsx
   - id: openwiki-source-e076f898f6a4a0e1505e76de
     resource: repo://src/components/LlmSettingsDialog.tsx
   - id: openwiki-source-490278cb8d78a694298bec42
@@ -26,6 +28,8 @@ sources:
     resource: repo://src/llm/budget.ts
   - id: openwiki-source-cc4491e07568b8232287ef95
     resource: repo://src/llm/chat.ts
+  - id: openwiki-source-b6e31a147b70067ea4da8deb
+    resource: repo://src/llm/evaluation.ts
   - id: openwiki-source-85683189e983bb29e31cf6e8
     resource: repo://src/llm/feedback.ts
   - id: openwiki-source-c7dd0a26497a474919b16898
@@ -70,10 +74,10 @@ sources:
     resource: repo://src/state/aiStore.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:38:31.238Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-14T23:38:21.729Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:38:31.238Z
 ---
 
 # AI-Assisted Annotation
@@ -83,14 +87,17 @@ The AI feature lets a reviewer point an LLM at one paper — or, with a conseque
 - **An API key never lives in the renderer.** `LlmConfig` (`src/llm/types.ts`) has no `apiKey` field. The desktop app's Rust shell (`src-tauri/src/llm.rs`) stores each key in the OS keychain via the `keyring` crate — service `SaiLoR`, entry `llm:<id>` — and substitutes it into outgoing requests at the last moment; the renderer only ever learns *whether* a key exists (`hasKey`) and places the literal sentinel `{{apiKey}}` (`API_KEY_SENTINEL`) where the key goes.
 - **Nothing the model returns reaches the project data unless it typechecks.** `parseAnswer` (`src/llm/parse.ts`) is the trust boundary: every proposed value is coerced against its `ResolvedDef`, and anything that does not fit (bad path, wrong type, value not in the enum, duplicate) is *rejected and shown*, never silently dropped and never guessed into shape. The same `coerce` backs the agent mode's submission check (`src/llm/verify.ts` reuses `validateAnswerObject`) and the review table's Edit action.
 
-The feature is per-project opt-in (`config.ai: true`); a project can forbid it outright. AI-assisted *screening* is a separate sibling flow — see [AI-Assisted Screening](ai-screening.md). Running models locally (Ollama, llama.cpp, managed System One) is covered in [Local Models](local-models.md); this page states the pieces it needs.
+The feature is per-project opt-in (`project.aiEnabled`); a project can forbid it outright. AI-assisted *screening* is a separate sibling flow — see [AI-Assisted Screening](ai-screening.md). Running models locally (Ollama, llama.cpp, managed System One) is covered in [Local Models](local-models.md); this page states the pieces it needs.
 
 ## End-to-end flow
 
 `useAiStore` (`src/state/aiStore.ts`) owns the flow as a self-contained Zustand store, surfaced by `AiDialog` (`src/components/AiDialog.tsx`). The UI invariant is: **nothing is sent until Start, nothing is written until Apply.** The store meets the main store only at `apply()`, which hands reviewer-approved rows to `applyAiSuggestionsBatch` — a single undo step however many papers the run touched.
 
+`openDialog()` gates and targets the run before anything is shown: the feature must be opted in (`project.aiEnabled`), and the target seat is the project's AI seat (`aiSeatId`) whenever one exists — an AI run never writes into the reviewer's own seat by accident — falling back to the human reviewer's currently selected seat; a multi-reviewer project with no seat selected and no AI seat has no tree to propose into and refuses to open. A saved unfinished batch is offered as "Resume" only when its target config still exists.
+
 ```mermaid
 stateDiagram-v2
+  direction TB
   [*] --> setup
   setup --> reading: run()
   reading --> starting: managed local model needed
@@ -107,7 +114,7 @@ stateDiagram-v2
   applied --> [*]: closeDialog()
 ```
 
-The phases (`AiPhase`) are `setup → reading → starting → calling → parsing → review → applied`, with `error` reachable from the network/extraction stages. `reading` extracts the PDF's text; `starting` starts an app-managed local model before the first call (`ensureLocalModel` — prompt and classify paths, not agent, which lets the lazy `llm:call` start handle it); `calling` waits on the provider; `parsing` extracts the answer text and runs `parseAnswer`.
+The phases (`AiPhase`) are `setup → reading → starting → calling → parsing → review → applied`, with `error` reachable from the network/extraction stages. `reading` extracts the PDF's text; `starting` starts an app-managed local model before the first call (`ensureLocalModel` — prompt and classify paths, not agent, which lets the lazy `llm:call` start handle it); `calling` waits on the provider; `parsing` extracts the answer text and runs `parseAnswer`. An in-batch failure on one paper is not a phase change: `executeBatch` records it in `errors` and moves on. `cancel()` aborts the run and returns to `review` if rows already arrived (the reviewer keeps them), else to `setup`.
 
 ```mermaid
 sequenceDiagram
@@ -225,7 +232,7 @@ A Classify target can also serve as the **cross-check** model for a Prompt or Ag
 
 `executeBatch` (shared by `run()` and `resumeBatch()`) runs one paper at a time with a small pool (`slr.llm.concurrency`, 1–4, default 2 — clamped to 1 unless the all-papers scope). Each in-flight paper has its own `AbortController` (`paperControllers`), so `skipPaper` aborts one paper — recorded in `skippedPapers`, not `errors`, and it stays a resume candidate — without touching the rest. The all-papers mode stops *starting* new papers once spend exceeds the cap while the in-flight paper finishes.
 
-An unfinished all-papers batch persists across restarts (`slr.llm.batch.<identity>.<seat>`, one entry per project+seat — a newer run overwrites an older one outright), so the dialog can resume it or the reviewer can discard it; above `PERSIST_SIZE_CAP` (2 MB serialized) the record drops its rows/notes/errors/recheckRows and resume re-runs the scope instead of replaying stale review rows. Closing or replacing the open project aborts a run outright (`projectGeneration` subscription), so a batch never keeps spending into whatever project is open next.
+An unfinished all-papers batch persists across restarts (`slr.llm.batch.<projectIdentity>.<seat>` via `batchStorageKey`, one entry per project+seat — a newer run overwrites an older one outright), so the dialog can resume it or the reviewer can discard it; above `PERSIST_SIZE_CAP` (2 MB serialized) the record drops its rows/notes/errors/recheckRows and resume re-runs the scope instead of replaying stale review rows. `resumeBatch()` requires the saved run's config (and judge/cross-check) to still exist, restores its mode/rows/re-check state, and re-runs the remaining papers — papers already done stay applied; a paper that *failed* is not retried by resuming, only by starting a fresh run. Closing or replacing the open project aborts a run outright (the `projectGeneration` subscription closes the dialog), so a batch never keeps spending into whatever project is open next.
 
 At review, every suggestion row is pre-ticked *unless* a rule flags it — the reviewer's job is to remove what is wrong (the direction that makes a careless click safe-ish):
 
@@ -234,7 +241,7 @@ At review, every suggestion row is pre-ticked *unless* a rule flags it — the r
 - classify mode: System One confidence ≥ threshold;
 - cross-check disagreement (Prompt/Agent): unticked, `flagged` mirrors the initial tick so the "needs attention" filter survives re-ticking.
 
-`apply()` builds one entry per (paper, reviewer) pair; verdict counts come only from the rows actually applied, edits are counted, and only ticked re-check disagreements become replacements. The target choice and the per-project role assignment are remembered across sessions (`slr.llm.roles.<projectIdentity>`, falling back to the global `slr.llm.*` keys for mode/judge/cross-check/threshold/few-shot).
+`apply()` builds one entry per (paper, reviewer) pair; verdict counts come only from the rows actually applied, edits are counted, and only ticked re-check disagreements become replacements. The target choice and the per-project role assignment are remembered across sessions: the global `slr.llm.*` keys for selected target/mode/judge/cross-check/threshold/few-shot/concurrency, plus a per-project roles record at `slr.llm.roles.<projectIdentity>` (`annotatorId`/`judgeId`/`crossCheckId`), which `openDialog` prefers over the global fallbacks for roles whose target still exists.
 
 ## Input-window fitting, retry, and cost
 
@@ -260,17 +267,19 @@ Outbound tool `fetch_url` requests go through `src-tauri/src/webfetch.rs`, whose
 
 ## The apply step, marks, and disclosure
 
-`apply()` passes the checked rows to `useStore.getState().applyAiSuggestionsBatch(items)`, one item per (paper, reviewer). `applyAiSuggestionsBatch` (`src/state/store.ts`) is the *only* place model output reaches the project data, and it guarantees:
+`apply()` passes the checked rows to `useStore.getState().applyAiSuggestionsBatch(items)`, one item per (paper, reviewer). The usage's provider/model is the one captured once per run (`runUsage`, set in `run()` from the target actually used and on `resumeBatch()` from the persisted config; cleared on every `openDialog`), not the target's current selection; the store itself fills in `appliedAt` and the seat actually written. `applyAiSuggestionsBatch` (`src/state/store.ts`) is the *only* place model output reaches the project data, and it guarantees:
 
-1. It never overwrites the reviewer — a suggestion whose field has since been answered (or whose path no longer resolves) is skipped and counted, never written; a replacement needs `expectedCurrent` to equal the field's current value.
-2. The whole batch is one undo step, and a batch that writes nothing leaves no trace (no undo entry, no dirty flag).
-3. It refuses at apply time if the project is multi-reviewer with no seat, the seat is Consolidation, or it is a screening project (screening applies via its own `applyAiScreeningBatch`); a batch applied from the AI's own seat bypasses the no-seat/Consolidation refusals because it writes into the AI seat.
+1. It never overwrites the reviewer — a suggestion whose field has since been answered (or whose path no longer resolves) is skipped and counted, never written; a replacement needs `expectedCurrent` to equal the field's current value. Items are also skipped wholesale when the named reviewer no longer matches the run's seat, the paper is gone, or its seat is locked (`isLocked`); `dropDuplicateSuggestions` drops answers that would collide on a unique field instead of writing them; a read-only project counts everything as skipped and writes nothing.
+2. The whole batch is one undo step, and a batch that writes nothing leaves no trace (no undo entry, no dirty flag) — the store plans every write before it touches the project.
+3. It refuses at apply time if the project is multi-reviewer with no seat selected, the seat is Consolidation, or it is a screening project (screening applies via its own `applyAiScreeningBatch`); a batch applied from the AI's own seat bypasses the no-seat/Consolidation refusals because it writes into the AI seat.
 
 Three artifacts come out of a fill:
 
 - **`aiMarks`** — a session-only record (`src/state/store.ts`) keyed by `aiMarkKey(paperId, canonical, reviewerScope)`, marking fields *the app* filled that the reviewer has not yet looked at. It lives beside the project, never inside it, so it can never reach the disk. `useAiMark` exposes the (is it marked? / confirm it) pair; `confirmAiMark` drops the mark.
 - **`AiUsageRecord`** (`src/model/project.ts`) — a *disclosure* record appended to `paper.aiUsage` only when a fill actually changes something: `{ provider, model, appliedAt }` plus the mode (`prompt`/`agent`/`classify`/`screening`), the judge model and per-verdict counts, rounds, few-shot, edited count, `rechecked`/replaced count, `webSearches`, `unverifiedQuotes`, the prompt-template versions joined by `+` (e.g. `agent-1+judge-1`, with a `overrides-…` hash when the project defines prompt overrides), and the reviewer. Unlike the mark it is persisted — it is the paper's record of how it was annotated, and a wrong value there is a research-integrity problem. `AiUsageDisclosure.tsx` shows them, seat-filtered: a reviewer sees their own plus unattributed records, Consolidation sees all.
 - **The feedback file** — the optional schema-feedback option (`slr.llm.feedback`, default on) writes, once per review (on Apply, and on Discard/close of an unapplied review — unapplied proposals are feedback too), a `buildRunFeedback` aggregate via `project:writeFeedback` (Rust `feedback.rs`) to `annotations/feedback/run-<timestamp>-<id>.json`: per-field outcomes (applied, unticked, edited with AI/final value, left empty, rejected, judge verdicts, cross-check disagreements, up to 10 truncated edits) plus the deduped schema remarks, sorted most troublesome first. Field paths, truncated values, counts and remarks only — **no paper text, no evidence quotes**. A write failure never blocks Apply or Discard and is shown on the applied screen.
+
+**Closing the loop: `evaluateAi`.** `src/llm/evaluation.ts` measures how well the AI seat's fills ended up agreeing with the humans': it walks every paper whose `aiUsage` names the AI seat with a non-screening mode, aligns the AI seat's tree against the consolidated annotations, and produces per-field counts — compared/equal/differ, `aiOnly` (only the AI answered) and `missed` (only the humans did) — sorted worst agreement first, plus a CSV export. `AiEvaluationDialog` (opened from `ConsolidationOverview`) shows it. This is the artifact that turns the feature from "it produced values" into "here is the field-level quality of what it produced", and it is why every apply carries an `AiUsageRecord` with mode and reviewer: without attribution the evaluation could not separate AI fills from human ones.
 
 ## The UI
 

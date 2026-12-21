@@ -36,6 +36,8 @@ sources:
     resource: repo://src/git/ownAnnotationPath.ts
   - id: openwiki-source-5ac51bca8e99f7c8930be1b1
     resource: repo://src/hooks/useKeybindings.ts
+  - id: openwiki-source-596acf1dcdabfadb03e3209c
+    resource: repo://src/locales/en.json
   - id: openwiki-source-8cea3d31e78ed048bd98459e
     resource: repo://src/model/annotationState.ts
   - id: openwiki-source-68e9e61da0efb614946dda70
@@ -72,10 +74,10 @@ sources:
     resource: repo://src/state/store.screeningMarks.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:38:31.238Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-14T23:38:21.729Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:38:31.238Z
 ---
 
 # Screening Mode
@@ -564,9 +566,12 @@ just leaves the highlights absent, never an error.
 The annotation project then consumes them in two places: `AnnotationPanel` shows a "Show markings
 from screening (N)" checkbox, but only on a paper the screening actually marked — an option with
 nothing behind it would only puzzle — and `PdfViewer` renders the ticked marks as a read-only
-overlay (no popover to open; dragging across one still selects text). The highlights are display
-data only: nothing can edit them from the annotation project, since they live in the screening
-project's own `screening-marks-*.json` files.
+overlay (no popover to open; dragging across one still selects text). Because `PdfViewer` windows
+only the canvas rendering — every page keeps its text and annotation layers mounted, and canvases
+are drawn just for the band of pages around the current one — the overlay, like selection, search,
+and quote jumps, is available on every page rather than only where a canvas is drawn. The
+highlights are display data only: nothing can edit them from the annotation project, since they
+live in the screening project's own `screening-marks-*.json` files.
 
 ## Focused tests
 

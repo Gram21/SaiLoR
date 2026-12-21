@@ -1,8 +1,8 @@
 ---
 type: workflow
 title: Multi-Reviewer Consolidation
-description: How multiple reviewers' independent annotation trees are aligned by optimal entry matching (align.ts + maxWeightAssignment, similarity metrics), compared field by field through the stored alignment, hand-remappable when a match is wrong, and reconciled into a single consolidated tree — covering the useConsolidationAlignment scheduler and its consolidationSync gate, growing/freezing/widening the tree, readiness checks, inter-rater statistics, batch unanimous adoption, and the disagreement/export surface.
-tags: [consolidation, alignment, agreement, disagreement, inter-rater, kappa, unanimous, readiness, review, remapping]
+description: How multiple reviewers' independent annotation trees are aligned by optimal entry matching (align.ts + maxWeightAssignment, similarity metrics), compared field by field through the stored alignment, hand-remappable when a match is wrong, and reconciled into a single consolidated tree — covering the useConsolidationAlignment scheduler and its consolidationSync gate, growing/freezing/widening the tree, readiness checks, inter-rater statistics with the per-field/per-entry tables and the selected-fields pooled coefficient, batch unanimous adoption, and the disagreement/export surface.
+tags: [consolidation, alignment, agreement, disagreement, inter-rater, kappa, unanimous, readiness, review, remapping, selected-fields]
 sources:
   - id: openwiki-source-9c47bc2d5a88a325778add4b
     resource: repo://src/components/AgreementDialog.tsx
@@ -22,6 +22,10 @@ sources:
     resource: repo://src/components/StrictGate.tsx
   - id: openwiki-source-8335a15f5691b1df28cf2a3c
     resource: repo://src/components/StrictLockBanner.tsx
+  - id: openwiki-source-564f42c6b076e0d7dcfb04e4
+    resource: repo://src/consolidate/agreement.property.test.ts
+  - id: openwiki-source-8b40849145b7001272eb22b6
+    resource: repo://src/consolidate/agreement.test.ts
   - id: openwiki-source-d284db292c5d5d9e3292e37d
     resource: repo://src/consolidate/agreement.ts
   - id: openwiki-source-0e14c9aaf12eaa87038c7351
@@ -56,10 +60,10 @@ sources:
     resource: repo://src/state/store.align.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:38:31.238Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-14T23:38:21.729Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:38:31.238Z
 ---
 
 # Multi-Reviewer Consolidation
@@ -465,13 +469,15 @@ left unticked in a finding the other reviewer never wrote down would otherwise
 read as a shared `false`. It stays out of `agree` because `agree` feeds the κ
 statistics, where a unit only one rater touched must not count either way.
 
-`AnnotationPanel` computes one verdict map for the whole current paper and
-provides it through `ConsolidationVerdictsContext`; `Field.tsx` reads its
-verdict via `useConsolidationFieldStatus(canonical)` and applies a
-`consolidation-agree`/`consolidation-disagree` class. Every other view
+`AnnotationPanel` computes one verdict map for the whole current paper — one
+walk of `paperVerdicts`, rather than asking every rendered `Field` to re-walk
+all reviewer trees — and provides it through `ConsolidationVerdictsContext`;
+`Field.tsx` reads its verdict via `useConsolidationFieldStatus(canonical)` and
+applies a `consolidation-agree`/`consolidation-disagree` class (its boolean,
+enum, and text controls all carry it). Every other view
 (`DisagreementOverview`, `ConsolidationOverview`, the export filter) calls the
-same function rather than restating its rule, so the field border and the
-disagreement list are two views of one verdict.
+same `consolidationFieldStatus` function rather than restating its rule, so
+the field border and the disagreement list are two views of one verdict.
 
 ## Resolution UI flow
 
@@ -530,6 +536,17 @@ The dialog's actions:
 form (case/whitespace-normalised), matching `disagreements.ts` and
 `unanimous.ts` — those three consumers must reach the same verdict, and a
 consolidator's equivalence mark overrides.
+
+**Field chrome, and where the link count comes from.** Besides the verdict
+class, `Field.tsx` renders the consolidation compare button (disabled until
+`readyToConsolidate`, since an unreached reviewer would read as "found nothing"
+rather than "hasn't looked"), the deferred `consolidation-pending` class, the
+AI-mark clearing on first focus, and the 🔗 link button. That link badge's
+count comes from `useLinkedMarkCount` in `store.ts`, not from rescanning all
+marks per field: it reads a `Map` from canonical field path to count, memoised
+in the `linkCountCache` `WeakMap` keyed by the marks array — so the count
+rebuilds only when the marks array itself changes, and every visible badge
+shares one pass.
 
 ## Batch operations
 
@@ -610,12 +627,25 @@ project structure and the coefficients, so the arithmetic never has to change
 when the annotation tree's shape does. A verdict becomes a unit only when
 `answeredBy.length >= 2`, the standard convention behind Cohen's, Fleiss', and
 Krippendorff's alike; the gate belongs here, once, rather than re-derived by
-every caller. The same units are also broken out per schema field
-(`FieldAgreement`), in schema order, because a single pooled coefficient
-mixes categories that were never comparable (a `Year` and a free-text `Claim`
-do not share a category space). A screening project reports agreement on the
-  include/exclude decision only — the exclusion reason is a different question
-  and is filtered out rather than counted as "skipped".
+every caller. `agreementInput` produces three views of those units:
+
+- **`input`** — every unit pooled together, what the overall coefficients
+  read.
+- **`perField`** — the same units broken out per schema field
+  (`FieldAgreement`), in schema order, because a single pooled coefficient
+  mixes categories that were never comparable (a `Year` and a free-text `Claim`
+  do not share a category space). A repeated field's instances (every paper's
+  every `Findings › Claim`) are pooled together here — they *are* the same
+  field — but kept apart from every other field.
+- **`perEntry`** — one unit per entry of a repeatable node on one paper
+  (`entryUnits`), pooled per node. A reviewer's category is every sub-field
+  answer they gave under that entry, sorted, so two reviewers agree on an
+  entry only when all its sub-fields agree — kept apart from `input` so the
+  flat-field coefficients never change.
+
+A screening project reports agreement on the include/exclude decision only —
+the exclusion reason is a different question and is filtered out rather than
+counted as "skipped" (which would mean "too few reviewers answered").
 
 `src/consolidate/metrics.ts` implements three nominal-scale coefficients,
 deliberately knowing nothing about papers, schemas, fields, or reviewers:
@@ -632,10 +662,27 @@ deliberately knowing nothing about papers, schemas, fields, or reviewers:
 All three detect the `pe = 1` / `De = 0` trap structurally — when every rating
 was the same single category, observed agreement and chance agreement are both
 total, a true `0/0`; reporting `0` or `1` would both be dishonest, so the
-result is `null` with a user-facing note. `AgreementDialog` shows whichever
-coefficients the project's data can support (defaulting to the usable ones),
-the per-field table, and a copy-as-TSV action. `perFieldTsv` is a pure
-function pulled out so the cell wording is testable without mounting the dialog.
+result is `null` with a user-facing note.
+
+`AgreementDialog` shows whichever of Cohen's κ, Fleiss' κ and Krippendorff's α
+the project's data can support (defaulting to the usable ones), the per-field
+table, a per-entry table whenever per-entry units exist, and a copy-as-TSV
+action for each table. `perFieldTsv` is a pure function pulled out so the cell
+wording is testable without mounting the dialog.
+
+The per-field table is also an input selector, not just a display (rendered
+when more than one field exists — the per-entry table carries no checkboxes).
+Each row starts with a checkbox, and a header checkbox selects or deselects
+all rows — all fields are ticked when the dialog opens (REQ-CON-310). Ticking
+is subtractive: a field left unticked is added to an `excluded` set, and next
+to each overall coefficient the dialog shows a *selected fields* coefficient
+pooled over the ticked fields only (`pooledInput` in `agreement.ts` re-pools
+their units, or reports `null` when every field is unticked). The overall
+figure stays pooled over everything, so the two numbers are a deliberately
+paired reading: one is "how alike are the reviewers over the whole schema", the
+other "how alike are they over the fields you chose to count" — which is how a
+reviewer checks that a low overall figure is not an artifact of one noisy
+field.
 
 ## Disagreement export
 
@@ -650,31 +697,42 @@ it never decides what counts as a disagreement.
 
 ## Strict mode: persons, gate and locks
 
-Strict mode (`config.strict`, `config.persons`, `config.assignments`; parsed by
-`parseStrictConfig` in `src/model/strict.ts`) is a workflow aid for multi-reviewer
-annotation projects. It is not security: anyone can pick another person or edit the files.
-`strictActive` is true only when strict mode is on, the project has more than one reviewer,
-it is not a screening project, and at least one person exists.
+Strict mode (`config.strict`, `config.persons`, `config.assignments`, and
+`config.personsPerPaper`; parsed by `parseStrictConfig` in `src/model/strict.ts`)
+is a workflow aid for multi-reviewer annotation projects. It is not security: anyone can pick
+another person or edit the files. `strictActive` is true only when strict mode is on, the project
+has more than one reviewer, it is not a screening project, and at least one person exists.
+Assignments are stored per paper as person→seat pairs sorted by seat; `liveAssignments` filters
+out seats above the current reviewer count, so shrinking `reviewers` disables rather than deletes
+an assignment.
 
 - **Who is working.** The store keeps `strictPerson`: a person id or the Manager
-  (`STRICT_MANAGER`), remembered per project on the computer. A person sees only the
+  (`STRICT_MANAGER`), remembered per project on the computer (`slr.strictPerson.` prefix). A person sees only the
   papers assigned to them (`personPapers`), and the seat is fixed to their seat on the current paper
   (`assignedSeat`).
 - **Consolidation gate.** `consolidationGateMissing` lists the assigned persons who have
-  not finished their seat on the current paper (`missingFinishers`). While the list is not empty,
-  `AnnotationPanel` shows `StrictGate` instead of the Consolidation form, and
-  `useConsolidationAlignment` does not run. The Manager can open the paper anyway; the override
-  (`consolidationOverrides`) lasts until the project opens again.
-- **Finish and lock.** Finish starts a finish request. The next save locks every finished seat of
-  the person, but only when `finishReady` holds (no validation issue on their unlocked papers).
-  The locking save writes `finishedAt` into that seat's annotation file
-  (`Paper.reviewsLock`). An edit before the save cancels the request.
-- **Locked seats.** `seatLocked` is true when strict mode is active and `finishedAt` is set. The
-  store's `isLocked` guard then refuses every edit path, and the form is read-only behind
+  not finished their seat on the current paper (`missingFinishers`, i.e. `reviewsFinished[seat] !== true`).
+  While the list is not empty, `AnnotationPanel` shows `StrictGate` instead of the Consolidation form, and
+  `useConsolidationAlignment` does not run. The Manager can open the paper anyway (after a
+  `window.confirm`); the override (`consolidationOverrides[paperId]`) lasts until the project opens
+  again (the map is cleared on project open/close).
+- **Finish and lock.** Finish (`finishPersonWork`) sets `reviewsFinished[seat]` on every assigned
+  paper and starts a finish request — the project snapshot kept in `finishRequest`. The next save
+  passes the project through `lockFinished`, which writes `finishedAt` into `Paper.reviewsLock[seat]`
+  for every finished seat of the person, but only when `finishReady` holds (no validation issue and
+  no unannotated paper on their unlocked papers). An edit before the save makes the request stale
+  (`finishRequest !== project`), and the save then locks nothing. The locking save also clears the
+  undo history.
+- **Locked seats.** `seatLocked` is true when strict mode is active and `finishedAt` is set for
+  the seat on that paper. The store's `isLocked` guard then refuses every edit path, and the form is read-only behind
   `StrictLockBanner`. Only the Manager can reopen a seat (`reopenSeat`); that removes the
-  finished flag and `finishedAt` and writes `reopenedAt`.
-- **Merge.** `git/merge.ts` merges `reviewsLock` per seat and keeps a lock that carries `finishedAt`
-  when the other side has none, so a finished seat stays finished (`lockedSeatsFinished`).
+  finished flag and `finishedAt` and writes `reopenedAt` into `reviewsLock[seat]`.
+- **Merge.** `git/merge.ts` merges `reviewsLock` per seat (`mergeReviewsLock`): a per-seat
+  `merge3`, and when both sides changed a seat's lock divergently, the side that carries
+  `finishedAt` wins over one that does not — so a finished seat stays finished across a merge
+  (`lockedSeatsFinished` also re-derives `reviewsFinished[k] = true` for every seat whose merged
+  lock carries `finishedAt`). A `reopenedAt` lock with no `finishedAt` keeps `ours` on
+  divergence.
 
 ## Metadata corrections
 
@@ -734,4 +792,9 @@ matches, widening), the store side in `src/state/store.align.test.ts`
 manual-marking) and `store.batch-unanimous.test.ts` (the reviewers-untouched
 guarantee, the align-then-adopt ordering the batch exists to enforce, undo
 interrupting a run), and the scheduler's repeat-visit behaviour in
-`src/hooks/useConsolidationAlignment.test.tsx`.
+`src/hooks/useConsolidationAlignment.test.tsx`. The statistics side is pinned
+in `src/consolidate/agreement.test.ts` (the two-answer gate, category
+carry-through, marked-equal units, screening decision-only, per-field pooling,
+per-entry units, `pooledInput`) and `agreement.property.test.ts` (agreement
+values are invariant under the order reviewers recorded entries in, and
+identical entries read agreement 1 per field and per entry).

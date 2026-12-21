@@ -1,8 +1,8 @@
 ---
 type: concept
 title: Project Data Model
-description: The on-disk split-file project format and the in-memory TypeScript types behind it — the load → normalize → edit → prune → serialize lifecycle, the per-paper-per-reviewer annotation file layout, schema-version renames and moves, legacy single-file migration, and the five-state annotation vocabulary.
-tags: [data-model, project-format, annotations, persistence, migration, schema-versions, annotation-state]
+description: The on-disk split-file project format and the in-memory TypeScript types behind it — the load → normalize → edit → prune → serialize lifecycle, the head-first streamed open with per-paper annotation files, cached id-index and linked-mark lookups, schema-version renames and moves, legacy single-file migration, and the five-state annotation vocabulary.
+tags: [data-model, project-format, annotations, persistence, migration, schema-versions, annotation-state, progressive-loading, caching]
 sources:
   - id: openwiki-source-5e350144821ef45403557db2
     resource: repo://src-tauri/src/project.rs
@@ -24,16 +24,30 @@ sources:
     resource: repo://src/model/annotationState.ts
   - id: openwiki-source-8fddc383442d3b02f9cb1e8a
     resource: repo://src/model/paperId.ts
+  - id: openwiki-source-0021037122edd8415e7bfed9
+    resource: repo://src/model/paperIndex.ts
   - id: openwiki-source-68e9e61da0efb614946dda70
     resource: repo://src/model/project.ts
   - id: openwiki-source-8265ce16bf0c745a31657d73
     resource: repo://src/model/schemaVersion.ts
   - id: openwiki-source-cea8cce51d195938438f2369
     resource: repo://src/model/staleSave.ts
+  - id: openwiki-source-6a3b04b3b37bd386f13d04cf
+    resource: repo://src/model/strict.ts
   - id: openwiki-source-ff5f46fa2216a7ebb3226632
     resource: repo://src/model/validate.ts
+  - id: openwiki-source-24c09c3b54387889db23d752
+    resource: repo://src/platform/adapter.ts
+  - id: openwiki-source-bddbb7f6aca9d2392d629f42
+    resource: repo://src/platform/assemble.ts
   - id: openwiki-source-d1afade4641722495f434a61
     resource: repo://src/platform/desktop.ts
+  - id: openwiki-source-176d32cd8ce02636461bc29b
+    resource: repo://src/platform/offMain.ts
+  - id: openwiki-source-eaa560a5d319edfbd4aad953
+    resource: repo://src/platform/projectJobs.ts
+  - id: openwiki-source-6caeef66ec21bf4ae91fe55c
+    resource: repo://src/platform/tauri.ts
   - id: openwiki-source-c0a5a9016440eaf62ed2a380
     resource: repo://src/screening/schema.ts
   - id: openwiki-source-f222dc1d70cd27df6524150a
@@ -42,10 +56,10 @@ sources:
     resource: repo://src/state/store.save.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:38:31.238Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-14T23:38:21.729Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:38:31.238Z
 ---
 
 # Project Data Model
@@ -60,11 +74,20 @@ file. In memory it is a single normalized `Project` object whose value trees
 mirror the resolved schema, edited through one set of store actions and
 serialized back through `pruneTree` + `splitProjectFiles`.
 
+Two consequences shape everything downstream: **opening is head-first** — the
+shell reads `project.json` alone and the papers' files stream in batch by
+batch off the main thread, so a large project is interactive without reading
+every paper first — and **lookups over the store's snapshots are cached**
+(paper-by-id through a `WeakMap`-keyed index, linked-mark counts through a
+`WeakMap`-keyed per-array map), so per-field selectors never rescan the papers
+array.
+
 This page covers the on-disk layout, the in-memory types, the load → normalize
-→ edit → prune → serialize lifecycle, the silent migration from the legacy
-single-file shape, lazy file creation/deletion, the schema-version rename and
-move machinery, and the five-state annotation vocabulary that the paper list,
-its filter, and its finished counter all share.
+→ edit → prune → serialize lifecycle, the streamed read path back from the
+split layout, the silent migration from the legacy single-file shape, lazy
+file creation/deletion, the schema-version rename and move machinery, and the
+five-state annotation vocabulary that the paper list, its filter, and its
+finished counter all share.
 
 The companion page [`annotation-schema.md`](annotation-schema.md) covers the schema types
 (`AnnotationDef`/`ResolvedDef`), zod validation, and the completeness/validate
@@ -295,6 +318,29 @@ that only surface on a teammate's machine. `feedback` (in any case) is
 reserved. The editor's live warning and the save-blocking gate share the same
 check, and the Rust side has its own twin (`paper_id_ok`).
 
+### Cached lookups over store snapshots
+
+Paper lookups never rescan the papers array. `paperById(papers, id)`
+(`src/model/paperIndex.ts`) answers in O(1) for immutable store snapshots by
+keeping a `WeakMap` keyed by *the papers array itself*: each new array (and
+every immer edit produces one) gets a fresh index, so a replaced array is never
+served stale, and the first paper with a given id wins exactly like
+`Array.find`. Immer drafts deliberately still scan linearly — they can be
+mutated in place, and a caller inside a producer needs the draft object back,
+not a snapshot. The store's `currentPaper` (the selector behind "the paper
+that is open") and strict-mode's seat-lock check (`seatLocked`) both go
+through it.
+
+The linked-mark badge is the second cached lookup: `linkCounts` (in
+`src/state/store.ts`) collapses the current paper's marks list into a
+`Map<canonical path, count>` once per marks array (another `WeakMap`,
+deduplicating repeated paths within a mark) instead of re-deriving a filtered
+array per field instance — and `useLinkedMarkCount` returns a plain *number*,
+not `PdfMark[]`, because a freshly built array every call has the same
+stale-reference hazard `EMPTY_MARKS` (the stable empty-array identity for "no
+marks yet") avoids, breaking `useSyncExternalStore`'s `Object.is` snapshot
+comparison.
+
 ### Annotation value tree
 
 ```ts
@@ -369,8 +415,7 @@ dot, not the project itself.
 search strings, databases, search date (free text, not an ISO instant: a
 search is usually a range), notes — recorded inside the project file so a
 pre-registered SLR's defining decisions travel with the data they produced.
-Every field is optional and authored by hand; `null` when the file records
-none.
+Every field is optional and authored by hand; `null` when the file records none.
 
 ## The load → normalize → edit → prune → serialize lifecycle
 
@@ -615,25 +660,87 @@ includes the other's, otherwise a fresh one with both as parents
 version's own moves so a file arriving later from the other branch lands under
 the same name.
 
-## Reading the split layout back
+## Reading the split layout back (streamed)
 
-The desktop shell reads the split layout and hands the renderer one JSON text
-in the single-blob shape `loadProject` already parses, so the read path reuses
-`loadProject` unchanged rather than duplicating its validation:
+The desktop shell opens a project head-first and streams the annotation files
+in afterwards, so a big project becomes interactive without reading every
+paper first — and the read path still reuses `loadProject` unchanged rather
+than duplicating its validation:
 
-- **Rust side** (`read_project` in `src-tauri/src/project.rs`): reads
-  `project.json`; if `is_legacy_shape` (any paper carries `annotations` or
-  `reviews` inline) it returns the text as stored, with no annotation files.
-  Otherwise it resolves the annotations folder (with all traversal/symlink
-  checks), and returns every `.json` in each listed paper's folder — plus the
-  *sibling* project files sharing the folder, for the shared-folder flows.
-- **TS side** (`assembleProject` in `src/platform/tauri.ts`): parses
-  `project.json`, and if `isLegacyProjectShape` is true passes the text
-  through untouched — a pre-split file already *is* the single-blob shape.
-  Otherwise it sorts each paper's files (a kind's own-named marks file beating
-  a legacy-named one), parses each one (a file that does not parse counts as
-  *absent* and its path goes to `corrupt`), and hands the parts to
-  `assembleLegacyProjectJson`.
+1. **Rust opens the head** (`read_head` behind `project:open` in
+   `src-tauri/src/project.rs`): reads `project.json` only. For the legacy
+   single-file shape it returns the text as stored with no paper files; the TS
+   side then passes it through untouched. Otherwise it resolves the
+   annotations folder (with all traversal/symlink checks), remembers the
+   **head** in the shell session — the folder name plus every paper id
+   `project.json` lists — resets the project's modification stamps, and
+   returns the sibling project files sharing the folder (for the shared-folder
+   flows).
+2. **The bridge assembles the head off the main thread** (`assembler` in
+   `src/platform/assemble.ts`, run through `offMain`'s worker): parses
+   `project.json` once, parses each sibling (an unparseable sibling goes to
+   `corrupt`), detects the legacy shape, and produces the head text — the
+   whole-project shape with *zero* paper files attached, i.e. every paper's
+   metadata without answers. The job registry keeps one session per open, so
+   each later batch reuses the same assembler.
+3. **The adapter** (`DesktopAdapter.opened` in `src/platform/desktop.ts`)
+   parses the head text off-thread again (`loadProject` + `splitProjectFiles`)
+   and records the **save baseline for the meta alone** (`noteWritten(path,
+   meta, [])`); every batch below extends that baseline with its files, so by
+   the time loading finishes it describes the whole set. If the off-thread
+   parse fails, the baseline is dropped instead and the next save simply
+   writes everything. The adapter returns an `OpenedProject` whose `text` is
+   the head and whose `readPapers(ids)` reads the named papers.
+4. **The store streams the papers** (`streamPapers` in `src/state/store.ts`):
+   `project.papers` starts empty (`loadState: 'loading'`, with a
+   `loadProgress` counter), and each round asks the shell for the next
+   `PAPER_BATCH` (250) paper ids. Rust's `project:readPapers` serves *only
+   ids the head listed* — a renderer cannot name other folders — and refuses
+   a project that was not opened this session; it records fresh modification
+   stamps for what it reads, for a later save's staleness check. The batch
+   text is assembled and parsed off-thread, and the papers arrive in the
+   store, which appends them, gives every undo snapshot the batch too (an undo
+   would otherwise drop it again), and paints between batches. The landing
+   paper (first unfinished, remembered position) is picked from the first
+   batch that contains it. A failed batch keeps the project open with what has
+   loaded, still unsaveable, and waits for `retryLoad` to read that batch
+   again; closing or replacing the project bumps the generation counter so an
+   in-flight stream discards itself instead of writing into the wrong project.
+5. While `loadState` is `'loading'`, `stillLoading()` blocks saving, save-as,
+   and every feature that runs over the whole project (Validate, agreement
+   statistics), with an explanatory error; the adapter itself refuses a save
+   whose project path is still streaming ("save once every paper has
+   loaded"). Only when the last batch lands does `loadState` return to
+   `'ready'` and `scanPdfFolder` kick off.
+
+```mermaid
+flowchart TD
+  A["project:open reads project.json only"] --> B["session remembers the head: folder name and listed ids"]
+  B --> C["bridge assembles the head off-thread: legacy check, sibling parse, id list"]
+  C --> D["adapter parses the head off-thread and records the save baseline for the meta"]
+  D --> E["store: head project, loadState loading, PAPER_BATCH 250 per round"]
+  E --> F["project:readPapers reads only ids the head listed, stamps recorded"]
+  F --> G["bridge assembles the batch text off-thread"]
+  G --> H["adapter parses the batch off-thread: papers plus baseline files"]
+  H --> I["store appends the batch, paints, collects corrupt paths"]
+  I --> J{"more papers to read?"}
+  J -- "yes" --> F
+  J -- "no" --> K["loadState ready, scanPdfFolder, corrupt list reported"]
+  F -. "batch read fails" .-> L["loadFailed set; retryLoad re-reads the batch"]
+  L --> F
+```
+
+*The streamed open: only `project.json` is read up front; the papers' annotation
+files arrive in off-thread-assembled batches while the UI stays live, and a
+failed batch waits for `retryLoad` instead of losing the project.*
+
+The same assembly machinery serves the **non-streamed readers**:
+
+- **`assembleProject` (`src/platform/tauri.ts`)** is the whole-snapshot
+  convenience: what the shell read (`RawProject`) becomes the single-blob text
+  `loadProject` accepts, with a file that does not parse counting as *absent*
+  and its path going to `corrupt`. Git flows' snapshot reads and
+  `screeningSource` use it.
 - **`assembleLegacyProjectJson(meta, paperFiles)`** splices each paper's
   consolidated/reviewer/marks files back into its `papers[i]`, lifting
   `annotations`, `finished`, `aiUsage`, `equal`, `alignment`,
@@ -645,22 +752,27 @@ in the single-blob shape `loadProject` already parses, so the read path reuses
 - **`projectFromFiles(meta, files)`** is the same reassembly wrapped in
   `loadProject` — the inverse of `splitProjectFiles`, used by the git layer's
   snapshot reads and by the stale-save clash resolution.
+- **`read_project` (`src-tauri/src/project.rs`)** reads all of a project's
+  paper files in one go (stamps recorded) — this is what the git layer uses
+  for snapshot reads and merge sides, where nothing is being streamed.
 
 ### Corrupt-file reporting
 
 An annotation file that is not valid JSON (a leftover git merge conflict is
 the usual cause) loads as *absent*, so the seat it belongs to reads as having
 done nothing — everywhere. Silence would let a reviewer redo or overwrite work
-that is still sitting on disk, so the adapter's `corruptFiles` list flows into
+that is still sitting on disk, so the corrupt paths surface as
 `AppState.corruptFiles` after open (and after `openRecent`), raised as a
 `loadError` naming up to ten paths (`annotations/<paperId>/<file>`) and
-counting the rest. The list is kept for the whole session (not only raised
-once), and `showCorruptFiles` re-raises it from the View menu — a reviewer who
-dismissed the banner has no other way to find out the project is still missing
-somebody's work. The files themselves are never deleted: the Rust save path
-refuses to remove a file whose on-disk text is not deletable
-(`isDeletableAnnotationText`), which is exactly what keeps a conflicted file
-alive.
+counting the rest. A streamed open collects them from every source — the
+head's own parse (including sibling project files that do not parse) and each
+batch's `corruptFiles` — before the combined list lands in the store. The list
+is kept for the whole session (not only raised once), and `showCorruptFiles`
+re-raises it from the View menu — a reviewer who dismissed the banner has no
+other way to find out the project is still missing somebody's work. The files
+themselves are never deleted: the Rust save path refuses to remove a file
+whose on-disk text is not deletable (`isDeletableAnnotationText`), which is
+exactly what keeps a conflicted file alive.
 
 ## Saving
 
@@ -670,29 +782,35 @@ the platform adapter, which:
 1. Re-parses with `loadProject` and runs `splitProjectFiles`.
 2. Compares against the **baseline** (`lastWritten` in
    `src/platform/desktop.ts`): how the open project's files last stood on
-   disk, recorded at every open and every save. A save writes only what
-   differs from it, so adding a field to the schema (which `pruneTree`
-   materializes as an empty entry in every tree) does not turn one reviewer's
-   edit into a diff across the whole annotations folder. Paths the project
-   used to write and no longer does — a removed paper, a renamed paper id —
-   are deleted (their files move to the new id's folder), and the baseline is
-   what makes that safe to distinguish from a sibling project's files: it
-   only ever holds paths *this* project itself read or wrote.
+   disk, recorded at every open (for a streamed open: the meta alone, extended
+   by every batch) and every save. A save writes only what differs from it, so
+   adding a field to the schema (which `pruneTree` materializes as an empty
+   entry in every tree) does not turn one reviewer's edit into a diff across
+   the whole annotations folder. Paths the project used to write and no longer
+   does — a removed paper, a renamed paper id — are deleted (their files move
+   to the new id's folder), and the baseline is what makes that safe to
+   distinguish from a sibling project's files: it only ever holds paths *this*
+   project itself read or wrote.
 3. Sends only the changed entries to the shell. `metaText` is `null` when
    `project.json` itself is unchanged.
 4. The Rust `project:save` refuses paths never opened/chosen this session,
-   checks each target against the stamps it recorded at open/save (a file
-   that changed on disk since is **stale** — nothing is written, and the
-   adapter throws `StaleSaveError`), then writes the meta first and
+   checks each target against the stamps it recorded when the files were read
+   (`read_paper_files`) and at every write, then writes the meta first and
    reconciles the annotations folder: write non-null entries, delete null
-   entries (only when the existing text is deletable), create parent
-   folders, and remove a paper folder left empty.
+   entries (only when the existing text is deletable), create parent folders,
+   and remove a paper folder left empty. A file that changed on disk since is
+   **stale**: nothing is written and the stale paths come back, which the
+   adapter turns into `StaleSaveError`.
 
 A stale save surfaces as `staleSave` in the store, offering
-keep-mine/keep-disk (file by file, via `resolveClash`) or a field-by-field
-`mergeProjects` combine. Every git flow that can rewrite the working tree
-drops the baseline (`withBaselineDropped`) so a stale baseline can never make
-a save skip a file it should have written.
+keep-mine/keep-disk (file by file, via `resolveClash` against the `diskProject`
+snapshot — the project as it was last read from or written to disk, re-read
+*afresh* at resolve time so what gets written next is judged against what was
+read) or a field-by-field `mergeProjects` combine. After a successful save,
+`diskProject` is the project as it was serialized, making it the common
+ancestor for the next stale-save resolution. Every git flow that can rewrite
+the working tree drops the baseline (`withBaselineDropped`) so a stale baseline
+can never make a save skip a file it should have written.
 
 **Save-as rebasing** (`saveAs`): the destination is picked *before*
 serializing, because a paper's `pdf` is stored relative to the project file —
@@ -702,9 +820,10 @@ history is dropped only when the paths actually moved (its snapshots hold
 the destination for a sibling project that would collide with this project's
 annotations folder name (`annotationsDirUsers`), and falls back to a folder
 named after the file (`defaultSplitDirName`) if the file's own default folder
-name is taken too. The editor's save moves an existing project's annotations
-folder *before* the project file names it (`moveAnnotationsDir`), which is
-refused rather than half-done.
+name is taken too. Remembered seats and reading position are carried over to
+the new location's own key. The editor's save moves an existing project's
+annotations folder *before* the project file names it (`moveAnnotationsDir`),
+which is refused rather than half-done.
 
 ### Legacy single-file migration
 
@@ -714,8 +833,9 @@ handle the transition:
 
 - **`isLegacyProjectShape(raw)`** — true when any paper in the parsed
   `project.json` has an `annotations` or `reviews` key (Rust twin:
-  `is_legacy_shape`). Both the shell's read path and `assembleProject` use it
-  to decide whether a file needs reassembly at all.
+  `is_legacy_shape`). Both the shell's read path and the assembler use it to
+  decide whether a file needs reassembly at all (in the streamed pipeline, a
+  legacy project reads as its whole text with no paper files and no batches).
 - **`assembleLegacyProjectJson(meta, paperFiles)`** — reassembles a
   meta-only `project.json` body plus its per-paper annotation files back into
   the legacy whole-project shape `loadProject` already knows how to parse, so
@@ -861,5 +981,5 @@ project cannot silently empty a screening list.
   of the split files (`own_matcher`, field-level review, merges and the shared
   history).
 - [`tauri-shell.md`](../operations/tauri-shell.md) — the Rust shell that
-  performs the actual `splitProjectFiles` writes/deletes and the shared-folder
-  authorization.
+  performs the actual `splitProjectFiles` writes/deletes, the head-first
+  streamed open, and the shared-folder authorization.
