@@ -25,6 +25,7 @@
   - [On-disk layout](Concepts-Data-Model#on-disk-layout)
   - [In-memory types](Concepts-Data-Model#in-memory-types)
   - [Lifecycle](Concepts-Data-Model#the-load--normalize--edit--prune--serialize-lifecycle)
+- **[Progressive Project Loading](Concepts-Progressive-Loading)**
 
 **Operations**
 - **[Build, CI, and Release](Operations-Build-Release)**
@@ -35,6 +36,7 @@
   - [Security model](Operations-Tauri-Shell#the-security-model-authzrs-and-the-slr-file-protocol)
   - [Unsaved-changes guard](Operations-Tauri-Shell#the-unsaved-changes-guard-closers)
   - [Self-update](Operations-Tauri-Shell#self-update-the-renderer-check-and-the-shell-updater)
+- **[Online Demo and Project Site](Operations-Demo-And-Site)**
 
 **Workflows**
 - **[Multi-Reviewer Consolidation](Workflows-Consolidation)**
@@ -49,3 +51,5 @@
   - [Mark lifecycle](Workflows-PDF-Viewing#mark-lifecycle)
 - **[Screening Mode](Workflows-Screening)**
   - [What makes it a distinct mode](Workflows-Screening#what-makes-it-a-distinct-mode)
+- **[Result View Diagrams](Workflows-Diagrams)**
+- **[Knowledge Graph View](Workflows-Knowledge-Graph)**

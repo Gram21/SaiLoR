@@ -136,7 +136,7 @@ function checkDir(dir, { tocPage, chrome, exempt, extraPages = [] }) {
     // gollum's markdown-image syntax has no equivalent for), not `![alt](path)` — so it
     // needs its own scan; the markdown-link regex above never sees it.
     for (const [, src] of text.matchAll(/<img\s[^>]*\bsrc="([^"]+)"/g)) {
-      if (/^(https?:)/.test(src)) continue // external — not ours to verify
+      if (/^(https?:|data:)/.test(src)) continue // external or inline — not ours to verify
       if (!existsSync(join(srcDir, src))) {
         problems.push(`${srcPath} → <img src="${src}"> — no such file`)
       }
@@ -173,11 +173,15 @@ function checkDir(dir, { tocPage, chrome, exempt, extraPages = [] }) {
 const SUBWIKI_PAGES = [
   ['concepts/annotation-schema', 'Concepts-Annotation-Schema'],
   ['concepts/data-model', 'Concepts-Data-Model'],
+  ['concepts/progressive-loading', 'Concepts-Progressive-Loading'],
   ['operations/build-release', 'Operations-Build-Release'],
+  ['operations/demo-and-site', 'Operations-Demo-And-Site'],
   ['operations/tauri-shell', 'Operations-Tauri-Shell'],
   ['workflows/ai-screening', 'Workflows-AI-Screening'],
   ['workflows/consolidation', 'Workflows-Consolidation'],
+  ['workflows/diagrams', 'Workflows-Diagrams'],
   ['workflows/git-integration', 'Workflows-Git-Integration'],
+  ['workflows/knowledge-graph', 'Workflows-Knowledge-Graph'],
   ['workflows/llm-annotation', 'Workflows-LLM-Annotation'],
   ['workflows/local-models', 'Workflows-Local-Models'],
   ['workflows/pdf-viewing', 'Workflows-PDF-Viewing'],
