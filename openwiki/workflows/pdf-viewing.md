@@ -1,9 +1,11 @@
 ---
 type: workflow
 title: PDF Viewer and Marks
-description: The PdfViewer component (react-pdf/pdf.js), zoom/navigation/search, text-selection capture for field-grabbing, internal-link hover previews, PDF marks (highlights/comments with undoable mutations), field-linking marks to annotation fields, mark export (burning marks into real PDF annotations in the Rust shell), reading-position persistence, the slr-file:// serving contract, PDF folder scan and rescan, the demo's no-PDF notice, and PDF metadata/text extraction.
-tags: [pdf, pdf-viewer, pdf-marks, react-pdf, pdfjs, undo-redo, reading-position, pdf-export, slr-file, metadata-extraction, text-extraction]
+description: The PdfViewer component (react-pdf/pdf.js) — canvas-window rendering, zoom/navigation/search, text-selection capture for field-grabbing, internal-link hover previews, PDF marks (highlights/comments with undoable mutations), field-linking marks to annotation fields, mark export (burning marks into real PDF annotations in the Rust shell), reading-position persistence, the slr-file:// serving contract, PDF folder scan and rescan, the demo's no-PDF notice, and PDF metadata/text extraction.
+tags: [pdf, pdf-viewer, pdf-marks, react-pdf, pdfjs, canvas-window, undo-redo, reading-position, pdf-export, slr-file, metadata-extraction, text-extraction]
 sources:
+  - id: openwiki-source-046540829af3453a7b7ae49c
+    resource: repo://docs/requirements/annotation-ui.md
   - id: openwiki-source-b964a762a9ce70a322ce429d
     resource: repo://src-tauri/src/authz.rs
   - id: openwiki-source-99b0214e9f2113a0f6a2cf92
@@ -12,18 +14,26 @@ sources:
     resource: repo://src-tauri/src/pdf.rs
   - id: openwiki-source-e7abf856466c7e9265c41eff
     resource: repo://src-tauri/src/protocol.rs
+  - id: openwiki-source-57771ec2f8e2fcc75b7e3567
+    resource: repo://src/components/AnnotationPanel.tsx
   - id: openwiki-source-cc1d532f24bc2b2cacbb51ef
     resource: repo://src/components/ExportPdfDialog.tsx
   - id: openwiki-source-68f078890cce490fe8d3e3a8
     resource: repo://src/components/Field.tsx
   - id: openwiki-source-544f973ae70ac409570ab819
     resource: repo://src/components/PdfFolderDialog.tsx
+  - id: openwiki-source-2ea66bd4969d5eeb31feb985
+    resource: repo://src/components/PdfViewer.chrome.test.tsx
+  - id: openwiki-source-83c41d50f2449b378d4eff41
+    resource: repo://src/components/PdfViewer.demo.test.tsx
+  - id: openwiki-source-b187eb4803d8992f9a61d016
+    resource: repo://src/components/PdfViewer.linkPreview.test.tsx
+  - id: openwiki-source-3e1e67df2ab0472a22af1a10
+    resource: repo://src/components/PdfViewer.marks.test.tsx
   - id: openwiki-source-5ad199ba542ff21b3fc608a3
     resource: repo://src/components/PdfViewer.tsx
   - id: openwiki-source-6dcc88af8f90884965072195
     resource: repo://src/demo/text.ts
-  - id: openwiki-source-b829454bd5ef88ed4faf287f
-    resource: repo://src/model/annotationSplit.ts
   - id: openwiki-source-e69d9dbba623a3a759cfb3f0
     resource: repo://src/model/linkify.ts
   - id: openwiki-source-054edfaca63c303f09a0f0fc
@@ -40,6 +50,8 @@ sources:
     resource: repo://src/model/project.ts
   - id: openwiki-source-ee9ca2ad478832d4c42ce686
     resource: repo://src/model/refPreview.ts
+  - id: openwiki-source-6f6097db1395bf290c1b787f
+    resource: repo://src/model/screeningMarks.ts
   - id: openwiki-source-d1afade4641722495f434a61
     resource: repo://src/platform/desktop.ts
   - id: openwiki-source-f1fdcd7ce204bd96db1ea2d7
@@ -48,10 +60,10 @@ sources:
     resource: repo://src/platform/tauri.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:38:31.238Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-14T23:38:21.729Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:38:31.238Z
 ---
 
 # PDF Viewer and Marks
@@ -60,7 +72,7 @@ The middle pane of SaiLoR is a PDF reader built on [react-pdf](https://github.co
 
 In the desktop app (SaiLoR's only shipping runtime), the PDF bytes the viewer renders are served by the Rust shell over the custom `slr-file://` scheme, under the same project-directory authorization as everything else (see [Tauri shell](../operations/tauri-shell.md) and the serving contract below).
 
-This page covers the `slr-file://` serving contract as the viewer experiences it, the viewer component itself, the marks model and its undoable mutations, field-linking, mark export, reading-position persistence, the PDF folder scan, and the PDF metadata/text extraction that pre-fills project fields and feeds LLM prompts.
+This page covers the `slr-file://` serving contract as the viewer experiences it, the viewer component itself — including its canvas-window rendering model — the marks model and its undoable mutations, field-linking, mark export, reading-position persistence, the PDF folder scan, and the PDF metadata/text extraction that pre-fills project fields and feeds LLM prompts.
 
 ## Mark lifecycle
 
@@ -90,7 +102,7 @@ flowchart TD
 
 ## The `slr-file://` serving contract
 
-`src-tauri/src/protocol.rs` implements the `slr-file` scheme registered in `src-tauri/src/main.rs` (`register_asynchronous_uri_scheme_protocol`). Every URL is `slr-file://project/pdf?path=<rel>` — the project-relative `pdf` path is a **query parameter, never the URL path**, because Chromium's URL parser collapses `..` segments per spec before the request is made, and a path-carried value would silently climb to the wrong file; query values are not subject to that normalization (`src/platform/desktop.ts` `getPdfSource`).
+`src-tauri/src/protocol.rs` implements the `slr-file` scheme registered in `src-tauri/src/main.rs` (`register_asynchronous_uri_scheme_protocol`). Every URL is `slr-file://project/pdf?path=<rel>` — the project-relative `pdf` path is a **query parameter, never the URL path**, because Chromium's URL parser collapses `..` segments per spec before the request is made, and a path-carried value would silently climb to the wrong file; query values are not subject to that normalization (`src/platform/desktop.ts` `getPdfSource`, which on Windows uses the `http://slr-file.localhost` form WebView2 requires for custom schemes).
 
 Resolution reuses `resolve_project_path` (`src-tauri/src/pdf.rs`), the same check the `pdf:*` commands share: the path must resolve inside the open project's directory, or be a stored escape the reviewer approved this session (below). Responses:
 
@@ -113,11 +125,37 @@ The session's authorization state also gates the *write* side: `pdf:embedMarks` 
 
 ## The PdfViewer component
 
-`src/components/PdfViewer.tsx` is the renderer. It mounts a react-pdf `Document` and one `Page` element per page — there is **no virtualization**: every page is a React element with its own canvas, text layer, and annotation layer, plus an entry in `pageRefs`. Real documents never reach five figures, but a hostile PDF (a 2.4 KB file whose page tree is a DAG) can claim 16 million pages, so `onLoadSuccess` caps the mounted count at `MAX_PDF_PAGES` (5000) and records any overflow in `truncatedPages` for a notice.
+`src/components/PdfViewer.tsx` is the renderer. It mounts a react-pdf `Document` and one `Page` element per page — every page is a React element with its own text layer and annotation layer, plus an entry in `pageRefs`. Real documents never reach five figures, but a hostile PDF (a 2.4 KB file whose page tree is a DAG) can claim 16 million pages, so `onLoadSuccess` caps the mounted count at `MAX_PDF_PAGES` (5000) and records any overflow in `truncatedPages` for a "N more page(s)" notice in the toolbar's page total.
+
+### Canvas window: which pages draw their image
+
+Every page keeps its **text and annotation layers at all times** — that is what in-PDF search, quote jumps, selection, and marks read and measure against — but the page *image* (pdf.js's canvas render, the expensive part) is drawn only inside a window around the current page (`renderMode` `'canvas'` vs `'none'`, per page):
+
+- In continuous (scroll) view the window is the pages currently on screen, `CANVAS_MARGIN` (2) pages before them, and `CANVAS_MARGIN` pages after the last one on screen (`pagesOnScreen` is derived from the pane height and the page aspect ratio). Moving the current page slides the window; a page entering it draws its canvas, one leaving it drops to `renderMode 'none'`.
+- In single-page view exactly the shown page draws.
+- A canvas-less page still takes layout room: without a canvas its div would collapse, so `onLoadSuccess` pins each page's div to the width/height the canvas would have (computed from the page's scale-1 viewport).
+
+The pages array itself is wrapped in `memo` (`PdfPage`), and the per-page mark overlays are a separate `useMemo`, so changing the current page (which slides the window and updates `overlays`' flash state) re-renders only the pages whose own props actually changed — a page outside the window whose `drawCanvas`/`hidden`/width didn't change keeps its pdf.js state untouched.
+
+Internal-link previews (below) can still preview a destination outside the window: `drawPage` renders the target page once into a detached canvas at the on-screen page's CSS width, so an off-window target costs one render, on demand.
+
+```mermaid
+flowchart TD
+    scroll["Scroll or page jump moves currentPage"]
+    win["Window = pages on screen +/- CANVAS_MARGIN (2), or only the shown page in single-page view"]
+    win --> inside{"Page inside window?"}
+    inside -- "yes" --> canvas["renderMode 'canvas' - pdf.js draws the page image"]
+    inside -- "no" --> none["renderMode 'none' - div keeps text + annotation layers, pinned size"]
+    canvas --> memo["PdfPage is memo - only pages whose props changed re-render"]
+    none --> memo
+    none --> preview["Off-window link preview target: drawPage renders it once into a detached canvas"]
+```
+
+*The canvas window: every page always has text/annotation layers (search, selection, marks see all pages); only pages near the current one pay for a canvas render, and an off-window preview target is drawn on demand.*
 
 ### Rendering and zoom
 
-PDF zoom lives in the Zustand store (`pdfZoom`) rather than local component state so keyboard shortcuts (`Ctrl`/`Cmd` `+`/`-`) can drive it too. The page renders at the fit-to-width base size scaled by the zoom factor (`renderWidth = width * zoom`), clamped to `PDF_ZOOM_MIN`/`PDF_ZOOM_MAX` (0.4–3, in 0.2 steps, rounding to 2 decimals). `Ctrl`/`Cmd` + wheel zooms instead of scrolling — implemented as a native non-passive `wheel` listener because React's synthetic handler is passive by default and `preventDefault` would no-op. The page elements are memoized (`pages = useMemo(...)`), and the `onRenderTextLayerSuccess` callback is a stable `useCallback` (bumping a `textRenderTick` counter) so unrelated re-renders (typing in the search box) reuse the same element identities and keep pdf.js's text layers intact.
+PDF zoom lives in the Zustand store (`pdfZoom`) rather than local component state so keyboard shortcuts (`Ctrl`/`Cmd` `+`/`-`) can drive it too. The page renders at the fit-to-width base size scaled by the zoom factor (`renderWidth = width * zoom`), clamped to `PDF_ZOOM_MIN`/`PDF_ZOOM_MAX` (0.4–3, in 0.2 steps, rounding to 2 decimals). In single-page view the base size is instead the smaller of the pane width and the pane height times the page aspect, so one page fits the pane at 100 % zoom. `Ctrl`/`Cmd` + wheel zooms instead of scrolling — implemented as a native non-passive `wheel` listener because React's synthetic handler is passive by default and `preventDefault` would no-op. The `onRenderTextLayerSuccess` callback is a stable `useCallback` (bumping a `textRenderTick` counter) so unrelated re-renders (typing in the search box) reuse the same element identities and keep pdf.js's text layers intact.
 
 ### Navigation and current-page tracking
 
@@ -127,7 +165,7 @@ PDF zoom lives in the Zustand store (`pdfZoom`) rather than local component stat
 
 ### In-PDF search
 
-`Ctrl`/`Cmd` `F` opens the search bar (`openSearch`) and focuses it, overriding the browser's native find. `findMatches` walks every rendered page's text layer with a `TreeWalker`, concatenating text nodes so matches can span pdf.js's per-run spans, and builds a `Range` per match (case-insensitive by default, with a case-sensitivity toggle). The query is **debounced** (150 ms) so a fast typist doesn't trigger a full re-scan per keystroke; the input still reflects `query` immediately, only the re-search is delayed. Matches are tinted via the **CSS Custom Highlight API** (`CSS.highlights` + `Highlight`, registry names `slr-pdf-search`/`slr-pdf-search-active`), which tints text ranges without mutating react-pdf's text-layer DOM — reached for dynamically and degraded gracefully when unavailable. The active match is centered in the scroll container on every `activeMatch` change, the same rect-delta centering `scrollToMark` uses.
+`Ctrl`/`Cmd` `F` opens the search bar (`openSearch`) and focuses it, overriding the browser's native find. `findMatches` walks every rendered page's text layer with a `TreeWalker`, concatenating text nodes so matches can span pdf.js's per-run spans, and builds a `Range` per match (case-insensitive by default, with an "Aa" case-sensitivity toggle). The query is **debounced** (150 ms) so a fast typist doesn't trigger a full re-scan per keystroke; the input still reflects `query` immediately, only the re-search is delayed. Matches are tinted via the **CSS Custom Highlight API** (`CSS.highlights` + `Highlight`, registry names `slr-pdf-search`/`slr-pdf-search-active`), which tints text ranges without mutating react-pdf's text-layer DOM — reached for dynamically and degraded gracefully when unavailable. The active match is centered in the scroll container on every `activeMatch` change, the same rect-delta centering `scrollToMark` uses. Enter/Shift+Enter and the ‹/› buttons cycle matches; Escape closes and clears the highlights.
 
 `findQuoteRanges` reuses the same machinery for the "jump from AI evidence to PDF" flow (`pdfFindRequest` from the LLM annotation view, see [LLM annotation](llm-annotation.md)): extracted text never matches a PDF's text layer byte-for-byte (curly quotes, ligatures, line-break hyphenation), so it tries progressively looser queries — the quote as-is, then `normalize`d, then its first 8/5/3 words — and lands near the passage rather than finding nothing. A request whose pages aren't rendered yet is retried on every `textRenderTick`; a 2.5 s timeout (restarted by each new request's nonce) gives up with a "couldn't locate" toast.
 
@@ -135,13 +173,17 @@ PDF zoom lives in the Zustand store (`pdfZoom`) rather than local component stat
 
 `captureSelection` reads `window.getSelection()`, NFC-normalizes the text (pdf.js's text layer can split an accented letter's base character and combining mark into adjacent DOM spans), and stores it in the store's `pdfSelection`. When the selection is non-collapsed, `updateSelectionToolbar` positions the highlight color toolbar near where the selection ends. `Field.tsx`'s "grab from PDF" button reads `pdfSelection` and writes it into the field — parsing it as a number for `number` fields, a plausible four-digit year via `parseYear` for `year` fields (not `parseNumber`, which would read "Vol. 12, 2021" as 12), or raw text otherwise. Enum dropdowns offer no grab button; only free-text/number/year fields do.
 
-A selection that spans a page boundary is split into one highlight fragment per page (`splitRangeByPage`), each clamped to that page's text layer, with auto-extended boundaries on intermediate pages trimmed before a likely running header/footer (`AUTO_EXTEND_MARGIN`, 8% of page height — never applied to the pages the reviewer actually clicked/released on; a page that ends up entirely header/footer contributes nothing). All fragments of one cross-page highlight share a `groupId`. `dedupeOverlappingRects` folds near-duplicate rects (a cross-browser `getClientRects` quirk that can report the same line twice) into their union, while leaving genuinely side-by-side rects on the same line alone.
+A selection that spans a page boundary is split into one highlight fragment per page (`splitRangeByPage`), each clamped to that page's text layer, with auto-extended boundaries on intermediate pages trimmed before a likely running header/footer (`AUTO_EXTEND_MARGIN`, 8% of page height — never applied to the pages the reviewer actually clicked/released on; a page that ends up entirely header/footer contributes nothing; a clipped boundary landing on the wrong side of the reviewer's real click point falls back to the page's full text). All fragments of one cross-page highlight share a `groupId`. `dedupeOverlappingRects` folds near-duplicate rects (a cross-browser `getClientRects` quirk that can report the same line twice) into their union, while leaving genuinely side-by-side rects on the same line alone.
 
-Because mark overlays sit on top of pdf.js's text layer, a mousedown on a mark could never anchor a native selection. `handleMarkMouseDown` turns `pointer-events` off for the whole gesture (via the `.pdf-marks-dragging` class, applied synchronously so `caretRangeFromPoint` already sees through the mark), uses `document.caretRangeFromPoint` to find the real text under the cursor, anchors a selection, and extends it on mousemove past a 4 px drag threshold — so dragging across a highlighted region selects the text instead of grabbing the empty overlay div. A bare click (no drag) still opens the mark's popover, which native `onClick` can no longer provide.
+### Selection through marks: drag, double-click, triple-click
+
+Because mark overlays sit on top of pdf.js's text layer, a mousedown on a mark could never anchor a native selection. `handleMarkMouseDown` turns `pointer-events` off for the whole gesture (via the `.pdf-marks-dragging` class, applied synchronously so `caretRangeFromPoint` already sees through the mark), uses `document.caretRangeFromPoint` to find the real text under the cursor, anchors a selection, and extends it on mousemove past a 4 px drag threshold — so dragging across a highlighted region selects the text instead of grabbing the empty overlay div. Left button only; a right-click is never hijacked.
+
+Since `preventDefault` on the mousedown also cancels the browser's own multi-click selection, **double-click and triple-click select by hand**: `e.detail >= 2` re-selects the unit under the caret via `Selection.modify` — `word` for a double-click, `paragraphboundary` for a triple-click — so word/paragraph selection works even when the selection *starts on an existing mark*, and the popover does not open. A bare click (no drag, `detail` 1) still opens the mark's popover, which native `onClick` can no longer provide. The other seats' read-only screening highlights (below) share the same handler, so a drag across one still selects text even though there is nothing to open.
 
 ### Internal-link hover previews
 
-Hovering an internal PDF link (a citation, figure/table reference, or TOC entry) previews its destination — a strip of the destination page copied from that page's **already-rendered canvas** (every page is mounted), so no extra pdf.js render is needed. `resolveLinkPreview` resolves the link's explicit destination (handling both string destinations via `getDestination` and plain page indices some producers emit), gets the destination page, converts the destination point to scale-1 viewport coordinates, and fits a crop box to the destination's own entry using `detectEntryBox` (see below). The crop is copied out of the canvas at full backing-store resolution and scaled down only at display time so a shrunk preview stays sharp; the preview flips above the link when there's no room below. `linkHoverTokenRef` invalidates any in-flight resolution when the hover ends, so a slow destination resolution never overwrites a newer hover. External links open in a new browser tab (`externalLinkTarget="_blank"`); internal links are handled by pdf.js's `LinkService`, which scrolls without navigating.
+Hovering an internal PDF link (a citation, figure/table reference, or TOC entry) previews its destination — a strip of the destination page copied from that page's drawn canvas when it is inside the canvas window, or from a one-off `drawPage` render when it is not (REQ-PDF-150). `resolveLinkPreview` resolves the link's explicit destination (handling both string destinations via `getDestination` and plain page indices some producers emit), gets the destination page, converts the destination point to scale-1 viewport coordinates, and fits a crop box to the destination's own entry using `detectEntryBox` (see below). The crop is copied out of the canvas at full backing-store resolution and scaled down only at display time so a shrunk preview stays sharp (capped at 560×240 CSS px); the preview flips above the link when there's no room below. `linkHoverTokenRef` invalidates any in-flight resolution when the hover ends, so a slow destination resolution never overwrites a newer hover. External links open in a new browser tab (`externalLinkTarget="_blank"`); internal links are handled by pdf.js's `LinkService`, which scrolls without navigating.
 
 Plain-text `[N]` citations (PDFs without link annotations) get the same preview via mousemove + `caretRangeFromPoint` + `detectNumericCitation`: the reference list is searched backwards from the last page to the citing page (the list sits after its citations), each number's hit cached per document in `citeLookupRef`.
 
@@ -151,13 +193,13 @@ Plain-text `[N]` citations (PDFs without link annotations) get the same preview 
 
 ### Single-page view
 
-A page-icon toggle next to the zoom group (one tall page in single-page view, a short page above a half page in scroll view) switches `PdfViewer` to single-page view. All `Page` elements stay mounted,
-but every page except the current one gets the `pdf-page-hidden` class (`display: none`). The render width is
-the smaller of the pane width and the pane height times the page aspect ratio, so one page fits the pane at 100 %
-zoom. The scroll-based current-page tracking is off in this mode. A non-Ctrl wheel handler (`passive: false`)
-lets the pane scroll first; only at the bottom (or top) edge does it flip to the next (or previous) page, at most
-once per 300 ms, and the pane then shows the top (or bottom) of the new page. The setting is stored in
-`localStorage` under `slr.pdf.singlePage`.
+A page-icon toggle next to the zoom group (one tall page in single-page view, a short page above a half page in scroll view) switches `PdfViewer` to single-page view. All `Page` elements stay mounted, but every page except the current one gets the `pdf-page-hidden` class (`display: none`); only the shown page draws its canvas. The render width fits one page to the pane at 100 % zoom (see zoom above). The scroll-based current-page tracking is off in this mode. A non-Ctrl wheel handler (`passive: false`) lets the pane scroll first; only at the bottom (or top) edge does it flip to the next (or previous) page, at most once per 300 ms, and the pane then shows the top (or bottom) of the new page. The setting is stored in `localStorage` under `slr.pdf.singlePage`.
+
+### Annotation tools and screening highlights
+
+The 📝 toolbar button opens a row of annotation tools: a sticky-note placement mode (one click inside a page places a `kind: 'note'` mark and opens its popover), previous/next buttons that cycle through every mark in `sortMarksForCycling` order (flashing and centering each, with a position counter), and an export shortcut into the mark-export dialog (below).
+
+`currentPdfMarks()` feeds the overlays, filtered per page; each mark renders as a `MarkOverlayItem` split out of the memoized pages so its hover state never re-renders other pages. When a project was started from a screening project that marked the same paper, the annotation panel offers a "Show markings from screening" checkbox (REQ-PDF-185); when ticked, the viewer draws the screeners' highlights and notes read-only and visually distinct (`screeningMarks` + `screeningSeatLabel`, matched to the project's papers by id, import id, DOI, or title) — a drag across one still selects text, but there is nothing to open.
 
 ## PDF marks
 
@@ -174,7 +216,7 @@ Key fields:
 
 ### Marks persistence and per-seat files
 
-Marks are persisted in the project's annotations folder, one JSON file per reviewer seat (`src/model/annotationSplit.ts`): `marks-<n>.json` for reviewer `n` and `marks-consolidated.json` for the consolidation; a **screening** project names its highlight files apart as `screening-marks-<n>.json` / `screening-marks-consolidated.json`, like its decision files, so a screening and an annotation project over the same papers can share a folder (`src/model/project.ts`'s `marksFileName`/`parseMarksFileName`). The screening marks of other seats render read-only in the viewer (`screeningMarks`, labelled with `screeningSeatLabel`) — a drag across one still selects text, but there is nothing to open.
+Marks are persisted in the project's annotations folder, one JSON file per reviewer seat (`src/model/annotationSplit.ts`): `marks-<n>.json` for reviewer `n` and `marks-consolidated.json` for the consolidation; a **screening** project names its highlight files apart as `screening-marks-<n>.json` / `screening-marks-consolidated.json`, like its decision files, so a screening and an annotation project over the same papers can share a folder (`src/model/project.ts`'s `marksFileName`/`parseMarksFileName`; a plain `marks-*` file in a screening project's folder parses as `legacy`). The screening marks of other seats render read-only in the viewer as described above.
 
 ### Defensive parsing and merge
 
@@ -182,7 +224,7 @@ Marks are persisted in the project's annotations folder, one JSON file per revie
 
 ### Reading order: `sortMarksForCycling`
 
-`sortMarksForCycling` produces stable reading order for the "next/previous annotation" toolbar and the field-link popover's page-ordered tail: by page, then by **column** (`columnOf` — left half before right half at `COLUMN_SPLIT_X = 0.5`), then by the first rect's `y` within that column. Neither plain `y` (which interleaves a two-column paper's columns) nor plain `x` (which can reorder two same-column highlights by indentation jitter) is real reading order; bucketing into a column first and comparing `y` only inside it gets both right. Cross-page highlight fragments are deduped down to one (their earliest-page fragment) via `dedupeMarkGroups`, so cycling lands on a logical highlight once, not once per page it touches. `dedupeMarkGroups` is the single place every "list/count marks" consumer routes through, so they can never disagree about what counts as "one mark".
+`sortMarksForCycling` produces stable reading order for the annotation-cycling toolbar and the field-link popover's page-ordered tail: by page, then by **column** (`columnOf` — left half before right half at `COLUMN_SPLIT_X = 0.5`), then by the first rect's `y` within that column. Neither plain `y` (which interleaves a two-column paper's columns) nor plain `x` (which can reorder two same-column highlights by indentation jitter) is real reading order; bucketing into a column first and comparing `y` only inside it gets both right. Cross-page highlight fragments are deduped down to one (their earliest-page fragment) via `dedupeMarkGroups`, so cycling lands on a logical highlight once, not once per page it touches. `dedupeMarkGroups` is the single place every "list/count marks" consumer routes through, so they can never disagree about what counts as "one mark".
 
 `orderMarksForLinking` orders marks for the field-link popover: up to `RECENT_LINK_CANDIDATES` (3) of *this session's own* marks (tracked by `sessionCreatedMarkIds`, not every mark's `createdAt`, so reopening a paper with old highlights doesn't pin three of them at random), most recently made first, then everything else in `sortMarksForCycling` order — each mark appearing exactly once.
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f76d8187f6b78e55b2a85398a9f6eae7a9f7f1fb2afb4045ca30f9179df0fb90",
+  "pageVersion": "sha256:18178c410625d4fb1af5947164c5d74bdfff7573f0a0cbe68b8094cc3487538a",
   "claims": [
     {
       "id": "claim_77c235236a4f499f9da38bd07202a799",
@@ -62,7 +62,7 @@
         },
         {
           "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
+          "version": "repo-file-v1:sha256:e0fef8e1eb6739030a0f59e719dd6db35e6d96ed6d5936bc9b7aae99a20bb495"
         }
       ]
     },
@@ -102,25 +102,49 @@
     },
     {
       "id": "claim_717c46ddccb8414cb63d6eced3746dc2",
-      "statement": "The app's primary state lives in a Zustand store with immer middleware in src/state/store.ts (useStore), holding project, currentPaperId, saveHandle, undo/redo past/future stacks, theme, fontScale, pdfZoom, recents, aiMarks, reading position, self-update state, currentReviewer, and consolidation/screening UI state — including consolidationUpdatePrompt, the paper id that drives the ConsolidationUpdatePrompt modal; the store reads getPlatform().getRecents() at module scope for its initial recents.",
+      "statement": "The app's primary state lives in a Zustand store with immer middleware in src/state/store.ts (useStore), holding project, currentPaperId, saveHandle, undo/redo past/future stacks, theme, fontScale, pdfZoom, recents, aiMarks, reading position, self-update state, currentReviewer, strict-mode state (strictPerson and session-only consolidationOverrides), and consolidation/screening UI state — including consolidationUpdatePrompt, the paper id that drives the ConsolidationUpdatePrompt modal; the store's initial state reads getPlatform().getRecents() at module scope.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L1-L94",
-          "version": "repo-lines-v1:sha256:325da85ee50e66e2ba7da5cfbe2bd1b5dc984d28ccb450c4a1dcfd51e01a0c26:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZTgzYTlmMWQ1YjJhNzM4ZDg5YmRmMmMzZTEwODk3ZjJlNTg3OGNhY2UyOGQxZmExZDRkZTg3Y2NkZGIyYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmODRiMTFmNTZhZWU5OWMzMGYwYThjYjYwNGRlZWFlMDUzYWQ2MTVkYjUwNTg4MWM3OGQyNDMxNDVkNTM3YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NTdlN2U0YWFlMWVhYzQwYmZlNDZlYTEzY2U2MjMwYWIzYTAzNGE3MmNmMzY2MzdmNDRiYmNjNzE0OTY4YzYifQ"
+          "resource": "repo://src/state/store.ts#L1543-L1545",
+          "version": "repo-lines-v1:sha256:c2d01c88fb01e773934a80f013051f4096ae49c253be3221db110ccf07cd9013:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JlZDM3OWRjZjVhMmU5MmZmNDcwM2JhZGQ5ZDgyOTkxOTIwNWMwZTNjZjM5NDgwNDY2YzE2NzEzNTM5ZTI3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2MjVjMTg4NjA0MGM5MmVmOWRhMmVmZmFkZWU5NTZjYWQ4ZjBhMjRhNDIxOTkwY2YwNTk2OWFmMTVkYWEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGRjZTlmMDUyMTg1Y2E1MzZiNWM4OGNiZDVmNDczOTc2ZTAwY2FiNTdmNTc2NjRkZDZkZDZlYWM0ZTBhNTA1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRmMDg5ODlkODc1NmE5YmI3MDUzM2U5ZDI0ZWFmYTZiOWE5NGVlYTAyYjcxMDExYmY0ZWMyYzMzMTUzYzRjNiJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L1544-L1544",
-          "version": "repo-lines-v1:sha256:37625c1886040c92ef9da2effadee956cad8f0a24a421990cf05969af15daa0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2MjVjMTg4NjA0MGM5MmVmOWRhMmVmZmFkZWU5NTZjYWQ4ZjBhMjRhNDIxOTkwY2YwNTk2OWFmMTVkYWEwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2MjVjMTg4NjA0MGM5MmVmOWRhMmVmZmFkZWU5NTZjYWQ4ZjBhMjRhNDIxOTkwY2YwNTk2OWFmMTVkYWEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY2YTA5YWQ1MzY5NGU5ZmE5ZTNkYWU4NDllMDI1YjJjNmEyMzVhNmRlOGM0ZThhOTMwNjU3MTM4NGMxZmFiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTdmODg0MDg2OTg2MGI1MDIyZGRlZjMyNmQ2YTdjMWE3ZGFlNmZlYjA0YTA1ZDZkN2VhNzkwZDI2ODFjNGY3MyJ9"
+          "resource": "repo://src/state/store.ts#L467-L472",
+          "version": "repo-lines-v1:sha256:9fcefa6399f9bd8ecf4cefd7ee2ae2238f835465c873a9e4df5f6719e9ac8fed:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDFjNmRkN2M1N2RiMzc3NTY4NTQ1YTc5N2U4NmUxNDIwYjQwZmVmMmQzNWQwYWRjZmEyMTc4ZjQwMWFlNTk3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmYyNjc1YTkyYjc5NmZlNTk1MmNhNjIxYzJhNjNhMDczY2FhY2UzYmIyYTdkNWRiNmU4ZjI4MzUzOThjN2ZhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUzMGI5MDIwYWQzNDUxN2QzMjVlNTg1YjZiZWYxMThlMTk2YTBhN2U1NDQxMDU0Yjk0NDFjMDM3MzI1MmNiMCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L679-L905",
+          "version": "repo-lines-v1:sha256:0db805544207f3e0a9f0ca617a05e38b5276ce0d2f4adcc764b81631296679c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjI3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4YmE0ZmEwMjYzYzA3ZThlYjllODY3ZGM0OWEwOTM0ZDNlZDk0YzdkMjI4ZGEwODIzZjMyYjdlNzU4YzU0ZTdiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlMTBiZmU0OWNkZmVkMDRkMmM0ODYzZGZhMzliNjNhZDE4YTc2ZTIwNjI0ZmNmOTA2Yjk2NTBiMjNkNzdlNjc0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjYzN2YxZDIwNTM4YzUzMzM4ZWRhMTQ0NTE2Y2I4ODYzODVjNWU1NzA4NWY4NjdiODY2YWIyMWY0ODFiYTU5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhMDE2NmFjNWZkZDY4ZTZmNmNkOWFiMTdhMWQwYzZmZTVjN2I4ODExNDUyMTIwZTBmMTE0YmEwMTFlMDIxMDZjIn0"
         }
       ]
     },
     {
       "id": "claim_e6882a72c79545a5821f9f725500912b",
-      "statement": "Undo/redo stores whole-project snapshots in past/future HistoryEntry[] capped at HISTORY_LIMIT = 100, session-only. Each entry is {project, paperId}; consecutive edits to the same field coalesce into one undo step via a module-level lastFieldKey (PDF mark comments share the coalescing through mark-comment:<id> keys), while add/remove/paper-switch reset it. History is cleared on project load and on resyncProjectFromDisk.",
+      "statement": "Undo/redo stores whole-project snapshots in past/future HistoryEntry[] capped at HISTORY_LIMIT = 100 — the constant and the pushPast helper live in src/state/history.ts — session-only. Each entry is {project, paperId}; consecutive edits to the same field coalesce into one undo step via a module-level lastFieldKey (PDF mark comments share the coalescing through mark-comment:<id> keys), while add/remove/paper-switch reset it. History is cleared on project load and on resyncProjectFromDisk.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
+          "resource": "repo://src/state/history.ts#L1-L8",
+          "version": "repo-lines-v1:sha256:778ae663aa1e9bcc96d62c1370f448c60fbb534e2ba2b12384befad130d86931:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNkMmE0NjE4MmYwYTJhYzM0N2Q1Yzg5YzgwZDM0NWM4ZDAzZTgxZTdiZjZmOWE5ODdlMjBkNGVhMTk5NGFhNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1936-L1942",
+          "version": "repo-lines-v1:sha256:605a413cd1fb85eba23e9e3c3908ce883dfe935d52779cb4aec3b4c7fedfffd0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjhiZDFlNzY4MjQwNDUzM2VhMjNjODZiYzJmODZlNTkyYjRmMzg0MDY1MWExMjE0ZjU1MjU5M2MyZmVmNTE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM5MzdhOTIwODI1OTJlYzRkOWM4OGY5YzFiZTcxNTg3OGQ5YzFmNGQ4YTBlZDJkOGE4NWQ4YjkxNmU2YWZkZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ2YjM3ODMyZmMxZWE0NjE4YzFkZTBlODlkNjZjY2JjNDM2OWI3OWRhN2Q0NmUyODczNjYyNDg0MmVjMGRkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlmMTQ3NTE1OWYwNmZmMzdkZTk1MzhjYmYxMzhiY2U4ZmM5YWFhNDI5MzQ1ZjE4NTJjMWFjMmUxNzI0NjFjMCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2019-L2027",
+          "version": "repo-lines-v1:sha256:1b915e1b498d4b004a78aea00ce31bb3f048a36a698729d469381d6f42370327:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzEzYzNmZGE0MWM5ODA2MDI2MTM0ZTcxOGM5NDRjOTRiNzJkY2FjM2Y3ODJhYWI3NzBjMTRlNTE3MzhjYjkzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjliMTk4MmU4ZGQ3NDgxMTgxNDZiMzlhMmQwMDYyZjQwODFlMzQ3NzliODY3NWMyMzRjNGZiMTI0ZGMzOTM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjUxYzlmZjY2MzMzOWE5MWM5NGI3YzNiZjI3ZDQ2MWZjMzc4NzA0Y2Y0OTU2ZGFmY2YwYzFkZWQyNTQ5YmYyYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDk2MWE0YmY0M2U2ZWE1OTg2NDZiZGE0ZTlhNzRmNzYzYjNkZDIxMjJkMGRjNGUzMDQ0MDFjNGY4YzNlYjY2OSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2826-L2834",
+          "version": "repo-lines-v1:sha256:639a20a1638b980faf523a4ac7424518722ac36297181c7fb409569348898307:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzBjN2Q4YTBiNDEzOWMzMDRlZWRmYjFiNjE0OTYyYzA3OTI3NjZiMDUzZDA0ODYzZDRjNzE1ZTQ0NDFmMmI4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDAwMmMyMzFkNTc0ODkxMWQwMGUwMDM5Njg3MzczNGRjYWVhNjM5ZTlhNmRlYmEyMzY0OTVjNzNkNTI5ZmI4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjEyZTAzYjJiZDQ0ZDViOTg3ZjZkMTZmMzBkYjk0MjQ1M2M4MzMwMmU1Zjk3NzAwOTA1ZjdjYzNjZDc2NjAzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjYwMTk1Yjk0YmVhZDgzZGE0MTY3MTc4YmFiYWNjNDhhNzhjYmYzM2IxZjg3MzQ2OWYzOWVhYTRiZWE5NmQ4MSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3099-L3113",
+          "version": "repo-lines-v1:sha256:90c03fc0535038b084d1967b4cf06f5318499ac9f58db8289ae1011f642cfe8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiY2Q3YzU3OTY0ZTkwODU1NWJhNjBkZGVkMTQ2ZTE3MjY0ODllZmI2YjVhZDE0ZDk5MmI2YWQ0YzhkMjE0ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMDgwODNlNzllM2I2MjQxZmEzMTg2MzNjZmE2ZDkyYzUxN2IxODBmZDYxMGZjOThiY2Y1Y2YyMjU1OTg0MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwYzk1YzA3ZmFiYmJjOTIwMmQzMGY2YmY4NTViMGU3ODc3NTgxNmVkZjg3ZmVhMmViOWQ1NGE1ZGMyNGJiZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkODdkYTMwYmQ1YzdhYjQxYWQyMDI4NzUwNWEzZmY2MmIzYWM0NmM1OWE3M2Q5NjQyNjc3NmMxMWE5MWY2MDkifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L625-L657",
+          "version": "repo-lines-v1:sha256:cbf37e139b24052ce5ff30ca7e2962e0bcc55e57d3a08062fb043eeae72a1a5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmZWY1Y2JmZmI4YzdiNzUzOGU2OTJlYjdkMDE2MjgyODRkZjhkNDFmNTA5MDE0NDJiYTUxMWMxOTg0NDhjNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMjAzMWMwMjFlMTc1N2UxNTI0MTBlNGY1NmFhYTQ1NDM3NTNkNGE1MDE4MTFlYWVjY2EwM2UzZmQzMjZjMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5YWNiNDNhYmM1OWJkZjZkYWZiM2RlNDVkMWM5ZThmMDEyOGYzMzY0ZjQwNjkwNzA3M2YyYzdhZWUxNTVjY2EifQ"
         }
       ]
     },
@@ -165,7 +189,7 @@
           "version": "repo-lines-v1:sha256:d567511be56d732a1e1981990e785b160fe695fe9199c8a91a6a817e6d8a2021:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU2NzUxMWJlNTZkNzMyYTFlMTk4MTk5MGU3ODViMTYwZmU2OTVmZTkxOTljOGE5MWE2YTgxN2U2ZDhhMjAyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDU2NzUxMWJlNTZkNzMyYTFlMTk4MTk5MGU3ODViMTYwZmU2OTVmZTkxOTljOGE5MWE2YTgxN2U2ZDhhMjAyMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTYyMTA2ZmVjZmRkMmYwMmE4NTdmZjhjNGY3ZTkyZTA4OTlkMDk3YWZmNmZmYzlhZDFlMWIxYWQ1ZTM1N2I2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYyNjYxMGZhYjI5Nzc1ZjM5ZjM3ZjViZmE0ZjQ5MDMwZGM1YmU4YzJhMTkwMjMxZjlhMTdmNzhkMDI2OTNiMCJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L1092-L1100",
+          "resource": "repo://src/state/store.ts#L1093-L1101",
           "version": "repo-lines-v1:sha256:a25a89a09b75c6100a2b770e368cb0a8db27fa6cd2098b2bb6b9d0fd0bb1305c:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ1Y2Q0OWVhNWFmNTk3NmM0MjBlNzJjN2I5ZGY2ZDkxNjgwNzA0OTk4MDAwZGI2MTU2MGY0ZmVhZmI5NDllMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg0MzQ3MTE0YmU3Mjk5NzJjMjc1NzdhZDI2YzM4ZWY3YzNhNThlMThiMDU4ODZkYzk1NDdhNjQyZGFmMzY3OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjY1YWQ4MGQ2NWZmOGFmNmU1MGRjZmE3NjlkZmJmMGVhZGFiYjY4NjQ5YTc4MjBmMTQ2OTkzMjNhMjU5YzViMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjZiZTNmZTg4YzdlYmU5ZGU1MGIwMmU3MWQwZjk3YTlkMTE1YjFkY2NjMTAzNmIwOGZmYjVmN2I1MzlkYmEzZCJ9"
         }
       ]
@@ -242,11 +266,15 @@
     },
     {
       "id": "claim_d008f538eb744b648d3ba76fae24b004",
-      "statement": "currentTree(project, currentReviewer, paper, create?) is the single routing decision every mutating action and reader goes through: single-reviewer → paper.annotations; Consolidation → paper.annotations (the tree that ships); a numbered reviewer → paper.reviews[N]; nobody picked on a multi-reviewer project → null. Mutating actions pass create=true (safe inside immer set) while read-only computations pass nothing.",
+      "statement": "currentTree(project, currentReviewer, paper, create?) is the single routing decision every mutating action and reader goes through, delegating the existing-tree lookup to seatTree (src/model/seatTree.ts): single-reviewer → paper.annotations; Consolidation → paper.annotations (the tree that ships); a numbered reviewer → paper.reviews[N]; nobody picked on a multi-reviewer project → null. Mutating actions pass create=true (safe inside immer set) while read-only computations pass nothing.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L4450-L4493",
-          "version": "repo-lines-v1:sha256:b9ccf9da9a288fd21a1cbbb15476a38a6ae7741e3ba684fb6afca9b3bcf3e765:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYWQxYTE5ZmFiYzUxNTljY2U4ZjBmZmJmZjMwNjM0NjFiMTRlMTY4ZWY1NDM1NDJmYzk4MmRjOGM2ZTM3NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkOTAxZTdlMDM1ZTk2NDUxNjJhMWQ4MGZiZDE0OWUzYzMxYjc5ZmE4YTVmYjg2YTQ1NGM3MzVjZGJkNDRhNGYifQ"
+          "resource": "repo://src/model/seatTree.ts#L10-L19",
+          "version": "repo-lines-v1:sha256:f15008fbe0fb34026739791c195ecdafc28de59a9e82fb05f078300ce6e6f92f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOGNiYWM3NmNkOTU5OGFjYmExZjM5YzFjOWNmNGUxMDE2OWFjNGM2ZDBiZDczZDkzZDJjNjk0OGU0NDBjNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2YmFjMzQ5ZTY2ZjA0NjlkNDg4MzM1Yjg5N2VjNTJjYzk1MWE2ODQ1YjkxNTJkZDU0MThlMTVlYzY1NDVkYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1288-L1312",
+          "version": "repo-lines-v1:sha256:5926821efa3e88331ed51ffa63f495258a67fb808d9264e5c86170ba26ce04aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYzM1YzU2M2JjNWYyYmQzNGZmMTMyN2VhMWY0M2Q3N2E3YWUwNWQ5ZjBiNzhlY2Q2ZWQyYTYwYjk3MTQ0MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNzk1MGJkYzQ5YjkyMTA2YThiNmMwZWQ0ZmZkNGZiNGVjZmYzYWY5MmZhZTNjOTY3ZTRiNTNkYzE1OTliOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4YWNkNjdjNGRmNDE0Y2VhNDc1MzlkMTM1MjE1NWY2Njk4NTEyMDJjNzNhZDgwMDBhZDU1YjY4ZTgyOTJhOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMjEyZTI2MDFmN2U4NmNmZGI3NWNhOTVmN2FjOWViZmViMWY1ZjU4ZGE3NWViNTk2OGE3N2I3NjZkZGQwNTkifQ"
         }
       ]
     },
@@ -273,7 +301,7 @@
           "version": "repo-file-v1:sha256:7e86471173c010c3cd4cc09109333ed23bdd4e101d21bbd66f4c96f47d547480"
         },
         {
-          "resource": "repo://src/state/store.ts#L3843-L3853",
+          "resource": "repo://src/state/store.ts#L3844-L3854",
           "version": "repo-lines-v1:sha256:35ce8dbe31abf013227b8d7e3bfb8414df20bf70339b146ad2f9c85a8a1677a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNWIyODFjMmQ0NzA5ZmY0ZmI1MWM1YzJjNzM1NDQ5ZGE1ZGVhODEyNThjMTc5MGVhMzc2OTc4MmRiYTYyZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4YTcyNzI2M2YyNzc5ZWZlODI4NTUwZGI3MGE1ZjQ5MTUzMjAyNDVmYzljZGNiMjQ1ODcxYWY0NmU5ZWNkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMjc3ZDRjMTJlZjA4MmM5ZWViM2ExZjczNjUxOWM3MDU3ZDkwNzZjNWZiZjM3YjEwZmM5Yjg0ODE5YTQ2MWYifQ"
         }
       ]
@@ -345,7 +373,7 @@
           "version": "repo-lines-v1:sha256:e6f8d5d059b4cdeac87d154d5a950477e0ddbc98ca7750b706b8ed9277297bbc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOTgwN2I4Mzc1YjQzNTU0N2E3NTk0MDk3OTMzZTkwNTY3MDE5NTI4YmZhZGZiN2M0YzBlNGI1Mjk4MTBkY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNzQ5MDcwYzQ5NGI3MWZkYWM0OWMwYWRmYmI3ZGM4MzFmNzY3ZWEyODkyY2MxOTc3ZGY5MWY3YWI5YzZiNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L2753-L2786",
+          "resource": "repo://src/state/store.ts#L2754-L2787",
           "version": "repo-lines-v1:sha256:bf639b4e94e3651aac52afe6c51a9d878502dad3da3e35a2d5e6886fc1c0be31:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NzdkMmYwMzFlOThiNWU5MTFjNWFkNGZiOWIyMTg2YTkzMjUyMmU4ZjQ2ZWU0MGJhYmZhZTNkYTAwZmMxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NjQ1ZDllYmRkMDhlMWJiMjRiOTgzNTdjOTRjNmRiMjk5ZjNiNDJjMzY0OWMwYjkyMDdkNDA0NjlkYzZhYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1OTMzMjkwMzRmNWIyMzVmNzc2ZDY5N2IwNjRkODJmNzc4MTE5MzlkZTliNTA3ZGExMzcwZTNkMzYyOWEzZTYifQ"
         },
         {
@@ -367,14 +395,58 @@
           "version": "repo-lines-v1:sha256:b00832ceb09eba907dfc472a585f2639929f62aeb54459600bc74aaf945bbb56:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMyNTA1OWFlNThkODBmZTcwNmVjNWM5NmVmOWZjNzEwNjg2ODMxMmZkYjZhZDJhN2I5OGJlNjI2Mjc0Y2Q5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcxNzA3YzM1NDdhMTdlZmIxNjdjMjdhZDhmMmQxYzljMjZmYmViMTg1MzE3YjhhZWIxOGM1NTUzN2U0Y2MxMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE5OWFhZTljMzQzM2FiN2I3MjEzNDNmZjc3N2IxMGYxZjY2NWJkY2FjZWE4Y2JlMTJhZWY5MTY3YmViNzQwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDNjOTU4OWIwZmY0YTBhZjRlZTc4YWUzMzA5ZTBhM2I5ZmI2YjcwNDc1NTBlZTE5NmVlNTM5YTgxYmY4NTg2MCJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L2788-L2813",
+          "resource": "repo://src/state/store.ts#L2789-L2814",
           "version": "repo-lines-v1:sha256:acaf3b885464a9dac90a8a10c10f1cf8e465d898b49d418bfd3ea1ec6ecdd201:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjMzk5MzYyOGZmMmE4YWQ4MDJiNDU5Nzc1NmIyM2EyNWViMDM5MGNlYjQ2OTJkOWYzYjA2ZTdkZDdiZWM5MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyNzdjODE5NjQ3MTYxMTZhOWU5ZmIxNzBlMTliNmZkYjg2YjQ1YzZiOWVmZjAxNGFhODVjNjA5ZGM1MzFkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2MmQyY2EzMTVlNmY4NWQzYzA5OTAxNzc5YWI0ZTc4ZjA5OTEzMWRiNzM1Njg3NTdmMmJmMzUxZjkzYzZhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0NzA4M2VhMjA5YjJkYThjYjBiMDk5Mzk5NDIyMWI1MmI3MmY4ZTdlNjgzZTI3M2IzMDg4MWNiOGMzNjhkOGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f0fe355bbfce46e491aa30abdc91b05c",
+      "statement": "Strict mode (config.strict/persons/assignments, parsed by src/model/strict.ts) assigns persons to the reviewer seats of a multi-reviewer, non-screening project: loadFromText lands a person on their first assigned paper in their assigned seat, selectPaper refuses papers the person is not assigned to, and every mutating annotation action refuses locked seats via seatLocked — the lock is reviewsLock.<seat>.finishedAt, written by the save that follows finishPersonWork when finishReady holds, and lifted only by the Manager's reopenSeat (stamping reopenedAt). Consolidation is additionally gated per paper on every assigned person having finished (consolidationGateMissing), overridable per paper via overrideConsolidationGate.",
+      "evidence": [
+        {
+          "resource": "repo://src/model/strict.ts#L127-L171",
+          "version": "repo-lines-v1:sha256:be27d8d65118cc95e3a5d638dd092a7d7c9053752e191973451d893ecde10abe:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNmYzNjVhYmJhNTg1OWFiYzAzMTZlNGE4NzA2ZDJjNGZjNWJhNDI5MzQ2NDFjN2VlMDYwN2UyMGE4OWVkMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4MzFkNjc1MmRiZTkwNzg4YTk3MDhlNGFjMzM5NDFjYzVmZDdjOGUzYzg1YTQzM2VlNDUxN2FiYTU4MWJmZWMifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L1884-L1918",
+          "version": "repo-lines-v1:sha256:9e6d6d46d3188d391b13ca8c922b35ed4588b200d5dcd2b736e8d68c61832ffb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiN2M2MTk5ZTFiZjQ1OWYyOTg2OWJjYTZhODY4NTkyMzlkZDNkNWNmMmUwZWE2MDRiYTkyNTAzYzNlYmNhZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyZGExNzBmOGExN2JlOWU4M2U1MmQzMTNlNGM5MzI5OTgxMmUyMjIwMDk1YzAyMzNmMGIwNmZmYjIwYTE0YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjMWIyNmM3YjQ2Mzk1ODViNTZlMDQ2YWY0MDYwNjA1NjFjOWNhOTljMDczNzdjMjA1ZjE5NWRmYmYzMTM0MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ZDYxOGM0Nzg1OTg1MDcxMzkwYTBkMWE4OTBhN2ZlOGVkOTU0YTVjMDZmMTY2ZDE0MDRkNjNmMDAwZjljNzAifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3510-L3567",
+          "version": "repo-lines-v1:sha256:6e084ac7810ef873655ce6c596c3d7ee60da2e01cc927c201e745f64a2c675a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MTRmMzg1YzcwNzM2MDc3NGUzOTRiYjA1Y2VhNTg4NDgwMjc1NjY5MjZlNTQ4OGE3Zjg3MmVmOGE5ZTFiZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMjYxMTA4NzQzZDU0ZGVkMDIyMzM0Y2NjNThhMmJiYjcxMDI1NTkwNzM1YTdiYzc2YzUyOTZkNmRiYjM1N2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YjY0NzE2ODI0ZTQ1ZjQ1NWIyZWY2ZTk5Yzc2ZjM2MGYxMWYxNDI4YWEzMzc1MzljOTUzZjI2ZjRiODQxODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NDgwZmY4MzgwNmM2ZGJlNjdmZTgzZDdjYTNmOTc5ZjA3YWU2MzM2ZjE3ODc2OWY4MzdjMmNmZGFmOTE0NjEifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L460-L510",
+          "version": "repo-lines-v1:sha256:b6f8441ff75c0cb3a9697f4a163d878d965d2c3840ddbcb5378ad58110dc19fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1MjNjZGUyZDY0MGFlYjMyMmM2Mjg5ZDAxNDQyYjVlNDU5NDZmODQwYWZjZDg1MjAyNDY2Nzc2Zjc4MzQyYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NDk5NWI4N2M2Nzk2YjA1ODQzODZkYzE2MWI3MjBlOWU1MTRhZjI5MzBiNWYzMDkzMmI1M2QxNDFlZmJkZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYmUzODg1ZmFjMGE1Y2ZiM2U0OWQ5NGRkYjBlMWVhNWExM2FhZTA5ODI3OTEwZWZhYmE1YzJjY2FiYzA0NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliYTgwNDQxMTE3ODJlODQ3YjM2NTE0ZjMzYWEzYzY3Y2FiN2EwODk0ZTdlMjNlOGQ3MWUzYmQ1MzcwMWQwM2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d8b51a588b747109d2235b16e283052",
+      "statement": "Per-update selector costs are bounded by two WeakMap caches: paperById (src/model/paperIndex.ts) makes currentPaper/selectCurrentPaper O(1) over the immutable papers snapshots selectors scan on every store update (immer drafts deliberately keep the linear scan), and linkCountCache behind useLinkedMarkCount makes the field-link badge a plain number computed once per marks-array identity instead of a freshly-filtered array per read. src/state/store.perf.test.ts pins the budgets: 100 link-badge selectors across 50 unrelated updates stay under 100 ms, and strict mode's open-paper count over 500 assigned papers stays under 50 ms with finishReady under 2 s.",
+      "evidence": [
+        {
+          "resource": "repo://src/model/paperIndex.ts#L1-L20",
+          "version": "repo-lines-v1:sha256:6943b62b3b02ba40b1f6291073610a903d443c0875b511c6ea82ce0861e072c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NjdkZmMzNjA1ODRhYWQzMmJiNGRkODRhYzgyYmFhYzZhNjlkZTIxNjNiNDk1Njc0YTliZDc4YjRmYzMyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.perf.test.ts#L44-L67",
+          "version": "repo-lines-v1:sha256:822ddc306d18a8d270c72430ca3b1190be128e65dab2a7cc1d84ac110556fdef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNzI4ODI3YTBmODJkMTcyNjk3ZThiMTkzNGNhMGRiZTlmOGU5OGYzYmYxMjk1YzA2ZWQwZGZlM2YwNjliODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MTY2MDU5MDFiMGM1ZTM1MmFkYmIyYzdmNTE0YmMzMTYxZjhlNjQ4ZGY4ODk4MGIyOTM5ZWJiZDI5ODZlOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0Mzc3NWMyY2NhZThkYmU3YmEzODgwMzdkYjA1YWJhYjg5YjQ3YjAzN2FmYzJkZDIzZDY1NGY3NjdjNGM0NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0Nzk3YjUxZjAxMTZkOTI5ZWE3YzcxZjI5MzQ2MWUwOTlhNDBjYzQ2N2YxYzE0MTk1ODU1MDhhMTlkMjQ3YjcifQ"
+        },
+        {
+          "resource": "repo://src/state/store.perf.test.ts#L95-L118",
+          "version": "repo-lines-v1:sha256:915137d5fdb48dcce738dc61602753ecf20202ffd4c3301286cef5c4014b1c26:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDY5OTI4YWRlYzlkMTFlNGRlMGU5NjY3MGQ0NDhmZTEzZjQ5NjJlMWEyOGFlZGI2YzBjYTFkMDhmM2E0OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmMzcyNzllNTAwMTkwMGEzZWM4MzU0NzQ0M2MzM2NlYzA3MTkxODNlOGUxODQ5NzZkODM2N2FjOTQ4NzE0NjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L4464-L4520",
+          "version": "repo-lines-v1:sha256:f28207b90b9c6c4c17866f61269066e095e2f2857b0a1d104a836fcaae4985c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYWY4ODY2MTc2ODYyNmFmYjY4YzVhYjk0MWMxMTIwN2E2ZmJiOWFkNGY0MjFkMWE1NWM1ZjhlNjljZDJjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1NDEyNTU4YjEyYjU4YjIxN2RhMDIzNTE4MzZlMDJjNzdiODVkYmUyM2VjN2U5YzY5MjdkZGNjMDgxYmQ4MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-14T23:38:21.729Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:38:31.238Z"
   }
 }

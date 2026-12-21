@@ -26,6 +26,12 @@ sources:
     resource: repo://src/hooks/useUpstreamPolling.ts
   - id: openwiki-source-95bfccfd0c712f6e72040e0d
     resource: repo://src/main.tsx
+  - id: openwiki-source-0021037122edd8415e7bfed9
+    resource: repo://src/model/paperIndex.ts
+  - id: openwiki-source-1e07552900756183b8f9bb84
+    resource: repo://src/model/seatTree.ts
+  - id: openwiki-source-6a3b04b3b37bd386f13d04cf
+    resource: repo://src/model/strict.ts
   - id: openwiki-source-5ba7c57d04e439c852618f54
     resource: repo://src/model/version.ts
   - id: openwiki-source-24c09c3b54387889db23d752
@@ -54,8 +60,12 @@ sources:
     resource: repo://src/state/editorStore.ts
   - id: openwiki-source-abd876b19e1ac7ba524a3f34
     resource: repo://src/state/gitStore.ts
+  - id: openwiki-source-08f4f4952f6d2e0021e6e1f4
+    resource: repo://src/state/history.ts
   - id: openwiki-source-7de537554b150aa21478d9ce
     resource: repo://src/state/settings.ts
+  - id: openwiki-source-2bbbd88b4a6a80d13ace6d57
+    resource: repo://src/state/store.perf.test.ts
   - id: openwiki-source-89409d7a9c0280067e058c1a
     resource: repo://src/state/store.ts
   - id: openwiki-source-4c080c64935ebe89b9b1dcad
@@ -68,10 +78,10 @@ sources:
     resource: repo://tsconfig.node.json
   - id: openwiki-source-5e1b077422a94ae165e88e4e
     resource: repo://vite.config.ts
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T23:38:21.729Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-21T13:38:31.238Z" }
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-14T23:38:21.729Z
+  - by: openwiki/0.11.0
+    at: 2026-12-21T13:38:31.238Z
 ---
 
 # Architecture
@@ -479,6 +489,8 @@ The store unit test `src/state/store.update.test.ts` pins the gate's first half:
 | `screeningAbstractReads` | `Record<string, 'reading' \| 'none'>` | Per paper id, what `extractScreeningAbstract` did this session — stops a PDF with no recognisable abstract from being re-fetched on every reselect |
 | `projectGeneration` | `number` | Bumped on every project replace so stale async results (an in-flight AI run against a since-closed project) can detect they are obsolete |
 | `closePromptOpen` / `pendingAfterPrompt` | — | The close-confirmation modal and what should happen after it resolves (`close` / `open` / `openRecent`) — see `requestOpen*`/`resolveClosePrompt` under "Key Actions" |
+| `strictPerson` | `string \| null` | **Strict mode**: who is working — a person id from `config.strict.persons`, the sentinel `STRICT_MANAGER` for the manager, or `null` (no strict mode, or nobody chosen). Per machine, persisted per project in `localStorage` like the seat; see "Strict mode" below |
+| `consolidationOverrides` | `Record<string, true>` | **Strict mode**: papers the Manager opened for consolidation despite unfinished assigned persons (`overrideConsolidationGate`). Session-only |
 | `nativeUpdate` | `boolean` | The adapter's native-update capability reports the running install can be auto-updated; drives the Download/Restart branch of the update notice (see "In-app self-update" above) |
 
 ### Key Actions
@@ -491,7 +503,7 @@ The store unit test `src/state/store.update.test.ts` pins the gate's first half:
 - **`loadFromText(text, handle, name)`** — calls `loadProject(text)` from the model layer, sets state, selects first paper. (`loadFromUrl(url)`, the `?project=<url>` server-deployment loader, was deleted along with the browser build — see the Overview's discontinuation note.)
 - **`save()` / `saveAs()`** — `serializeProject(project)` → delegate to platform, clears `dirty`, refreshes `recents`. A `StaleSaveError` from the adapter (the files changed on disk since they were read) opens the stale-save flow instead of writing
 - **`resolveStaleSave(choice)`** — the stale-save dialog's answer: `overwrite` (keep mine), `discard` (take disk's), or `combine` (re-read the disk project, run `mergeProjects` against the in-memory one, and open the combined result in the conflict UI before saving). A combined project that wouldn't re-open is refused with the reason
-- **`selectPaper(id)`** — switches paper, clears `pdfSelection`
+- **`selectPaper(id)`** — switches paper, clears `pdfSelection`; in strict mode it refuses a paper the person is not assigned to, and otherwise lands on their assigned seat
 - **`setFieldValue(path, name, index, value)`** — navigates the annotation tree via `containerAt()`, sets `inst.value`, marks dirty
 - **`addInstance(path, def)` / `removeInstance(path, name, index)`** — manages repeatable annotation instances, respects `max`/`min`
 - **`toggleTheme()` / `setTheme(theme)`** — flips or sets the app theme, applies via `applyTheme()` (sets `data-theme` attribute on `<html>`)
@@ -514,12 +526,24 @@ The store unit test `src/state/store.update.test.ts` pins the gate's first half:
 - **`adoptUnanimousValues(paperId, coalesce)`** — fill the consolidated fields every reviewer answered the same way, marking each via `aiMarks`; runs after the matching for a paper
 - **`setAnnotationFinished(finished)`** — toggle the active seat's "done with this paper" declaration (`paper.finished` or `paper.reviewsFinished[reviewer]`); no undo history entry of its own
 - **`setAnnotationFilter(filter)`** — set the paper-list filter (`AnnotationFilter`); session-only
+- **`choosePerson(id)` / `switchPerson()`** — strict mode's who-is-working pick and its way out. Both refuse while `dirty` (switching persons mid-edit would attribute the edit to nobody); `choosePerson` lands on the person's first assigned paper in their assigned seat, and clearing/choosing resets the view state that belongs to the previous worker (`pdfSelection`, pending-mark auto-link) plus undo/redo
+- **`finishPersonWork()`** — ticks `reviewsFinished` for the person's every assigned seat (only the unfinished ones), then saves; the save writes `reviewsLock.<seat>.finishedAt` (`lockFinished`) when `finishReady` says the person's papers are all unlocked-and-valid — that stamp is what `seatLocked` later reads
+- **`reopenSeat(paperId, seat)`** — Manager-only: unticks a finished seat and stamps `reviewsLock.<seat>.reopenedAt` so the person can edit it again; both entries are its own undo step
 - **`linkMarkToField(markId, field)` / `unlinkMarkFromField(markId, field)`** — create/remove a mark-to-field link; propagates to all fragments sharing a `groupId`
 - **`setScreeningDecision(decision, reason?)` / `setScreeningReason(reason)`** — screening-only field writes, routed through `currentTree` like every other write; see "Screening" below for the auto-advance and reason-clearing rules
 - **`adoptAllUnanimousScreening()`** — `adoptUnanimousValues` for every paper in one undo step; safe unscheduled (unlike the per-paper alignment scheduler) because a screening schema has nothing for `align.ts` to line up — see "Screening" below
 - **`adoptAllUnanimousAnnotations()`** — the ordinary-schema counterpart: aligns, then adopts, paper by paper, in one undo step, skipping any paper the consolidator has already partly answered; see "Batch-adopting across the whole project" above
 
 The `containerAt(root, path)` helper walks the annotation tree following `PathSeg[]` (name + index pairs) to reach the container for a given path. `currentTree(project, currentReviewer, paper, create?)` decides *which* tree that walk starts from — see "Multiple reviewers & Consolidation" below; `setFieldValue`, `addInstance`, `removeInstance`, and `applyAiSuggestions` all call it before touching anything.
+
+### Store performance: per-update selector costs
+
+Every store update — every keystroke in any field produces a new immer snapshot — re-runs any selector that scans the project. Two caches keep the hot ones off that path:
+
+- **`paperById` (`src/model/paperIndex.ts`) — O(1) paper lookup.** `currentPaper()`/`selectCurrentPaper` used to answer every `papers.find((p) => p.id === id)` with a linear walk over all papers, on every store update, for every consumer. The index is a `WeakMap` keyed by the `papers` array itself holding a `Map<string, Paper>`: the first read against a given array builds the map once, and every later read — any paper, any selector — is a hash lookup. Immer drafts deliberately keep the linear scan: a draft can be mutated in place and callers inside a `set()` producer need the draft object back, so a cache keyed on one would be wrong — the fast path is for the immutable snapshots selectors read between updates. Duplicate ids resolve to the first paper, matching what `find()` returned. Pinned by `src/model/paperIndex.test.ts`.
+- **`linkCounts` / `useLinkedMarkCount` (`src/state/store.ts`) — the field-link badge.** The badge used to filter the current paper's marks per field, which both rescans every mark on every read and returns a freshly-built array — and a fresh array per call has the same stale-reference hazard `EMPTY_MARKS` avoids, turning `useSyncExternalStore`'s `Object.is` snapshot check into an infinite re-render loop. The selector now returns a plain number, which compares correctly with `Object.is`: `linkCounts(marks)` builds, once per marks-array identity (another `WeakMap`, `linkCountCache`), a map from canonical field path to the number of marks linked to it — per mark, each *distinct* linked path counts once (the same mark listing a path twice is one link), and cross-page fragments sharing a `groupId` are collapsed by `dedupeMarkGroups` before counting. `currentMarks` hands back the module-level `EMPTY_MARKS` identity for "no marks yet" rather than a fresh `[]` for the same reason.
+
+`src/state/store.perf.test.ts` pins the costs at realistic scale — 500 papers × 100 fields × 200 marks, best-of-3 runs so one GC pause can't flake a budget: 100 concurrent `useLinkedMarkCount` selectors across 50 unrelated store updates stay under 100 ms, and strict mode's open-paper count over 500 assigned papers (`personPapers` + `seatLocked`) stays under 50 ms with `finishReady` under 2 s.
 
 ## Component Tree
 
@@ -1206,6 +1230,17 @@ current seat for a paper not yet opened. A seat is a role per paper, not a perso
 divides its papers among more people than it has seats — so the prompt says nothing about who owns
 a seat. The collision that matters, someone else having already committed *this* seat on *this*
 paper, is flagged per paper by `SeatConflictNotice` from `git:annotationAuthors`.
+
+### Strict mode: assigned persons and seat locks (`config.strict`)
+
+A project can assign **persons** to reviewer seats: `config.strict`, `config.persons` and `config.assignments` (parsed by `src/model/strict.ts`'s `parseStrictConfig`, with problems surfaced as load errors). Strict mode is active only for a multi-reviewer, non-screening annotation project with persons configured (`strictActive`). The main store carries it as `strictPerson` — who is working: a person id, the `STRICT_MANAGER` sentinel for the manager, or `null`; per machine, persisted per project like the seat — plus session-only `consolidationOverrides`.
+
+What it changes:
+
+- **Assignment restricts reads and writes.** `assignedSeat`/`personPapers` (`strict.ts`) resolve which papers belong to which person; `loadFromText` lands a person on their first assigned paper in their assigned seat, `selectPaper` refuses a paper the person is not assigned to, and every mutating annotation action runs `isLocked()` → `seatLocked` first.
+- **A finished-and-saved seat is locked.** `finishPersonWork` ticks `reviewsFinished` for the person's every assigned seat (the unfinished ones) and saves; the save writes `reviewsLock.<seat>.finishedAt` (`lockFinished`) only when `finishReady` confirms the person's unlocked papers validate clean. `seatLocked` reads that stamp, and locked work refuses every edit action until the Manager reopens the seat (`reopenSeat` stamps `reviewsLock.<seat>.reopenedAt`). The toolbar's `StrictPersonBar` is the surface: who is working, Switch person, and a Finish button (green when `finishReady`).
+- **Consolidation waits for people, not just seats.** `consolidationGateMissing` lists the assigned persons who have not finished their seat on the current paper; the Manager can override per paper (`overrideConsolidationGate` → `consolidationOverrides`).
+- Switching persons (`choosePerson` / `switchPerson`) is refused while `dirty`, and resets the previous worker's transient state (`pdfSelection`, pending-mark auto-link) and undo/redo.
 
 ### Readiness: what Consolidation can act on (`readiness.ts`)
 

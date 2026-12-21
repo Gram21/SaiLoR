@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0c4ed32d63a9e5689b80facab2e965d3c74e1ea3021d814c6d6d61a6f68eb5cf",
+  "pageVersion": "sha256:11d7e8aea693aebae69fa2cbe0f8b0f8701c26428a0c192d39138e3fffa5f318",
   "claims": [
     {
       "id": "claim_8e1b0de973ac4945a86e1a1a44c12f8a",
@@ -282,15 +282,27 @@
     },
     {
       "id": "claim_c68977b5177c461b98f2792233e5bf5a",
-      "statement": "useAiStore owns the AI flow as a phase state machine (setup, reading, starting, calling, parsing, review, applied/error) and is kept separate from the main store; the only bridge is apply(), which hands checked rows to the main store's applyAiSuggestionsBatch as a single undo step that never overwrites a reviewer and leaves no trace when it writes nothing.",
+      "statement": "useAiStore owns the AI flow as a phase state machine (setup, reading, starting, calling, parsing, review, applied/error) and is kept separate from the main store; the only bridge is apply(), which groups reviewer-approved rows per (paper, reviewer) and hands them to the main store's applyAiSuggestionsBatch — a single undo step across every paper the run touched, which never overwrites a reviewer and leaves no trace when it writes nothing.",
       "evidence": [
         {
-          "resource": "repo://src/state/aiStore.ts",
-          "version": "repo-file-v1:sha256:8422e293ee5a28b4a65406b2dfdde266ab3bc72cc3dddbb0c4916ddcdb142798"
+          "resource": "repo://src/state/aiStore.ts#L111-L121",
+          "version": "repo-lines-v1:sha256:78698a2ab09adb95acc76209acec3e479b26afdcda99d51367385306cc9f960b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlOGU3ZTYyNDJjMTdjMGE1MjFmZDQ0ZmIxZTJkNDlkYzYwM2JkYzliZTdhYzM3OTM0OTI1NzRkMjk2YmIxYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYjAyNzllNmQ5NWNmZjEwNWY2YmUxNTJkZDRiOTQ2NDJiN2E0N2FkOTA2ZjU5Mzk2ZTMwMzViM2E3MjI1NmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZThmOTYwZjQxZTJiNThhMDE5OThhYzczMmVmNDg1ZDk4NGM0Y2U5YTFmNjEyYTZiMGMwMmEwYzY4ZTVhYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNWVhNGFmNjVjNjRkMmI2NWMxYzIwMjljMWQ2MGU3YWEyMjIzMzE1Njg2NjYyNzEwNjg0NDA4NTA1NGJiY2UifQ"
         },
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
+          "resource": "repo://src/state/aiStore.ts#L2076-L2095",
+          "version": "repo-lines-v1:sha256:866698c6ad2341b5296a1eec4619ae67969186429a765cd0d4988e839b32c978:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4YzAwOWU3NjJkYjJjYjI3YjA3ZjBjY2E5MTUyZjIzMDE3ZjhiMjkyZmMyY2VlYjNhMjM1NzM5Mjc4MmUwOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZTllNWM3Yzg3NTNhNzEyMWFhYjQ0MmU4YWZhN2E0NjgwNGViNTQyMzYxMDMwY2EyYThhZTc1ZTY1Nzc0N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhYjA3MTc0ZDY1ZjRiZDM4MzJjYzgxY2QwNTllM2ZlOGYwYzYyMjY1ODM3ODFjM2IzMTdkYzc4OTkzMDg1YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzRlODVmMDJhMDY4NGI0ZjI2N2Y2MWUxYjQxYTU2OWZjODQ4YjIwYTc0MDAyOWYyMmUwMDE4NzI0NTBkNjQifQ"
+        },
+        {
+          "resource": "repo://src/state/aiStore.ts#L66-L74",
+          "version": "repo-lines-v1:sha256:9ac0ff229cfe2116aadf08a594c9c0651cefb07209eec80f432c949ec0327af1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI1MDI4NGRmYzZjYWZmMjliMjVkNzQ4Y2YyZmY0NGIyYTdhNDA1NWE2OWYzMjVkZmMzNDc1NDhkMDdlNzczMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTcyYTQyOTM4MmIyZTE0NzE4ZTBlMzdiMDU3MGE4YTE3MDI5OTFmY2Q4NDk4Y2Q4NDA2MGE4YmY0ZjA1MDE3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjliNTEzZTliZGMwY2E1ZjMyMTBhZTQ4YzRjMjc5ZGJjMDJlYWE3YjlmYjJmODYwMTkyYTM1MWY4ZGU2NjE5OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTFmZDgxOGVhMjkxNDFlNWRiNTUxNTAxMjljOWI4ZTE4MjA5NWE0ZjdjYmIzYmVkZjI3ZTU2M2U3YTM2YzdjNiJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3330-L3336",
+          "version": "repo-lines-v1:sha256:b718f7757b1d9bd4b5f9b04732453d472ebd0d9c97acca74dd790c4ca1f7c6de:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWVkYjlhMWYwZWUxMjMwYmUyODhlZTVlZGNhNTdhMjZiZDZjNTA1ZTVlNDRkM2RlNWIwNGYzMDI0YjYyZTA2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjliMTk4MmU4ZGQ3NDgxMTgxNDZiMzlhMmQwMDYyZjQwODFlMzQ3NzliODY3NWMyMzRjNGZiMTI0ZGMzOTM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjBiM2ZiZTExZDU1YTM4ZTUxNmE4MDhkYjYyOTg4Y2ZkNmExMzM5NTBiNTEzZTU5MDc0NTU5NjBmMjA1NzJjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2M0YWFmYzEzMzViNDU3NWI2NjNlYzFjNTcxOWE2OWJiYmRmNjcwMTY5MWJlYjFkMDNlMmZkOGMzNDQ0NDI1ZiJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3354-L3364",
+          "version": "repo-lines-v1:sha256:7126d61205033991eb189ad4594494586cb716dead0d480f3cf5a3ac4581080a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1MTUzZjE3ZWI1OGU1YTgwNzIxNWQ4ZDY0NTgzNTYyNWVkNjYyODZiYjM5ZTE5MWIyYmM0NDA5NDU5NzU0YWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMjYxMTA4NzQzZDU0ZGVkMDIyMzM0Y2NjNThhMmJiYjcxMDI1NTkwNzM1YTdiYzc2YzUyOTZkNmRiYjM1N2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YzUzYzgzZWQ2M2E2YzE0YzUzNWFlYjI0ZTgxMTJiYmIwNzdlNjUyZGVkYmZjMWJkNjU0YjFmMDY2ZjAxY2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiMjBlZmY3OTJiYWVhN2I2YjgyNGNkN2ViNTM3MjlhMzY4ZTZkZDZkZGNmZTNmODZhNzcyMzMwNTQ1ZDc2MjAifQ"
         }
       ]
     },
@@ -343,32 +355,44 @@
       "statement": "applyAiSuggestions is the only place model output reaches the project data and guarantees: it never overwrites the reviewer (a field answered since or a path that no longer resolves is skipped), the whole fill is one undo step, and a run that writes nothing leaves no trace.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L3678-L3689",
+          "resource": "repo://src/state/store.ts#L3679-L3690",
           "version": "repo-lines-v1:sha256:e93a51e8444965856834f4e0803cfb85512d0ed36f91905b7a4662d144aacb7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYjZmNjk1MjlhMmIyNGE3NTI0ZmNlOTEwNWYyOTk4YWM0YTFkZWMxYjkwNjNlOTc4NmZhZTdiMjIxOTUxZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlNmRjNjI3MTUyMWZkZjk1MDA0NWJmZDJhYTJhNmFkMDYyMzBmYmUxYThkYjZmM2NhZjJiMjU2MTAzYzA1MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjZWViMjcwMzJiZWJlMjFlMWNmNGRmOTIzZjBkNzIzZDZlMjUwYjFmYmI3NmI3NTNkMjc3MWIwMjJiZDZjMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzNmJjZjVlMWJkOTRkNGFhZDQ1ZTBhNDMxMzQ2NzY1MjliNmY1ODNkYmY5ODg3ZWMxMzI1ZWE0NDRmYjJjNzAifQ"
         }
       ]
     },
     {
       "id": "claim_2c30b1f137aa4fbca099d6d775a321fa",
-      "statement": "applyAiSuggestionsBatch refuses at apply time if the project is multi-reviewer with no seat, the seat is Consolidation, or it is a screening project (screening applies via its own applyAiScreeningBatch); a batch applied from the AI's own seat bypasses the no-seat/Consolidation refusals, and per-item replacements only write when the field still equals the checked value.",
+      "statement": "applyAiSuggestionsBatch refuses at apply time if the project is multi-reviewer with no seat selected, the selected seat is Consolidation, or it is a screening project (screening applies via its own applyAiScreeningBatch); a batch whose items all target the project's AI seat bypasses the no-seat/Consolidation refusals because it writes into the AI seat, and per-item re-check replacements only write when the field still equals the checked value (expectedCurrent).",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
+          "resource": "repo://src/state/store.ts#L3281-L3297",
+          "version": "repo-lines-v1:sha256:04a3bb238f3a3a53ed1d69cd01122bd2959d0230e0b7f2acd064fe4375a2a4be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmOTYzMzUwYmM0MGNiNTM5NzQyNDFmOTBjOTkwNGM0NDQzMDY5MTlmMDhmMWQ3ODA2ZTAxYTM1ZWE0ZjA0NjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMzAzMTIxM2NlNjc0NjZhZmVhYzcxYTMwODZiOTY0ZjAxNjVhOGVlNmI2ZGFjMjQwNjg4Y2EwYTY1MjYxOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlYWE2ZmVmZjQwYTQ0Mjk0YTQ1ZmQ0ZTgxNThiMGNhYzgxNDQ3ZjEzZGU5YzVkMjU3MWU2ZjQ0ZjIzNzA1YmUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3339-L3342",
+          "version": "repo-lines-v1:sha256:ae0a5a9d0ccf102d4fc1e195e2a0329bca94697bfb4966799410cb57ecaa55f1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2I4YTZiZjg2OTgxYzU4ZTE1Nzc4ODdlMmRhYWRkNGE4YzI3ZTdjZmQ2M2NkNjE1NmI2NjAwNTIwNWRmOWE0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjk2NWNmMTcyY2Q2OGYwNDM3OWI4MmZiYjU5YmI4M2U0NmJiMDAxMzYyNzM3ZDc5NWU3ZjkwZTc4ZTQ5ZTViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGJmMTY3Y2JkODUxN2NkZGRjOWZlZmNiZTBlZGJkYjJhMWYzNTMzMTJmZWMyMmQyYWRlZjhjMTczZDk1YTc4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjIxNDBkMWRlMzZkZjk4Zjc5Nzc5M2ViOTI0NmM4YzA2YzRlNWJjYjRkNGJmYzQzZWI2Mjg5MDMwYWIwYzUwYSJ9"
         }
       ]
     },
     {
       "id": "claim_b8064404790a425db3f61f67a692ad78",
-      "statement": "applyAiSuggestionsBatch usage comes from the recorded run usage (provider/model), not the current target selection, so switching the target between reply and Apply does not record the wrong provider/model.",
+      "statement": "The usage recorded on applyAiSuggestionsBatch comes from the run-level runUsage (provider/model captured from the target actually used in run(), and on resumeBatch() from the persisted config; cleared on every openDialog), not the current target selection, so switching the target between the reply and Apply does not record the wrong provider/model; the store itself fills in appliedAt and the seat actually written.",
       "evidence": [
         {
-          "resource": "repo://src/state/aiStore.ts",
-          "version": "repo-file-v1:sha256:8422e293ee5a28b4a65406b2dfdde266ab3bc72cc3dddbb0c4916ddcdb142798"
+          "resource": "repo://src/state/aiStore.ts#L1786-L1786",
+          "version": "repo-lines-v1:sha256:1241fa43a05f805b71322c315e3b39d839b3cd2e434a79e240a86d9a187b55dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI0MWZhNDNhMDVmODA1YjcxMzIyYzMxNWUzYjM5ZDgzOWIzY2QyZTQzNGE3OWUyNDBhODZkOWExODdiNTVkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI0MWZhNDNhMDVmODA1YjcxMzIyYzMxNWUzYjM5ZDgzOWIzY2QyZTQzNGE3OWUyNDBhODZkOWExODdiNTVkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg2ZmUwNDE3MWVhNTVhY2NmMjdjOTMzZGNlMTM3N2Q3Yzc0YmJiMmYyMzkzYmQ0YTZiMjgyZjE3ZThlOGQ3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODIwYTI0YjMwOTU2NDA3NWYxYzBkYWZiZjMyZDc2YjBmYjhiNjIyOTVhNzAyZDc3Mjk1OThlZmI1YmE3MThkMyJ9"
         },
         {
-          "resource": "repo://src/state/store.ts",
-          "version": "repo-file-v1:sha256:825abd77dff187ef20f4bcfb7aeef22a6cd4d4b03d4b172030ded9dd61f1167f"
+          "resource": "repo://src/state/aiStore.ts#L1863-L1863",
+          "version": "repo-lines-v1:sha256:1241fa43a05f805b71322c315e3b39d839b3cd2e434a79e240a86d9a187b55dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI0MWZhNDNhMDVmODA1YjcxMzIyYzMxNWUzYjM5ZDgzOWIzY2QyZTQzNGE3OWUyNDBhODZkOWExODdiNTVkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI0MWZhNDNhMDVmODA1YjcxMzIyYzMxNWUzYjM5ZDgzOWIzY2QyZTQzNGE3OWUyNDBhODZkOWExODdiNTVkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGM4MTQwZjE3OTRmNjQwMDA0YWY0NDUwNDk3Y2M1MTBhYWZlNTQ3MmFiZDJhMTQ4NjM4NTZmZGU5ZDY4ZDhiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFjNWQyNzBjMTA3YTI5NzYxN2NkOGQzMTY5MWUwMTA4YjA4M2ZmMTNlZDAyYWNmOTU1ZTUwOWM3ZmFjZGVkNiJ9"
+        },
+        {
+          "resource": "repo://src/state/aiStore.ts#L2080-L2095",
+          "version": "repo-lines-v1:sha256:c43286dc48ca87d9155f306366946f8f6f439e2070044410da077535ef44b21a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5M2VkOGFjYmEwOTY5N2U3NjBhYmVmYTM4MTM5ZGFjYWQ2NjUxMWViMzZkNzY4ZTg0ZDBjYzM3ZmE2MDk2MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxZTllNWM3Yzg3NTNhNzEyMWFhYjQ0MmU4YWZhN2E0NjgwNGViNTQyMzYxMDMwY2EyYThhZTc1ZTY1Nzc0N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMzNiYTlmOTEzM2UwZGE1MWIzMjcwY2IwY2RhMjgzNGFkMGJhYjVhYzUxYzNhNTI3YjYxNDdjMjM0N2MwNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNzRlODVmMDJhMDY4NGI0ZjI2N2Y2MWUxYjQxYTU2OWZjODQ4YjIwYTc0MDAyOWYyMmUwMDE4NzI0NTBkNjQifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3385-L3394",
+          "version": "repo-lines-v1:sha256:3932aa915bb206d3b55e2f2f1db8f65959240c6b19907128616194ea3fc22798:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMGQxN2VkYjRkZTJjNTg5NTI4M2UwNjBhY2E5NDM1MjQ5ZDE5MGMwNmQ1MGY3MzQ2YmI1YmYwYTI1ZmVhZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4MDA1ZDU3MTA2YTM2MmViMDAwZGFmM2RhNDY3NGM4MmI1MThmZjVhMmUyZjY3ZWU4ZTc1N2EzMzNjMmFmNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwMDI2YzZjOGMzZTdkZTNlYjVmZjI2Y2RjNTNiYTVlNTVjZWVmYzgwOWRhZTU5YmQzODEyZDBiMzJkYWM4MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczMzM2ZmI5ODQ3ZjdmMDY3NTBkNDhhODY3MTJhNWNjOTk5OGEyNjNjYmZkNGYxZjMzMzVjNWRmOTdiNjdlZDUifQ"
         }
       ]
     },
@@ -377,11 +401,11 @@
       "statement": "aiMarks is session-only (lives beside the project, never serialized to disk) and marks fields the app filled that the reviewer has not looked at; useAiMark exposes the marked/confirm pair and confirmAiMark drops the mark.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L159-L159",
+          "resource": "repo://src/state/store.ts#L160-L160",
           "version": "repo-lines-v1:sha256:b467f18cdeb2e27b90d3476b26ebeb7de99aa751fc1b00a1705568d9f11ed8c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ2N2YxOGNkZWIyZTI3YjkwZDM0NzZiMjZlYmViN2RlOTlhYTc1MWZjMWIwMGExNzA1NTY4ZDlmMTFlZDhjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQ2N2YxOGNkZWIyZTI3YjkwZDM0NzZiMjZlYmViN2RlOTlhYTc1MWZjMWIwMGExNzA1NTY4ZDlmMTFlZDhjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZhOGMyMWIwYzk3YzQ3NGExNGJiNzczMjdjYjhlYzJiYzUyYTBiNTA2Y2VlOWZkYzZiNjdkZjk3MmJiODgyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjRiNzZjY2RjMjU5ZjFkZDI3MzE0YzY2MDExZmMwMmZhMzhiMmFjNjMxOGJhNTRiNTU1NWU0MGViYmI5YjBmYyJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L855-L855",
+          "resource": "repo://src/state/store.ts#L856-L856",
           "version": "repo-lines-v1:sha256:17635585cf655e5fb49b79e89e95b82f64aecee57082737446f9bfc1db0f7f97:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc2MzU1ODVjZjY1NWU1ZmI0OWI3OWU4OWU5NWI4MmY2NGFlY2VlNTcwODI3Mzc0NDZmOWJmYzFkYjBmN2Y5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc2MzU1ODVjZjY1NWU1ZmI0OWI3OWU4OWU5NWI4MmY2NGFlY2VlNTcwODI3Mzc0NDZmOWJmYzFkYjBmN2Y5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmI4NmI0NWU0ZDQ1OGJiMjQxMGYxYzRlOGZlYjQ1MjA5YTg2Y2IxYWU3MjNmYzlkNTJmMTY3ZWFmOTRmY2FmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJlMjc4NDNjMDAwNzhlMDVlMzNmNjkxNzBiZDM3MjdjZWNjODBiOTQ0N2ZlNWVmNjFjMDU4MjY2OWU0ZTZiMSJ9"
         }
       ]
@@ -787,10 +811,74 @@
           "version": "repo-lines-v1:sha256:e3e3103c4ebdd8394b23dab07f86fcf64ef3411820e619f5bbbd1f7081d30be3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMWNiYzI4NWMwNmIxZjcwNjQ2NjVkYTM0MTExOTA4ZTFmNjU2NjRhMDViNGNkYThiM2YxMjBkZDY4ZWVkMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZDJlOTlhYzE4NDRlNmRlNmRmMmNjYzAyOGU4ZWU1MDNiMTEyMGE3YTRkZmMyZjgwNWNmYjYxZDFmMDI3NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkZjZhZmQxNTQ1OTE3YWI3NjJjYTIwODcyNmY4NzhiZmExMzVjNGY4NDYxMjVjNmYyMThkZTk4MzUwMzFlMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NDQyODEwOTU4M2QzNDk2NTNhZDU1ZDczNjM3YmE5MWM1Y2QwZTA4ZWFiNTgwMjIwZjE0NzU3N2Y0MzU5ODYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b690106514894bb7915d0c3f0541388d",
+      "statement": "At apply time applyAiSuggestionsBatch plans every write before it touches the project: an item whose reviewer no longer matches the run's seat, whose paper no longer exists, or whose seat is locked is skipped wholesale and counted; within an item, suggestions whose path no longer resolves or whose field has since been answered are dropped, re-check replacements require expectedCurrent to still equal the field, unique-field collisions are dropped via dropDuplicateSuggestions, and a read-only project counts everything as skipped without writing.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/store.ts#L3273-L3273",
+          "version": "repo-lines-v1:sha256:6be5a9bd2b07f572bd4cc136802c7fba2f60c524b07347c48a79816701f80f63:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlNWE5YmQyYjA3ZjU3MmJkNGNjMTM2ODAyYzdmYmEyZjYwYzUyNGIwNzM0N2M0OGE3OTgxNjcwMWY4MGY2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmJlNWE5YmQyYjA3ZjU3MmJkNGNjMTM2ODAyYzdmYmEyZjYwYzUyNGIwNzM0N2M0OGE3OTgxNjcwMWY4MGY2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWIwMTI1ZDUxODhiNTRjNzAzMWNlZjM0MTVjNDE4YTBmZWU4NmMzZWIyMTk4ZjU4NDNmM2VkODhkYmJkZjgzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFhM2IwZmRhOWZlNmE1Y2E3NTQ1M2E0ODA5ODVmNDYzNDIwMTU2Y2NkZDA3OTdjOGRhY2Q4NGY2M2VjYjdiOCJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3312-L3322",
+          "version": "repo-lines-v1:sha256:1ca78e9fdb0f85c737b77d1f4d81e3face9144d744906d085329d5026b60ecb8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZDFiZTY2MmYzMTI3OTc3MGMwNDc4NjFlZWYxNjNiMzg5YjFkODU1YWFjNDE4Y2VjYzkyZTk3YTYyZWY1MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5N2VlODNlY2QzODk0M2Y0OWM4NmZiY2I4ZWI3NDMzMjBiNGFkYWNhMzJhYTUzOTM4NzVmZmNiOWQ4NmVhODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk4NjQ0Y2Q0NTVlOTI5NGY4YjRkNzE0MGQ4Mzc5OGUxNzU2N2NiNTY3ZDgwMDAyZDIwNjI4ODJjZGI3NTU3OGIifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L3330-L3349",
+          "version": "repo-lines-v1:sha256:3c55253be6046faed02f5b82b517bc94c40d8577964bcfcd09ee0b217e846a85:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZGI5YTFmMGVlMTIzMGJlMjg4ZWU1ZWRjYTU3YTI2YmQ2YzUwNWU1ZTQ0ZDNkZTViMDRmMzAyNGI2MmUwNjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1YTQ5ZDkyY2M3MWU4MTdlNGZlMzYxMTNmZGRhZTJlYjYxMTVkZDE4ODBjYmQ2NTk1YzZmNDQ5NDA4MjZjM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwYjNmYmUxMWQ1NWEzOGU1MTZhODA4ZGI2Mjk4OGNmZDZhMTMzOTUwYjUxM2U1OTA3NDU1OTYwZjIwNTcyYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NGQwY2NjOWZhY2U3ZDEwYTE3Y2QzMjhhMzA5ZjY3M2QzNjI2YmM4ZjJiOTg3NjRhNTdmZGRkNDNkYWIwMGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a8f7a709f0bf4768868effd622545cc4",
+      "statement": "After applies, evaluateAi (src/llm/evaluation.ts) measures per-field agreement between the AI seat's fills and the human annotations, walking only papers whose aiUsage names the AI seat with a non-screening mode; each field is scored compared/equal/differ plus aiOnly (only the AI answered) and missed (only the humans did), sorted worst agreement first, and evaluationCsv exports the table; AiEvaluationDialog, opened from ConsolidationOverview, shows it — possible only because every apply records an attributed AiUsageRecord.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/ConsolidationOverview.tsx#L200-L200",
+          "version": "repo-lines-v1:sha256:76393964f309f179dc5d596626e7351efcec621234e7f58d6d8ed2819d4ea65a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYzOTM5NjRmMzA5ZjE3OWRjNWQ1OTY2MjZlNzM1MWVmY2VjNjIxMjM0ZTdmNThkNmQ4ZWQyODE5ZDRlYTY1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYzOTM5NjRmMzA5ZjE3OWRjNWQ1OTY2MjZlNzM1MWVmY2VjNjIxMjM0ZTdmNThkNmQ4ZWQyODE5ZDRlYTY1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQzYmNlNDRhOGRjZjEyZjUzNzJmNWMxOTNmMzRiODFkN2ZkNDZhN2Y1ZGUwMDFjNzkzNGQ0M2UzOTRkNmQwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjlkYjlhZmU3MjA2MmQ2ZGMxYzM2MzI3MzYwNWM0ZjQxZjM1ODYxMzNiMWRmNGM1N2EzYzc0ZjkwYzA2ZjFjZSJ9"
+        },
+        {
+          "resource": "repo://src/llm/evaluation.ts#L27-L64",
+          "version": "repo-lines-v1:sha256:13de976b6f21294d73208dca2b96f700919d7edd551984dc80faf074980496db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ODY5NzRmZTJiN2I3ZGUwNTk2MjAwNDNkOTQ3ZDI0YTU3YTA2ZjM2ZTIzM2JhMGFjOWJiM2Y2ZTVmNmVlZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMjNkMjNiMGE2Y2UwOTEyN2QxYWE1NjVkZjlmYjE0ZmNkODFjZjk0YjBiZTAzNTllMmEwOTI5YWI3YWYyODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyODhhYTYwZGZlYzA4YTQ2ZTI3NTZiOTUzMjIzNDc3NDI5MGQ4N2Q0ZTAwYTQ4MWIxY2NlZGEzYWM3OTY4NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyYmVlZGY3YTBjZjQ3MmYyZGY2NDM3NWY0MDM1NjhlNTMxODc4YzVmYjMxYjEwZjc3YjhjNTJmNzkyNDZjNDgifQ"
+        },
+        {
+          "resource": "repo://src/llm/evaluation.ts#L66-L77",
+          "version": "repo-lines-v1:sha256:1aade1d3f8bf1d1d7c56e7b41ea28cefcbb7c26fa0d773fa7047ad0e78a82eed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4OTZmNDNkODZkN2RjZTFiMjBiMzI4NWQ1NGViMDIwYWFjMzQwZTYwOWQ4NGZjZGJkMjJiYTY1Yzc4ZWQ2NTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_01d407add1844ddfbda50b3ec91cb34e",
+      "statement": "The AI run's target seat is fixed when the dialog opens: openDialog only opens a project that has opted in (project.aiEnabled) and targets the project's dedicated AI seat (aiSeatId) whenever one exists, else the human reviewer's currently selected seat, refusing to open for a multi-reviewer project with neither; batchCandidates likewise yields no candidates when the target seat is Consolidation — the same seat applyAiSuggestionsBatch would refuse.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L1355-L1368",
+          "version": "repo-lines-v1:sha256:852c64056c4b03b5a75a4fddaae67dfdaecaa2bacdef8f251c24ab7b23df4b90:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlNWI4OGI4ZTU4MjUwOWY2ODc5MGFkNGE5OTAyOWE4MWI5YmZjNTM2OTQwZTUyODZjMWFkYzZjMTQ5MjFiMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNTA5YjVlYzJlMTA1NWFiNzk1YzdiYjQ0ZjQ4Y2QwYWZkMzMyMWEwODY2MjJjNGJiZGY5NDdjOGRmYTM0ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMmNiZmM1ZjNhMDZlYzQxNDcwMTEzMGFhY2Q3YzU3NDAxOGNmZTA5ZTA1NzBmZmI5ZmQ1ODI1ZmM0NjM3YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZDNiODg4YThiNDQyMWFiNWJhNmU5OTFiOTc2YjhjMDgyNGExYjQ3ODhlNGU0Mjc4OWVkZjhiYTY3M2Y0YzAifQ"
+        },
+        {
+          "resource": "repo://src/state/aiStore.ts#L585-L593",
+          "version": "repo-lines-v1:sha256:a6661e8c46acaf036050d1dc0a1dcfbc3351cfe0e5991f60e7102b7b9bf45e5a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNThhOTNiMWU2NzI3OTZhNzYwNGQwMTc1MmVhZDcyMjExZWY2NTUxYzUzNmM4NmUyMzJhZTJlOWQzN2Y0ZDVjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjExMzgzMGQ1MDRmM2Q4Mjk0YzY5MzIzMzZhMzgxZTBlY2RkYTFmMmFjNTE4MzYwZDQzMjQ1MzBiNzNkODhhZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ1ZmFmYjM3Y2NhNDk4NmJhNzA1ZmI1ZTNiMzRiYjJlMjRmMTUwMDg5ZGJiZTE0NDBhOTkzMjY3ZmY0MmM0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk0NzhmMmIwZWM1NTYzODA3Y2EyNTNlZjMwNjgyYmI5ZTFlZjBjYjc0ODEyNThjZGYyOTZmODBjYTY5OWI2OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f5455e932ec489d9b1472ed421e8a62",
+      "statement": "Per-project role assignment persists at slr.llm.roles.<projectIdentity> (annotatorId/judgeId/crossCheckId) and openDialog prefers it over the global slr.llm.* fallbacks — but only for a role whose target config still exists; the global keys hold selected target, mode, judge, cross-check, threshold, few-shot and concurrency.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/aiStore.ts#L1425-L1438",
+          "version": "repo-lines-v1:sha256:ab494734d17d4d65fa7e9eddbf46787f69b46424c0b18887dd004898a3524182:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YTk3MmMzNGEzODFmMzVjM2E5ODIyMGZiYjJjZmI3MTFmODMwMGYyZjJkOWIzZGY2NTY4MDEyNWU4MWZmNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZTA4Y2JlYzhkMjA5YzU4Nzc1ZWQwODFlZTQ4NjQ2MTUxM2JlODRhYWY5YWIwMWNlYTA3ZDY5YTFhODFhZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMjU0NGE4YzVkN2UzMTU5NmU5NDRhOWEzZDQxZWE5NzliN2Q5YmU2MmQwYjQ2NDI2NWQ1YjJjZjllYWI3NmMifQ"
+        },
+        {
+          "resource": "repo://src/state/aiStore.ts#L769-L789",
+          "version": "repo-lines-v1:sha256:ad8b6af42c5f4a51b27028900fdc52e8c649190f35079bc735f7399e616c2621:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OGFjNTcyZWQzMWRjMDdmMjYyNmE5YTdmNmNhNTJmMjMzYjcwZmVjNDc3MDExNjBjMTg5YzBiNzM0M2MyYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzODIxZDRhM2Q0ODc0YzE1MTY3MzI4MTlhNjJhMjk4YjRjOTU1N2JiNjQzNTQxYjQxNzNjODUxNTVkZWY5YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNmOGYwNjQwZjcxMDY0ODIyODhjNzQwNjM3ZGIzNDFkMDc1YmViNWNjNzZlZjJlMmY5ZjFiOGIwZTIzNjk5NTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMWYzZGZiMGNlMjkyODY3MjU4MjY3ZjI5MDQzNmY3ZDRlOGIxNDk1MmE1NmYyNmE0MmUxNWNiMjgyMWUyNTMifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-14T23:38:21.729Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:38:31.238Z"
   }
 }

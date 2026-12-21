@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e876f790839cf01890db9c0d32735202a98fbee9f6b0fb8d890ff884f4a33fd2",
+  "pageVersion": "sha256:0429db18bf3908e67cdd6f7a3b5a82834de90185deff71e578b0982876623a77",
   "claims": [
     {
       "id": "claim_d512433d8b114757b964025df55ab19f",
@@ -194,11 +194,15 @@
     },
     {
       "id": "claim_f59f9fcd75714303a5c74d86222d1c09",
-      "statement": "`release.yml` triggers on a `v*` tag push, `workflow_dispatch`, and release publication; its `release` job (skipped on a publish event) preflights that the tag matches `v<package.json version>`, that `plugins.updater.pubkey` is set (not the `REPLACE_` placeholder) and that `TAURI_SIGNING_PRIVATE_KEY` exists, then finds or creates a DRAFT release whose notes state macOS 15+ support, manual updates for deb/rpm, and that 1.x users must install this release once by hand (no auto-update across the Electron-to-2.0 migration).",
+      "statement": "release.yml triggers on a v* tag push, workflow_dispatch, and release publication; its release job (skipped on a publish event, running in the release environment) preflights that the pushed tag matches v<package.json version>, that plugins.updater.pubkey is set (not the REPLACE_ placeholder) and that TAURI_SIGNING_PRIVATE_KEY exists, then finds or creates a DRAFT release titled 'SaiLoR <version>' whose notes are a placeholder the maintainer replaces with the real notes before publishing, refusing if the release is already published.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L1-L74",
-          "version": "repo-lines-v1:sha256:807f77bd6b6d41c44ad5b9b1ae62f7670b47e7a351bbe6442e1c45cdf54a83e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTNjNjBkYjI1M2NiY2VhNzI0YWFkZDkxOGViOTQ2NjRmN2M2N2U3ODRmNzk2Zjc4NGNmMTAyMjA3ZDI2YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDY5YTJkMGVlODdhMTE3M2E2MzgyZjJlN2Y2YTA1NWQ5MGNiMWUyMmU1NGNlODBhNDdmNzZjNTcwMjNiNTAifQ"
+          "resource": "repo://.github/workflows/release.yml#L1-L34",
+          "version": "repo-lines-v1:sha256:5a8e7fe235dcd51ae90b3a3b7a5a652fedabe523822746a0fed7ac75d61e2376:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3MWNiNGExMDg5YjllYjIxMjEzNDNjMTY1OTZhYTcwOGI3MzVhM2RiOWZjNTljZjU0Y2U4ZDY5OGRmMzUzZWIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L36-L74",
+          "version": "repo-lines-v1:sha256:93c7f0fb63a3ffd87639fd58b172302082a85ed238f9fb11fa0acdb638e67234:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTNjNjBkYjI1M2NiY2VhNzI0YWFkZDkxOGViOTQ2NjRmN2M2N2U3ODRmNzk2Zjc4NGNmMTAyMjA3ZDI2YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmZThlMDE3Y2I3NDc5YWY5ZDBmZDJjYjVjMTkzZTdiMzdhMDY4YmFkZThkODU3ZmYwM2U4NTE0YmQ2MmNhMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDY5YTJkMGVlODdhMTE3M2E2MzgyZjJlN2Y2YTA1NWQ5MGNiMWUyMmU1NGNlODBhNDdmNzZjNTcwMjNiNTAifQ"
         }
       ]
     },
@@ -280,7 +284,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/release.yml#L218-L261",
-          "version": "repo-lines-v1:sha256:32c29b299d402730b38b9d3206fc55592bd1c54100cbe83277729e94135bb055:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMTY0ZDEwNjQ2ZjM3MjQxNmU4MWFmNmFlNzgyNTA1ZjU5ZjE1YzkwNzNiOWJkNWRhYzJmZjFkYjY4ZTM5YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYTBmZjM5ZjlkNTY4ZWE1OWE1MTZiOTgyZTE3ODc2NDExNDAzZTBmYzlhMjRiYzNhMmIxNjJmNWYwZmIzOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Y2VlNThjMzZiZWQzN2ZlYzhiYzFlNmM2NmM3Mzc1MTU2Y2E0MjIzYjYyM2M2MmFjN2M0OTc5N2FmNGJhNWIifQ"
+          "version": "repo-lines-v1:sha256:84e1f67cff076ff38751dfce61016688b804e192922594494fac8c22a339d8f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMTY0ZDEwNjQ2ZjM3MjQxNmU4MWFmNmFlNzgyNTA1ZjU5ZjE1YzkwNzNiOWJkNWRhYzJmZjFkYjY4ZTM5YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYTBmZjM5ZjlkNTY4ZWE1OWE1MTZiOTgyZTE3ODc2NDExNDAzZTBmYzlhMjRiYzNhMmIxNjJmNWYwZmIzOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Y2VlNThjMzZiZWQzN2ZlYzhiYzFlNmM2NmM3Mzc1MTU2Y2E0MjIzYjYyM2M2MmFjN2M0OTc5N2FmNGJhNWIifQ"
         }
       ]
     },
@@ -296,19 +300,19 @@
     },
     {
       "id": "claim_0ae8ae45d4ab4e2e96ff8415b919e163",
-      "statement": "ci.yml has seven jobs — build (scripts/ci.sh), rust (scripts/ci/rust.sh: cargo fmt --check + clippy -D warnings), lint (scripts/ci/lint.sh: actionlint + shellcheck + hadolint, tools downloaded with pinned SHA-256), audit (scripts/ci/audit.sh npm), cargo-audit (scripts/ci/audit.sh cargo plus a dry run of the release SBOM script scripts/ci/sbom.sh so a broken SBOM step surfaces before a release), trace (scripts/ci/trace.sh, OpenFastTrace requirement links, report uploaded as an artifact even on failure), and the per-OS tauri-build and tauri-e2e matrix jobs — and the workflow header names each job's script so every job is reproducible locally (make ci, ci-rust, ci-bundle, ci-e2e, ci-trace; make ci-all runs the subset that works on the current OS).",
+      "statement": "ci.yml has eight jobs — build (scripts/ci.sh: install, typecheck, wiki/site link checks, vitest coverage, integration tests, SPA build, demo-data guard), rust (scripts/ci/rust.sh: cargo fmt --check + clippy -D warnings), lint (scripts/ci/lint.sh: actionlint + shellcheck + hadolint, tools downloaded with pinned SHA-256), audit (scripts/ci/audit.sh npm), cargo-audit (scripts/ci/audit.sh cargo plus a dry run of the release SBOM script scripts/ci/sbom.sh so a broken SBOM step surfaces before a release), trace (scripts/ci/trace.sh, OpenFastTrace requirement links, report uploaded as an artifact even on failure), and the per-OS tauri-build and tauri-e2e matrix jobs. The workflow header names the script each of the other jobs wraps (scripts/ci.sh, rust.sh, lint.sh, trace.sh, bundle.sh, e2e.sh) while the audit and cargo-audit steps both call scripts/ci/audit.sh with npm or cargo, so every job is reproducible locally (make ci, ci-rust, ci-bundle, ci-e2e, ci-trace; make ci-all runs the subset that works on the current OS).",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L1-L14",
-          "version": "repo-lines-v1:sha256:38a5635915d5e3a022c4b7d15df2c1b67173e545a74286f5ebd41259924601a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0YzRiNmUxNjJhZDc0NmE0NDY2NTZkMTE1YTRjZTcyMDQ5MTMwMWZjZmYzMmJkNGMyZjFkYjI5YTFkMjQ3MWUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L1-L31",
+          "version": "repo-lines-v1:sha256:22afe02b1569157bf1af06cb7eaf32d204f9782f88c724bc1b1425163349f67c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5ZWNlZGMxOGVjYWYxZGFmOWU3YmVmYjlmZDc5ZTJjM2NmMTU1OTllNTNlNzljZGJkOTAxZWU2ZTJjOTc5ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkMjc4ZjE5N2ZiZjhmZGI2MTdlMTdhMzJhN2I0MmRlYjdmOGYzZGYzNzY4NjYwZjM4ZjVkOGJlNTM3NGZlYTMifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L38-L135",
-          "version": "repo-lines-v1:sha256:06d3ff99e41dad9751b031211233ccee4be38abd0ae96ede33919d5c6db1cac8:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNjczZDllNDg4YWZlM2FhNGNlMTZlODQ0MTZkMzc3M2Y1ZjUzYTEwZTNkNDM3ZmI1M2FhMDc2NjkwOTFmNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTJjNmQ4ODM0NzBkZGRkYTc3OGY4NjgyODg1NDkzZDRmZThlZTg4YTIwYmNhZDZlMGQyMDgxY2QzZjFkZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwZTBiNDE0MDQ0OGIxYWRiMTkzNTU5Y2RhNWNlNjVmNmNiZWE4NmUzYjc0OGRhNGMwMjI1YjQ4MDc4NTNkNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMGVmNzMwZGMxYzYzNTMxMzBhNDEwZmU1ODUwN2NkMGU5MjEwOGQ3OWJjYTIzOTBjYWZlNmZlOGI1YWMxMGYifQ"
+          "resource": "repo://.github/workflows/ci.yml#L33-L238",
+          "version": "repo-lines-v1:sha256:323e35129d91fb15bd7ad2079d4783c3955a32d40cc13b878a2616f7e8dbabb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOWQ4MDE1NGVkNDJmYzVjNzc5YjEzMzE1NzhiNThiODljODAxZWFjZTc0ZjI0Y2Q0OGViNGEyMzU3OTQwYTk1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTE1MDIwYTJlYjczZjhiNGM3NDk2ZThmOThlYzM4YmEwNTdmNGRhNTcwN2ZhZGI2NDFiMDI1ZjNlNzgzN2VjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZjFkNzBkNzJiYWQyMzFkNDNjNTc1YWNlZjY5NDY1ODBlNDM5Yzg3OTc5NGVkMmVhMWY0YTQwMzQwMjQ1MTcyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://Makefile#L39-L57",
-          "version": "repo-lines-v1:sha256:1421b77c9f9244362b016851ee54cad7e2aba759610f82b0b60c107260fec142:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMmM1MjYzM2QwMTcwMmE4OTZjNzJkYWMwMTc0MjdiMTkxYWI0YmMzZTA4YjQ1ODIxMzc0Y2VmYzJjMTBhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkM2ViMDExOTVkZWQ1OTc1Y2IzZWE2MTg0OTcyYjY1ODI3OTFjOWM0ODIzYzk1YmMyNjZiNTE4NjNhNmJlZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkYzE2NmY3Yjg0OTQ1MmM2OWE4YjNhODkwYmM3OTQxYTgzMWRlZGM5NTEyYzg4NGQxNjJhMjY4NWNhYjQ5NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5N2QxMTI2OWM5ZGFiYTY4ZDU5MTM5NmEzNzg5Y2NhOGFkMjg1YzI1MjliNzQ3YTEyMDE4MjJmMmQxNzg5NjAifQ"
+          "resource": "repo://Makefile#L39-L50",
+          "version": "repo-lines-v1:sha256:1916fb32b1a20ac2288be85c7b3c3ffa5867eaa1e92f1387a62ce98e473230f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMmM1MjYzM2QwMTcwMmE4OTZjNzJkYWMwMTc0MjdiMTkxYWI0YmMzZTA4YjQ1ODIxMzc0Y2VmYzJjMTBhMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkYzE2NmY3Yjg0OTQ1MmM2OWE4YjNhODkwYmM3OTQxYTgzMWRlZGM5NTEyYzg4NGQxNjJhMjY4NWNhYjQ5NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMmU1NDdiYjQ3NTIyYTJlMjAxNzFlODM0MGEyNzY5ZmY5ODE2MWUwYzdlNTc3N2M5NDdkZTk0NDgxZDRmYzcifQ"
         },
         {
           "resource": "repo://scripts/ci/audit.sh#L1-L9",
@@ -341,10 +345,82 @@
           "version": "repo-lines-v1:sha256:19873902f2b10c230e52b68392f17bec9f6055f95ffc2bb6a46769a1575dc120:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMGEzNDE2NDQ4YWE0MDI5MWU2YTU1MTA1MTEyMzhhMjU0ZTUxNDlkNWI4YTlmMGJjNDk0ZGUxNmYxYjQ4MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzU3ZGRiZGE2NTk2ZmI1OTA3NDhkOWUwNGZlZjUyNzNiODY2ZDYxNzRhMjhkNTA5MzRjOTU0MDc1ZWNkYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MjY4MDdhMThjNDhhMzBhMDY5NmVmZDAzNGRmMDBjNWQ5OGNkMzg4YjFiMmRmNDEwZjcwZTRjNWU1ZTdmZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NDQ5YTZmYWU4NTkwMzg5ZjMwYTU1MGY0MzM3ZTk4YTlkYTE0Y2I0ZWQwMjhmMzk1Y2M1N2M1MmUxNjFjZjcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b9067c03048b4cebb22c7c7c4157f7ee",
+      "statement": ".github/workflows/update-dependencies.yml (REQ-PLT-470) runs the dependency update weekly — cron '23 3 * * 2' (Tuesdays 03:23 UTC) — and on workflow_dispatch; it holds only contents: read at the workflow level, serializes runs in a non-cancelling concurrency group update-dependencies, uses GITHUB_TOKEN rather than a PAT, and requires the repository setting 'Allow GitHub Actions to create and approve pull requests' to be on.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/update-dependencies.yml#L1-L36",
+          "version": "repo-lines-v1:sha256:b0a26347747d3c2a0b59203356e9662e7301e3d32859369c0697e87a2983543d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMjk2N2U3Yjg4MzAzNWYwZDlmM2VjMmJmZDRhYjRkODc1MWRmYjI2NTFiMjA0ZDQ0Nzk0YjBkNTAwYzQyOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMjkwMWI1ODhiYmJlNjA4MzZkOWU3ZTMwYzFmM2Y1MGRjZWYzOTU5ZWQwZTkyZWRmYjNhZDZmMTI1N2VmMTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cf711c614e34480eb0401e452eb1f64a",
+      "statement": "The update job runs package code with no credentials (checkout with persist-credentials: false under the read-only token) and keeps the update only if verify() passes: scripts/ci.sh (typecheck, wiki/site links, tests, build), scripts/ci/audit.sh npm, scripts/ci/rust.sh (cargo fmt --check + clippy -D warnings) and cargo test on src-tauri. Each attempt first reverts package.json, package-lock.json and src-tauri/Cargo.lock; the ladder is (1) every npm update including majors plus cargo update — npm-check-updates --cooldown 7 picks the versions and npm install --before <seven days ago> keeps the lockfile on versions at least seven days old, while cargo update takes the newest compatible crates since Cargo has no age option — (2) npm minor and patch plus cargo update, (3) npm minor and patch only without the Cargo.lock update; if none passes the three files are reverted with a ::warning and nothing is committed, and a passing changed tree is uploaded as the dependency-update artifact holding exactly those three files.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/update-dependencies.yml#L37-L116",
+          "version": "repo-lines-v1:sha256:c0ae46be9d21fb6ff071df72ddc7ff39aa227199ee62352fe56097892dca6cb7:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YWZlMjRkYWYzNGQxYjVjZjgzZmNhYTNmNTZhYTRjMTA3YzA1ODAzOWM4NTdiY2I2ZDUxNmQ2MjE5NDdmMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMWQ3MGQ3MmJhZDIzMWQ0M2M1NzVhY2VmNjk0NjU4MGU0MzljODc5Nzk0ZWQyZWExZjRhNDAzNDAyNDUxNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3OGJhOGJiMGE5ZjMzNTM0YTI3YmI1M2Q5MjU2ZDc2NzZhYzk3Zjg1YWU1MDAxNTYyODg2M2Q1YjNkOTA1ZWEifQ"
+        },
+        {
+          "resource": "repo://scripts/ci/rust.sh#L4-L6",
+          "version": "repo-lines-v1:sha256:06deb056d890f32132599dc23afc2a4ca5348048ae86810dcdeeb4ac21d72516:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U2Y2MxNDE2MWMwMTM4OWNjYmNlNjA3ZmJlMzcyYzNiNmZiNmYwOTU1ZTE2ODYyZjViNGI4MTg3YjNjM2EyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk2M2Y5NzRjZGY3N2FlMWU4ZjJhNjI3N2E4YzRlZjQ4NWVlMjE5YmY3OTM5NGJiZmU0MGNmNjc5NTBmNzllNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWRkMmZjZjA4MmM4MmU1NzNjMGYzZjM0NTBmZGMwMDE4ZjBiMzM0Yjg0MTE5NDBkMDAzZGIzMTYxOThiOWMxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb81971800b64fb68a06ff709fa0ddcb",
+      "statement": "The publish job is the trust boundary and the only job with write permissions (contents, pull-requests, actions): it never runs package code; it downloads the dependency-update artifact into its own scratch directory (never over the workspace), refuses anything but exactly package.json, package-lock.json and Cargo.lock, validates the three files with scripts/check-dependency-update.mjs taken from the repository (not from the artifact), then rebuilds the dependency-update branch from the default branch, force-pushes, opens a PR titled 'chore: update dependencies' against the default branch when none is open, and dispatches the full CI with 'gh workflow run ci.yml --ref dependency-update' — necessary because pushes made with GITHUB_TOKEN start no workflows, so the per-OS Tauri builds, e2e, trace and audits run on the PR head commit before anyone merges.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/update-dependencies.yml#L117-L165",
+          "version": "repo-lines-v1:sha256:86e9fff03343698fb1c2f36f88f640da9858705dfd6d3a5d4972c3b9c081300e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjU0YzkxNmE0NDgxMjNlMmQzZDk1ZWJhYTJlNGIxZGIwZmE3YjU0M2UxMmMzZTFiMTFjZjM2MjE2ZjIwMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOTkxNzk1OTkxZDkwNDcwMjUxOTkwOWNhMjY0MWUyYjJjMWEyYjNkOWMyYzNjZWM0ZDE2NDk2MTc1ZjA4NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkYmU2N2I4MGFiMzQ0ZDkyZWIyOTFiYjhhNWI4NGNlMTNkM2U5NmVjYWQzZGRmZWRkZGM1NGE2YWExN2I1MmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e2c4c74667124d98a479b0db32286259",
+      "statement": "scripts/check-dependency-update.mjs allows version changes only: package.json's dependency, devDependencies, optionalDependencies and peerDependencies groups must keep the same package list with plain semver range specs (no git, URL, file or tag specs) and everything outside those groups must be unchanged; every package-lock.json entry must resolve from the npm registry with the tarball URL belonging to the package the lockfile names, carry a sha512 integrity hash, have no linked or bundled dependencies, and the top-level lock fields are restricted to name, version, lockfileVersion, requires and packages; every Cargo.lock package with a source must come from crates.io and have a 64-hex checksum (local packages without a source are fine). Any violation exits 1 with a ::error annotation.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/check-dependency-update.mjs#L17-L86",
+          "version": "repo-lines-v1:sha256:2ec301f153d63522c3b61cb8e799ef34e089a2307782c9cb33445b81b9059153:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTY3ZWMxZWQzODM2ZjhlYjE3YWZmMTcyYjViZmVmN2RlNjA0ODVhNDM5YzZjYTExYzU5MWUxNzU1NzM5YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNWUwMDg3MzA3MWFmYjdjYzMxOTBkYWU3ODk4NzYyZjY5NzRjNzhmYzE0YmNkMmJjMTc5ZmEzOTBjOWIwZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3ZWQzYzVlNzRmYjNiM2ZmMzQyYmRlMTAyYzVmNzIzNGU3NDdjZTBmMDkyNmMzMWQ2OGYwMTAwYzNjNzE4ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_baffe8fbd7b145b181d27372059efa0e",
+      "statement": "src/ci/updateDependencies.test.ts guards the version-only check (trace link [utest->req~plt-470~1]): it runs scripts/check-dependency-update.mjs in a temporary git repo seeded with the repository's real package.json, package-lock.json and src-tauri/Cargo.lock, accepts the repository's files and a plain version bump, refuses a github: dependency spec, an added postinstall script and a Cargo.lock crate from a non-crates.io source, and asserts the workflow still contains 'gh workflow run ci.yml --ref dependency-update'. REQ-PLT-470 in docs/requirements/platform.md (Non-functional: Maintainability, Security) records the requirement as implemented, noting the workflow itself has not run on GitHub yet and the tests cover the version-only check.",
+      "evidence": [
+        {
+          "resource": "repo://docs/requirements/platform.md#L506-L512",
+          "version": "repo-lines-v1:sha256:70f7616e581be0b6fcd333d9675a722b35ea1548a9b857cdaee1379c5d38c356:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNkNjY5ZTdjYTUyZDEzMzcyNTUxNWU1ZjhhNWFjOTQyN2Y4ZjIyMTJiYzIxYWM5OTJmYmE3YTY3ODE5NmRjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JlZTRkOGI2YjY1OWU0NzJjZjkwOTBlMjRmNzRhZTIzMGU5ZDQ1ZjYxMDhiNTdmNDZkYjYyYmYyOGZhNzEwZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://src/ci/updateDependencies.test.ts#L1-L59",
+          "version": "repo-lines-v1:sha256:4203f827d1935b2cd538c701a38388140ea031753adcf342de4fce30ac9045f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZDgzZmZiMzRkZDhmMDk0Y2Q3Nzk5OWNkNzA4Mzc1ZGM0YjYzNjFiMzBmMmYwZGIwYzlmZjY2Yjk5ZTIxYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1c09d9a138a54ab7aba21c85935a97de",
+      "statement": "Documentation-only changes that ci.yml's paths-ignore skips are instead link-checked by the light docs-links.yml workflow: it parses its ignore list from ci.yml's paths-ignore line so the two workflows share one list, skips itself when any changed file lies outside the list (the full CI then runs and checks the links), and otherwise runs scripts/check-wiki-links.js without installing dependencies.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/docs-links.yml#L1-L14",
+          "version": "repo-lines-v1:sha256:8d86f38173a38ed7ea900fc16cc7e443f2c606ffa965b85fc158dfab02d2006f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZmMwMmNlYzk3ZDYyZWI0YjYzMmNmYTQ3ZTk5MmJjOTBmMDFmNmJiNTVmMmFiYTM4ODk1ZGExNTdlNzc0MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmYmUxZWRjNDc1NjJkMjliMDNlNmFhOTQzZmU4YzM5ZmM3OTk1MGM0NzFmNGZiN2Y0NTAzNzRjNTRjN2E4ODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNzgyZGRkODBiYTIzYWU4OTgwYjZmN2FmYWVmODY2NWVkZmUzNGFjZTc4ZWIzNzE5YzU3YTY1Y2IyNzk4YmQifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/docs-links.yml#L41-L68",
+          "version": "repo-lines-v1:sha256:fd4678a368747763b3bcbca5eb593b1c9624af678f389eea60181b0ae5751035:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ODU5N2NiOGM1ZWQ2NDdhMWVjMmY1NmRlM2MyMDFiNGRmMDlkYTE1YWM2ODMwYjA3NGE0ODk0MDM3ZTNiZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZTgwZmZhNmZjZjY5NWZkNThmZTlhZjg2YjBmYjQwNjRlZTQ1YjZmN2IzNDc4ZTExNjYyZWY3YmE0ZWViMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-14T23:38:21.729Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:38:31.238Z"
   }
 }

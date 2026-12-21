@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:09b8772b96eba1008be5c6772120214e50258bcbef066dddad1544fc6ed8dcfc",
+  "pageVersion": "sha256:20850f75e9535de9f1560fa0245463978aade5657e32585ea67c231c28a51493",
   "claims": [
     {
       "id": "claim_b410c03b2c5e4183ab4744569122404e",
@@ -61,15 +61,15 @@
       "statement": "Every mark mutation (addHighlight, setMarkComment, setMarkColor, removeMark, linkMarkToField, unlinkMarkFromField) pushes its own undo step in the Zustand store and refuses when the view is read-only or the seat holds locked strict-mode work (isLocked). setMarkComment coalesces consecutive keystrokes via the shared lastFieldKey mechanism (keyed mark-comment:<id>, reset by any other edit); setMarkColor/removeMark/linkMarkToField/unlinkMarkFromField reset lastFieldKey, and the five existing-mark mutations call clearPendingMarkLink so a stale auto-link offer cannot attach to an edited mark. Comment/color/link/unlink changes propagate to every fragment sharing a groupId so a cross-page highlight behaves as one logical mark, and unlinkMarkFromField deletes linkedFields entirely once the last link is removed (absent, never []) so a never-linked mark round-trips byte-identical.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L3058-L3241",
+          "resource": "repo://src/state/store.ts#L3059-L3242",
           "version": "repo-lines-v1:sha256:aceada4085bde5d0bcf01e6eb71e29d7328380442033c641e596981b4954538f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlNjJiMzkyZDkzODgyYzcyMmIxMjMzMzAwNDk0ZDFiMDBkMDQ3MGNiMTA4NjBiODMyYmNlNmVhYmQ3NzBkOGE5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2YjNjZWZkZjE4NDE5ODk3ZmE0MzJmNzM2ZTEyZWMyZmY2NmYyMjU1ZGNiNmI2NmEyODg1ZGZiYzQzZDQ4OGU1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxZGQ2ZDM0ODdlMjkyZWRhOGRmNGQ2MTZhMjgxMjJiNDRkZTJkOWNmY2M2ZGRlOTI1Yzk4ZDBhN2Q1MzZjYzkyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZTg5NDYwZmM2NzE0YWJmNDdkMmM2ODJiNDkwNmQ5OThjYzhkMzQ2YjdlMjAzM2Q5MDllYTNiY2ZhZmUyN2JjIn0"
         },
         {
-          "resource": "repo://src/state/store.ts#L4431-L4436",
+          "resource": "repo://src/state/store.ts#L4432-L4437",
           "version": "repo-lines-v1:sha256:5bf15451e3435dbc04832f1eb0d5cff757c48dc7f79f0feecada6c3c74946d29:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM3MjExYjQzYzdhZjc0MzZjN2JlYWI3M2Q0MGI0MThlYTg3MTAxOWNiYTMwYzQ5OTMwMjdkMzY5ZjkxMjRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTliNDg4MmFmNDU0NGEyY2I5YzAxZDM5MDgyYThkM2UyN2JiNjU5ZmE1OWRkZGJiMWZjYTk5NTliMDdkNWVmOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWU4NTdiMDFjNzI4ZDFkZjVhMWUwOWMxODNkYmJhMWNkM2NkNGE0MzM5ZjMzYmIwYmFiMDUxZTRmMDNlZDVkOCJ9"
         },
         {
-          "resource": "repo://src/state/store.ts#L470-L473",
+          "resource": "repo://src/state/store.ts#L471-L474",
           "version": "repo-lines-v1:sha256:f0654f54028c6b2ec5288a119f7b73bd91e823bc35478fe02c4d2960b5ad5302:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjJhN2I2ZWVmYmRmM2IwZjAwYzdkYzFlYjZlOWFmZDQ5ZWYwYWE4ZTA1MTg3NGM3NDE5Yjk2NDIzNWMzMTJmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzU0Y2IwZmM3YmI1NmMyYjk4YTI2ZDEyZmRhN2E4M2ViZWMwYjJhZTQ0MzZkODk3MGQwZjIxN2E1YjA5ZmNlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDkwMDY1NTVmOGQzZWNiOGNjNjQxN2ZmYWQ4N2VhN2JkOWZmN2I2YTYyMGYzYjY3ZjkxYzMyMTQxODVlOWYzZCJ9"
         }
       ]
@@ -79,7 +79,7 @@
       "statement": "The FieldLinkPopover in Field.tsx is the only entry point for creating a mark-to-field link; a mark's own popover in PdfViewer only shows/unlinks, never adds. The popover shows already-linked marks (fixed to those linked before it opened) plus a picker ordered by orderMarksForLinking with search, and clicking a snippet jumps to the mark in the PDF without linking or closing.",
       "evidence": [
         {
-          "resource": "repo://src/components/Field.tsx#L245-L285",
+          "resource": "repo://src/components/Field.tsx#L246-L286",
           "version": "repo-lines-v1:sha256:7f1545b3e31ad871fd62572ea20fa34e53f41cdcc625c205d138b5e065249002:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzOGI1N2YzYzJhYTQ4OGY4ZWY0NTViZDk2MmY1YjYyNDNhYzc2ODQ1NGUwZWNmZWQyZTU5NmZjYWJmYTIyMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzMTJkZDIxYjYxMzU0N2IzN2Q2NjhiNTllNDgwNTFkZDg2NWJmODdlNTMzZGU3NmNiNGFhODNmZGMzNDg4ZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNGJhMTMxN2NhMGQ2OGZiZDgwODdiN2U5ZTE5MzE0YzUxYzgyNThiYjM0YzJiNTJhZDdlNDljOTlkZmY3MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNDg2MmZiODI0MGEyZDgwY2VmM2M0OGIyZDhkM2VlMmEwM2M1NzdjZDUxOTAzMWE0ZDg4ZDM4M2RhMWIxNjgifQ"
         }
       ]
@@ -89,64 +89,104 @@
       "statement": "A mark just created (lastCreatedMarkId) is offered once to the next field-link popover to open, auto-linking it instead of making the reviewer find it. It is narrowed by lastCreatedMarkAllowedField (any field right after creation; once a specific field is edited, only that field may claim it; anything else in between drops the offer to null) and consumed exactly once.",
       "evidence": [
         {
-          "resource": "repo://src/components/Field.tsx#L273-L300",
+          "resource": "repo://src/components/Field.tsx#L274-L301",
           "version": "repo-lines-v1:sha256:c63e35d741749c9ac37afd4d1f9f1e4689b112e8865385a94d4fcefa1b7636bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzNWVhYzlmNzY3ODRiOGIyMmY2NGM3ODUyMDMyNmY1NTYzNTkyMGFhNWQyMWE5ZmNiMjVhOTg5NGI3YWUyZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNDkwZWZiY2MxZjM2MTYyNTJkNzlmMzA1NzM0MTI3N2Y3MDc4Mzg4ZmZkZmI5MDJiM2E2ZTY0NzlmMGMyOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmJiNzhiZDlhMDJkMjllODViYjY2ZDE0Y2I1NDljNGMxY2YxZjUzNDc2NmFmYjljZGE1MTViZmRmYTQ2NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlYmE5YzljMzNkYmQwNTE4ZTVhMWVhZTk5ZGYyMGY1NDJmZGJlNzEzZGQ0MGEwNDI0MWI0MmI2Y2VlMGZmODQifQ"
         }
       ]
     },
     {
       "id": "claim_74dc993787ff4b038ba39a426ba13d87",
-      "statement": "PdfViewer mounts one react-pdf Page element per page with no virtualization, each with its own canvas/text/annotation layer and pageRefs entry. onLoadSuccess caps the mounted count at MAX_PDF_PAGES (5000) and records overflow in truncatedPages, because a hostile 2.4 KB PDF whose page tree is a DAG can claim 16 million pages and crash the renderer. Page elements are memoized and the onRenderTextLayerSuccess callback is a stable useCallback so unrelated re-renders keep pdf.js text layers intact.",
+      "statement": "PdfViewer mounts one react-pdf Page element per page with no virtualization — every page keeps its own text layer, annotation layer, and pageRefs entry, and only the canvas is windowed (per-page react-pdf renderMode 'canvas' vs 'none'). onLoadSuccess caps the mounted count at MAX_PDF_PAGES (5000) and records any overflow in truncatedPages (shown as a '+N' notice), because pdf.js ignores a lying /Count but doesn't dedupe a DAG page tree — a hostile 2.4 KB PDF can claim 16 million pages (measured 3.6 s / 3.6 GB to build) and crash the renderer. PdfPage is wrapped in memo and onRenderTextLayerSuccess is a stable useCallback (bumping a textRenderTick counter) so unrelated re-renders keep pdf.js text layers intact.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L1491-L1491",
-          "version": "repo-lines-v1:sha256:89fb6751d62f20ea53e0ce4473a38138cda56788cfc3ee4c9678d765cbe0121e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODlmYjY3NTFkNjJmMjBlYTUzZTBjZTQ0NzNhMzgxMzhjZGE1Njc4OGNmYzNlZTRjOTY3OGQ3NjVjYmUwMTIxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODlmYjY3NTFkNjJmMjBlYTUzZTBjZTQ0NzNhMzgxMzhjZGE1Njc4OGNmYzNlZTRjOTY3OGQ3NjVjYmUwMTIxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRkMjZlNDIxZDI3YWRmMGJiMzU0N2EyOWI4ZjRiODlmZTMyYTZkNzE2YjhkNzg0MzQ2Yjc3ZWIwYzcyZTFiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVhOWUxMzFiYjgzNzQ5ZTljNWYwMWNhNzUyMTg4N2ViYzRhNzdlZTRmNWFmY2FkY2VhOWE3ZTVlOTMzY2IwYSJ9"
+          "resource": "repo://src/components/PdfViewer.tsx#L1551-L1551",
+          "version": "repo-lines-v1:sha256:bea4ec0708fa6dfcce516a08c95ab5b9ae9bd50d5061fbfd583e2c8cd8eafaa1:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVhNGVjMDcwOGZhNmRmY2NlNTE2YTA4Yzk1YWI1YjlhZTliZDUwZDUwNjFmYmZkNTgzZTJjOGNkOGVhZmFhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVhNGVjMDcwOGZhNmRmY2NlNTE2YTA4Yzk1YWI1YjlhZTliZDUwZDUwNjFmYmZkNTgzZTJjOGNkOGVhZmFhMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzM0OWZmN2I3YTNjYzFjYjRhZTdhMDBlY2NlM2ZiMTVkOGVjY2QyMTk3OGNlMzI4YzNjNzFhZDg5NDMwOGM3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTdkNTUzNDRmMjM2NDUxZDc5OWMzOTE4OGIwNWRkNzIyYjA4YjQxODA2ODUxNjY1OTIxYTExZTFkYzc1YTFmYiJ9"
         },
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L1920-L1928",
-          "version": "repo-lines-v1:sha256:aa9996876574b7dafae87c049a7a990e4a39344073e13bd43207ce7aa5dfb0d0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGUwMGIxN2QyYmFjMWY5NmUzNTZlODk0Y2JmZjE5YjE0ZWY4YzkxMWQ3OTA4NDFmOTJlZTQ3MmM5ODczNzlmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDUwMTAwYzljYTVjZmQ5Yjg4MWVjMzE0MDg5NjQ2MGRhZTI3NmRmOGE4ODAxZmRiYTQ2ZjQ4NGFlZDhhYjNmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjk1ZjY4ODc1Y2M3Zjg0OWRkZjE0ZTI1MjViOTg2YmUyOWRhZDg2NzE2NDQyNWQyMTFjYTM1Y2I4YjFjZDQ4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDMwYTU0YzNlYjJjMmIyY2JkMDVmNTUyOTEzMmRjNGJjZGY0MDllODhkOTAwNzgwNjcyZWUxNDVhNDI2Yzc2NyJ9"
+          "resource": "repo://src/components/PdfViewer.tsx#L2011-L2025",
+          "version": "repo-lines-v1:sha256:f818e97310735d89a0710b7e6024e673dbfb39c7fdaaae9aecc87bfa02e8da21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNThhOTE5MDYyYmNlNTQxMWE5NWVmNjNkYTdlNDQ3ZjhhM2VkMDFlZDhmMGIyYTg3NGVjMWVmZTFlZmU3MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZmQ0MDllOGYwYjI3YjNjYWJiYmI0MzA5NGUxMDkyNjViMjdkY2QwZTYxNTQ1N2E5Mjc3MDNlMDI1Mjk2MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjYjE0YWM5ODc3MGMyYjkzNDRjYzM3ZWEyYzk2MWM0MjBiNmMxZTc4NTNhNTcxNDBkZjRiYzVlYzE3NmEwYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2YjIwNTgyNDUyMjdlNmRjODdiODQ4OGNjYmMyNDQxNmZkOGYyNmQzZTAyZWU3N2E5NThkNDAyM2IzYWU3NWQifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L24-L31",
+          "version": "repo-lines-v1:sha256:a9d8944d1c850fedbd8107752833d1e4046ad70ec07bae0dea94505b486632ee:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVkNmVlMTljNmZkMmRjYTYxZTg0ZTEwNTdlM2QxYmE3OWEyNjdiN2VmYzE1MDU4MWUwNjcxNmNmNTA5NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y2YmI4MjQ2ZWFmNDEyZTBmMmI2NTFmOTFmMmNhOWFmMWU0MmZkMDcyZGJkMjMwNTA5ZTVmOWUzMTMyMjY3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQ4MmI4ZTlkZGE0M2QxZmNjYzIwNzE4MWI5ODUzYzBhNjgzM2Y0YmZlNGZhODk0ZmM4MGVmY2ViMzQ2ZGQwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGZjN2MxZjlkZGQxY2Y5YjViMGM0ZjhlZDk4YTEwNWZjM2MyZjNjZDU1ZjJiMjQwOTUzYWVmM2RmODYwZDc4MyJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L352-L399",
+          "version": "repo-lines-v1:sha256:b07e442c59fc54188e35aff187c006348099a1ecb7d1cdf27fd6ecb96707c839:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlODIyZWU0M2NlNzk3ZDE5MWE5MWY1M2U2ZDFhYzY1NGQyNzg4MmM4YTRlYzlhY2UzMzZjMjc2Y2Y5ZjNhZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NTk5YTQ2MzlkNjg5NThkYWJjYmNmMmM3ZjhmZDE3ZmU0M2I2ZDY0NDRiNWRjYTNkNDFjYWMxZTY1ZDVjZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1NTgyY2JjNTJhYTQ0YTU3NWQxYWI3YTUyYjBmYzliZDVkYTZhOWU2YjU4NGQ4NTA3NDk2NjEwMzExM2Y4Y2UifQ"
         }
       ]
     },
     {
       "id": "claim_f7f80319869e432c8414030bf888ecc8",
-      "statement": "PDF zoom lives in the Zustand store (pdfZoom, clamped 0.4-3) so keyboard shortcuts can drive it too; the page renders at fit-to-width base size scaled by the zoom factor. Ctrl/Cmd+wheel zooms via a native non-passive wheel listener (React's synthetic handler is passive by default and preventDefault would warn) instead of scrolling.",
+      "statement": "PDF zoom lives in the Zustand store (pdfZoom, clamped 0.4–3 in 0.2 steps rounded to 2 decimals) so keyboard shortcuts (Ctrl/Cmd +/-/0) can drive it too; the page renders at the fit-to-width base size scaled by the zoom factor (fit-to-pane base size in single-page view). Ctrl/Cmd+wheel zooms instead of scrolling via a native non-passive wheel listener — React's synthetic wheel handler is passive by default, so preventDefault on it would no-op.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L498-L504",
-          "version": "repo-lines-v1:sha256:e73258f7d6a74f329ae05d92769bdd261d4707442cb1e2f5b8068d1817cfcc0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODk2ZGIzYzViNDUxOWJlZTI1ZTAwMGEyOTg2ZGIxMzUzZDdkMmIwNmFkNjhiZDIyMjUzM2Q1MTUwMTJiNWQyNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFkYWYwZWQyZWM0MjQyNGE0M2U1YjQ3MmJiMTJkZjhkY2YwMGQyOWNjYmYwM2Y2YzEyYzEzNTRmNzEzZGUwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODlkMTBiMzg3NDk0YTVjZTlhOWY1OGI4MGZlOTM3ZmNkOWI0YzYzODI3MTg4OWQ5MmM3ZDJkNmNjZTIzMWRlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU2NGQyZTFhOTRkZTZkZTM3NGZlNGRjYjdlOTUyZGQ2OWIxNDRiMDcwMGYzZmYwNmNmOWRlMTY0MzhhZjJmNiJ9"
+          "resource": "repo://src/components/PdfViewer.tsx#L1456-L1477",
+          "version": "repo-lines-v1:sha256:154626303d475472ee481ea26b30bb891a5144a8135f29ab2a41a974222e05fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTFlZjA0ZTM0OTQzNjc0Y2ViMTBjZTg4YWVjNmIzZjY1N2YyNGFlY2YyY2U5Y2E1NWE2ZTJiNGYwMTZjZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNWJlNzZkNDdiYzRiYjllYmYxN2YwODRiYWVjMjgyYThiMmJiMDBjYzEzNWI1OGJiMzAyMDk0YjU5ZGIxNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjM2M1MjE0ZDBiNTk3OWUwODAwZWQ5Njg5ZDM4ZjZiMzZiZTgyMDk3ZTRkZmEwMWU2MDk2MjI4MWY4Yzc4N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlMzE3ZTMwZjEzYmExYjA1ODcxOWFhOWU0ODliOGE0NTE4N2Y4MjU4Mjg1YTMyYzA1MmNhNWJhMTU4YzlhYjgifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L542-L549",
+          "version": "repo-lines-v1:sha256:9154db80ece0c1f2eb3eceb178a3e1b01bff6aedda5a8a75de1bc6fdcd8e2ec4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODk4MWQyYTBiZGY3NDQ4ZTE3NGIxMjJhZmJhODRkNmE5MjlkZTkwMWQyZDYxOWIxOWJlYTc1NGU0MDZlYTZiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTljOWUzOGEyZjI2N2RlOTc2MTRjODI3YTI0NzIyNGJkNWY0YzY5ZGU3YWViMzJjZGU0Nzk1YzUwMjNkMGI4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmMwNzFkODRlODc0MTdlYjgxYmMyZTJmNTEwZDMxNzBjNDlhNDM1YTFlNDk0MDBiMWQ3ODdkMzE4ZTI2MWZlMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQzNGNkZTc2ZGI3YjczMmQ4ZGM3ZDZiZGE2NWEyOWJmYjNkODIyMGQ1MTM0M2RiZTg0ZDk3ZWZiNGNhYjE2ZSJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L637-L640",
+          "version": "repo-lines-v1:sha256:b129c65cb354fbe3ed08a1b68da3c03391eb57b1197e22fbfa049f025dcdf856:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFhZmM4MDA1NmIxMjgzMTFhMjNlMThkNmVhOWNlNTU1YWNlNWY2ODM2YjZlNjU1N2FlMzA1YzdiMjM3MzQ5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTAwMTFkODQzNTRjOTE4OTFlMGM1ZGY3NzQzMDNkZTYxNGIzMDk5YjAzYWQ2ZGVhODJlYmMxMTUxYmZjNTUzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2I1ZDA4YzhiNGMxYzZhNGFmMzJjMzI3OGQ3ZTg0NmFhMWNhNjc2MGRiZGRhYjY4NTIyY2I4MWQ4MzI1Y2RmMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzg3YjY1MTg4NGU3OTlhZDA5MTI4Y2JlOWY5YWFlNmE1ZTAyODVmMjIyYjM2OWFiYTYyNDdjNmFjNzZlM2MxMiJ9"
         }
       ]
     },
     {
       "id": "claim_92e1996f5efe4e4f8c0c6e2a26e233fb",
-      "statement": "In-PDF search opens on Ctrl/Cmd+F, walks every rendered page's text layer with a TreeWalker building a Range per match (concatenating text nodes so matches can span pdf.js spans), debounces the query 150 ms, and tints matches via the CSS Custom Highlight API (CSS.highlights + Highlight) so it never mutates react-pdf's text-layer DOM, degrading gracefully when unavailable. The active match is centered in the scroll container.",
+      "statement": "In-PDF search opens on Ctrl/Cmd+F (overriding browser find) and focuses its input, walks every rendered page's text layer with a TreeWalker building a Range per match (concatenating the layer's text nodes so matches can span pdf.js spans; case-insensitive by default with an 'Aa' exact-case toggle), debounces the query 150 ms, and tints matches via the CSS Custom Highlight API (CSS.highlights + Highlight, registry names slr-pdf-search / slr-pdf-search-active) so it never mutates react-pdf's text-layer DOM, degrading gracefully when unavailable. Matches recompute whenever the debounced query, case toggle, page set, or textRenderTick changes; the active match is centered in the scroll container with the same rect-delta scroll as scrollToMark.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L1459-L1466",
-          "version": "repo-lines-v1:sha256:f1ea1e0a3b16a0ff218150161ec2a62029294119d343a701cc1ded8c55585f78:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBjNGJlZjE4ZDU4ODJlYzFjZGM4MTQ3MjU3ZjNkYWJlY2Q0YmVmMTJiMGY2MDVkMDk4YWEzZDA5YWNkYTJiNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTIxYzgxM2I3MGRmMGQ0N2RhOTY4MTc4Mzg4NWJlNWY0ZjlkYTZjY2JiNjI1NGRmOTVjYzU1NmMxYTZhNGM2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzkwZWYzOGJlZTNjMWZhN2E1ODEwZjBkZmNmNjUxOTQ0ODViYzc5NzE4NzhhMTM1MmJlM2VlMGM1NmY4MTE0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGNlOTJkNjc0MTFkMjY5MmU5YTU3ZDQ2OGU2MDQ1ODQ5MWZlNmUwZmYyYmQ5NDJmZDZhYjZiNzUwODhmZDI4ZSJ9"
+          "resource": "repo://src/components/PdfViewer.tsx#L1435-L1447",
+          "version": "repo-lines-v1:sha256:6cb93f0380c932906eb9b66caf247505315699eb574f269863ca0a7e24f48bec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYTM4OWQ4NTQ1OTA3MmY4MTA5MjYzNTJhOTFhNjc4Njg2MDI5ZGYzMzhhZDBmMzBjZDE2ZTQ1M2MyNTZjMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjZGRhZjFmMGE5YWFkZTZjZWIwMWQ5MWJjOGI3OWI0ZTQ4MDUyYWRlYzVjMDU2ZGE0NmE5NjUzMjgwYTIzNjQifQ"
         },
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L1527-L1549",
-          "version": "repo-lines-v1:sha256:db4ee215c4d5d9d58133f6e33be49f0b2cef74d4e00949dd3634006acaa65f43:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NzdkMmYwMzFlOThiNWU5MTFjNWFkNGZiOWIyMTg2YTkzMjUyMmU4ZjQ2ZWU0MGJhYmZhZTNkYTAwZmMxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZWExOTcyMWZhZDdmYzY0ODA4ZGQ2MzlkZTgwMTRkMzMxNmRiOWJlYWVjY2Y5NTQ2YjVlNzQ2YmIzYTg4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNGM3NjIzMjc0NWM4ODQwMjEwZDlhMDJkOTlmNTU0ZWVmNDIzMDIxN2IyNWYwYjYwNmM5NTExYWZjM2YyMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlOThlZGI4ZjA5MGRhZGQ3ZDYyNGEyODNlNjNiMDAwM2Q2YzVlMGViOGExZmE2MDI3MzExYjZiNWJiZGEzYWUifQ"
+          "resource": "repo://src/components/PdfViewer.tsx#L1532-L1550",
+          "version": "repo-lines-v1:sha256:a2db15068b7164682e3ce5a1819ea3665d038937568dd54d80f6124944c35d10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNGQ2NmY5MWU0YzhlMjFmMzJiMzc1MTNlMDk4NjM5N2FmNGFmOWM1NTRhZjdmOWY0ZGUzYmY2MTlkZTBlMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMWM4MTNiNzBkZjBkNDdkYTk2ODE3ODM4ODViZTVmNGY5ZGE2Y2NiYjYyNTRkZjk1Y2M1NTZjMWE2YTRjNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiZjVkYTg4OTY5ZmM2N2Y2OGRlODYwMmM4MTg0MmFlZjcyYTk4YmQ1MTU3ZTZjOGRiMWJjZTc4MTFkNDNjNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNGZmYTdjNzE1NjBiNTkwOGQ2YWM3YjNmMWVmYmMxY2ExZTI1YzZiNzM4M2Y3MDgyMmMxYTFjNTZhOWJiOGMifQ"
         },
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L99-L144",
-          "version": "repo-lines-v1:sha256:ff368487b217cecae62e03d6ea2bb41f4a6b354dc246cfa650455f53f640c870:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNTZmMWZiOWI3ZmI3ODMwYWFmMWI2NzFiMTE3NzdiMWE3Y2U1MDg1NDEzZGRlMmJkZWU4YWVlNDY5OGUwMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZGYzOTk2ZTZjNGQ3ZWNmMDU1NTY1YWQ4MDA2YjczZmI2YjA0OTgxMTQzNGU4Mzk2YTZiZDk1YWVjMTAxNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYWJlYThlYWQ2MzQwNzkyYTZmMDMzODlmNTc4MTFiNzg4OWM4NTdhMGZiN2RlYThiZTJjODE0NGNiOTNlMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExZGQ2MDM5NmE4ODQ2ZjFiMDg4N2FlZjAzMTJlZjE1YWE2ODMyN2M5NTI4N2FhOGRhN2JmZWNlYTY3NGNhZTEifQ"
+          "resource": "repo://src/components/PdfViewer.tsx#L1623-L1648",
+          "version": "repo-lines-v1:sha256:59da472f7a0db0c8b8d10d75485a70acd4aed4380b5061e36282e4413d012a90:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NzUyZTczZWJiYjNiMDJhM2NmYWY4OTQ2Nzc3MzJkNWI1NjI0YTZkNzI2OWNhMjNkM2JkZDI0MzUxOGJjNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlODg2YzNiOTFiN2JmNzEwM2EyYzU2NmZjZmI2MDYyZDI5ZjQxNmQzZGNiNjY4ZDkzMTNiNjU5NTk1MmE0ZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZDdkMmNhOWRkM2EwYTdkOGQ5MTg3MjExYmJmNGYyMzJiZWFiMWNlMDg2YTY2MWMyODQ3MDgzMDU2ZjdjMGYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L37-L56",
+          "version": "repo-lines-v1:sha256:17c6a858e94cda80d530cae2832b6ab0dd21154fc478518cc841b991f3827061:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMzdjMGJjZjk1ZWY5M2NjZDNlMmEwM2E0MzNhNDc2MGM4YTE3MGRjZWU3NjQ2ZGNlODY2YTI4ZjYwNDdhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NzA0ZTUzMTVjNzIzMTIyOTAyOTQ2OWE5M2MyYmMwYjY2Y2Q4YzZhYzRkNTAyZDY1OTJiMmE4NTYyNzIyOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmYzFiM2U5MDMwNWI5MTYxOTY3NzA5MTYzMjE3OTMyY2RiYjk4ZGVjNjFjMGM5MzMyNzAzMzZhNDI3NTJjZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NzAyYTBiYTZiOTNmMjgzMTBkN2U4NmNkODM3OTg3NTFiNmExYzUzYzczNjYyNTM0NTFjNzA0Y2MxZmI3YjQifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L487-L497",
+          "version": "repo-lines-v1:sha256:83480a00dd3fd3672b02c6a714804f6d15c8e7382bc9fb07f755835717a45e21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5N2EyZTIwNmY2YmQ0NjAzNGQ0MDI5MTQxZTA4Y2M5NWQ5YmIyZTkwMmEwMjgzNzU1MjdlNjEwMzg3MzBmN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2VlNTE1NDc5NzM3NzQ4ZWVkZjUyM2U5OWVlY2ZmMmYyNWZmNzBlYmVkOTg4MTU5ZGM3Y2I5Mzk1OTUxZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NjJmYzVhMjhlZWQ1Y2MzZjA1MjZiMTc4MzQ4ZDEwYTM0MWM0NjRhZmRkNDQwMTE4OGU1Y2I0YTEzZTU3ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNjljMzAyYmYyNGZlMmEyNzY2YjRiNjA0Mjg4ZDViMGIxOTBhNmIwOTAxNzY3MjQ2ODE0NWQ5OWFlNWRkZDcifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L99-L136",
+          "version": "repo-lines-v1:sha256:21b725b6408caa839bbe9482219a42601dc4763e231264e851d10ef941a6ffbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNTZmMWZiOWI3ZmI3ODMwYWFmMWI2NzFiMTE3NzdiMWE3Y2U1MDg1NDEzZGRlMmJkZWU4YWVlNDY5OGUwMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYWJlYThlYWQ2MzQwNzkyYTZmMDMzODlmNTc4MTFiNzg4OWM4NTdhMGZiN2RlYThiZTJjODE0NGNiOTNlMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjM2NlNzgzNTI4NTgyMDUxNjgzN2Q4ZGMyYTY1ZGJhNTk4ZGI0NzI2MWU4ZTE2NDdhZjQ3OTg1Zjc0MzY1YjYifQ"
         }
       ]
     },
     {
       "id": "claim_12abba4af28a440aae9092a1ccf37170",
-      "statement": "captureSelection reads window.getSelection, NFC-normalizes the text (pdf.js's text layer can split an accented letter into adjacent spans), and stores it in pdfSelection; Field.tsx's grab-from-PDF button parses it as a number for number fields, a four-digit year for year fields, or raw text otherwise. A selection spanning a page boundary is split per page via splitRangeByPage with header/footer trimming on intermediate pages (AUTO_EXTEND_MARGIN), and all fragments share a groupId.",
+      "statement": "captureSelection reads window.getSelection, NFC-normalizes the text (pdf.js's text layer can split an accented letter's base character and combining mark across adjacent spans), and stores it in pdfSelection; Field.tsx's grab-from-PDF button parses it as a number for number fields, a plausible four-digit year for year fields (not parseNumber, which would read \"Vol. 12, 2021\" as 12), or raw text otherwise; enum dropdowns offer no grab button. updateSelectionToolbar offers the color toolbar for a single-page selection or a contiguous forward page-range selection split per page via splitRangeByPage — intermediate auto-extended boundaries are trimmed before a likely running header/footer (AUTO_EXTEND_MARGIN, 8% of page height, never applied to the pages the reviewer actually clicked/released on; a page that reads entirely header/footer contributes nothing; a clipped boundary landing on the wrong side of the real click point falls back to the page's full text) — and commitHighlight creates one fragment per page sharing one groupId only when more than one page is involved.",
       "evidence": [
         {
-          "resource": "repo://src/components/Field.tsx",
-          "version": "repo-file-v1:sha256:b1ce119ff49e6576cded32f3cddd6ffeee51c543d33346c0254037f5439f00f4"
+          "resource": "repo://src/components/Field.tsx#L127-L145",
+          "version": "repo-lines-v1:sha256:b28fa429e039951edb153cbce51c90a1eea6ad373f06aa081426fa5e9019c81c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5Njg4MGUyOGYxZmIwMTYwMDMwYWRmYTBlNTFjNTZiODMwNjMxODJkOGYxYmNhZWEyNzVlMzI5NzU4Mzg4ZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNzZiY2ZlN2M4ZDdlZWM4NTVlMDE5NzJjOTUwYzIyZWJmMDg4Yjc0MzE4ZDQ1MTQwYzEwZWRjOGY0MzBjZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MmJlZTFjMGQ5M2Y3MmMyNzkzODA5YzJkNmVkYWRkNjI0ZTA1ZGEzOGY0YjhmNGJjMDQwYjdhMjI0OTBiMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1MmEyNjhkMTM3OWI2NTViMDNkNmI5N2VjMTdhYmU5NjFiMDQyNDY4OGUxNjk0NTMyMzU5MjA5ZDYwNDczZDUifQ"
         },
         {
-          "resource": "repo://src/components/PdfViewer.tsx",
-          "version": "repo-file-v1:sha256:2e50051bb215257f435082411ff8863466fab36be46a37ea0007e6eaf7b77b5e"
+          "resource": "repo://src/components/PdfViewer.tsx#L1000-L1033",
+          "version": "repo-lines-v1:sha256:34bae413fb47f10bc474827cca01e5ac148c33ee76873ce5f15653f618f2342a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZTkxZDNlZWRiZTVhODBmMmExMmY3ZDg5MjU1ZGRlZmM2YjdkNmEzYTg5NDQ0N2ZlOGYxN2Y0Zjg0ZDgyYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwYmI5ZjhmYjQ3NTZiZWViNzg1YmFjNDkxNDZjYTA0ZmQ2MDM3MjA2MGNhY2M4ZDI3ZTlmODdiMjQ5MzY3NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZjA0OGFhN2Y1YWZiNDhlN2NmM2ZhMDE2ZjQ3ZmM0OGE1NjYxMjBmYzc0MDRjZGI0ZTg3NWFhNTMzMzM4YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExM2NkMDkwMmQ3ODExNTVhZDczOTFlYjBkMmUwNjRiNjRmNDk4NDk3ZmQ3NzE1ZWMzMzU1YzZlMzc3MzcwYjcifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1034-L1052",
+          "version": "repo-lines-v1:sha256:e6f6f76c1d79c112df39f041b9c10216fbdee694d9e113a361632b1a10d8779c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNGFkMWFlOTNjZTQ0MmVhMDM4NjdjOTliOTZjN2M1MTI5YTk5OGM2MGJmZmY1YzE4MjIyM2Q3YmVlOWRjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYmJlZGVjMjlmZTc4ZjJkOWM2M2E1M2M4ODE3MGFhOGQ4ZjI3ZjU0YmQ4NzRjYjc5ZGI5ODM4MDUyMzFiOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNGY2NmQ2ZTM2M2QyNjI4OTg2Y2QzNjUwMmY5ZGZjNzczNWU5NTM4ODM4MTE4N2M0MWUzYWIwNzU5YTYwOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3YjZiMDU2ODNhMjM5ZDBlYjM2NTM0YTM5YTMxZWNjMjE4ZTUwMmJjOGZiZDVjNzU1NDcyYzYxMDE2Y2RhMWEifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L776-L786",
+          "version": "repo-lines-v1:sha256:eafb90087b5e83771101820b6f0540226d42ab1ee7d8790c9e989a28e71e4cdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViMDQxYjgzYzdkM2Y0NTE0M2RhNmIyZGQ4MmVjOWU0MGIwZjM5NjU3NWEzY2M4YzczNTg4OTNmMjgzZTMzZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmYjFiNWNkNmI3NzYzMWU0ZTUxNTc0NWJhM2JhYWE1NGE4M2VkMzNiMmRkMTQ4MjQ2Nzk3MDJhOTE2OTUxYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ0NGExZGFkZGVlNjFiMzA1NDUzYzg5YzY1YTczZjQzNjBlNTQ1ODk0YmIwYjJiOTUxMjFiN2Q5ODY1OTBjYTYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L899-L961",
+          "version": "repo-lines-v1:sha256:2a59cfccb2c53cb0f58e25db15b189a2fb355db94765126852291a9254de0e81:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YTkzYjRiZmE3ZmM5YTliOTA0NGJjNjkzNzBiM2ExY2NmY2I4MWQ3NjkxNTJmNTI5M2U4OThiN2U0OWEwMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZjRiNTBlOWMyY2QwOTYwNDg2YjM2YmFkZGQzYjVjZTIyYzdkYzEwMTRiMTZkYjg5ZjEwNWQxNTM5MTg1NTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZDQ3Y2UxZTU2MjIyOTA4MDg0MDFkNmVhZjJmMzFkMzI4ZWZhODIxMGVmZDllMDBiNGEyMTVmMzg0OTc3MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2OTc2M2M2MGE3YzU5ZjZlYWRkNDcwOTQ2YmE5YjljYjM2ZjMwY2M3MzE4NDJhMGI0NTBlZGIzMTAzNmQwODcifQ"
         }
       ]
     },
@@ -162,25 +202,49 @@
     },
     {
       "id": "claim_02272f41e6a0465d9898baf40deb3cf7",
-      "statement": "Because mark overlays sit on top of pdf.js's text layer, handleMarkMouseDown turns pointer-events off for the whole gesture (via the .pdf-marks-dragging class), uses document.caretRangeFromPoint to find the real text under the cursor, anchors a selection, and extends it on mousemove — so dragging across a highlight selects the text instead of grabbing the empty overlay div; a bare click still opens the mark's popover.",
+      "statement": "Because mark overlays sit on top of pdf.js's text layer, handleMarkMouseDown turns pointer-events off for the whole gesture (via the .pdf-marks-dragging class, applied synchronously so caretRangeFromPoint already sees through the mark), uses document.caretRangeFromPoint to find the real text under the cursor, anchors a selection, and extends it on mousemove past a 4 px drag threshold — so dragging across a highlight selects the text instead of grabbing the empty overlay div, and a bare click still opens the mark's popover (left button only; a right-click is never hijacked). Because preventDefault also cancels the browser's own multi-click selection, e.detail >= 2 re-selects the unit under the caret by hand via Selection.modify — 'word' for a double-click, 'paragraphboundary' for a triple-click — so word/paragraph selection works even when the selection starts on an existing mark.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx",
-          "version": "repo-file-v1:sha256:2e50051bb215257f435082411ff8863466fab36be46a37ea0007e6eaf7b77b5e"
+          "resource": "repo://src/components/PdfViewer.marks.test.tsx#L236-L311",
+          "version": "repo-lines-v1:sha256:07f84ffc585c0bbe1c1a65a4657543aac95de66b3566ea6bc3f29fef4a1d5ae7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzUyNTg5YzM0ZDNjNjA2ODU5MzFiNmVjYzRkNTA5OTFhN2M1NmM4ZmJhMjg5NDExNDY1NzY5MDI3MmNhYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhY2YxY2Q2MGQyMWNhZTZlOGM3ZTUwYmU5ZGVhZTE0MTk4ZDRiODBmMzhlNjNiZjMzN2M5M2NjMTdhZDI3NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L791-L875",
+          "version": "repo-lines-v1:sha256:f71f2f5ed86a4a796e61b32aae4d244dc03eb9f867cad3f34eb2a9feb556918b:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzODA2NjNjYTQ4NTZjZDQ3MTAyZGQ0MTk4MThlNTZkYjhmMjUxNjE4NWQyYWJmN2FiODRjMzg4YjNjOWQyZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjMmFlNjNkZmIzNjU5MmEwMTdlNWFmYzFiMjhhYTI2ZjljNDI4NzZkMzc4YWRlOTdlMWIyZDEwMTg1MTk0MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyODQ3ZTIxODViNWQ5OWE5NWJiMjdmMDg2ODg0MWI1MjhjMGMzMzJlNzk5NmYxMzliZGViMDA1M2M2ZWY5OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMTlhYTM5MjcyYWUzYzI2N2RmZDRiMDczYjM4NjRhODA5ZTk3MDk4MzY3MDQ5NmNmMzBhMmE4MDU5NzNmNGYifQ"
         }
       ]
     },
     {
       "id": "claim_cf7e7126f6b64adf9d5ba2fb2509f376",
-      "statement": "Hovering an internal PDF link previews its destination by copying a crop from the destination page's already-rendered canvas (no extra pdf.js render). resolveLinkPreview resolves the destination, fits a crop box to the destination's own entry via detectEntryBox (a SumatraPDF DetectEntryBox port), copies it at full backing-store resolution and scales down only at display time, and flips above the link when cramped. linkHoverTokenRef invalidates any in-flight resolution when the hover ends.",
+      "statement": "Hovering an internal PDF link previews its destination: resolveLinkPreview resolves the link's explicit destination (string destinations via getDestination; some producers emit a plain page index), then renderPreview copies the crop from the destination page's drawn canvas when that page is inside the canvas window, or draws that page once on demand with drawPage into a detached canvas when it is not, fitting the crop to the destination's own entry via detectEntryBox (a SumatraPDF DetectEntryBox port over pdf.js text items, returning null on a sparse/image-only page, in which case a page-wide window below the destination is used). The crop is copied at full backing-store resolution and scaled down only at display time (capped at 560×240 CSS px), the preview flips above the link when there's no room below, and linkHoverTokenRef invalidates any in-flight resolution when the hover ends so a slow resolution never overwrites a newer hover.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L1233-L1350",
-          "version": "repo-lines-v1:sha256:02b3716a765e766f48d3baf53a0d070b74e945607f560126aefe64efdde26c8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3OTRlMzgxYmFkMWRhOWExMTliMjJmYjU0ZDViMmUyZmQwNTExOWRhYWUxYjU4NjM5NDA0MDM1Yzc2ZjEyYjMwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyN2U1Nzg4ZDVkOWQ3M2QyNGE4MWRiYzBhNWE3NGJmYTgyYzljM2IzYWY5OWU1MmFmNzk2ZTkwYjQ2OGE4YTNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhOGMxMzZhMDA4MGE5OTQ3Nzg3ZmZjYjk3MmE0ZGE5Mjg5MzY3OGY5NzU0ZmEwMjJiZTViOGViOTlkNWFmZWQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZjZkNjQ3NjY0M2E3NzIzM2I5NzRmN2UzOWQ0OWMxOTgxN2FkNzljNDgyYTBiODM0NGQ0MjFmMDI1MDlmODRmIn0"
+          "resource": "repo://src/components/PdfViewer.linkPreview.test.tsx#L177-L189",
+          "version": "repo-lines-v1:sha256:87c4af3cd073334376e17a62549c7b23a976ed69c7966917e99599ee32a24738:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1YTNlYzFiYmQxYTlkMGFhMzQ1NDA5ZjgzODQ4NjgxMjMzNzU4NzViMmFjMDBiOWFhNTE3NjE5NDdjMzM3NTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYmU4YjEyZmRhMmM2NWIzMmI1Y2QyNjgwYzRlNDQ4ODBlMDE1MjEwZTgzNjk1MDdjOWIxNDRhYWQ1MjM5M2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhZTk5MjE2YTZjZDc2ZjE3ZWUyYTRmMjBlYzViYmEzNzk3ZTNhNzYzOTkyZDFmZDVkZDAyZTI0OGZhNGMwZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkN2JiNzRiNzE3YzZhOTU3YTgxNjlmZDg0YjU2MWY5ODU1YWUxMDk5NTBhYWZiMWU1NDJkNjExNThmZWI2NmQifQ"
         },
         {
-          "resource": "repo://src/model/refPreview.ts#L1-L38",
-          "version": "repo-lines-v1:sha256:a40f7b144c3c1ff7c9170250ed1a82d661d7266b711d1832078720ff6859ce25:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZjVjYzRlYmI4Mjg1OGY4ZGFkYTU0YzM3MWQwMGI3Yjg5MzRlMGEzZmNhNWNiNDUwNzczNGEzYjY5OGMzNmIifQ"
+          "resource": "repo://src/components/PdfViewer.tsx#L1212-L1237",
+          "version": "repo-lines-v1:sha256:3ec3ed6b5289524c4031c0ca952b2218173cf0d623038739faaefe2b506be2d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOWU0MDU2NmZiYjI0YWY2ZWU3M2Y3Mjg4NzU4MjdiOTVkZjI4ZjZkYWJiMmFiODEyNWExM2VjYjY1NDViMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NWM0YmE2YzJjY2I4OGQ5MjFjYTYwYzgwN2MzYTExMzdkMjk5M2ZiZmE5NDVkZjdjMjFlNzlhM2RjNWZkMGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1MDliNzljZGNlZjdkMGJlNTM0OGUxOWFmYzkyZjRkNzQ3YWYxZDg2MWRkMGFjYjg5YjViZDUzZDdmOGQyOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5YjBjOWFlYWUxNmNkNjczZGFmMzJhN2Y4Y2M5NzZkM2YxMTUyYzAyNzEwZGU4YzE0OGQ3YzczYmQ2NTY3YTgifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1262-L1312",
+          "version": "repo-lines-v1:sha256:1c3cb68ec4bb0f1cf9e4f8ad04c6cd29c8d591a822b3b8dc72db13ec763c72e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlNGUwMWZmMzA5OGFlMTg1ZTQ3YWZmOGE1NjY0ZmFhNTY0YWJiNGE2OGI0NTdlZmE0Njc2OGU2MDllNTExNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNzRiYmZhNjIyZjBkNmVmN2FhNDQ3NWNlMWM1NzNmN2QxN2UwY2VmZDQxMjYzY2E5MzQwYmRiZDQ4ZDk5ZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwOTVmNDkyMzU2OTdjMDVhMWUxMTVlMzllYzAwMTI4ZDBkOTYzYjZkMTAzM2Y1ZjcwNmMyZDBmMTgzNTQ5ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0MjNmODNlMDJjZThkYjQyNDRkOGRmZTQyNDFhOWQwNWU2OWM2YWFmYjE1MjNiM2Q5MzYxYTYxNDM1OTk2YjQifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1313-L1330",
+          "version": "repo-lines-v1:sha256:9306a739fdf338eecbd92970fcc42250f67feccac58064e4706023f462b210df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwMTkyZWM2MDljZjQwYmU4MGYxMzg2MGQ2M2ZjMmE3NTIxOTQwNTBiNTc1MDBkYTVmMjYwMGMzY2ZhM2NlNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMmFmNGU4OWIxNjRlMTAyNjI1N2Y1ODc1OGExYWZlNzA1NDJhZmMyZTQ5NGY1OTUyNzQ3MjE0N2YwNWUxNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3NTc2YjdiMjY3NzgwMmE1NmIxYzQ3MDk0ZjkzYzY3N2ZiYzY3ZDMyNTYzMzgzYjRjOTg4Y2Q4NTA5ZTQ3ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhYzAyZTlkYjRlMzE3NTQyMjg0ZjljZmYyNDc4ZjU0YzY2ZTkzYmJhOGY1NGM2ZTU2N2E2MGY3NTcyNTlmMDUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L341-L350",
+          "version": "repo-lines-v1:sha256:f4b3514849152ce3078e208569b64b5167d56639866b204dd53fdc406bdbb0dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZWZmOGE4Mjk5MzEyOTQzNjI5NTBlNmVhYWExNmQ0MTg2ZWJhMjVjNzc4M2VlNDhhOTU4MmU3OTkxYTFlYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkNDk3YzAxYWFmMWI5NTBjNzQ1NjBhYzViOTYyOTE3NThmNTMyZmRmNTk0ZGVkMTFlMzYyOTQ1NmFkMzAyNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNjQzZDAyMjNmMTljMDViOGVhNzhiMGY0NzY2YjNkZGFkNTJlM2E5NmVjNjVkMGQ4MGIzMTgzNjdhMjk3MWYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L502-L511",
+          "version": "repo-lines-v1:sha256:9d55ddd31c81084dfeea8d3fbed3b3315301a2b55c8412aadb863bcea9dc8290:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1NTBkODEwYzg5MmE3NGQwYWVlZjRlNzVkZjVjODNmMjFhNGUzNTRmNzhjN2MwZWFiYmUzYmQ2ZmI1MmU2NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NmJmMGNhZjY5YzllY2RkNTlhN2VhOTZjZjU3NzZjMDNmNWJkYTM5NThjNzkzMjU5YTEzN2FlZmQyNTU0OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNWI3YmYyN2EzMzRlMzc3YjhjZTc1YWQwYzJkMDcyNTRmMDUyZDdiNmQ4NmU3ZmZhM2ZmYTIwMWZlN2JmYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4NDliNGQxNzAwNjQwYjIwNjFkZjNhMDIzYTFkNDZiYzY2NGY4YThkNzRmOTAwOTU5Nzk4Mzg3NmVhYzE5ZjkifQ"
+        },
+        {
+          "resource": "repo://src/model/refPreview.ts#L1-L14",
+          "version": "repo-lines-v1:sha256:8f20fc70786d9eece415611fe56d144beb5bbf91d3804aaf2b953743b6cecc58:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhM2QzOTYxOGMyMWViMGNlNDY2Y2RmZjMzNzRiNzhmYTY5MGE5MzY4NTExM2UxYjBiOWMzM2E3ZmUxNTE5ZWEifQ"
         }
       ]
     },
@@ -220,11 +284,23 @@
     },
     {
       "id": "claim_1b687ddf31d1400890254d19b284d475",
-      "statement": "Reading position (paper, page, scroll offset as a fraction of the page's rendered height) is stored in localStorage keyed by the project's file path (slr.readingPosition.<path>), never in the shared project JSON where it would be diff noise. noteReadingPosition is debounced 500 ms from PdfViewer and takes paperId explicitly because the reviewer may have switched papers by the time the debounced call fires; it is a no-op with no stable save location. readOffsetFraction uses the same zoom-independent fraction convention as MarkRect.",
+      "statement": "Reading position (paperId, page, scroll offset as a fraction of the page's rendered height) is stored in localStorage keyed by the project's file path (slr.readingPosition.<path>), never in the shared project JSON where it would be diff noise. noteReadingPosition is debounced 500 ms from PdfViewer and takes paperId explicitly because the reviewer may have switched papers by the time the debounced call fires; saveReadingPosition is a no-op with no stable save location (or no paper). readOffsetFraction computes the fraction from live refs using the same zoom-independent fraction convention as MarkRect, so it still lands roughly right if the page renders at a different size next time.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L653-L683",
-          "version": "repo-lines-v1:sha256:acb3ef0196c6bdc69c976d0e5b46ae209dcf3984c5fed5023eb3ff95136edfe5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4OWVjZmQwMjcyMjcwZjNmMjY5NjRlMmEyMGVkYjM4M2YzMDEwOTRhOTI2ODY1OWQwZTNiYWM0ODZmZTM4OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NjQzNDNlYzk0MGFhZTM0NmM2NTVjNWQzNTE0NWIwYzUwZmMyNmIzMjgwMzYyY2E1YzY5YjU2ZTAzZTQ5NmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiYjQyYzg4YTMyOTM3MDU0NGExNGM0ZjY0MWYzMTFlMDJjYjgzM2E5OWI3NTdhOTI5ZWM0ZTU3OWZmYzAxYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0YTg3YmM1MTEwOWM2MzFjMGZiNmJmNzgzZGU5OGUwMmY1MDI4MWNjZDQ1ZjVmZDBhYjRlNGU0OTE4OGIzMDkifQ"
+          "resource": "repo://src/components/PdfViewer.tsx#L686-L711",
+          "version": "repo-lines-v1:sha256:f453f5bf5a1d719906f059405daf90e3c6688d18bddb8d331a11d8ec4c1f4789:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNDhiN2ExNGNhZjRjNzE2ZDEzZDk1MDc3NDA0ZTA1NWNkODg2ZjI3ZjA5NTY4M2Q3NjE3MGY5NjcyYzc2YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxODdlZWU3ZTRkOWExNzY5ZWVjZDhhYzg5ZTM2ZjhmMzE1ZGFiY2MyODM5NTJhY2FiMWVmMzdiYTA5NTc0MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNzE0OGZkNzEzMzI5OWYzN2I5MzNmYzQ0NGY0N2QyODkzYzMwMTQ0NDcxZDllMTUyZjEwNzI2YWFlMWU5ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNDExNmI0ZGY1NGI4MWYxOTExM2VhOGNjODUyZDA3ODI4ZWM1YmIxOTc3NGU2YWE4MDUwNDFkMmRmOGRiZGUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L2673-L2677",
+          "version": "repo-lines-v1:sha256:7526ebabbc1e565df725f9f5a0dfd493aa28d1b625fe78b2cfd1472a7530ab41:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjYzZGNmY2ExNTY3YmFiZTc5ZDJlZjRiN2ZhZTRkMDc2YThlMjhmZGE2ZjJmNWYwNmJhOTE0NmI0ZWZmZDU5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTBjMWMxZjg1ZTQyNjFkZDg5ZDRlNDU5ZGNlM2ZmNTA0OTkzY2NkZjM0ZjQ2NDgxMzIxYzNmMDJmNDg4YjAwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGMxM2JiN2NkNDRhZWQ0YTRkMGEyMTY4NGM1YWJhY2E3NWU4NDY4NTM1ZTA2YTgyMDA1MzY3Y2U0MWZjOTZhMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjE0NDU5ZjQzOTU1Nzc1MDA5YzNkZDUyMjVlOWE1N2FjYjA1ODYyMWRiYTA3YmI5ZjQ2ZGY0OGUwZThiZjQwYyJ9"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L507-L520",
+          "version": "repo-lines-v1:sha256:ecc1d9257858c9544462c540c0ff0367026548c489cebca3d722dad47a7b86c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZWUwMzllZmJjYWMwMGI1NDFhOWUyOWQyMzU2YzQ0YmQyZTZhYTJkOTViYzJlODMyNzJiMDMxOWE4MzAxNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYjA0YWU0OTI5YzYzZmQ2MTUwYmIyYWQyMmIxMmE2OTAxNzM1MTMzZGI4ZjY4ZTZjODdhNzIxM2NhODg0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwZDkyNjE5N2MxNDZiOTQ5MTQ2NDgxYjZiYzg0NmVhZjYxMWFhNDQzZmMzODk5OThhNDIxYTJhM2M3YzY0NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MjM0NmMzYThmNWEwNTg0ZGYwM2QwOTlkZjAyNDVlZDZhYjA2YzgwYjVlY2E2OTQ4NzMzNWQ0ZjU0NDE1OGUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.ts#L547-L557",
+          "version": "repo-lines-v1:sha256:b248a54e96923ee73d585e0436a6041248bbae27ba5ce8653b2dc360b4c72f13:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMTI3MWNhMDdiMzIxNzEzYWRlNzRhZTMwM2FhNGEyNTRkZGY5NWRmZTc2NTIwZjEwZGExMmQ0ZjIyOWFhODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDAzMmZkZGViNzBmMTg0NjBlM2JiZGEyMDRmYjg3ZmVkMmU4ZTQ1N2FkZGFkOGFmZDc2NTA1NGY2NGRhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlYmUzZmUyYmU2Mjg0OTMxOGMyNzdjMjQ2MGUyYjkyZDE5MDE1ODYwZDY5MmE0NDZhNTcwZGQ2MjhkOWFhMjAifQ"
         }
       ]
     },
@@ -233,7 +309,7 @@
       "statement": "On project load loadReadingPosition is used only if the named paper still exists, else it falls back to the first unfinished paper; the result populates session-only initialPdfPosition. PdfViewer consumes it once pages mount via a single combined scrollTop delta computed from the same rects scrollToMark uses, and re-snaps on every textRenderTick (each page's text layer finishing) because pages are still at loading-placeholder height when numPages first becomes known and earlier pages growing would otherwise push the target away. The request is dropped after a short idle window and discarded if the reviewer navigated to a different paper before it ran.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx#L531-L567",
+          "resource": "repo://src/components/PdfViewer.tsx#L597-L633",
           "version": "repo-lines-v1:sha256:364a308568a3986e397df7fddd7b39221987311cfbca0304bc52df17892c91a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiZDg3NzRkYjNhZGUzN2FhNGM0N2YzNmFhOTczYWY2MWZiNjMxZGQwYTgzMGM4NzUzNzQ2ZjJkNWNjZTk1MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZjFlZjYwOWJkOTJiYjQxMDQyNWNkNWU3NDA5MDUzZTY0N2Q5YjBlMGJlNTY4ZjVmMjdkZTMzMTk1OGY3NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNjY5YTZhZjA2ZTNkODVkNGQyZmQwMDcwMjhlYTg1ZmZhYjZhNDAwZTAwYjQ5YmRhNDhkNjIwYTBjNWM1YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyODVhNWI1N2U4MDZjYzA2YjliZThlMjgzNjg2MzhmNjIzZjUxNTdlOGZjODljZDZhYmQ3ZTc5MzdkZjg2NzYifQ"
         }
       ]
@@ -352,23 +428,27 @@
     },
     {
       "id": "claim_a7c8b2065c2c4009a300786e389e595a",
-      "statement": "Marks persist per reviewer seat in the project's annotations folder — marks-<n>.json / marks-consolidated.json — and a screening project names its highlight files apart as screening-marks-<n>.json / screening-marks-consolidated.json (src/model/project.ts marksFileName/parseMarksFileName, with non-screening marks-* files in a screening folder parsed as legacy), so a screening project and an annotation project over the same papers can share a folder. Other seats' screening highlights render read-only in the viewer (screeningMarks + screeningSeatLabel): a drag across them still selects text, but there is nothing to open.",
+      "statement": "Marks persist per reviewer seat in the project's annotations folder — marks-<n>.json / marks-consolidated.json — and a screening project names its highlight files apart as screening-marks-<n>.json / screening-marks-consolidated.json (src/model/project.ts marksFileName/parseMarksFileName, with a plain marks-* file in a screening project's folder parsed as legacy), so a screening project and an annotation project over the same papers can share a folder. A project started from a screening project can show that project's marks read-only in the viewer (screeningMarks, gated by showScreeningMarks and labelled with screeningSeatLabel; papers matched by id, the import's id, DOI, or title behind a count-bearing annotation-panel checkbox): a drag across one still selects text, but there is nothing to open.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx",
-          "version": "repo-file-v1:sha256:2e50051bb215257f435082411ff8863466fab36be46a37ea0007e6eaf7b77b5e"
+          "resource": "repo://src/components/AnnotationPanel.tsx#L233-L247",
+          "version": "repo-lines-v1:sha256:1123f469f5367a4012168a2a1feaa8a9472d1f30b6d726ad31f2f86c93488389:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNmJiNTY4ZjE0ZmZmOGFlNDc5MWRjZDgxNDU1ZDk3NWQzZDg5Mzk4M2M3NjgyMjg4YTBmMzZhMmJlNTY4NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YjhjMTA4NWY5NWExYWZhYmU1ZDE1MmFkNThkYjlkYzI2MzM2YzEyMThlMmI4NDBhZTdhZDgyNmEwZDU3NDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiYzU4Y2Q4YzhmZWQxZWJmMjQ4NmQ1ZjU1ZjVkZjJmMDdkM2JkYjkwNjJiZWYwN2UxZTdjZDViMmRjZTA5MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlZWEyZmI0MjEzNjNlZGQ3MzI0NmNiNWQ0N2I3MzRkYzZjYWY2NzY0ZDYyZjA1ZTY2NzA0ZTA2MDcyNmFlODQifQ"
         },
         {
-          "resource": "repo://src/model/annotationSplit.ts",
-          "version": "repo-file-v1:sha256:743ce87f196b80fb93892370776474e8019a6b85b5a6e185e2a46688e2e0916c"
+          "resource": "repo://src/components/PdfViewer.tsx#L1571-L1583",
+          "version": "repo-lines-v1:sha256:77de72598e57b3fcfac614cd076e23dfff1225f3d369f2b61b036b0233e39e2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyNTNiZjI4MTM0YTQwY2YwNWZmMDMyODVhZWQyN2NlYjY0MmJjZDNjOTlkNDVjMzc5YjU4YTczZTNlYjQ3ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmNjk0MzAxYjNmMjY1YTUzNTdkMjFlMDc2YTM4NDg2NTIzMzg0ZDE1ZWU2MzcyMTJkNDQ0YTAxMjkxYWU5ODYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxMzI1MTljMzUxMmQzOTdlZWYyMzU4MWI5NjFlZmFhOTRhMDU5NjE2NjJiNjMxMDM5NTdkMDE4MDE1YTQ3NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMzc0Njg1YjE5MTc2MTFiZDY4ZGNmMzA3MTBjNTQxMTZmZGVmODdiYjFjM2RjZjhlNzBiMjFiMmI4Zjc2MDcifQ"
         },
         {
-          "resource": "repo://src/model/pdfMarks.ts",
-          "version": "repo-file-v1:sha256:ab2c19c9354db1c6d51d78cf89f62777998c0a3632681934c6045487bba3a7f7"
+          "resource": "repo://src/components/PdfViewer.tsx#L424-L428",
+          "version": "repo-lines-v1:sha256:9a3768aa0a669b3175c8937e5e80a63fbfd25e2867579d83a61b4881ff04dedf:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZjNTc4ODkwNTYxYzFkMDZhNDFiODI4MGEzYTMwNGM0MmJlY2E0NzRiNzY4YjUxYjkyNzZkZTdjZDQ3YzU4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjdkYmY5NTY4Yjg3MWNkNjcxYjQ4MTk1OWVjODU4MmZhNzRiNjY2NWIxOWViYzQxNjIxNTVhZDA0ZDJlYjEwNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjA3YmIyMWExYzMzOTlhOWVjM2VhMzU4MTliMzA1MDUyMDVjNGNmODI0MjkzNjJiY2RmNGRlMmExYmEwZDFhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NlODY1YTY4NWY0ZjkwMGExZDQ0MTFjYjM3ZWYzMjQ0MDU1YTc3Zjc5MWY0MzY4MDJiZTZhYzcwZTU5YjA3YyJ9"
         },
         {
-          "resource": "repo://src/model/project.ts",
-          "version": "repo-file-v1:sha256:bcc3fe8933108686e05a105260e451cef16f152ad4418b753caa5fb722fc9783"
+          "resource": "repo://src/model/project.ts#L1241-L1262",
+          "version": "repo-lines-v1:sha256:1b0cdfa4b5b87698062ff6eca5c08033baa88a03a250beda884c069441923bfa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNjgwM2RkZjU4YmRkOWFiZGZiYTBjYWU5NDQ3YzNjOTBhNjRlMjY0Mjg3MzQ5NDMzMTVjYmZhOGFmNjY1MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwODU4YmI2MGYxZjY4YmM0MDI0OWQxMWVmMjE4ZmVkOTYxZjFlMzBmYWE5MjBjMmNjMThkN2RmMjdmODQxNTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTI5ZTkxZTBmOTljM2U4MjVkZTY5YjQzNWZiNjQ4NGQxYjBhMWRmMmY0NjU2MWFiZjFhMjlmMDQxODhiODgifQ"
+        },
+        {
+          "resource": "repo://src/model/screeningMarks.ts#L13-L53",
+          "version": "repo-lines-v1:sha256:bd94b10283034359d78a3a6e60028d3d186093270df40979f5f4f3e49345f086:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwNjBmM2NlNjVmM2I3OTZlOTc3MjY3ZTE4OTczZjEzMzIzZTk0NTUyY2Y2ZGMyOGY4NTExYTZhN2QwYzUyMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwMDE0ODMzMTc4OGRlMjVhNjAyZTQ4OTc5MzE0YjRiNGM3ZDMyOTQ1MjFjZTA3NzU2ZDljMGJkZDNmNWRkMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -399,26 +479,34 @@
           "version": "repo-lines-v1:sha256:5220b012d307d71c1bed90c95d3a63e3087392de982fc1549ba9a6a8eeeaea75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1ZGFiNWJiOTA4ZWQ0Y2EzZTc2NDAxN2ZlOTRjYmI3MjE5OGMzNDU5NWQ2MjgwZjcyZjA4YzAyMjRjOTNmY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlM2JjMjM5NDY1ZmVmODcxNjIyNjZkNDEzMmUzZDQ5MmVjYTA5YTJlZGQ1NWM4OTU1NWQ3Mjg5YmQ0N2FhN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMDJhMTY2N2IyNzQ2MDExNWZlM2ViMTZjNGQyOWU0NDZjYTY0NGMzNzNlNTczOWE1YzU1N2NmOWY0MTUyNDQifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L4098-L4177",
+          "resource": "repo://src/state/store.ts#L4099-L4178",
           "version": "repo-lines-v1:sha256:637e46d1b5261de2553d02c7bbb2078caeeef562b8c19e3ed8be4d05ac7aa7ba:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3ZjMxZjg2OGFmYWJiZmMwYzBmYjYxZDc1ZTMyNmZkNmI5ZGM5NzFkYjc2YmQxOGU3MmQ0YmRmOGFjNjgwOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2ZTAzYWI1YWU5ZDc5YjgyY2Q5NjQzZTRkMmM0YzU4ZWNkNDM4ODZjN2Q0MmVhMTBkNjZkZjM1NTA1NzBhMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkZTY4NDVhZTc3Nzg4M2Q5YmJhZjNhNTA3NWU4OGI0YWE2YzMxOGViYjA2OTQwYjNmMThhMDlkZWQ2NjA2MzcifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L4183-L4207",
+          "resource": "repo://src/state/store.ts#L4184-L4208",
           "version": "repo-lines-v1:sha256:e1783d0a998b4758f18aff66ff63f49c756c1e84e31ed2594d9afef2635d777c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZWUyMWQwNzZlYzFhMzQxMjM1YmJiODA5YzEzZDYyMDU3MWFlMzY2ODlmMDFmNTBjNmMxM2I4ZmQ1YmJlYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMGNkYjk3MmE3YmZiN2VkMjQ2ZjlmZjY3MjM4NWU1NWY0OTY4ZmMxMTA0M2RjNWI2ODRkNTFkZmEzMWRiY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5NzEwMWYyMjIwMGZlODJkZmZkZmQ3MWUxMzg1ZWE4YzM3YjgxZjJhMGEyMGYyZWUzNjAyMjRlYWU5Yjc0MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5ZDlkYmY4Y2RmMjM4NzFlZWZjZmQ1NmNhZjlkZGFiZTE4OGExNjg0YjkzYzg3YWMzZDdlYmU1YmQ1ODI0MjcifQ"
         }
       ]
     },
     {
       "id": "claim_d4931b89b92449449fbbb6dd22b00744",
-      "statement": "In the online demo build PdfViewer shows the DEMO_NO_PDF notice with an arXiv link instead of a PDF when a demo paper has no bundled PDF.",
+      "statement": "In the online demo build PdfViewer shows the DEMO_NO_PDF notice (\"The demo does not include a PDF for this paper.\") instead of a PDF when a demo paper has no bundled PDF, with a \"Read this paper on arXiv\" link opening in a new tab only when the paper's venue text names an arXiv abstract URL (demoArxivUrl) — shown as a neutral notice, not a load error.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx",
-          "version": "repo-file-v1:sha256:2e50051bb215257f435082411ff8863466fab36be46a37ea0007e6eaf7b77b5e"
+          "resource": "repo://src/components/PdfViewer.demo.test.tsx#L34-L54",
+          "version": "repo-lines-v1:sha256:866a14b3ce7762bfd42a5ffb28baa00024febc3a6c2a67bec614ac97afdca069:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYmU4YjEyZmRhMmM2NWIzMmI1Y2QyNjgwYzRlNDQ4ODBlMDE1MjEwZTgzNjk1MDdjOWIxNDRhYWQ1MjM5M2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzYjQyNTZhNWQ5YmFiNjQ3N2E0Y2VjYTE1MmZiODZhOTI4ODVkOTA5M2QzZmMzMGU5YzJkYjVlNDVmMjYzYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyM2UxZTQ5N2ExMzlhZGViMjE2NmRhYzc1ZjUwZWViODE5ODg3ODMwZmFlMDkxZmVhMjE3YWFlMDA1OTg3NGEifQ"
         },
         {
-          "resource": "repo://src/demo/text.ts",
-          "version": "repo-file-v1:sha256:238d8c1707d69271274b5167a52ef31d3659662435a4f2ab8508e68b3165c216"
+          "resource": "repo://src/components/PdfViewer.tsx#L1983-L1995",
+          "version": "repo-lines-v1:sha256:a8769c585f4dfddf568519a1d0e34e2e45c2217cfec672d3449a487e3cd99d22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNzYzM2ZiYzlkNzI0YjRhZjQ4ODM2NDNiZWZkODZiYTRiMjBhM2MwMTQ4M2NhOGEzMDBkODJkMTdmMDYwZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5Y2FiYTA2ZmIwYTZmYWE5ZWJkZjdjYTJjMjk1MTczN2YzNmMzZGFiMmQxMGNhNWNmN2YxZTJmYzIyZTBiZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzZjJmOGE3ZGFmYWM4NjI2ZTdlYjViZGYzMDY0ZjMwOWZhZDk0NDNiOTA5YmY4MDJmMTZkN2I1M2ViNDM4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMWUyOWZkNDYzMTg2OWE2MTY3MmVkZjlmY2Y5YWRiNDIwOTAwZTFhZDQwOTgzZDMwMmMyOTBiNDYyODcyYWEifQ"
+        },
+        {
+          "resource": "repo://src/demo/text.ts#L20-L23",
+          "version": "repo-lines-v1:sha256:6eb36b1b98aa0d5e1b67ab5d628cf269ce4015419e5f222cd8fcc73e85c50155:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg0YjEwZTdkZDNlODY5OWJmMjljNzUyYzlmNjY5MTBiMWU1M2E0MGIyYmUyMDE5YWQ2YzIzMWJmOGU5NjA5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzdiOWQ4YjZlZDIwYTk5NzY0ZDQ4NmFkNzY0YWEzYjQyYjQ3Y2VlZmYyMjkzYTg3MjYzYWQ4OGVhZmE2YTY3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWYyZDc0NTdjMzE1OTYxOWNhYTY5MDlmNmQ1YWI3NzM5Nzg4ZTMwOTU2YTZhMzBlNDk0YzRjM2ZhODgyN2ExNiJ9"
+        },
+        {
+          "resource": "repo://src/demo/text.ts#L32-L34",
+          "version": "repo-lines-v1:sha256:c93fd9c2529e7b6598a1d18802c1d0702d1c48c185305526bd47ece9606a6f65:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRiMTEwMGEyYjg1MzEzYzNjMDBjN2FhMjVlNmEyODk0M2Q2ODBlZTRmN2MyYzE0ODljMjNmNjMyOTkzZTU0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFiZGQ5NTI0Yzc0MzI2ZGFhZGU0OTNjMTU5OGI3MGY0ODMwMTljMTBhYmQ0MWM1YWIwMjMzNjY2NTkyNWM1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2M3MjI1Mjc0YTZlMjY5YTQ2YTRmYjVmM2UzYjZlODVjMjg4YWViYmY2ODUzZjNlYjMyMWRhYTQ2ZjcyZDAyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSJ9"
         }
       ]
     },
@@ -438,17 +526,159 @@
     },
     {
       "id": "claim_1bbc82b2f34442df8bac048c68382fec",
-      "statement": "In single-page view PdfViewer keeps all pages mounted but hides all but the current page, fits one page to the pane, and flips pages with the mouse wheel only when the pane is scrolled to its bottom or top edge, throttled to one flip per 300 ms; the setting persists in localStorage.",
+      "statement": "In single-page view PdfViewer keeps all pages mounted but hides all but the current page (pdf-page-hidden) and draws only the shown page's canvas, fits one page to the pane at 100 % zoom, and flips pages with the mouse wheel only when the pane is scrolled to its bottom or top edge (a zoomed-in page scrolls inside first), throttled to one flip per 300 ms and then showing the top (or bottom) of the new page; the setting persists in localStorage under slr.pdf.singlePage.",
       "evidence": [
         {
-          "resource": "repo://src/components/PdfViewer.tsx",
-          "version": "repo-file-v1:sha256:2e50051bb215257f435082411ff8863466fab36be46a37ea0007e6eaf7b77b5e"
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L237-L265",
+          "version": "repo-lines-v1:sha256:2e3c7c1be7648f544b73ae908a8946eec4fb224a8d6923859aef52c2c051a826:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllYmU4YjEyZmRhMmM2NWIzMmI1Y2QyNjgwYzRlNDQ4ODBlMDE1MjEwZTgzNjk1MDdjOWIxNDRhYWQ1MjM5M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExOTIzZDQ1ZDhhMTdiYzJjYWZlOWVhMTBmZTNkZjAzMTA1MGZiOGY5NzdhZDcxMmI2OGY0MDM1MzNmZDA4N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1456-L1486",
+          "version": "repo-lines-v1:sha256:f7cd746d0dd3a8b8bdc91c2913154112b68c0a688c3c23b2ef61ef9085cb499b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTFlZjA0ZTM0OTQzNjc0Y2ViMTBjZTg4YWVjNmIzZjY1N2YyNGFlY2YyY2U5Y2E1NWE2ZTJiNGYwMTZjZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjM2M1MjE0ZDBiNTk3OWUwODAwZWQ5Njg5ZDM4ZjZiMzZiZTgyMDk3ZTRkZmEwMWU2MDk2MjI4MWY4Yzc4N2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4OGQ0ZTA0ZDQ1ZDZmZjc5NjgxZDA5MzBjM2ZjMGZiM2U0NDZmYmM4OTQwYmJiYTZjZGI4OWViNjRmOTc4ZDQifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1609-L1613",
+          "version": "repo-lines-v1:sha256:b4e67e56a20cbaf49225606fe383a3900d5f505ce52577719cbe0debd13c7497:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQyMGI3ZDZhZmZlNjEwYjc1YjE0NDNmZTkyZDZhYTAzNGMwMGY5NWM2MjEzMGVkY2U0MGIwODAwNmRkNmRmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNjOWI5ZDhjNTM3MzJjNjVkZmJmY2I0ZDU2MTFiMjdlOTc1MGJhNjdkNTVmNGEzMjY2MWM4NThmMWRlOTg5NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg5NTlhMWRmNGY0ZDhlMDNmMGQ0MGJjNTcwNDJiYjQ3ZmVhNDliNDg1MWNhOWRmMmRjNDBmMmM4M2I2YjAwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTQwZWRiNTlhOThkZDJiOTZhMWQ0NGRjYWZkZjNjNjY3ZmViNDM0OGI1MTk2MGY5NjYzYmNlZTkwNjY0ZTEyYyJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L332-L334",
+          "version": "repo-lines-v1:sha256:38762c739a151e41a64f3115c5bccef7fc1f2a1b3cc662e335d59b89b58865b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTlkM2M2ODJkNzA0YzBlNDI1YjVhNGMzNTgxNzRiNTAyNGNhOTI5NGQ2YWIwMmIyYmY1ZTY1ZWE3ZjExMjNiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y4MDg4NjFmZjFlMWM0YWEyMzk5OTJiYmM2NTcwOGNkY2NhOTIyY2Y5YzUwZDc5YmE2MThjM2VmOTdhNTM0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzQwYzVkM2RjM2E3NzMwNzkzYzg5Mjc5NDhiNTU5NjY0MjA3Zjc5YmE4Nzc3M2MyMTUwMDQ0MzE5NjJmZDQ4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI4M2IzODc3NjgyNzJjY2Y3ZjM5N2Q2NzNhYjUzYTliOTk0Y2UwYTgzZmI2MWNlMTc2Y2VlMGYxY2EyNGI0OCJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L474-L477",
+          "version": "repo-lines-v1:sha256:809620f55b541f9978d7a5fa0a139592402b6507228fdd43969da8721a6cda4b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM3NzM0YmE2YjI1ZTg3NzRlZmRhNGVkMDA1ZDM0MmI4ZGI0N2Y4OWE1ZmQwNzM0N2FmNjBhYTZkMmZjOTAzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTEwMTI0OTgyZGUxZjY2N2ZlNjhiMDgwODA4ZWUwOGY0ZDAwYjQzODk0ZmU1YzE3MjhhMTcxOGY1MjA0YWM5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDNiNmNkZDI4NzdhMzgxNzYxN2I5NTRkMTM2ODRlY2UxOTU5YTA3NmUzYmVjOWJiNWE5N2Q2ZDJhNjZlODVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNlNjM0OWE5ODY3OGNlMjM3OGY5MDcxMDkxYTUwNjE1ZTQ2MmIwMThiZDU5Nzc0ODY2NzU5YmMyMjlhYzQ4ZCJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L549-L549",
+          "version": "repo-lines-v1:sha256:99c9e38a2f267de97614c827a247224bd5f4c69de7aeb32cde4795c5023d0b8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTljOWUzOGEyZjI2N2RlOTc2MTRjODI3YTI0NzIyNGJkNWY0YzY5ZGU3YWViMzJjZGU0Nzk1YzUwMjNkMGI4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTljOWUzOGEyZjI2N2RlOTc2MTRjODI3YTI0NzIyNGJkNWY0YzY5ZGU3YWViMzJjZGU0Nzk1YzUwMjNkMGI4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2QzM2M0ZDBiNmYzZjY3NjhiMzg3YWFiYzdmZWE2MzU5NTUxMjQ0MDQ3ZmFkMWM4OTE0ZGQ1Njg3MmZjZDYzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmQzNGNkZTc2ZGI3YjczMmQ4ZGM3ZDZiZGE2NWEyOWJmYjNkODIyMGQ1MTM0M2RiZTg0ZDk3ZWZiNGNhYjE2ZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e74a70eb0ae54551926fcfdc1b5277e1",
+      "statement": "PdfViewer renders with a canvas window (REQ-PDF-10): every page keeps its text and annotation layers — so in-PDF search, quote jumps, selection, and marks still see every page — but only pages within CANVAS_MARGIN (2) of the band currently on screen draw their canvas (react-pdf renderMode 'canvas', all others 'none'); in single-page view exactly the shown page draws. A canvas-less page's div is pinned to the width/height the canvas would have (from the page's scale-1 viewport) so layout doesn't collapse, and an off-window internal-link preview target is drawn once on demand via drawPage into a detached canvas.",
+      "evidence": [
+        {
+          "resource": "repo://docs/requirements/annotation-ui.md#L200-L205",
+          "version": "repo-lines-v1:sha256:34ba344fd12656428d56d8657278980197b68ca1d1062ae2bca5f7ccc19fcaf7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJkODY5YjBjOGI3NThjZGQyMTk3Yzk5ZjU3MDAwN2UwMjFmNjcyYWU0ZjJiZjNkYjZhNmZjZWE2MDgwNTRiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTY3NjUxODk3ZWFiZjI2M2I1YjAyYTJkYzg3YzRjNWVjMmRhNzIyNGI2OWM5YmIwMWEzZjg0MTk1NGIwZDNkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTY2MjgwOGYxNGJiOWU5ZmZkNjAwNjE5MTA0YTVmMjZlNzI0N2UwOGZhMGYwMTcxMjk2MzIxZjE2MDRmODQ4NyJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L196-L235",
+          "version": "repo-lines-v1:sha256:22a3cd48e4474f8b6c2e585a42881f1412dbe723c065a121f56df200c890af8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmOGUyZmUyMmNiZjE4ZDY1NjBkNmEyNTljNDdlYmIxYjg3YTNkMDRlYTVjZThhMWZlZTU0YzY3MTE3NTNhMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNDhiMjcyY2ZhNzBjZWFlNzg0ZGM4OWQ2MmFlMTdlMGFjZDI3MzhiMTE3NmZmNTAyYTNkMWExYWE4ZmRjZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MTIwY2ExNGExY2Q5MjE5ODgyZGNmN2IwNzBkZWZmZjY1YzJlODdhMTA4MGMxYzBhNTQ3YzBkZGY0NGNiNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhMDA1ZDE4MDdkODdiMzRjMGRlYzI5NTcyNmIwMjM3NDJiYTk1NzcwYzRlNWM1NDI1MjMxMTk5ZTllMTMzOTUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1604-L1621",
+          "version": "repo-lines-v1:sha256:4c72bc5609cb981cf374f046b32f829005600daf7258bbc0ddda0aa70c8107e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMzU1NWVlMWRjYTUzOWI4ZWNlZTk3MmVmYTc5ZGIwOTU0NTQwNjk4ODc3OGE3N2UxMzk3OWMyNzQ4YWQxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NzE3ZjYxYmQ3MzhmMzBiOThjZDY5MjM1OTRhOThiOGY5Y2Y5NGMwZTY1NjgxMDU0ZWQ1YjM1OGIxNDBkOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZDU0NGI4MzU4YmFmZDgzNWFlMzY5NTBlMmM0OGUzYmI4YWE3NjkzMTk3NDc3ZmJmOWZjN2VjYTUxZGNhMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhYjhjNTU2YTM0ODFlMWRkM2U4ZThiODc2NmQyNWRlYTZlYzBlYmE5YjBhNGZiOTIyNGQxMzI3NjFhNTVkMWYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L327-L337",
+          "version": "repo-lines-v1:sha256:5a5c56392e1a59d60b97f4697b9e83f75f109f68147aaef0b366016b9052503f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZTkwZGQ1MzEzZGJkYjA3YjA5MzA2YjMwM2YxMmM2ZGM2MzMyMTlmNjYwMjFhMjQ0ZDE3MmZlZmMzYTlmN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1Y2E2MjFlZjI2ZjFhZDExZjBlNWNhMjcyYzFhNDdmM2YzODM0ZTAwZWJhZTFiZDJiNTc5MjA0NzJkMzUxYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMjExZjE0MjgxZDQ1ODNhYWVkNmNiOTMxODQwNmEwZjc2NzMzOGJjNzAxN2NhMzk1NDM2NjAxNTkzNzk2OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkNDk3YzAxYWFmMWI5NTBjNzQ1NjBhYzViOTYyOTE3NThmNTMyZmRmNTk0ZGVkMTFlMzYyOTQ1NmFkMzAyNGUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L341-L350",
+          "version": "repo-lines-v1:sha256:f4b3514849152ce3078e208569b64b5167d56639866b204dd53fdc406bdbb0dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZWZmOGE4Mjk5MzEyOTQzNjI5NTBlNmVhYWExNmQ0MTg2ZWJhMjVjNzc4M2VlNDhhOTU4MmU3OTkxYTFlYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkNDk3YzAxYWFmMWI5NTBjNzQ1NjBhYzViOTYyOTE3NThmNTMyZmRmNTk0ZGVkMTFlMzYyOTQ1NmFkMzAyNGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiNjQzZDAyMjNmMTljMDViOGVhNzhiMGY0NzY2YjNkZGFkNTJlM2E5NmVjNjVkMGQ4MGIzMTgzNjdhMjk3MWYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L352-L399",
+          "version": "repo-lines-v1:sha256:b07e442c59fc54188e35aff187c006348099a1ecb7d1cdf27fd6ecb96707c839:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlODIyZWU0M2NlNzk3ZDE5MWE5MWY1M2U2ZDFhYzY1NGQyNzg4MmM4YTRlYzlhY2UzMzZjMjc2Y2Y5ZjNhZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NTk5YTQ2MzlkNjg5NThkYWJjYmNmMmM3ZjhmZDE3ZmU0M2I2ZDY0NDRiNWRjYTNkNDFjYWMxZTY1ZDVjZTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1NTgyY2JjNTJhYTQ0YTU3NWQxYWI3YTUyYjBmYzliZDVkYTZhOWU2YjU4NGQ4NTA3NDk2NjEwMzExM2Y4Y2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30ca2491074044ab9c171a246f61207d",
+      "statement": "Per-page mark overlays are built by a useMemo (keyed on numPages, marks, screeningMarks, flashMarkId) and passed as children into the memoized PdfPage elements, so unrelated re-renders (typing in the search box, match updates) and moving the canvas window leave pages whose props didn't change untouched; MarkOverlayItem is split out of the pages array so one mark's own hover state doesn't force every page to re-render.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L188-L196",
+          "version": "repo-lines-v1:sha256:d4a805e57744cae75aec75902a9d8193c3eca746c5b75012937a4bc46a71e75d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMzYmFmMmNiMmE0YmM5YjRlNmYxNzgzMjYwZTQ4MjE4YWQ3ZGY3NDlmZGE5MjQwMmU5Yzg4ZDYwMTA5N2NiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY4ZTJmZTIyY2JmMThkNjU2MGQ2YTI1OWM0N2ViYjFiODdhM2QwNGVhNWNlOGExZmVlNTRjNjcxMTc1M2EwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUxNmI3MTJlNDdlMmI2MzIzOGUxNWE2ZTBmZDIyYWIxMWQ5Y2VlZDRiNjU1NTRiNTAyODcwMzU2YmU0NzdlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDM0YzVlMWU2NDc0NmEyYzFhNmJkYWM1M2VkMTQ2NTc1MjAwMDQ5Mjk0MzEyZTJiNTI1Mzk5NzZiNGU4ZGQyNiJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1554-L1602",
+          "version": "repo-lines-v1:sha256:21746b442a3f8fa58cd8caff522666e86fea22a90434abfe8e3ec52aa94c2c13:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMjM2Yjg5NmQyODdiMmM2NGQwOWY3ZjY1NzRhODRkMjUyYmI0OGUzYmY2ZTNlYWY5NGYxNzczZTgxMTFmOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MjY3OTM1ZmM2MzM0NjVkODQ4YjQwYTRlZDY5NjdlN2I3YTMyM2Y4MWNkNTNjMTEwYWUyMTAyOTY4N2FhMTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwNGZmYTdjNzE1NjBiNTkwOGQ2YWM3YjNmMWVmYmMxY2ExZTI1YzZiNzM4M2Y3MDgyMmMxYTFjNTZhOWJiOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmMGRiNmM5NWU4YmEyNzRhZjkzMjY5MzJjNzI4MmI0ZmE2MWFkOWY4OGQ5MDhlNDkxZmY4MWU4Zjg2NWQ0ZTIifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1608-L1621",
+          "version": "repo-lines-v1:sha256:19f7af156ffabca986e12f945e41e17dce0b7bf415b99149f82545455b2ebfea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NjNlOWU5YmU0NGE0YjY2M2IxY2Q0MmFjMmM2NGMwMGY5NWQzMjdlYzE2OGNmZTRmYWYyNGVmM2U1ZDc4N2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1NzE3ZjYxYmQ3MzhmMzBiOThjZDY5MjM1OTRhOThiOGY5Y2Y5NGMwZTY1NjgxMDU0ZWQ1YjM1OGIxNDBkOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MjAxYTc4NDZjMDhiOTdiYTcyODE2NmEyODVlYjEwMWZjOGQyNmFhODVmYjU0N2JhOGQzNzBhMDRmZTUwOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhYjhjNTU2YTM0ODFlMWRkM2U4ZThiODc2NmQyNWRlYTZlYzBlYmE5YjBhNGZiOTIyNGQxMzI3NjFhNTVkMWYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L234-L245",
+          "version": "repo-lines-v1:sha256:a6e686506a87ef32d894a48be6f4589eaf39680d5d0a6f724f3e60964c5d81bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MGE4Mzc0NGQ0ZjQzYTEzNTg0YmRhMjEyY2NhOGU5N2UwNWJmYmJjZDE0ZTExZjUxODg3NjE4MDQwZTE5ZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmNWUyYTM3MmI4ZjNmNzAyNmIyMmU3YzA4OWM0MmU2ZWNmNmYzYTllNGM4NzA0MjgzYmM0MDkzNGQ5NzdlYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1MDQ4ODgyZjVmOTk4ZWNlMGM3ZDg3MjNkZDQ3MjViYTAyZDdjYmI2MTRjZTJlM2MzZjEwNDRkNGVlYTkzOWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_03c2a95ad97d440ab53b00632f1754fc",
+      "statement": "The highlight-color toolbar (the five MARK_COLORS swatches, anchored at the selection's end and clamped into the viewport) commits a highlight: one fragment per spanned page sharing a groupId when more than one page is involved, opening the new mark's comment popover immediately, recording lastCreatedMarkId for the field-link auto-link offer, and clearing the selection. Pressing 'a' while it is open applies the first color (guarded against firing while typing in an editable target), and Escape or an outside mousedown dismisses both the toolbar and the mark popover — checked via closest() because stopPropagation only affects the later click event, not the earlier mousedown.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1000-L1033",
+          "version": "repo-lines-v1:sha256:34bae413fb47f10bc474827cca01e5ac148c33ee76873ce5f15653f618f2342a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZTkxZDNlZWRiZTVhODBmMmExMmY3ZDg5MjU1ZGRlZmM2YjdkNmEzYTg5NDQ0N2ZlOGYxN2Y0Zjg0ZDgyYWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwYmI5ZjhmYjQ3NTZiZWViNzg1YmFjNDkxNDZjYTA0ZmQ2MDM3MjA2MGNhY2M4ZDI3ZTlmODdiMjQ5MzY3NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZjA0OGFhN2Y1YWZiNDhlN2NmM2ZhMDE2ZjQ3ZmM0OGE1NjYxMjBmYzc0MDRjZGI0ZTg3NWFhNTMzMzM4YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExM2NkMDkwMmQ3ODExNTVhZDczOTFlYjBkMmUwNjRiNjRmNDk4NDk3ZmQ3NzE1ZWMzMzU1YzZlMzc3MzcwYjcifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1034-L1052",
+          "version": "repo-lines-v1:sha256:e6f6f76c1d79c112df39f041b9c10216fbdee694d9e113a361632b1a10d8779c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNGFkMWFlOTNjZTQ0MmVhMDM4NjdjOTliOTZjN2M1MTI5YTk5OGM2MGJmZmY1YzE4MjIyM2Q3YmVlOWRjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYmJlZGVjMjlmZTc4ZjJkOWM2M2E1M2M4ODE3MGFhOGQ4ZjI3ZjU0YmQ4NzRjYjc5ZGI5ODM4MDUyMzFiOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNGY2NmQ2ZTM2M2QyNjI4OTg2Y2QzNjUwMmY5ZGZjNzczNWU5NTM4ODM4MTE4N2M0MWUzYWIwNzU5YTYwOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3YjZiMDU2ODNhMjM5ZDBlYjM2NTM0YTM5YTMxZWNjMjE4ZTUwMmJjOGZiZDVjNzU1NDcyYzYxMDE2Y2RhMWEifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1508-L1530",
+          "version": "repo-lines-v1:sha256:0946b04e43c32f9c709705147143f6cb63b2bccb05eb1f85d2f487e562a3e925:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiY2Q4M2RhYWVjY2ZlN2ViZDM0YjY4NjcxY2E4YjZmNjM2MGY2YTQ4ZDBmZDE1MjdkOWQ1ZGNmODIyNGIwMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmODk1ZTBhNTFhMTZiMGIyM2Y3OWYyNWFlYjAxZjQ0NTQ5MWQ3Yjc0OTljZmVhNTZiYWJlNzhmYjYzMzZmYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzMGQ4NGRjMWYyZjRkODgwMDA5NWVmZWQ5YWZhZDU4OGRkNmUwYzBhN2ZlOWM0NWY2OTIyYjRmNWMzMDNjNjgifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L196-L214",
+          "version": "repo-lines-v1:sha256:d515d0e27503ee8b7f57abe3fd9dced2851801a66a32a478a9e4328b0bf139d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNGNmZTJmZWQ0NWY0YThhZWZhMjNmYjdhN2E4YTJiZmE1Y2JiOTkxNTU5MzA1ZjRjOTU4OTA5ZTEyMGM0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZDgzY2U0Zjg2MDg3MTgxODc1NzhlNDVkYmM5ZWI5MmMyMTBmZDhlMzFhM2FmZjE2OGE1MzVhYjJjMDk1YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzODgzNjhjY2NlYmM2Y2RkNzk0OGM5MGQ2N2IzY2ExODNlMWY2MGMxZTk0NmQxYzY3ZjMzMWFjNGMzMmFjYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNWZmYmJiYzAxMzY2YjljYmM5MThjMWFiNzBmYzBkOWE3OTBhNDlkMWEzZTNmYTRkNGM5YmYwNThkYjZlNDUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L2041-L2059",
+          "version": "repo-lines-v1:sha256:6d197c546b7f1d7a99792ab28553234cee7c9179fb33a9fd7f68490ae2c48c60:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYmI4NjRmY2U5MmM2MDFlNGRjNDcyMzhlYzczNmMwY2M4ZDllYTIyNzhmZGQxMjFiNmI2N2U5MzkyMjIxYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMzAwNDg0N2UwNGQ4ODQxMmY5NGVhYjZiMDU2NDlkNjJiMDQyM2QwNDliYjRiMzI3YTgxNjMxNmQ2NDQzY2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3OWYxYmE2ZjU3MWRlNzM0ZjZlY2Q2NmU2N2EyMjhiNWY1MGQ3ZGMxNWVlODY5ZGQyMjI3NDBlZmIzM2Y4OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5YzYyZmZlZDY3OTdkOTMxZDU5ZWMwMTBlNTA3MDcyMzJiNTQxMDVlMjk5NDViYzA0OWVkZmE0Yzg0ZTQ5MWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2f4b262b623e46dd88b63c43ddf0a5a4",
+      "statement": "The 📝 annotation toolbar offers sticky-note placement (one click inside a page drops a kind 'note' mark at that point and opens its popover), previous/next buttons cycling through every mark in sortMarksForCycling order with flash-and-center (flashAndScrollTo; the field-link popover's setPendingMarkJump request reuses it with onlyIfHidden so it scrolls only when the mark is off-screen), a position counter, and an export shortcut into the mark-export dialog (enabled when marks exist).",
+      "evidence": [
+        {
+          "resource": "repo://src/components/PdfViewer.marks.test.tsx#L190-L213",
+          "version": "repo-lines-v1:sha256:86b18b25fa40c9b6b7bca4b55a8a9dfc1b0e59634d98d7408a2e312a2cb6b437:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMjYzOGY4NjhhZTRhOThkMDdkZjg4MzRiOGUyNzRlM2U5MGEzYWNiOGE4MzVhNGU1MmU1ZTMyMmE3MGNhMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1NGU1YWRkNWJhM2VhODFjMzhmNThlZDI0ZjdjNmQ4MTk0MDczM2ZhZjIzNjk5ZTFkZDQ2NTQ0OWRlNWNjMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlMTIwNWFjMWZlNWVjNjZmMTdiMTk1OGFmNjE0OGI2Y2JjMWUyNmZmODg1YmQ4Yzk1ZmIwYzQzNTE1ZjVhMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZmUwMWMzZTkwYTA4ZDJlMTlhMmFkZjRmNWVjODdiZDhhYjJhZDg5NzY4Nzg4YmI3NTA2ZGIzZjM2MzQ4MDMifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1055-L1083",
+          "version": "repo-lines-v1:sha256:05f8de1d66af906a2ea44fb4b0fac573698a10362ad1e41d0b06345a28ec5eb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZWNkZDAyZDZmNmYyYTQ3ODYzYzk4MWM5OGQ2NTNiMzFhNWUwOWY1OTNkNWYyYmNlNjRmYzhjMzJmMzA2YjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzY2NkZTIwNTQ3YjJlNzc1ZGQ4Y2VmZjkzMTU5MDVhZTBiOGQ2M2YwMWY2ZGRiMTI2NTRmZDMyNTIyMzE1MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyNmFmZDEwOTJkODNjZjhkY2ZlNGEzZTA4NTdjY2VjMmI1OWJmMGE4NjA0ZTIwOGFkNzFhOTU0OGZhNDZkM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkYmYwNmVhZTg2OGIxZWI0NThjNGFjNmZiYTc0NjUxMTNlYjliZjFmNzRlNjQ2NTMzYmVmYmRhNWU2ODFmMWEifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1085-L1092",
+          "version": "repo-lines-v1:sha256:78c2d53ab3f238254999e9a2ac105790efeed4d7274500c3ffb392c833786282:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk2NmZiZmE4ODk5OGRhNzQ2NTZjNTAxOTQ5NTZjMjVmMDg0OTQ1NzY2MGMwMDlmZTYzZDFlOWZhOWRjOTMxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQwN2IxZWY5OGY3OWQ5ODI1Mjk2M2JhNDE0NWY1NjQ2ZmE3YzgwMjYwYzJhNmJiNzdjMzliOWMzNjNiMmVhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTMwNDJiN2JkN2JiNjliNmJkMDljNWQ3ZGM1N2E0M2Y5ODlmYTljMzkzZDU5ZDA3YTFhNmNkZjBkYjU4ODM2ZCJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1152-L1170",
+          "version": "repo-lines-v1:sha256:bd71185b84e7c76d51425ddca948c2c02f78baaa00af7edfbbae801f3b488db8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOWU3YjEyNzE3MTBjYTgwOTljNzdhMmQ5YTFhMTExNzQyZGQ3MDU5NDM3NjcyNjgwMDVhYmM0N2UxNDFiZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxZGFlM2Y5OTdlNjFhMGMzNjJiOWQ5ZThiYTYzY2VmZTJiYjU3ODQwNDhmNWMxOWU1MTU2ZjRlZjdlNjk5ZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYzI4ZWMxNjVkZDVlY2IwY2YwOTA3N2ZiMTVmNDExNjgyMmY3NjhkYTg4Y2E4MTM3ZDM3MDVmNzUzMDk1ZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3MjZhNWMyNzlkYjMyYTFjODcwYjBlMGVlZWY2NDhmNDZmZDVkZjdmODkwOTA0MGEzNmMzM2RmZDYxN2M3MGYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L1920-L1963",
+          "version": "repo-lines-v1:sha256:4481956e3786ac80107570d929d0ca89bf6924cc1718334a3aab4a6851fa119f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NmFmODk3YWEzNWQ1MWI5NTIyOTA4OTYyMjViODJkMTM2NWJmNjcyM2I2OTdmZmFiYWE2MDM3Zjg4ODgzYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxZjRlYmVlYWNlNzU1YzMzMjQyNjE3ZWRkYTZkMTdiMjlhMmQ4OTkwZjAzNWM2Njc1YjIzODQ5Yzk5MjVlNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1MDU2MzdlYjQ1MWY4NmI3YjBiNmM0MDkzNmZjYjZkOWZmNTk4M2NiMjdiYTg1ZWZjOTQ1NWZkYTlmNzdmZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyODRmOGZhNDk5MzZhZmZhZDJkOTJiNDU2OTMxYTEyZjc0YzZmNzI3ZWRhZmQ0OTczNWFmYWZkODAxMjc3ODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ad3263b65594f038d5e0bfbf0229c88",
+      "statement": "The mark popover (opened by a bare click on a mark) offers recoloring among the five palette colors, comment editing, the mark's linked fields with per-link unlink buttons, and delete — deleting a mark that is linked as evidence first asks a confirmation naming the linked fields. Both popovers clamp into the viewport and stop click propagation so an inside click doesn't dismiss them.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/PdfViewer.marks.test.tsx#L143-L160",
+          "version": "repo-lines-v1:sha256:a700765511cebb76894f0616a7f666db300af7c692a04be24dbaac54f0314c0f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OTczMDE1MGUxMTkwYjc5NDMxZmQ3NjE0YjQ3NmY1MTI2NTEyZWRkNmNkOTAzNWU2ZTU0MzlkYjc4NDU2ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMDliMjI4NDNlMDcxZmJiYjY1MDYwZGUxYzVjYmY3ZDJmOWUyNjU4MzVkNDY3Y2RhZGY2YWY4MGVhNzFhYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxODgxM2RhMjZiNDg3YmFmN2E0NWQyYmQyZGYyN2U0ZDBhOGFjMTRhNDM4M2RhMTE0YzIzNDRmMjdmOWU1ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYjY3ZjA1Y2Y0ZTJkYjkyYjg5ZjgxZDZkMjQzMTliZjJlMWNjNmY4YzRkMTkzNWY4NmNhZTMyNTFhZmNmMmIifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L196-L214",
+          "version": "repo-lines-v1:sha256:d515d0e27503ee8b7f57abe3fd9dced2851801a66a32a478a9e4328b0bf139d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNGNmZTJmZWQ0NWY0YThhZWZhMjNmYjdhN2E4YTJiZmE1Y2JiOTkxNTU5MzA1ZjRjOTU4OTA5ZTEyMGM0ZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZDgzY2U0Zjg2MDg3MTgxODc1NzhlNDVkYmM5ZWI5MmMyMTBmZDhlMzFhM2FmZjE2OGE1MzVhYjJjMDk1YjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzODgzNjhjY2NlYmM2Y2RkNzk0OGM5MGQ2N2IzY2ExODNlMWY2MGMxZTk0NmQxYzY3ZjMzMWFjNGMzMmFjYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNWZmYmJiYzAxMzY2YjljYmM5MThjMWFiNzBmYzBkOWE3OTBhNDlkMWEzZTNmYTRkNGM5YmYwNThkYjZlNDUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.tsx#L2060-L2130",
+          "version": "repo-lines-v1:sha256:de697dd1bf7ee993c453e11d18681996b201bc7f886e72851b36233d0391d9a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMGIwMTFjZjljOGM4ZGZjYzRiMTQ1ZDE1MTM5NGVlNGY2NmI2NzJhMjI5MmVlMThlYjM3MTcxYzBlMDZjYmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1ZjdkYTlmNDNiZmI4NzQzODhjNjFmODdlYjc4NmE1Zjk4MDdhYmFiYmQ0NmVlODM5NmY2YjhmYjVhYzdlMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNWZmMzI2MmIxZmZkMjJiYzgyMzhhMDJkY2QyODkzN2U0MDlhNjkyODQyZjQyOGY0NGU0YzUyNWMyMWY2MjAifQ"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-14T23:38:21.729Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:38:31.238Z"
   }
 }

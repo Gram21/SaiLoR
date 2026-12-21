@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7c99af1ca735d3df65bb2ca24cb612f6ab2d6ea2ad4f4dc99b00c9622cc59bcb",
+  "pageVersion": "sha256:3ebc67a43446ed51e878b3023bc89fdc976e8b0a16379ae6a3aa7a6261795dbf",
   "claims": [
     {
       "id": "claim_963822971b6d42aaad66333527580c8a",
@@ -168,7 +168,7 @@
         },
         {
           "resource": "repo://.github/workflows/ci.yml#L34-L238",
-          "version": "repo-lines-v1:sha256:5e825cd57f5493aca6358903bc8ee165ff0cc1743004046e123172cecd64a72f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUzYzYwZGIyNTNjYmNlYTcyNGFhZGQ5MThlYjk0NjY0ZjdjNjdlNzg0Zjc5NmY3ODRjZjEwMjIwN2QyNmJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTE1MDIwYTJlYjczZjhiNGM3NDk2ZThmOThlYzM4YmEwNTdmNGRhNTcwN2ZhZGI2NDFiMDI1ZjNlNzgzN2VjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyY2RkYWU0ZTdhNjM2YzIwZjU1MGFjYjZhNTRmMjcwOWFlMmNiNGNkYTQxNWQzYTdlNTI0MWUzNzE4NTY4OTIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:a6b76b6f860b6bf0ec94c7b3494a3e655fff8e2a18bdfef86b980aac105dbd70:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWUzYzYwZGIyNTNjYmNlYTcyNGFhZGQ5MThlYjk0NjY0ZjdjNjdlNzg0Zjc5NmY3ODRjZjEwMjIwN2QyNmJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3NTE1MDIwYTJlYjczZjhiNGM3NDk2ZThmOThlYzM4YmEwNTdmNGRhNTcwN2ZhZGI2NDFiMDI1ZjNlNzgzN2VjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyY2RkYWU0ZTdhNjM2YzIwZjU1MGFjYjZhNTRmMjcwOWFlMmNiNGNkYTQxNWQzYTdlNTI0MWUzNzE4NTY4OTIwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -368,7 +368,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:67db169be02a8d5bacbe3b570ede169d6565ddd0933f6dde11cbbb8d377b26fb"
+          "version": "repo-file-v1:sha256:dcfd66f3120844bc615996b4c36de6d06f0a68ad28bc36caa49247862221e62e"
         },
         {
           "resource": "repo://Makefile",
@@ -436,7 +436,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:67db169be02a8d5bacbe3b570ede169d6565ddd0933f6dde11cbbb8d377b26fb"
+          "version": "repo-file-v1:sha256:dcfd66f3120844bc615996b4c36de6d06f0a68ad28bc36caa49247862221e62e"
         },
         {
           "resource": "repo://e2e/probe.test.mjs",
@@ -512,11 +512,31 @@
     },
     {
       "id": "claim_85173d5f6eb9491abba6b385969b1240",
-      "statement": "Release installers are not gated by a test workflow: release.yml (triggered by a v* tag, workflow_dispatch, or a published release) does preflight checks, creates or finds a draft release, builds five targets via tauri-action with the release config and signed updater artifacts, merges and checks that latest.json lists all five platforms, publishes checksums and SBOMs, and archives the published release on Zenodo — but runs no test suite. The test gates live entirely in ci.yml on pushes and pull requests.",
+      "statement": "Release installers are not gated by a test workflow: release.yml (triggered by a v* tag, workflow_dispatch, or a published release) does preflight checks, creates or finds a draft release, builds five targets via tauri-action with the release config and signed updater artifacts, merges and checks that latest.json lists all five platforms, publishes checksums and SBOMs with build-provenance attestation, and archives the published release on Zenodo — but runs no test suite. The test gates live entirely in ci.yml on pushes and pull requests.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L8-L261",
-          "version": "repo-lines-v1:sha256:d44c9f151f4e269821c99b3e378476f26020ed27ab6727826bcdcd2f17a923da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlOTZkYzQ4MTQ5ZjVhODNkMWVkNmRiYjM5YmJjN2UyYjkwMmFhM2QzNGQ2YmQ1YWU0YjI5MWI2OGRmMGNhNzlhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmYTE2NGQxMDY0NmYzNzI0MTZlODFhZjZhZTc4MjUwNWY1OWYxNWM5MDczYjliZDVkYWMyZmYxZGI2OGUzOWIzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4YTIwZGY4ODY4ZWJlOTgwNGMxYjBjMTNjMjgxYTRlZmE4Y2Y2ZGFmNTMyYjAwNjFiNTVlOTc5NzAyYjliMDQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3OWNlZTU4YzM2YmVkMzdmZWM4YmMxZTZjNjZjNzM3NTE1NmNhNDIyM2I2MjNjNjJhYzdjNDk3OTdhZjRiYTViIn0"
+          "resource": "repo://.github/workflows/release.yml#L160-L173",
+          "version": "repo-lines-v1:sha256:309c806f56f35843b6b2d8357819ef61251bf0bd216af95a6049d235178ce2b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNzQxMmJkYTI1ZjMwMjJmZjMwNzdiOWI3OTNiZmY3YjI0Y2E2NWFjOWZjZDBlNzMyZTQ3YzY5NTY5ZTBiYTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiMDc4NDhhNDM2NjY1NmIyYmE2MTk3YmUwMmI5MjA4MTQ1NDZmOWQ5YWQwYjUzMzllNGMyNmEyYzk0NjUxMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMzA1ODI5M2MyOTU2MTk2ZTM4MmUyNGM2NDhkMGI4NTg5ZjY4OTI5NDdmMjlhMDE2NmQyMDIxNGEzZGJmODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyOGVlZjMyMzQ1MDJmZWIzMzgxNzkyMTc1OGQ2NmE1NGQwM2JlNzdmY2VlODAzNjkyZmIzMzZlZDliNTI4OWIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L198-L216",
+          "version": "repo-lines-v1:sha256:60103ba26ff0f6140ad0db9d234484ca263e62c331d913a2f8902ebd38fae30d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NjE3MmQyZDMwYTQ0YWNkNmYxZmFmNTM5ODBhNWQ5ZDU0ZDE2NmI4NTA3MTc1ZDkxOWJmZmNiNjdjMzY3OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4OWJmMDgwOWU5M2M0OGQ4ZGZiYTJjNTk1OTgyZGViZmUyNjFhZGVkYTY4MGQ0ZDUxNTIyMzI3ZDQ5MDUxNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MTRhYTZjNTU2Nzc2ZTE0MTdmMDM5ZWU5Y2M4NmQ4OWFlNjQ4NWUwOTIzZjdlYzYyOGNmN2JmYjk0ZGFhNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMzY1YmUzNWU5YTQ4ZTQ3YTFjZWQ2ZDFjNjZiNWIwZDk2NGM2ZDMzNmNmZTI1NTE5MjY5YTBiODE3YmIzZDgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L222-L261",
+          "version": "repo-lines-v1:sha256:6be5a55555d83a5870cde2655614a9f698b20a587a1d9429b16a66dc4e12ee6b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZjU5MjNmZTYxZWUxMmM0MDNmN2ViYTRlMTY4OTU4N2Y2N2M4NDQ4NWFjYjU5Njc5MzQwYTlhN2RjMmZmOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMTY0ZDEwNjQ2ZjM3MjQxNmU4MWFmNmFlNzgyNTA1ZjU5ZjE1YzkwNzNiOWJkNWRhYzJmZjFkYjY4ZTM5YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwZjRlNjI3MDliNjJiMWE3MDVlZGNlNTFiMWNkYTM2OWFiMzgxMGIzN2JjYmU1NWIxYmI2ZDUyMzE1YTdlMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5Y2VlNThjMzZiZWQzN2ZlYzhiYzFlNmM2NmM3Mzc1MTU2Y2E0MjIzYjYyM2M2MmFjN2M0OTc5N2FmNGJhNWIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L263-L349",
+          "version": "repo-lines-v1:sha256:54c72ea50e09c193698549001eac4a7b384472b9186347cbceff1509184f075d:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhYTg1MzhhMDg1ZjBlZThmZGNmYTZlNTMxOTM1MzE1NTRmZjAyOTAxYWJlYTAyYjU5MjdjNWUxYWEzN2JiODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OWIzYTRjNWJhMTRmMGQ0NjM0ZjZhMjE4YWNjNTYxNWVhOGNhM2QzZjdhMWQ2ZGVkYjljZGJjNzY0YTI3MGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzY5NGEwZTRkMjk5YjdmOWZiMTBmOTVjYzM4YmU5ZDE1MzQ2NTQ3OGFlZGM0NzFhZTM0YmI3YzkxMGU1YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L37-L72",
+          "version": "repo-lines-v1:sha256:328aeccd9ffb94a4fe14349ed555dbaf942453cee2b8ca60f71530b670465e49:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMzE5M2I2Y2E1ZGQ1Mjg2NjNkODE5YTczZGNkNjNmYjkzM2Q4YmZhZWYzNDA3ZGVhZjA3YTU4MWVmZGNjMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NTcxYWYyNTg3M2Q5MWY1NDEzYjJmODA3OThkMjQ1NWRkNjA2OTlhZGQwMjg3M2M3ODM2MmQ4MzI4ZDg5MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYxNjMxYWQxMWM4YjgyNmY0OWRmY2MzNDdiN2RmM2M4OTlmY2IwY2NhMzQzMWYxOWRkMjFlODc2NGMyMmMwYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NTk2OGM2ZTAyNTcyMTUyMDMzYzBmNzgxODQ5ZmJjZTdlYzM3MGZjOGU5NTU2OGY2YTVkY2JjNzg1ZTg3Y2QifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/release.yml#L8-L26",
+          "version": "repo-lines-v1:sha256:b6f251006dc74672072b42c58ba73656c7db336804f7ee62041ffd410480597e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMjBkZjg4NjhlYmU5ODA0YzFiMGMxM2MyODFhNGVmYThjZjZkYWY1MzJiMDA2MWI1NWU5Nzk3MDJiOWIwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwYzdiM2IzYTJlZWNmMjIyMzZlOGJlMjFjZTlhNDJjYWU5ZWRhMDVlODVmNDU5OWU1ZjY5MDEzYTNkNzEwMzgifQ"
         }
       ]
     },
@@ -583,11 +603,11 @@
       "statement": "src/state/store.update.test.ts is the focused unit suite for the update-check gate in store.ts's checkForUpdate: it pins that checkForNativeUpdate (the platform call that lets the shell's updater start a download) fires only once the ordinary GitHub-API check has confirmed a newer version exists, on every OS including macOS (the shell decides per bundle in src-tauri/src/update.rs), and that the forced check (checkForUpdate(true)) skips the slr.updateCheck cache and reports 'unknown' when the lookup fails. Because fetchLatestRelease hits the real network unmocked in this repo's tests, the suite seeds the slr.updateCheck localStorage cache directly (matching readUpdateCache's shape) to take the cached branch; only the forced checks stub fetch.",
       "evidence": [
         {
-          "resource": "repo://src/state/store.ts#L115-L128",
+          "resource": "repo://src/state/store.ts#L116-L129",
           "version": "repo-lines-v1:sha256:ce95ce05822ef1cc9a462e33c5bd64a3f2d636aaf5b1b430971fafcc11eb3218:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5NTljNTVlOTc1ODIyZWE3OWNhMTQ3M2UyMTI0MTFiMTU3MGY2N2U1NTlhZmIwMjE5NzgwZjQ3NjliNzJkNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMGI3YmM2ZTVmZDI5Mzg0Y2JjOGY0ZThhYjM5NTI1ZmE5MDkwODdlM2JjYTI1NmFmYTk2ZWMzZjFlM2MzOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NzUwODdhMzk2OWI5Yzc2ZmEwMmZmNWIwMDlkYTAwMDdlZGUzZjA3ODllYzA0YjlhNDA2MWE5YmQyOGI0Y2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3MmVmMWIwZGQzZmY2YzZjMjEyODRlOTVmYmNlNjkwMzczOWJhZDhkYWNjOWQyOWE0YmY5YjE0ZTM4ODMyNTkifQ"
         },
         {
-          "resource": "repo://src/state/store.ts#L2755-L2784",
+          "resource": "repo://src/state/store.ts#L2756-L2785",
           "version": "repo-lines-v1:sha256:14b0e3207bb588eb4b6ce8bf1d9f2b8599061d813144a431803c9c6937809a62:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YjI0M2E5ZjNhNDE4M2I3OTI5ZDc2MWE0ODFjMmM3YjFkZjU3YTlhOGQ5MmFhYmNlNGE0NTVkMGFkOGNjMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNWZiNjY3OGRjNDliOTBhYWZmM2IzNGI0MWI1N2QwMDkxZTJhY2M2ZGQ2Y2E2ZmI1YTRhZTk1Y2VmZWVmY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2MmQyY2EzMTVlNmY4NWQzYzA5OTAxNzc5YWI0ZTc4ZjA5OTEzMWRiNzM1Njg3NTdmMmJmMzUxZjkzYzZhZWUifQ"
         },
         {
@@ -609,10 +629,156 @@
           "version": "repo-lines-v1:sha256:241fc249efa71b0e7a97f7f4eb8b89494a59cb3f87d71be6aad63aa3ba5e3d3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQxZmMyNDllZmE3MWIwZTdhOTdmN2Y0ZWI4Yjg5NDk0YTU5Y2IzZjg3ZDcxYmU2YWFkNjNhYTNiYTVlM2QzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQxZmMyNDllZmE3MWIwZTdhOTdmN2Y0ZWI4Yjg5NDk0YTU5Y2IzZjg3ZDcxYmU2YWFkNjNhYTNiYTVlM2QzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTI2ZGE2ZTAxMDEzNDUwNzY5YjUyMGI3ZTYwN2RmZTg1MzI0YWI4MzVmMDQ3NGMwNjMwOWM3ODI2NWQxZmU0NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGYyMjI1NjBlZWI3NzI1OTMwNWE2ODhkZDIzY2YwMGE4NWM0MGE4Njg0NWQ0ZmY2ODllZWE4ZGNkZDhhMDFhZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_3c665b19706849d5ac6416cf71070485",
+      "statement": "The weekly dependency-update workflow (.github/workflows/update-dependencies.yml, cron Tuesdays 03:23 UTC plus workflow_dispatch, requirement REQ-PLT-470) keeps dependencies current without weakening the gates: its update job runs package code with a read-only token and makes three escalating attempts (all npm updates including majors plus cargo update, then npm minor/patch plus the Cargo.lock update, then npm minor/patch only), keeping an attempt only if scripts/ci.sh, the npm audit, fmt/clippy and cargo test all pass; npm takes only versions at least seven days old (npm-check-updates --cooldown 7 plus npm install --before), while Cargo.lock takes the newest compatible crates. Its publish job never runs package code: it extracts only the three dependency files from the artifact, runs scripts/check-dependency-update.mjs, pushes the dependency-update branch, opens the PR, and starts full CI with `gh workflow run ci.yml --ref dependency-update` because GITHUB_TOKEN pushes trigger no workflow.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/update-dependencies.yml#L1-L37",
+          "version": "repo-lines-v1:sha256:84940920544d03b1a6d98db642c7c4c50e976bc3e37dee550e9287ff8e109ed7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmMjk2N2U3Yjg4MzAzNWYwZDlmM2VjMmJmZDRhYjRkODc1MWRmYjI2NTFiMjA0ZDQ0Nzk0YjBkNTAwYzQyOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YWZlMjRkYWYzNGQxYjVjZjgzZmNhYTNmNTZhYTRjMTA3YzA1ODAzOWM4NTdiY2I2ZDUxNmQ2MjE5NDdmMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0NDlhNmI1OGIwZGFlZGI0ZjM3OThkZjA1Yjc5ODUwN2YwZTdmNDUzODBiYjU3Y2M4YzcyNzBlMzVlM2ZhYjEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/update-dependencies.yml#L113-L165",
+          "version": "repo-lines-v1:sha256:48cde338933379c20d7f553bd2a45bf5d5fdb7a017ae70ff92a74438291bfc8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOTkxNzk1OTkxZDkwNDcwMjUxOTkwOWNhMjY0MWUyYjJjMWEyYjNkOWMyYzNjZWM0ZDE2NDk2MTc1ZjA4NTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NGY5ZjY4N2MxZjA5NzU3N2ZhZTNmODRlMWQ3Mjc1YWI4YWI0ZGZhNmM4ZjQxZTBhOTFiNWRlOTI2OWZhNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/update-dependencies.yml#L57-L96",
+          "version": "repo-lines-v1:sha256:2123975c48b27c85e7d31287d85064845e8d85bab4dc1c427a7c1dc3036355b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYmUyZjNkMzM1YmViM2E3MDI1MjE0MjA3ZTBkNGE1ZTE2M2M4ZDZlMjZmODc4MDY3N2MxMWE4YzNjNGM5MzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMGI5OTBlN2ZhMjFiYTM0ZjJlYTkyMGRlMzQzZWNhYzVjMmNmNzZiMjVhMWU2MDM4ZTJjOWQ0NTEyZGM1OTUifQ"
+        },
+        {
+          "resource": "repo://docs/requirements/platform.md#L507-L512",
+          "version": "repo-lines-v1:sha256:056ee0c694639663ed884334e7ee9b927ded55290918eff8267e05171897dab0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjFjOGNjM2RhOGM4ODc2ODJjNGI2MTJhNzcxNGJjNTYxNjA1ZTQyY2JjMjYxNmQ2ZGVlYmY1MjFhNWEyNjdmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNkNjY5ZTdjYTUyZDEzMzcyNTUxNWU1ZjhhNWFjOTQyN2Y4ZjIyMTJiYzIxYWM5OTJmYmE3YTY3ODE5NmRjYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTMxZjNmMDhkY2QxZDI1MzQwN2ZjZWI1YjMzNTczN2NjZTBlYjE1OTI1Yjg5YTg4NTFmMjgzYTUwZjE0Yjk3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d82986262bbc4b8b9a1e8591a6e4c053",
+      "statement": "scripts/check-dependency-update.mjs is the version-only diff gate for the files the update job produced: both manifests are parsed as JSON and compared field-by-field against HEAD, so package.json may change only version ranges within the same dependency groups (any git/URL/file/tag spec fails, and any other field change fails), package-lock.json may only re-resolve packages from the npm registry — every entry must carry a sha512 integrity hash, resolve to a tarball belonging to the package the lockfile names, use plain semver ranges, and not be linked or bundled, and no unexpected top-level field may appear — and Cargo.lock may only list crates.io crates (each with a 64-hex checksum). src/ci/updateDependencies.test.ts pins this in a scratch git repo per test: it accepts the checked-in files and a pure version bump, and refuses a git dependency, a planted postinstall script, and a crate not from crates.io, and asserts the workflow starts ci.yml on the branch.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/check-dependency-update.mjs#L1-L19",
+          "version": "repo-lines-v1:sha256:f5b435781ddf7a70671ff758647fcc6d27b968a55d2f77c325e2cf68957384ea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNmY4N2YwODliNTdjY2U3ODQxNjhjZjQ4MzBiMWUwMTRiZjg1NjRmOTE4Mjg5ZjBkNTE5MDQ5Yjg1OWJmMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYjc1MzJiNDU0MWQ2MDlkMjkyZDg2ZTI5OTEzOTIyMDE5MDBiMTExN2MwNWE0NGU2N2Q4MWY3OTA3YTJjYTMifQ"
+        },
+        {
+          "resource": "repo://scripts/check-dependency-update.mjs#L21-L46",
+          "version": "repo-lines-v1:sha256:4498771549778ef1ed74f8ba30645aeda003bfcf3159b0dc880354d527ead604:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZDgzMTZhMjc1ZmUxN2UxZjU0NWM4NDExZjk4YmQ2Y2U4OWU3MWY5ZDcxNDZhMjQ1MTEwNDgyNmEwYWIwYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZjU0Y2YyODg3YTIzZTg0NDQ1MGVmY2YxYzU2MzY5NTAyMzlmODcxMzVjODQ2ODhhMmU2ODk2OWU3OWUxNWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5ZTM0OGEyYmI1ZTkwMWZlZDY5MTdjYjg4OWFkMmYyOWRmZTRhMzYyOTkyZTFmZDhjNjRmZDUxMmFmYWEzZWEifQ"
+        },
+        {
+          "resource": "repo://scripts/check-dependency-update.mjs#L46-L69",
+          "version": "repo-lines-v1:sha256:1be84be4e9381014573b22711b0caef6b2be26d5dc880de2913c2201a641fae4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExZDgzMTZhMjc1ZmUxN2UxZjU0NWM4NDExZjk4YmQ2Y2U4OWU3MWY5ZDcxNDZhMjQ1MTEwNDgyNmEwYWIwYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkNTQzY2M0MWM4ZjBmOTc0MWYwOTJlYWM1MzYyNjFkNzA2NGVkYmY0NjNkYzBkOGQzNTk3NDg4NDc0MmQ2Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkN2JhOGZlZTFiMWNlMzhiYjZlODExYjc4MjU1ZjIyZTUyY2VjN2M1MzQxNDA1MjdjOTFhYTQwZWE1NmM0OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwZWIyMTNkYmI4N2E2NWI2YzE2MTc3MzEzNjc3YzVlNTkzY2RhZWZhYzU0MmVjNTFmYmM5M2JlNjU4MGUwYjgifQ"
+        },
+        {
+          "resource": "repo://scripts/check-dependency-update.mjs#L70-L84",
+          "version": "repo-lines-v1:sha256:50cfb375debc63bd790d0d451339ebce0276c60a3f0eac0da8bafa0a24a31eb6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1NGIwZDg1NmNjODAxYmMwOTlmMDFmZTRlMjIwMzUyNGQ1NTBiMzk0MzliY2NhYzQ0MGEzM2RmMTgxOGZjNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjY1ZGJkODhkZDU1ODU2M2Y5NmQyMDBmMDM5ZTExMWJhNjdkY2ZkYzdmMmE0NTQwYThkYWY1YmUzZTU2M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwYmZhYjcxMjY5MjJkNWRkYWYzOGJlNWY3M2YyNDVlN2UzOWY0YjljMTUxNDUwZGRhOTA5ZDAzZmE4MjVhMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiNGM5NDVmMjZiOGY3YmYyZjYzMDYyZmJkOGJmM2ZiOTk1MDA1ZWZiNDFkZmRhMmE2OTg2MjQ2NDdkN2M0NTcifQ"
+        },
+        {
+          "resource": "repo://src/ci/updateDependencies.test.ts#L1-L59",
+          "version": "repo-lines-v1:sha256:4203f827d1935b2cd538c701a38388140ea031753adcf342de4fce30ac9045f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZDgzZmZiMzRkZDhmMDk0Y2Q3Nzk5OWNkNzA4Mzc1ZGM0YjYzNjFiMzBmMmYwZGIwYzlmZjY2Yjk5ZTIxYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d51112c7596c4441a68bf8a0ed885271",
+      "statement": "src/ci/ciScripts.test.ts guards the CI plumbing itself: every scripts/… invocation in ci.yml and every Makefile ci-* target must name a script that exists on disk, and each CI script (ci.sh, rust.sh, trace.sh, bundle.sh, e2e.sh, pages.sh) must stop on the first error (set -euo pipefail) and work from the repository root (cd \"$(dirname \"$0\")…\"); the file carries the [utest->req~plt-430~1] and [utest->req~plt-451~1] trace tags, so renaming a CI script without updating the workflow or Makefile fails the unit run.",
+      "evidence": [
+        {
+          "resource": "repo://src/ci/ciScripts.test.ts#L1-L30",
+          "version": "repo-lines-v1:sha256:81d79ec7b9468f638196a50c4bea47aa31c80d648e881ed4cb4e30e0442f38be:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3OTc1NTI2NzAzNGE5ZTk2OTc5YWU5ZDJjODNlMzVlYmFjN2UxYzljMDJiZDE2ODk1MmMwMWM0NmI4MTQ4ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_48b6096d7fb5466bb3e197413ce6961c",
+      "statement": "The headless probe run in scripts/ci/bundle.sh (the tauri-build CI job) asserts three markers in the probe report, not two: RENDER OK (pdf.js rendered a page), SAVE OK (a project_save round trip returned identical text via project_open_path), and the `-> 403` traversal refusal — with xvfb-run -a used only when Linux has no DISPLAY, and a 60-second poll for the first outcome marker.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L129-L131",
+          "version": "repo-lines-v1:sha256:ba50afe786a02144c10d61079dd4eb025001b69808ce455277ea866700c91062:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzJjYjRkMGFlZjFiYjVmNjgwNGE1MTlkZjczYzJmNTc5NGYzYmI3MTFlY2Y4NmIxZmUzNmY1ZWUwNTE0NzRmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDI5NTkyNDVhMmIzZTZlMjUyMjdiYzc4Y2ZkMDY0NjFhMDliYjY2NDA1NWRjOGQ1MzE4NTlmODBjZjBmNmI3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDI5ZDc1MmM3NDVlYjU0NWZiYmFkZTYyZjJlMTQyNWNkNDAxM2JkNDQ4MGM4ZTJmNDMyY2VhMDY3NGE0OGRjMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWYwMGI4ZjY3YmRmNWJlZmUwODVlNmUzNjA4MWJhMjk5MzE1NzI5NjZmZWNlNDVjODhiMzIwZGY2ZmIyNzJlNiJ9"
+        },
+        {
+          "resource": "repo://e2e/main.tsx#L43-L52",
+          "version": "repo-lines-v1:sha256:3fadb9d258b25f21f46296a043e5592bcf5eeace3f290b14f798472bba2943e5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNDBmNTM3YTc0MTg5Nzc2MjYzNmViZWI2NzA3ZTcyNzM0NjZiOWY3Zjg5NjM5ZmZlMDU3ODEzZWNiOWNkNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MjE2ZThlOWMwYTFhNjhkMDZjMmZiYWE1ZmQyMTM5NDgyYjhlZmQwYTE5MzE1YjkxNWU2Y2NlODQ5ZDg5ZGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4ZDUwMDhkOWVhMzFlN2ExM2Y5OTAyNzMxZjFiYzBlNzQxNmRiYmZmZGEyYWNjYTdlNjRjYzI1ZDgyZjViZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkZTE4ZTczZjFmMzI5YjE0Yzk3NTk4NTBkNWEzYjZkY2U5OGNhY2YzMWJkZDgxNjMxMGYzYjZlYTJkMjAzNmMifQ"
+        },
+        {
+          "resource": "repo://scripts/ci/bundle.sh#L27-L45",
+          "version": "repo-lines-v1:sha256:c58642e87102147cb08ce132152b1ead5d088139ac81c3aedf8b820b65a48840:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NTc1YzA0MTE5NmY2MTBlYTc3ZDg4NWEyNjE0ZmY1OTgyY2MzZDE1MjRmZjdjNGFkMmU5NmQ0MTZlMDYxNjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3MmJiNGM0NzdiYmU2ZTI1OGRjMTY5ZWY0ZjUwM2IxOTVmMWU4ZTRkZmYyOTA1YjI5NjI2ZDU5NzEzZmQ2NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxMjZkYjMwNTViNmU5MmIyNGExZjkyNDA0NDU2ZjU2YTdlNGMyMDhmOWNjNmMwNDNmODJkZGY5ODhkNmFiODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlYTE3YWY5MzdjN2I1ZTkwNDJjMTlmZmI5Y2E5ZWFiN2EwYzg4MWFjNjk1NTQxYjE0MmE2NWI2OTQzMWRiZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d09e1f39e7e40e987457394df487c9a",
+      "statement": "PdfViewer.chrome.test.tsx is the shared harness and current convention for PdfViewer render-cost assertions: it replaces react-pdf with a fake Document (configurable page count via onLoadSuccess) and a fake Page that increments a module render counter, exposes renderMode as a data-render-mode attribute, and renders PdfViewer's own children plus fake text spans, with ../platform/pdfjs mocked away, ResizeObserver stubbed, and slr.pdf.singlePage reset in beforeEach so the single-page toggle cannot leak between tests. Its assertions pin (1) a page memo — changing the current page in continuous view re-renders no pages (render counter unchanged across a Next-page click), (2) a canvas window — renderMode is 'canvas' only on pages near the current one and 'none' elsewhere while every text layer stays mounted (page 20 of 20 present in the DOM while drawing nothing), and (3) single-page view — only the shown page draws, the wheel flips only at a page edge, and the flip resets scrollTop.",
+      "evidence": [
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L201-L213",
+          "version": "repo-lines-v1:sha256:0811ed5b440580de5aa430ee75572479abb455f512e4a93b56c1e784aa6625a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMzU5YTc3MTJiN2UwZWI4YmFiNzU4OTVmMmYyY2MyMjQ0M2YwZGY4MGQ1NWJkY2Y5OGNlMzk1ZjYwYjljMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlZjBiOWRjMmI1ZTFiOWFiZWNiZjJmMTAxNWE0NTIzY2IyYTc1MWVlZDgyNDQyYTBhNzA4ODBmZmNhZjliZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyNzYzZTZiYmYwNWU0OWNiYjEzMzViNTg5MWEzOGQ4NjQ5ZmZkZjdiOTRlYzFiZTE2M2ZjODY5NDlkNjExMjMifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L215-L244",
+          "version": "repo-lines-v1:sha256:d9f1666aa74698dfc9c4d3a9a91c907becaad03ef45599382e41440e544febe6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1ZGYwYWM3M2QxMzJmNWM1MTU3MzQ4ZGI2YmEwZjcyYjdkNTc4YTk2YTE3Mzc0YTc4ODU5NDhmOTg0NzQ1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1OWVkYjAzMWE3NjhlZGFmZDZkN2JiNGVmZjJhMTUxZjk2ZDViZjhjNjA5NjJhZjQ4M2MxZTJiMjQ5ZDVmNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxYjI0ZmRkMGRlNDAwNjZjZjAyYmNlMTk0MDc0YmUwZWYxNjQ3ZDZhODE0MjJhNGM1ZDUzOGYxMjkzN2UxZjYifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L246-L265",
+          "version": "repo-lines-v1:sha256:703def0454bb33c8552cc38b29c467ee760d65b7070c9365493bf95bf4c1fe32:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMTljMDIxZGExM2UzMTU2ZTllNTVhNTA4MjNmNmM5NzAzNDFlOWJjOTZjZjI5MzM3ZjhkNjBiMjljMGRhNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NWU3YmJjOWE1MjBiN2U4OTM1OGFmYTZiNzg1N2Q1MmQwYTEwZWZmMWQzYWI5NjQwNmM3ZDgyOTNmMjAxNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L61-L67",
+          "version": "repo-lines-v1:sha256:ec6650a9d70322a15bcc970311201db9912100fa2bd25b995e94c75fa6bf731d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmViYmQ0MjdjZGNlNmM3ZjUzOGRlMjdkNDc0NTI3MDE2OGQwZjg2NjQzMTkzNGYzZjBkNjM2YmZiNWFiMTE0NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkwMzlhYmJlZjI3MDljYmEyZjZmNDQwMzQ5MjRjMzc0ZDA2YmRjMTBlZTc4NzBhOWVmOWRiZTRjZTIyZmVhZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDgzMjA0YTE5OWYxNWVjYmQ4NDEyODA5ZDRkOGUwNmI5ZDc5NDRjZDFiYTUwZGM5MTk0YzYxODg2YTcyOWM0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDhjY2YzYzEzNWJhNjBlNWFiZDJkNTM5OGRkNzhlZDhmYTA0OTY5NGRlMjViMDNkOTVkNzM5MWJkYTg1ODRkZCJ9"
+        },
+        {
+          "resource": "repo://src/components/PdfViewer.chrome.test.tsx#L8-L42",
+          "version": "repo-lines-v1:sha256:afb19b7bc95b794ae21836308937855a88508749121d089d5a5dfafa0e5442d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwODA1OTM4YWEwMWZmZDlhZWExMGU2OTM1NTIzZGJjYmZjMTFlM2UxN2MwOTE1ZjQ1ODg4MWExZDVmZGQ0ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhZmM2YWNlYWE5ZjNmNDUzOTg0ZWNiNTQwNTlhM2U4N2U2ZTIzNDg0ZmYxMTcwZjQ3ZDJlY2IwYzY3N2JiMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkYjYyYzQ3YWI3NThiNDNlMGRlMjhmZGY0MDY1ZGMyMmExZWUyMGZlMTA0ZmFjYjMzZTRlNGU0NmM2ZTY5OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxZTYzNzBhZDQ1OTQ1ZDYxMjVlNmUzYTA1ODQxZDgxNTViYjNmNmQzN2ExMDU1M2ZmMmE5MTZkMDEyZmVlMmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d977390f8bf74cc887c8f719d7a3f8d9",
+      "statement": "Wall-clock perf budgets are pinned inside the ordinary unit run by two suites (both excluded from the Stryker run by vitest.mutation.config.ts): src/state/store.perf.test.ts builds a 500-paper/100-field project with 200 marks and, timing the best of three runs, requires 100 useLinkedMarkCount link-badge selectors to survive 50 unrelated store updates in under 100 ms and strict-mode personPapers counting plus finishReady to stay under 50 ms and 2000 ms over 500 assigned papers; src/components/PaperList.perf.test.ts pins the paper list's search/completeness cost. Budgets are asserted with toBeLessThan and measured numbers are printed as [perf] log lines.",
+      "evidence": [
+        {
+          "resource": "repo://src/state/store.perf.test.ts#L44-L76",
+          "version": "repo-lines-v1:sha256:f0e40046812cc96083128000ec9e3076814a2658f1b30e4a13d566a41ca58f87:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNzI4ODI3YTBmODJkMTcyNjk3ZThiMTkzNGNhMGRiZTlmOGU5OGYzYmYxMjk1YzA2ZWQwZGZlM2YwNjliODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NmFmOTc1MzZiOTUzYzcwOTMxZTEzYTAxZmYxNWU5MWRlZjJhZjUzMmUxNWI4ZWU5YjQxMTFjYjg5ZjY2OWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0Mzc3NWMyY2NhZThkYmU3YmEzODgwMzdkYjA1YWJhYjg5YjQ3YjAzN2FmYzJkZDIzZDY1NGY3NjdjNGM0NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM0NjBlZjVjYzIwOTNlNWQ2MWU0ZmI2NDA1MzVmZDM1Y2Q3MzlkMDYxOWM1NmJlYWQxOGI4Zjc2MDc5N2RlZTUifQ"
+        },
+        {
+          "resource": "repo://src/state/store.perf.test.ts#L5-L12",
+          "version": "repo-lines-v1:sha256:fb46779b79703acb1cce4b5e83cc0f50a1a94618e51961d7d65e6f5b0de3d299:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM0ODk4ZmQyNTA5ZDc0ZGM5MDA4NzEzNGVlYTI3MGY1NWZhYTdhOWZjMzk0NDM3OWFiZjU5YWU4MDRmYjQwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQzYjExMTZiOTcwMjhjZjNhYmVkN2M1YzllN2YyZmUwZTRmZDNmY2E2MjJkYmQwNzExODE4ZGMxYzVkMDEyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTlmNTc5ODA5ZmJhOGM0MjcxNjRmNjdhNGFkYWIzZTEzNjVjMzQ5NDczNzliZDNjYjE2NmY1ZTYxNDU4OTkwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzgyODcxMmU5OGQzYzdlMzRmNWYyZjkzNTgyZmYwMDUzMzlkZTc0YzFhZTI0MGNjMWUwZjA4OWU5MmRmNjBlZiJ9"
+        },
+        {
+          "resource": "repo://src/state/store.perf.test.ts#L78-L119",
+          "version": "repo-lines-v1:sha256:fce78c11f7cb9af8ba6fe1d91a0cbf224b386ac25842de717a70fef8e6866bc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ODBiNzY1MThkYWU5NzlmYWViZDAyMzY3YTI5MjkyYTUwZDk3NjA5MjI1MWEzOGE2Y2UzMDg4MGJhNDI4MjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzODI5NjVjOTAxMzJlOWI5MGVhZmVmZTk5NGMzZmRhOWQxOGJiNzhlOWYxOWI4MWNkMjQyNjk5MDM0YTk5ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://vitest.mutation.config.ts#L9-L11",
+          "version": "repo-lines-v1:sha256:8e00a4ae91d48e8891d4df005b4c5c53332906ade1f874a4f054feb60afb7137:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVjNTI0NTc2MTUwZjY4NDFiYjE4Yjg2NzFjYWE3NWQ2NDFkNDBmYTJiMThjOTI4Mjg5ZGFjOWVjZTk1YjgwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODU4MGI3NjUxOGRhZTk3OWZhZWJkMDIzNjdhMjkyOTJhNTBkOTc2MDkyMjUxYTM4YTZjZTMwODgwYmE0MjgyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjYwMTdhMDU1OTIwMGNiZjViNzc1NTYyMDAwN2I0MTg4NGRiMTk0YzNiODFjZGZlOGU5OGU0ZDIzNThkMzgzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1b52e52910747018617fb74150fa439",
+      "statement": "The trace gate enforces that docs/requirements stays in sync with the code: scripts/ci/trace.sh runs the converter self-test, converts docs/requirements/*.md into OpenFastTrace format in docs/requirements-oft/ (the converter stamps each item with Needs: impl and/or utest derived from the tags it finds), and `make trace` fails unless every requirement is covered by both an [impl->req~id~1] tag in source and an [utest->req~id~1] tag in a test — so new behavior must ship with its requirement, implementation tag and test tag together. The CI trace job runs exactly this and uploads .cache/oft/trace.* as an artifact even on failure.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L119-L135",
+          "version": "repo-lines-v1:sha256:baf0d1c0ccdb9319dd6f05fcaba437e1e32d0d5ea674bec9ace0a028838ed275:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhZjc2ZjRhZDQ3N2E5MmYwYWQ5MGQwODcxYTUyYjVjYWRmMjRlMjRkZjQzNDRjMDEzOWM4MGZkODFiMzQxMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NTJjNmQ4ODM0NzBkZGRkYTc3OGY4NjgyODg1NDkzZDRmZThlZTg4YTIwYmNhZDZlMGQyMDgxY2QzZjFkZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMjQyOTk4ODdkZDExNDEwNjE4MzZmZjI3ZjJhYTcxNzFmNjkyOTYwMDlmYzI1Y2UxNDcyN2I4OWVlOWFjMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMGVmNzMwZGMxYzYzNTMxMzBhNDEwZmU1ODUwN2NkMGU5MjEwOGQ3OWJjYTIzOTBjYWZlNmZlOGI1YWMxMGYifQ"
+        },
+        {
+          "resource": "repo://Makefile#L92-L99",
+          "version": "repo-lines-v1:sha256:1a73f3c7b97f309fef88ac32636b9d1e7a1bf09ec69570a2cc6dc2f76c042573:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGFiZGJlZjlkODA0OGY4MTk4ZjRmMjcwNzk1NjgzYTJhZmMyZWJjN2M5YWFjMjlhOWU5YTJjZTExMGViNzgzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNiMzZjNGQwZjEzNzk5ZjE1Mjk3Zjc5NWNjMjgyZTgyNTMwYTQ1NWQxN2M4ZmU0MjFhYmU2MjNjYjIzMTY4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGUxNzI1ZTk2YzJkMDhhOWQwNjdkNWY1Mzk5MzE0NjQ1NzJkN2ViNjFlMWVkMzE1MGM2NTQ5ODgxYmU4YjFlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWRjYTcxOTYxODgyYTdiZTlmNTAwZGZmNjAxMGZjNzBmZmY5NWM3NzgwNDIzMTNlNGNjMzdiMzJhNGYxNDZhMCJ9"
+        },
+        {
+          "resource": "repo://scripts/ci/trace.sh#L1-L8",
+          "version": "repo-lines-v1:sha256:efd3eee2c05121edb5b7e233ab859dcf5776e93cfb1bf493566d9b4192f644ca:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ5NWZjMDRhODBjOTUyZjQ5Y2U0MTg4NjI3YzUzYjBmYmU4YzQ0MDQxYjk1MmQ1OTJhY2QxZGU5OTg2MTQ2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjllMWY0ODJiNTcyOTA4NTlhZjIzNjU5NDg1ZDM0MjU1ZTFiZTU1OGUwNWJjNzA3ZmQ2N2ViMDcxNDhkM2ZlMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://scripts/oft/convert-requirements.py#L8-L24",
+          "version": "repo-lines-v1:sha256:0567e860facbf8208a993fd1c01165317cdbc5156f9a63abdbb8ef0f58ad5e0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzAzMzMzMTJjNGM5YzIyMzNiYjAyNzYyYmQ0OTgyMDNiMWMzYmYwNTI3NjE0NzM1NjkzYjRiNzlmNmQxNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZmI3ZmIwNmQ3MGNlOGE2YmVhZGM5ZTZmYjYzZGQ1MTU4ZjE1ZjllODZjMzA5YmNmYTdhMGQ3MjhjYzcyZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MmEyYzdkMjZlNzU5MTk1ODk5NzVhNTc1YzBlN2M0NTU0NDFjYzJhYjg0OTQxMmMzNTIzYTcxZGNkYTFkNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0ZGNjOWM5NGEyZDEwNGI3MGExMTlkMWI2NDVlM2Q1M2EwNmRkMWZlOGRjYmVkYWE2ZWJhOTQxMWQwMDA3OWEifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-14T23:38:21.729Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-21T13:38:31.238Z"
   }
 }
