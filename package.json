@@ -21,7 +21,7 @@
     "scenario": "vite-node samples/git-scenarios/cli.ts"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/api": "~2.12.0",
     "d3-force": "3.0.1",
     "d3-quadtree": "3.0.2",
     "exceljs": "^4.4.0",
