@@ -3,6 +3,11 @@ name: OpenWiki Update
 on:
   workflow_dispatch:
 
+# Never cancel a documentation update mid-write; serialize overlapping dispatches.
+concurrency:
+  group: openwiki
+  cancel-in-progress: false
+
 permissions:
   contents: write
   pull-requests: write

@@ -12,12 +12,14 @@ on:
     paths:
       - 'openwiki/**'
       - 'user-guide/**'
+      - '.github/wiki-assets/**'
       - 'scripts/check-wiki-links.js'
       - '.github/workflows/docs-links.yml'
   pull_request:
     paths:
       - 'openwiki/**'
       - 'user-guide/**'
+      - '.github/wiki-assets/**'
       - 'scripts/check-wiki-links.js'
       - '.github/workflows/docs-links.yml'
   workflow_dispatch:

@@ -3,23 +3,25 @@ name: CI
 # One workflow for everything that checks code. This file only provisions
 # toolchains and calls scripts, so every job also runs on a developer machine
 # or another CI provider:
-#   build       scripts/ci.sh              (also: make ci)
+#   build       scripts/ci.sh build        (also: make ci)
+#   test        scripts/ci.sh test         (also: make ci)
 #   rust        scripts/ci/rust.sh         (make ci-rust)
 #   lint        scripts/ci/lint.sh         (needs actionlint, shellcheck, hadolint)
 #   trace       scripts/ci/trace.sh        (make ci-trace)
-#   tauri-build scripts/ci/bundle.sh       (make ci-bundle)
-#   tauri-e2e   scripts/ci/e2e.sh          (make ci-e2e)
+#   tauri-build scripts/ci/bundle.sh bundle (also: make ci-bundle)
+#   tauri-probe scripts/ci/bundle.sh probe + test + scripts/ci/e2e.sh test (also: make ci-bundle, make ci-e2e)
+#   tauri-test  scripts/ci/bundle.sh test  (Windows Rust unit tests, parallel to tauri-probe)
 # Release and report workflows stay separate.
 
 on:
   push:
     branches: [main, 'release/**']
-    # docs-links.yml reads this line; keep the one-line quoted format.
-    paths-ignore: ['technical-report/**', 'openwiki/**', 'user-guide/**', 'docs/screenshots/**', 'docs/building.md', 'README.md']
+    # docs-links.yml reads this line; keep the one-line quoted format (exact files or dir/** only).
+    paths-ignore: ['technical-report/**', 'openwiki/**', 'user-guide/**', '.github/wiki-assets/**', 'docs/screenshots/**', 'docs/building.md', 'docs/annotation-schema.md', 'docs/tauri-migration.md', 'docs/translations.md', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'CITATION.cff']
   # Every pull request, whatever it targets. Not combined with a push-on-every-branch
   # trigger: a branch with an open PR would build twice per push for no extra signal.
   pull_request:
-    paths-ignore: ['technical-report/**', 'openwiki/**', 'user-guide/**', 'docs/screenshots/**', 'docs/building.md', 'README.md']
+    paths-ignore: ['technical-report/**', 'openwiki/**', 'user-guide/**', '.github/wiki-assets/**', 'docs/screenshots/**', 'docs/building.md', 'docs/annotation-schema.md', 'docs/tauri-migration.md', 'docs/translations.md', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'CITATION.cff']
   workflow_dispatch:
 
 # Only the newest commit on a ref is worth checking; cancel the runs it superseded.
@@ -33,7 +35,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -44,8 +46,24 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Run CI script
-        run: ./scripts/ci.sh
+      - name: Build, links and integration tests
+        run: ./scripts/ci.sh build
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Run unit tests with coverage
+        run: ./scripts/ci.sh test
 
   # Lint the Tauri shell (src-tauri/). Tests run per OS in tauri-build.
   rust:
@@ -122,6 +140,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Cache OpenFastTrace jar
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/oft/openfasttrace-*.jar
+          key: oft-${{ hashFiles('Makefile') }}
+          restore-keys: oft-
+
       - run: scripts/ci/trace.sh
 
       - name: Upload trace report
@@ -132,56 +157,13 @@ jobs:
           path: .cache/oft/trace.*
           if-no-files-found: ignore
 
-  # Rust tests, installer bundle and a probe run in each system WebView.
-  # The probe is a separate build (e2e/ page, `probe` feature). The release app has no probe commands.
+  # Release installer bundle on every OS. Split from tauri-probe/tauri-test so the
+  # full-LTO release build, probe build and Rust unit tests run in parallel.
   tauri-build:
     strategy:
       fail-fast: false
       matrix:
         os: [macos-15, macos-26, windows-latest, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install Linux dependencies
-        if: startsWith(matrix.os, 'ubuntu')
-        run: scripts/ci/linux-deps.sh xvfb
-
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          workspaces: src-tauri
-
-      - run: scripts/ci/bundle.sh
-        env:
-          REPORT: ${{ runner.temp }}/probe-report.txt
-
-      - name: Upload report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: probe-report-${{ matrix.os }}
-          path: ${{ runner.temp }}/probe-report.txt
-          if-no-files-found: ignore
-
-  # tauri-driver has no macOS support, so there is no macOS job.
-  tauri-e2e:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -196,8 +178,8 @@ jobs:
           cache: npm
 
       - name: Install Linux dependencies
-        if: runner.os == 'Linux'
-        run: scripts/ci/linux-deps.sh webkit2gtk-driver xvfb
+        if: startsWith(matrix.os, 'ubuntu')
+        run: scripts/ci/linux-deps.sh
 
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
@@ -207,10 +189,68 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - run: cargo install tauri-driver --locked
+      - run: scripts/ci/bundle.sh bundle
+
+  # Probe build (e2e/ page, `probe` feature) and WebView check on every OS.
+  # Reuses the same probe binary for WebDriver e2e on ubuntu-24.04 and windows-latest
+  # (tauri-driver has no macOS support), and runs Rust unit tests on non-Windows OSes
+  # (Windows runs them in parallel in tauri-test to keep total jobs <= 20 and macOS <= 4).
+  tauri-probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, windows-latest, ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Linux dependencies (with webkit2gtk-driver)
+        if: matrix.os == 'ubuntu-24.04'
+        run: scripts/ci/linux-deps.sh webkit2gtk-driver xvfb xauth
+
+      - name: Install Linux dependencies
+        if: startsWith(matrix.os, 'ubuntu') && matrix.os != 'ubuntu-24.04'
+        run: scripts/ci/linux-deps.sh xvfb xauth
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      - name: Cache tauri-driver
+        if: matrix.os == 'ubuntu-24.04' || matrix.os == 'windows-latest'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/tauri-driver/bin
+          key: tauri-driver-${{ runner.os }}-${{ runner.arch }}-2.2.0
+
+      - name: Install tauri-driver
+        if: matrix.os == 'ubuntu-24.04' || matrix.os == 'windows-latest'
+        run: |
+          dir="$HOME/.local/tauri-driver/bin"
+          if [ ! -x "$dir/tauri-driver" ] && [ ! -x "$dir/tauri-driver.exe" ]; then
+            cargo install tauri-driver --version 2.2.0 --locked --root "$HOME/.local/tauri-driver"
+          fi
+          if command -v cygpath >/dev/null 2>&1; then
+            cygpath -w "$dir" >> "$GITHUB_PATH"
+          else
+            echo "$dir" >> "$GITHUB_PATH"
+          fi
 
       - name: Install msedgedriver matching WebView2
-        if: runner.os == 'Windows'
+        if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           $client = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
@@ -221,18 +261,54 @@ jobs:
           Write-Host "WebView2 $version; $(& "$dir\msedgedriver.exe" --version)"
           $dir >> $env:GITHUB_PATH
 
-      - run: scripts/ci/e2e.sh build
+      - name: Run Rust tests
+        if: matrix.os != 'windows-latest'
+        run: scripts/ci/bundle.sh test
+
+      - name: Build and run probe
+        run: scripts/ci/bundle.sh probe
+        env:
+          REPORT: ${{ runner.temp }}/probe-report.txt
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probe-report-${{ matrix.os }}
+          path: ${{ runner.temp }}/probe-report.txt
+          if-no-files-found: ignore
 
       - name: Run e2e test (Linux)
-        if: runner.os == 'Linux'
+        if: matrix.os == 'ubuntu-24.04'
         run: scripts/ci/e2e.sh test
 
       # WebView2 ignores the driver's WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS in an elevated
       # process, and the runner is elevated. Run at medium integrity, as Tauri's own e2e CI does.
       - name: Run e2e test (Windows)
-        if: runner.os == 'Windows'
+        if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           winget install gerardog.gsudo --accept-source-agreements --accept-package-agreements
           icacls "$env:GITHUB_WORKSPACE" /grant "Everyone:(OI)(CI)F"
           sudo --integrity Medium node --test e2e/probe.test.mjs
+
+  # Windows Rust unit tests run in parallel with tauri-build and tauri-probe to keep
+  # Windows off the critical path.
+  tauri-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      - run: scripts/ci/bundle.sh test
