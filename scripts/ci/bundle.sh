@@ -44,7 +44,7 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "probe" ]; then
   BIN=src-tauri/target/release/sailor
   [ -f "$BIN.exe" ] && BIN="$BIN.exe"
   if [ "$(uname -s)" = "Linux" ] && [ -z "${DISPLAY:-}" ]; then
-    xvfb-run -a "$BIN" > /dev/null 2>&1 &
+    setsid xvfb-run -a "$BIN" > /dev/null 2>&1 &
   else
     "$BIN" > /dev/null 2>&1 &
   fi
@@ -53,7 +53,16 @@ if [ "$MODE" = "all" ] || [ "$MODE" = "probe" ]; then
     grep -qE "RENDER OK|PDF ERROR|RENDER ERROR" "$SAILOR_PROBE_REPORT" 2>/dev/null && break
     sleep 1
   done
-  kill "$PID" 2>/dev/null || true
+  if [ "$(uname -s)" = "Linux" ] && [ -z "${DISPLAY:-}" ]; then
+    kill -TERM -- -"$PID" 2>/dev/null || true
+    for _ in $(seq 1 10); do
+      kill -0 -- -"$PID" 2>/dev/null || break
+      sleep 0.5
+    done
+    kill -KILL -- -"$PID" 2>/dev/null || true
+  else
+    kill "$PID" 2>/dev/null || true
+  fi
   wait "$PID" 2>/dev/null || true
   echo "---- report ----"
   cat "$SAILOR_PROBE_REPORT" || true
