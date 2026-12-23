@@ -758,6 +758,20 @@ Needs: utest
 
 Tags: NonFunctional, Maintainability, Portability
 
+### REQ-PLT-431: Install Linux packages in CI with time limits and a cache
+`req~plt-431~1`
+
+The Linux dependency script shall limit every apt call to a fixed time (300 seconds by default) and retry it up to three times, so a stalled package mirror fails fast instead of blocking a job until its timeout. A failed package index update shall not stop the install. When `APT_CACHE_DIR` is set, the script shall keep the downloaded packages in that folder and remove packages the mirror no longer offers. The CI workflows shall install the Linux packages through one shared step that restores this folder from the GitHub Actions cache and saves a new cache entry only when the set of downloaded packages changed. Without `APT_CACHE_DIR` the script shall work on a developer machine as before.
+
+Comment:
+- **Type:** Non-functional (ISO 25010: Reliability, Performance efficiency)
+- **Evidence:** `scripts/ci/linux-deps.sh`, `.github/actions/linux-deps/action.yml`, `.github/workflows/ci.yml`, `.github/workflows/update-dependencies.yml`
+- **Verified by:** `src/ci/ciScripts.test.ts` (`the Linux dependency install is time-limited, retried and cached`)
+
+Needs: utest
+
+Tags: NonFunctional, Reliability, Performance_efficiency
+
 ### REQ-PLT-440: Open a project in two steps
 `req~plt-440~1`
 

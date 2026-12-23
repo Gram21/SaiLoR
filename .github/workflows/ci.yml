@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install Linux dependencies
-        run: scripts/ci/linux-deps.sh
+        uses: ./.github/actions/linux-deps
 
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
@@ -179,7 +179,7 @@ jobs:
 
       - name: Install Linux dependencies
         if: startsWith(matrix.os, 'ubuntu')
-        run: scripts/ci/linux-deps.sh
+        uses: ./.github/actions/linux-deps
 
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
@@ -215,11 +215,15 @@ jobs:
 
       - name: Install Linux dependencies (with webkit2gtk-driver)
         if: matrix.os == 'ubuntu-24.04'
-        run: scripts/ci/linux-deps.sh webkit2gtk-driver xvfb xauth
+        uses: ./.github/actions/linux-deps
+        with:
+          packages: webkit2gtk-driver xvfb xauth
 
       - name: Install Linux dependencies
         if: startsWith(matrix.os, 'ubuntu') && matrix.os != 'ubuntu-24.04'
-        run: scripts/ci/linux-deps.sh xvfb xauth
+        uses: ./.github/actions/linux-deps
+        with:
+          packages: xvfb xauth
 
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:

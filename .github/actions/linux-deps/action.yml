@@ -1,0 +1,51 @@
+name: Install Linux dependencies
+description: >-
+  Run scripts/ci/linux-deps.sh with the downloaded .deb files cached between runs.
+  The cache key holds a hash of the cached files, so a new cache entry is saved only
+  when the set of downloaded packages changes.
+inputs:
+  packages:
+    description: Extra apt packages, space-separated (passed to linux-deps.sh)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Compute apt cache key
+      id: key
+      shell: bash
+      env:
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        set -euo pipefail
+        hash=$(cat scripts/ci/linux-deps.sh <(echo "$PACKAGES") | sha256sum | cut -c1-12)
+        echo "prefix=apt-${ImageOS:-$RUNNER_OS}-${RUNNER_ARCH}-${hash}-" >> "$GITHUB_OUTPUT"
+        echo "dir=$RUNNER_TEMP/apt-archives" >> "$GITHUB_OUTPUT"
+
+    - name: Restore apt cache
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.dir }}
+        key: ${{ steps.key.outputs.prefix }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    - name: Install packages
+      id: install
+      shell: bash
+      env:
+        APT_CACHE_DIR: ${{ steps.key.outputs.dir }}
+        PACKAGES: ${{ inputs.packages }}
+      run: |
+        set -euo pipefail
+        # shellcheck disable=SC2086 # PACKAGES is a space-separated list
+        scripts/ci/linux-deps.sh $PACKAGES
+        content=$(find "$APT_CACHE_DIR" -maxdepth 1 -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)
+        echo "key=${{ steps.key.outputs.prefix }}${content}" >> "$GITHUB_OUTPUT"
+
+    - name: Save apt cache
+      if: steps.install.outputs.key != steps.restore.outputs.cache-matched-key
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.dir }}
+        key: ${{ steps.install.outputs.key }}

@@ -350,6 +350,12 @@ self-update, and build targets. See the [index](index.md) for the glossary.
 - **Verified by:** `src/ci/ciScripts.test.ts` (`every workflow job step that builds or tests calls a script that exists`)
 - **Status:** Implemented
 
+### REQ-PLT-431: Install Linux packages in CI with time limits and a cache
+- **Description:** The Linux dependency script shall limit every apt call to a fixed time (300 seconds by default) and retry it up to three times, so a stalled package mirror fails fast instead of blocking a job until its timeout. A failed package index update shall not stop the install. When `APT_CACHE_DIR` is set, the script shall keep the downloaded packages in that folder and remove packages the mirror no longer offers. The CI workflows shall install the Linux packages through one shared step that restores this folder from the GitHub Actions cache and saves a new cache entry only when the set of downloaded packages changed. Without `APT_CACHE_DIR` the script shall work on a developer machine as before.
+- **Type:** Non-functional (ISO 25010: Reliability, Performance efficiency)
+- **Evidence:** `scripts/ci/linux-deps.sh`, `.github/actions/linux-deps/action.yml`, `.github/workflows/ci.yml`, `.github/workflows/update-dependencies.yml`
+- **Verified by:** `src/ci/ciScripts.test.ts` (`the Linux dependency install is time-limited, retried and cached`)
+
 ### REQ-PLT-440: Open a project in two steps
 - **Description:** When the desktop shell opens a project in the split layout, the shell shall read only the project file first. The renderer shall show the project with the metadata of all papers. The renderer shall then read the annotation files of the papers in batches. The renderer shall parse each batch once and share the parsed papers between the save baseline and the store. The renderer shall give control back to the event loop between two batches. A project in the legacy single-file layout shall open in one step, as before. Limit: the legacy layout keeps every paper and answer in one JSON file. The shell must read and parse that file as a whole, so batches would not make the first view faster. To open a large legacy project progressively, the user saves it once in the split layout. All callers that need the whole project, for example a reload after a stale save, shall read all papers before they continue.
 - **Type:** Non-functional (ISO 25010: Performance Efficiency, Usability)
