@@ -1116,3 +1116,33 @@ Comment:
 Needs: utest
 
 Tags: NonFunctional, Maintainability, Security
+
+### REQ-PLT-480: Install script for macOS
+`req~plt-480~1`
+
+The repository shall hold a shell script that installs SaiLoR on macOS 15 or later with one `curl … | sh` command. The script shall pick the dmg for the hardware (Apple Silicon also under Rosetta, else Intel), take the latest published release unless `SAILOR_VERSION` is set, and refuse to install if the dmg's SHA-256 differs from `SHA256SUMS.txt` of the release. It shall copy `SaiLoR.app` into `/Applications`, or into `~/Applications` if `/Applications` is not writable, or into `SAILOR_INSTALL_DIR`. It shall replace an installed copy only after the new copy is complete, put the old copy back if the swap fails, discard a partial copy from an interrupted run, and refuse while the installed copy is running. It shall run nothing until the whole script is downloaded. Because curl sets no quarantine flag, the installed app shall open without the Gatekeeper "Open Anyway" steps.
+
+Comment:
+- **Type:** Non-functional (ISO 25010: Usability: Operability, Security: Integrity)
+- **Evidence:** `scripts/install-macos.sh`, `README.md` (macOS, Option 1), `site/index.html` (Quickstart)
+- **Verified by:** `src/ci/macInstall.test.ts` (`macOS install script`)
+- **Status:** Implemented. Tested by hand on macOS 26 (Apple Silicon); the dmg tests run only on macOS.
+
+Needs: utest
+
+Tags: NonFunctional, Usability_Operability, Security_Integrity
+
+### REQ-PLT-490: Homebrew cask for macOS
+`req~plt-490~1`
+
+The tap repository `Gram21/homebrew-tap` shall hold a cask `sailor` that installs the macOS dmg of the latest published release for the hardware, checks its SHA-256, requires macOS 15 or later, marks the app as self-updating, removes the quarantine flag after the install, and removes the app data on `--zap`. When a full release (not a prerelease) is published, the release workflow shall generate the cask from the release's `SHA256SUMS.txt`, waiting up to 20 minutes for that file, and push it to the tap. The generator shall refuse a version with characters other than letters, digits, dots and hyphens. Without the secret `HOMEBREW_TAP_TOKEN` the workflow shall only print the cask.
+
+Comment:
+- **Type:** Non-functional (ISO 25010: Usability: Operability, Portability: Installability)
+- **Evidence:** `scripts/ci/homebrew-cask.sh`, `.github/workflows/release.yml` (job `homebrew`), `README.md` (macOS, Option 2)
+- **Verified by:** `src/ci/macInstall.test.ts` (`Homebrew cask generator`)
+- **Status:** Implemented. The cask passed `brew style` and `brew audit --strict --online` and was installed by hand; the `homebrew` job was not run on GitHub yet.
+
+Needs: utest
+
+Tags: NonFunctional, Usability_Operability, Portability_Installability

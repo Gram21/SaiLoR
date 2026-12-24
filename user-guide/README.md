@@ -35,7 +35,8 @@ the project JSON that will silently eat your changes if you don't know about it.
 Download the installer for your system from the [releases page](https://github.com/Gram21/SaiLoR/releases)
 and run it. See the main README's [Installing a release](../README.md#installing-a-release) for the
 exact steps per system, including the one-time Gatekeeper/SmartScreen click-through an unsigned build
-needs on macOS and Windows.
+needs on macOS and Windows. On macOS, the README's install script and Homebrew cask skip that
+click-through.
 
 (Building and running from source instead — for development — is covered in the main README's own
 [Quick start](../README.md#quick-start).)

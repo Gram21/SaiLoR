@@ -485,13 +485,14 @@ Create the updater key once:
 | `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | No | Apple ID, app-specific password and team ID for notarization. |
 | `WINDOWS_CERTIFICATE` | No | Base64 of the code-signing `.pfx`. If not set, the installer is unsigned. |
 | `WINDOWS_CERTIFICATE_PASSWORD` | With `WINDOWS_CERTIFICATE` | The `.pfx` password. |
+| `HOMEBREW_TAP_TOKEN` | No | Fine-grained token with "Contents: read and write" on `Gram21/homebrew-tap`. If not set, the `homebrew` job only prints the cask and does not update the tap. |
 
 To make a release:
 
 1. Set the version in `package.json`.
 2. Push the tag `v<version>`, or start "Release" from the Actions tab.
 3. Check the draft release and `latest.json`.
-4. Publish the draft.
+4. Publish the draft. This also archives the release on Zenodo and points the Homebrew cask at it.
 
 Open items for the cutover (Phase 6): all done. See section 20.
 

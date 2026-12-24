@@ -229,12 +229,12 @@
           <tbody>
             <tr>
               <th scope="row">macOS 15 or later, Apple silicon</th>
-              <td><code>.dmg</code></td>
-              <td>macOS blocks the unsigned app. Allow it in Privacy &amp; Security.</td>
+              <td><code>.dmg</code>, install script, Homebrew</td>
+              <td>The install script and Homebrew open the app directly. After a <code>.dmg</code> download, macOS blocks the unsigned app. Allow it in Privacy &amp; Security.</td>
             </tr>
             <tr>
               <th scope="row">macOS 15 or later, Intel</th>
-              <td><code>.dmg</code></td>
+              <td><code>.dmg</code>, install script, Homebrew</td>
               <td>Same as Apple silicon.</td>
             </tr>
             <tr>
@@ -277,6 +277,20 @@
           <li>If you used SaiLoR 1.x, read <a href="https://github.com/Gram21/SaiLoR/blob/main/README.md#upgrading-from-1x">Upgrading from 1.x</a> first.</li>
           <li>Open the app. Create a project as shown in <a href="create-project.html">Create your first project.json</a>.</li>
         </ol>
+
+        <h3>Install on macOS from the terminal</h3>
+        <p>Both ways skip the Gatekeeper warning. The install script copies the app to <code>/Applications</code>, or to <code>~/Applications</code> if you can't write to <code>/Applications</code>:</p>
+        <div class="code-block">
+          <button class="copy-button" type="button" aria-describedby="copy-status-mac-script">Copy</button>
+          <pre><code>curl -fsSL https://raw.githubusercontent.com/Gram21/SaiLoR/main/scripts/install-macos.sh | sh</code></pre>
+          <p class="sr-status" id="copy-status-mac-script" role="status" aria-live="polite"></p>
+        </div>
+        <p>Or use <a href="https://brew.sh">Homebrew</a>:</p>
+        <div class="code-block">
+          <button class="copy-button" type="button" aria-describedby="copy-status-mac-brew">Copy</button>
+          <pre><code>brew install --cask gram21/tap/sailor</code></pre>
+          <p class="sr-status" id="copy-status-mac-brew" role="status" aria-live="polite"></p>
+        </div>
 
         <h3>Build from source</h3>
         <p>Use this route to change the code. The build needs Node.js 22 or later and Rust. <code>make setup</code> installs them.</p>

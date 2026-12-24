@@ -256,6 +256,50 @@ jobs:
         with:
           subject-path: assets/*
 
+  # Point the Homebrew cask in the tap repository at the published release, so
+  # `brew install --cask sailor` (after `brew tap`) installs it. Needs the
+  # secret HOMEBREW_TAP_TOKEN: a fine-grained token with "Contents: read and
+  # write" on Gram21/homebrew-tap. Without it the job only prints the cask.
+  # Prereleases keep the cask on the last full release, as /releases/latest does.
+  homebrew:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      TAP_REPO: Gram21/homebrew-tap
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Update Casks/sailor.rb
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          # The checksums job may still be running if the draft was published early.
+          for _ in $(seq 20); do
+            gh release download "$TAG" --pattern SHA256SUMS.txt --dir /tmp --clobber && break
+            sleep 60
+          done
+          test -f /tmp/SHA256SUMS.txt
+          scripts/ci/homebrew-cask.sh "${TAG#v}" /tmp/SHA256SUMS.txt > /tmp/sailor.rb
+          cat /tmp/sailor.rb
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::warning::Secret HOMEBREW_TAP_TOKEN is not set. The Homebrew cask was not updated."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPO}.git" tap
+          mkdir -p tap/Casks
+          cp /tmp/sailor.rb tap/Casks/sailor.rb
+          cd tap
+          git add Casks/sailor.rb
+          if git diff --cached --quiet; then echo "Cask is up to date."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "sailor ${TAG#v}"
+          git push
+
   # Archive the published release on Zenodo as a new version of the existing
   # record (shared concept DOI): source zip plus every release
   # asset, with the GitHub release notes as description. Runs when the draft

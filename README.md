@@ -34,73 +34,131 @@ Either [install a release](#installing-a-release) or [clone this repository and 
 
 ### Installing a release
 
-Open the [latest release](https://github.com/Gram21/SaiLoR/releases/latest) and download the file for your system:
+| System | Quickest way | Details |
+|---|---|---|
+| macOS 15 or later | `curl -fsSL https://raw.githubusercontent.com/Gram21/SaiLoR/main/scripts/install-macos.sh \| sh`<br>or `brew install --cask gram21/tap/sailor` | [macOS](#macos) |
+| Windows, 64 bit | Download and run `SaiLoR_<version>_x64-setup.exe` | [Windows](#windows) |
+| Linux, 64 bit | Download `SaiLoR_<version>_amd64.AppImage` (ARM: `aarch64`), make it executable, run it | [Linux](#linux) |
 
-| System | File |
-|---|---|
-| macOS 15 or later, Apple Silicon (M1 and newer) | `SaiLoR_<version>_aarch64.dmg` |
-| macOS 15 or later, Intel | `SaiLoR_<version>_x64.dmg` |
-| Windows, 64 bit | `SaiLoR_<version>_x64-setup.exe` |
-| Linux, any distribution, 64 bit Intel/AMD | `SaiLoR_<version>_amd64.AppImage` |
-| Linux, any distribution, 64 bit ARM | `SaiLoR_<version>_aarch64.AppImage` |
-| Debian and Ubuntu, Intel/AMD | `SaiLoR_<version>_amd64.deb` |
-| Debian and Ubuntu, ARM | `SaiLoR_<version>_arm64.deb` |
-| Fedora, RHEL and openSUSE, Intel/AMD | `SaiLoR-<version>-1.x86_64.rpm` |
-| Fedora, RHEL and openSUSE, ARM | `SaiLoR-<version>-1.aarch64.rpm` |
-
-Ignore the other files in the release. The in-app updater uses the `.sig` files, `latest.json` and the
-`.app.tar.gz` files. `SHA256SUMS.txt` lists checksums, and the `sbom-*.cdx.json` files list the dependencies.
-
-The app requires macOS 15 (Sequoia) or later.
+Downloads are on the [latest release](https://github.com/Gram21/SaiLoR/releases/latest) page. Ignore the
+other files there: the in-app updater uses the `.sig` files, `latest.json` and the `.app.tar.gz` files,
+`SHA256SUMS.txt` lists checksums, and the `sbom-*.cdx.json` files list the dependencies.
 
 The macOS, Windows and Linux AppImage builds update in the app. The Linux `.deb` and `.rpm`
 packages do not. Install a new `.deb` or `.rpm` by hand, or through your package manager.
 
 > **The releases are not signed** with an Apple or Microsoft code-signing certificate —
 > paying for one is not worth it for a research tool. Both systems will therefore warn you
-> the first time you open the app. The steps below are how you tell them to go ahead; you
-> only need to do it once.
+> the first time you open a downloaded installer. The steps below are how you tell them to go ahead; you
+> only need to do it once. On macOS, the install script and Homebrew skip this warning.
 
 > **Upgrading from SaiLoR 1.x?** Read [Upgrading from 1.x](https://github.com/Gram21/SaiLoR/wiki/Guide-Upgrading-From-1x) in the wiki before you install 2.0.
 
 #### macOS
 
+<details>
+<summary>Install script, Homebrew, or <code>.dmg</code> download (macOS 15 or later, Apple Silicon or Intel)</summary>
+
+All three ways install the same app, and it updates itself in all three cases.
+
+| Way | Gatekeeper warning | Needs |
+|---|---|---|
+| Install script | No | Terminal |
+| Homebrew | No | [Homebrew](https://brew.sh) |
+| Download the `.dmg` | Yes, once | Nothing |
+
+**Option 1: install script.** Paste this into **Terminal**:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Gram21/SaiLoR/main/scripts/install-macos.sh | sh
+```
+
+The [script](scripts/install-macos.sh) picks the build for your Mac (Apple Silicon or Intel), checks it
+against the release's `SHA256SUMS.txt`, and copies `SaiLoR.app` into `/Applications`
+(or `~/Applications` if you can't write to `/Applications`). Run it again to repair or update
+the app. `SAILOR_VERSION=2.1.1` before `sh` installs a given version.
+The app opens without the Gatekeeper steps of option 3. macOS shows those only for files that a
+browser downloaded, and `curl` doesn't mark its downloads that way. Read the script first if you prefer:
+it is short.
+
+**Option 2: Homebrew.**
+
+```bash
+brew install --cask gram21/tap/sailor
+```
+
+This taps [Gram21/homebrew-tap](https://github.com/Gram21/homebrew-tap) and installs the cask in one step.
+The cask clears the download's quarantine flag after the install, so the app opens directly.
+After the first install, `sailor` alone is enough for brew commands such as `brew uninstall --cask sailor`.
+Add `--zap` to also remove the settings and `~/.sailor`.
+Pick one of options 1 and 2: the install script overwrites a Homebrew copy without telling Homebrew.
+
+**Option 3: download the `.dmg`.** Download `SaiLoR_<version>_aarch64.dmg` (Apple Silicon, M1 and newer)
+or `SaiLoR_<version>_x64.dmg` (Intel) from the [latest release](https://github.com/Gram21/SaiLoR/releases/latest).
+
+<!--
+  Screenshots to add (English macOS, Retina display, PNG, about 700 px wide, in user-guide/screenshots/):
+  1. macos-gatekeeper-blocked.png: the "“SaiLoR.app” Not Opened" dialog (Move to Trash / Done).
+  2. macos-privacy-security.png: System Settings > Privacy & Security, scrolled to Security,
+     with "“SaiLoR.app” was blocked to protect your Mac." and the Open Anyway button.
+  3. macos-open-anyway-confirm.png: the confirmation dialog with Open Anyway, before the password prompt.
+-->
+
 1. Open the `.dmg` and drag **SaiLoR** into your **Applications** folder.
-2. Open the app. macOS blocks it, saying it *"cannot be opened because Apple cannot check
-   it for malicious software"*. Click **Done**.
-3. Open **System Settings** → **Privacy & Security**, and scroll down to the **Security**
-   section. You'll see a note that *"SaiLoR" was blocked to protect your Mac*.
-4. Click **Open Anyway**, then confirm with **Open Anyway** and enter your login password.
+2. Open the app. macOS blocks it: *"“SaiLoR.app” Not Opened. Apple could not verify
+   “SaiLoR.app” is free of malware that may harm your Mac or compromise your privacy."*
+   Click **Done**. Don't click **Move to Trash**.
+3. Open **System Settings** (Apple menu  → **System Settings…**) → **Privacy & Security**, and
+   scroll down to the **Security** section. You'll see the note *"“SaiLoR.app” was blocked to
+   protect your Mac."* with an **Open Anyway** button next to it.
+4. Click **Open Anyway**. macOS asks again whether you want to open SaiLoR: click **Open Anyway**
+   in that dialog too, then confirm with your login password or Touch ID.
 
-The app opens normally from then on. (The **Open Anyway** button only appears for about an
+The app opens normally from then on, also after in-app updates. (The **Open Anyway** button only appears for about an
 hour after you tried to open the app — if it's gone, just try opening the app again.)
-
-Note that on current macOS versions the old right-click → **Open** shortcut no longer works
+On current macOS versions the old right-click → **Open** shortcut no longer works
 for apps like this — the *Privacy & Security* route above is the way.
 
-<details>
-<summary>If macOS says the app is <em>"damaged and can't be opened"</em></summary>
-
-That message means the download's quarantine flag is set on an app macOS can't verify —
-**the app is not actually corrupt**. It affects builds from before v0.1.0's signing fix.
-Either grab a newer release, or clear the flag once:
+**If macOS says the app is *"damaged and can't be opened"*:** the download's quarantine flag is set on
+an app macOS can't verify — **the app is not actually corrupt**. It affects builds from before v0.1.0's
+signing fix. Either grab a newer release, or clear the flag once:
 
 ```bash
 xattr -cr "/Applications/SaiLoR.app"
 ```
+
 </details>
 
 #### Windows
 
-1. Run `SaiLoR_<version>_x64-setup.exe`.
+<details>
+<summary>Installer (Windows, 64 bit)</summary>
+
+1. Download `SaiLoR_<version>_x64-setup.exe` from the [latest release](https://github.com/Gram21/SaiLoR/releases/latest) and run it.
 2. Windows SmartScreen shows *"Windows protected your PC"*. Click **More info**, then
    **Run anyway**.
 3. Follow the installer.
 
+</details>
+
 #### Linux
 
-The AppImage is a single self-contained file — no installation needed. Make it executable
-and run it:
+<details>
+<summary>AppImage, <code>.deb</code> or <code>.rpm</code> (64 bit Intel/AMD or ARM)</summary>
+
+Download the file for your system from the [latest release](https://github.com/Gram21/SaiLoR/releases/latest):
+
+| System | File |
+|---|---|
+| Any distribution, Intel/AMD | `SaiLoR_<version>_amd64.AppImage` |
+| Any distribution, ARM | `SaiLoR_<version>_aarch64.AppImage` |
+| Debian and Ubuntu, Intel/AMD | `SaiLoR_<version>_amd64.deb` |
+| Debian and Ubuntu, ARM | `SaiLoR_<version>_arm64.deb` |
+| Fedora, RHEL and openSUSE, Intel/AMD | `SaiLoR-<version>-1.x86_64.rpm` |
+| Fedora, RHEL and openSUSE, ARM | `SaiLoR-<version>-1.aarch64.rpm` |
+
+The AppImage is a single self-contained file — no installation needed, and it updates in the app.
+Make it executable and run it:
 
 ```bash
 chmod +x "SaiLoR_<version>_amd64.AppImage"
@@ -109,6 +167,12 @@ chmod +x "SaiLoR_<version>_amd64.AppImage"
 
 If it fails to start, your distribution may be missing FUSE (`sudo apt install libfuse2`
 on Debian/Ubuntu), or you can extract and run it with `--appimage-extract-and-run`.
+
+Install a `.deb` or `.rpm` with your package manager, for example
+`sudo apt install ./SaiLoR_<version>_amd64.deb` or `sudo dnf install ./SaiLoR-<version>-1.x86_64.rpm`.
+These packages don't update in the app: install each new version the same way.
+
+</details>
 
 ### Run the development variant with npm
 
