@@ -4,10 +4,8 @@
   "10": "Rust Project Model",
   "13": "Ollama & Base URLs",
   "14": "Rust LLM HTTP",
-  "20": "Diagram View",
   "22": "Cypher Worker",
   "32": "Git Branch/Pull Ops",
-  "33": "Diagram Export",
   "34": "Tauri Menu",
   "35": "IP/Host Validation",
   "36": "Dialog Close (Rust)"
