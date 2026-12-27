@@ -38,4 +38,61 @@ describe('Modal', () => {
     fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
     expect(document.activeElement).toBe(last)
   })
+
+  it('closes on Escape only for the top-most modal', () => {
+    const outerClose = vi.fn()
+    const innerClose = vi.fn()
+    const { rerender } = render(
+      <>
+        <Modal onClose={outerClose} aria-label="Outer">
+          <button>outer</button>
+        </Modal>
+        <Modal onClose={innerClose} aria-label="Inner">
+          <button>inner</button>
+        </Modal>
+      </>,
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(innerClose).toHaveBeenCalledTimes(1)
+    expect(outerClose).not.toHaveBeenCalled()
+
+    rerender(
+      <Modal onClose={outerClose} aria-label="Outer">
+        <button>outer</button>
+      </Modal>,
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(outerClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks Escape from reaching lower modals when closeOnEscape is false', () => {
+    const outerClose = vi.fn()
+    render(
+      <>
+        <Modal onClose={outerClose} aria-label="Outer">
+          <button>outer</button>
+        </Modal>
+        <Modal closeOnEscape={false} aria-label="Blocking">
+          <button>block</button>
+        </Modal>
+      </>,
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(outerClose).not.toHaveBeenCalled()
+  })
+
+  it('focuses first focusable element and restores prior focus when restoreFocus is true', () => {
+    const trigger = document.createElement('button')
+    document.body.appendChild(trigger)
+    trigger.focus()
+    const { unmount } = render(
+      <Modal restoreFocus aria-label="Focus">
+        <button>inside</button>
+      </Modal>,
+    )
+    expect(document.activeElement?.textContent).toBe('inside')
+    unmount()
+    expect(document.activeElement).toBe(trigger)
+    trigger.remove()
+  })
 })
