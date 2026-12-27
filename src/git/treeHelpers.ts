@@ -1,7 +1,7 @@
 import type { ResolvedDef } from '../model/schema'
 import { emptyValue, type AnnotationValueTree, type FieldValue, type InstanceNode } from '../model/annotations'
 import type { Paper, Project } from '../model/project'
-import { resolvePath, type RawSeg } from '../llm/paths'
+import { resolvePath, type RawSeg } from '../model/paths'
 import { parseYear } from '../model/year'
 
 /**

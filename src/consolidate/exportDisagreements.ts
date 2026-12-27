@@ -1,5 +1,5 @@
 import type { Paper } from '../model/project'
-import { displayPath } from '../llm/paths'
+import { displayPath } from '../model/paths'
 import { formatValue, type FieldVerdict } from './disagreements'
 
 // [impl->req~con-380~1]

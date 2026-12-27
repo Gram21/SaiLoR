@@ -29,7 +29,8 @@ import { unanimousFills } from '../consolidate/unanimous'
 import { consolidatorHasAnswered, consolidationMark } from '../consolidate/readiness'
 import { validateProject, type UnannotatedPaper, type ValidationIssue } from '../model/validate'
 import { dropDuplicateSuggestions, duplicateOnWrite } from '../model/unique'
-import { formatPath, displayPath, resolvePath, parsePath, MAX_UNBOUNDED_INDEX, type ResolvedPath } from '../llm/paths'
+import { formatPath, displayPath, resolvePath, parsePath, MAX_UNBOUNDED_INDEX, type PathSeg, type ResolvedPath } from '../model/paths'
+export type { PathSeg }
 import { isUnanswered, writeValue } from '../llm/fields'
 import type { Suggestion } from '../llm/types'
 import {
@@ -136,12 +137,6 @@ function readUpdateCache(): UpdateCache | null {
  *  offline launch doesn't retry on every startup. */
 function writeUpdateCache(release: UpdateInfo | null): void {
   safeSet(UPDATE_CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), release }))
-}
-
-/** A step into the annotation tree: pick instance `index` of node `name`. */
-export interface PathSeg {
-  name: string
-  index: number
 }
 
 /**

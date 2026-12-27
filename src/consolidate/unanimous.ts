@@ -2,7 +2,7 @@
 import { isField, type ResolvedDef } from '../model/schema'
 import type { AnnotationValueTree, FieldValue } from '../model/annotations'
 import { isUnanswered } from '../llm/fields'
-import { formatPath, type RawSeg } from '../llm/paths'
+import { formatPath, type RawSeg } from '../model/paths'
 
 /**
  * Find the fields every reviewer answered the same way.

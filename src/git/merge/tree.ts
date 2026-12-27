@@ -1,7 +1,7 @@
 import { isField, type ResolvedDef } from '../../model/schema'
 import { orphanedNodes, type AnnotationValueTree, type FieldValue, type InstanceNode } from '../../model/annotations'
 import { deepEqualJson } from '../../model/project'
-import { formatPath, displayPath, type RawSeg } from '../../llm/paths'
+import { formatPath, displayPath, type RawSeg } from '../../model/paths'
 import { t } from '../../i18n'
 import { arrOf, valueAt } from '../treeHelpers'
 import { conflictId, merge3, type FieldConflict, type MergeNote, type MergeTree } from './types'

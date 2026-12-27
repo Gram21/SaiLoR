@@ -2,7 +2,7 @@ import type { AnnotationValueTree, InstanceNode } from './annotations'
 import { instanceHoldsAnswer } from './annotations'
 import type { ResolvedDef } from './schema'
 import type { PdfMark } from './pdfMarks'
-import { formatPath, parsePath } from '../llm/paths'
+import { formatPath, parsePath } from './paths'
 
 /**
  * Versions of the annotation schema, and the renames and moves between them.

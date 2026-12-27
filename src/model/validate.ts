@@ -13,7 +13,7 @@ import { seatLabel } from './seats'
 import type { Paper, Project } from './projectTypes'
 import { isPlainObject } from './json'
 import { YEAR_MIN, YEAR_MAX, isPlausibleYear } from './year'
-import { formatPath, type RawSeg } from '../llm/paths'
+import { formatPath, type RawSeg } from './paths'
 import { duplicateIndexes } from './unique'
 import { t, tp, type MessageKey } from '../i18n'
 

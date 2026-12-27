@@ -2,7 +2,7 @@
 import { resolveProjectSchema } from './projectParse'
 import type { ResolvedDef } from './schema'
 import { ancestorsOf, parseSchemaHistory, parseSchemaVersion } from './schemaVersion'
-import { parsePath } from '../llm/paths'
+import { parsePath } from './paths'
 import { t } from '../i18n'
 
 /**

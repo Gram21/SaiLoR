@@ -9,6 +9,7 @@ import it from './locales/it.json'
 import pt from './locales/pt.json'
 import ja from './locales/ja.json'
 import { loadLanguage, saveLanguage, type Language } from './state/settings'
+export type { Language }
 
 export type MessageKey = keyof typeof en
 export type PluralKey = MessageKey extends infer K ? (K extends `${infer B}_other` ? B : never) : never

@@ -7,7 +7,7 @@ import {
   type FieldValue,
   type InstanceNode,
 } from './annotations'
-import { MAX_UNBOUNDED_INDEX, resolvePath, type RawSeg } from '../llm/paths'
+import { MAX_UNBOUNDED_INDEX, resolvePath, type RawSeg } from './paths'
 
 function valueKey(def: ResolvedDef, value: unknown): string | null {
   if (!isRecordedAnswer(value)) return null

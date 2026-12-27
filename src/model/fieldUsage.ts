@@ -1,7 +1,7 @@
 import { instanceHoldsAnswer, type AnnotationValueTree, type InstanceNode } from './annotations'
 import { isPlainObject } from './json'
 import { parseMarks, parseReviewMarks, type PdfMark } from './pdfMarks'
-import { parsePath } from '../llm/paths'
+import { parsePath } from './paths'
 
 /**
  * Answers are stored keyed by the schema field's *name*, so renaming a field in

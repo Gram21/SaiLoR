@@ -3,11 +3,9 @@ import { hasAnnotations, normalizeTree, type AnnotationValueTree, type FieldValu
 import { alignedReviews, type StoredAlignment } from '../model/alignment'
 import type { Paper, Project } from '../model/project'
 import { isUnanswered } from '../llm/fields'
-import { formatPath } from '../llm/paths'
+import { formatPath, type PathSeg } from '../model/paths'
 import { comparable } from './unanimous'
-import type { PathSeg } from '../state/store'
-import { getLanguage, MESSAGES } from '../i18n'
-import type { Language } from '../state/settings'
+import { getLanguage, MESSAGES, type Language } from '../i18n'
 
 /**
  * Turns reviewers' trees into per-field verdicts for agreement stats and
