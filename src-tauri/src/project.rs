@@ -1187,7 +1187,10 @@ pub mod tests {
         assert!(set_dir(&s, Path::new("/etc/x.json"))
             .unwrap_err()
             .contains("not opened"));
-        assert_eq!(lock(&s).project_dir.as_deref(), Some(Path::new("/a")));
+        assert_eq!(
+            lock(&s).project_dir.as_deref(),
+            Some(dir_of(&normalize(Path::new("/a/p.json"))))
+        );
     }
 
     // [utest->req~plt-150~1]
