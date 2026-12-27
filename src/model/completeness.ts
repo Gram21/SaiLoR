@@ -1,7 +1,7 @@
 import type { ResolvedDef } from './schema'
 import { isField } from './schema'
-import type { AnnotationValueTree, FieldValue } from './annotations'
-import { isFieldVisible } from './annotations'
+import type { AnnotationValueTree } from './annotations'
+import { walkVisible } from './annotations'
 import { isEmptyValue } from './validate'
 
 /**
@@ -64,58 +64,16 @@ export function completeness(
   tree: AnnotationValueTree | null | undefined,
 ): Completeness {
   const acc: Completeness = { filled: 0, total: 0 }
-  const root = tree ?? {}
-  // `root` twice, exactly as `validatePaper` passes it: the level being walked
-  // and the tree a cross-branch `visibleIf` resolves against.
-  walk(defs, root, hasRequiredFields(defs), acc, {}, root)
-  return acc
-}
-
-// Defensive like `annotations.ts`'s tree walks (`collectAnnotationText`,
-// `isEmptyInstance`): the project JSON is hand-editable, so a value tree may
-// not match the schema's shape at runtime, and this runs on every render.
-function walk(
-  defs: ResolvedDef[],
-  tree: AnnotationValueTree,
-  requiredOnly: boolean,
-  acc: Completeness,
-  // Answers of every field along this call's direct ancestor chain, keyed by
-  // name — how a `visibleIf` pointing at an ancestor rather than a same-level
-  // sibling is resolved. Threaded exactly as `validateTree`'s `gateAncestors`
-  // is, so the two walks gate on identical values.
-  gateAncestors: Record<string, FieldValue> = {},
-  // The paper's whole tree, for a `visibleIf` naming its target by absolute
-  // path instead of by bare name — threaded like `validateTree`'s `gateRoot`,
-  // for the same reason the ancestors are: the two walks must gate alike.
-  gateRoot?: AnnotationValueTree,
-): void {
-  for (const def of defs) {
-    if (!isFieldVisible(def, tree ?? {}, gateAncestors, gateRoot)) continue
-    const raw = tree?.[def.name]
-    // [impl->req~dat-230~1]
-    const instances = Array.isArray(raw) ? raw : []
-    for (const inst of instances) {
-      if (!inst || typeof inst !== 'object') continue
-      if (isField(def) && def.type !== 'boolean' && (!requiredOnly || def.required)) {
-        acc.total++
-        if (!isEmptyValue(def.type, inst.value)) acc.filled++
-      }
-      if (def.children.length > 0) {
-        walk(
-          def.children,
-          inst.children ?? {},
-          requiredOnly,
-          acc,
-          // `?? null`: a hand-edited file can omit `value` entirely, and
-          // `isFieldVisible` treats an absent and a null answer the same way
-          // (both hide what they gate), so this is `validateTree`'s raw
-          // `instance.value` without needing its cast.
-          isField(def) ? { ...gateAncestors, [def.name]: inst.value ?? null } : gateAncestors,
-          gateRoot,
-        )
-      }
+  const requiredOnly = hasRequiredFields(defs)
+  // [impl->req~dat-230~1]
+  walkVisible(defs, tree, (def, inst) => {
+    if (isField(def) && def.type !== 'boolean' && (!requiredOnly || def.required)) {
+      acc.total++
+      if (!isEmptyValue(def.type, inst.value)) acc.filled++
     }
-  }
+    return undefined
+  })
+  return acc
 }
 
 /**

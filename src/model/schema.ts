@@ -185,7 +185,7 @@ export const annotationDefSchema: z.ZodType<AnnotationDef> = z.lazy(() =>
 )
 
 // [impl->req~dat-40~1]
-export const paperSchema = z
+const paperSchema = z
   .object({
     id: z.string().min(1),
     title: z.string().min(1),
@@ -297,9 +297,8 @@ export const projectSchema = z
     }
   })
 
-export type RawProject = z.infer<typeof projectSchema>
 // [impl->req~dat-120~1]
-export type RawPaper = z.infer<typeof paperSchema>
+export type RawProject = z.infer<typeof projectSchema>
 
 // ---------------------------------------------------------------------------
 // Resolution: apply defaults, assign ids, enforce sibling-name uniqueness

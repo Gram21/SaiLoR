@@ -1,4 +1,5 @@
 import type { AnnotationValueTree, InstanceNode } from '../model/annotations'
+import { asTree, treesOf } from '../model/fieldUsage'
 import { SCREENING_REASON } from './schema'
 
 /**
@@ -18,26 +19,6 @@ import { SCREENING_REASON } from './schema'
 export interface ReasonBearingPaper {
   annotations?: unknown
   extra?: Record<string, unknown>
-}
-
-function asTree(value: unknown): AnnotationValueTree | null {
-  return value && typeof value === 'object' && !Array.isArray(value) ? (value as AnnotationValueTree) : null
-}
-
-/** Every screening tree a paper carries — its consolidated one, plus each
- *  reviewer's own (kept under `extra.reviews` in the editor's representation). */
-function treesOf(paper: ReasonBearingPaper): AnnotationValueTree[] {
-  const trees: AnnotationValueTree[] = []
-  const consolidated = asTree(paper.annotations)
-  if (consolidated) trees.push(consolidated)
-  const reviews = asTree(paper.extra?.reviews)
-  if (reviews) {
-    for (const v of Object.values(reviews)) {
-      const t = asTree(v)
-      if (t) trees.push(t)
-    }
-  }
-  return trees
 }
 
 function reasonOf(tree: AnnotationValueTree): string | null {

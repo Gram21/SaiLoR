@@ -1,4 +1,5 @@
 import { t } from '../i18n'
+import { djb2, isPlainObject } from './json'
 import type { ResolvedDef } from './schema'
 export interface PromptOverrides {
   role?: string
@@ -10,15 +11,11 @@ export const PROMPT_OVERRIDE_LIMITS = { role: 1000, fieldHelp: 2000, fieldHelpKe
 
 const KEYS = new Set(['role', 'fieldHelp', 'examples'])
 
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
-
 // [impl->req~llm-791~1]
 export function parsePromptOverrides(raw: unknown): { overrides?: PromptOverrides; problems: string[] } {
   const problems: string[] = []
   if (raw === undefined) return { problems }
-  if (!isRecord(raw)) return { problems: [t('promptOverrides.problem.type')] }
+  if (!isPlainObject(raw)) return { problems: [t('promptOverrides.problem.type')] }
   for (const key of Object.keys(raw)) {
     if (!KEYS.has(key)) problems.push(t('promptOverrides.problem.unknownKey', { key }))
   }
@@ -38,7 +35,7 @@ export function parsePromptOverrides(raw: unknown): { overrides?: PromptOverride
   const examples = text('examples')
   const fieldHelp: Record<string, string> = {}
   if (raw.fieldHelp !== undefined) {
-    if (!isRecord(raw.fieldHelp)) problems.push(t('promptOverrides.problem.fieldHelpType'))
+    if (!isPlainObject(raw.fieldHelp)) problems.push(t('promptOverrides.problem.fieldHelpType'))
     else {
       for (const [path, v] of Object.entries(raw.fieldHelp)) {
         const key = `fieldHelp.${path}`
@@ -73,9 +70,7 @@ export function promptOverridesTag(o: PromptOverrides | undefined): string {
   const clean = cleanPromptOverrides(o)
   if (!clean) return ''
   const text = JSON.stringify([clean.role ?? '', clean.examples ?? '', Object.entries(clean.fieldHelp ?? {}).sort()])
-  let h = 5381
-  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0
-  return `overrides-${h.toString(36)}`
+  return `overrides-${djb2(text)}`
 }
 
 // [impl->req~llm-792~1]

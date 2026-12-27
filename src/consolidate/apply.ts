@@ -1,8 +1,8 @@
 // [impl->req~con-120~1]
-import { makeInstance, type AnnotationValueTree, type InstanceNode } from '../model/annotations'
-import type { ResolvedDef } from '../model/schema'
+import { asList, makeInstance, type AnnotationValueTree } from '../model/annotations'
+import { isRepeatable, type ResolvedDef } from '../model/schema'
 import type { StoredAlignment, StoredSlot } from '../model/alignment'
-import { isRepeatable, type TreeAlignment } from './align'
+import type { TreeAlignment } from './align'
 
 /**
  * Record an alignment, and grow the consolidated tree to fit it.
@@ -112,9 +112,4 @@ function growList(def: ResolvedDef, consolidated: AnnotationValueTree, slotCount
 
 function clampToMax(def: ResolvedDef, count: number): number {
   return def.max === null ? count : Math.min(count, def.max)
-}
-
-/** The project JSON is hand-editable, so a node may hold something else. */
-function asList(raw: unknown): InstanceNode[] {
-  return Array.isArray(raw) ? (raw as InstanceNode[]) : []
 }

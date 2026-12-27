@@ -1,4 +1,4 @@
-import type { Graph, GraphEdge, GraphNode, GraphNodeType } from './graph'
+import { NODE_TYPES, type Graph, type GraphEdge, type GraphNode } from './graph'
 
 export interface QueryTerm {
   negate: boolean
@@ -13,10 +13,9 @@ export interface GraphQuery {
   depth: number
 }
 
-export const MAX_DEPTH = 3
+const MAX_DEPTH = 3
 
-const TYPES: GraphNodeType[] = ['Paper', 'Author', 'Venue', 'Keyword', 'Choice', 'Answer']
-const TYPE_KEYS = new Set(TYPES.map((t) => t.toLowerCase()))
+const TYPE_KEYS = new Set(NODE_TYPES.map((t) => t.toLowerCase()))
 
 const TOKEN = /(-?)(?:([^\s:="]+)[:=])?(?:"([^"]*)"?|(\S+))/g
 

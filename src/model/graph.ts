@@ -1,12 +1,22 @@
-import type { Paper, Project } from './project'
+import type { Paper, Project } from './projectTypes'
 import type { ResolvedDef } from './schema'
 import { isField } from './schema'
 import type { AnnotationValueTree, FieldValue } from './annotations'
-import { hasAnnotations, isFieldVisible, isRecordedAnswer } from './annotations'
+import { hasAnnotations, isRecordedAnswer, walkVisible } from './annotations'
+import { normalizeDoi } from './textSim'
 
 export type GraphNodeType = 'Paper' | 'Author' | 'Venue' | 'Keyword' | 'Choice' | 'Answer'
 export const NODE_TYPES: GraphNodeType[] = ['Paper', 'Author', 'Venue', 'Keyword', 'Choice', 'Answer']
 export type GraphEdgeType = 'authoredBy' | 'publishedIn' | 'hasKeyword' | 'cites' | 'hasAnswer'
+export const EDGE_TYPES: GraphEdgeType[] = ['authoredBy', 'publishedIn', 'hasKeyword', 'cites', 'hasAnswer']
+export const BUILT_IN_PROPS: readonly string[] = ['id', 'type', 'label', 'field', 'doi', 'year', 'abstract']
+
+export type GraphPaper = Pick<Paper, 'id' | 'title' | 'authors' | 'doi' | 'year' | 'venue' | 'abstract' | 'extra'>
+
+export interface GraphInputProject {
+  schema: ResolvedDef[]
+  papers: GraphPaper[]
+}
 
 export interface GraphNode {
   id: string
@@ -35,11 +45,6 @@ const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 const collapse = (s: string) => s.trim().replace(/\s+/g, ' ')
 
-const normDoi = (s: string) =>
-  collapse(s)
-    .toLowerCase()
-    .replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:)/, '')
-
 function strings(raw: unknown): string[] {
   if (typeof raw === 'string') return [raw]
   return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : []
@@ -50,7 +55,7 @@ const isChoice = (def: ResolvedDef) =>
 
 // [impl->req~dat-480~1]
 export function buildGraph(
-  project: Pick<Project, 'schema' | 'papers'>,
+  project: GraphInputProject,
   trees: Record<string, AnnotationValueTree | undefined>,
 ): Graph {
   const nodes = new Map<string, GraphNode>()
@@ -81,7 +86,7 @@ export function buildGraph(
   }
 
   const paperIds = new Map<string, string>()
-  for (const p of project.papers) if (p.doi && normDoi(p.doi)) paperIds.set(`doi:${normDoi(p.doi)}`, `paper:${p.id}`)
+  for (const p of project.papers) if (p.doi && normalizeDoi(p.doi)) paperIds.set(`doi:${normalizeDoi(p.doi)}`, `paper:${p.id}`)
   for (const p of project.papers) paperIds.set(`id:${p.id}`, `paper:${p.id}`)
 
   const literal = (owner: () => GraphNode, def: ResolvedDef, value: Exclude<FieldValue, null>) => {
@@ -104,33 +109,6 @@ export function buildGraph(
     return made
   }
 
-  const walk = (
-    defs: ResolvedDef[],
-    tree: AnnotationValueTree,
-    owner: () => GraphNode,
-    path: string,
-    ancestors: Record<string, FieldValue>,
-    root: AnnotationValueTree,
-  ) => {
-    for (const def of defs) {
-      if (!isFieldVisible(def, tree, ancestors, root)) continue
-      const raw = tree[def.name]
-      const instances = Array.isArray(raw) ? raw : []
-      instances.forEach((inst, i) => {
-        if (!inst || typeof inst !== 'object') return
-        const here = `${path}/${def.name}#${i}`
-        const target =
-          def.children.length > 0 ? answerOwner(owner, `answer:${here}`, def, `${def.name} ${i + 1}`) : owner
-        if (isField(def) && isRecordedAnswer(inst.value)) literal(target, def, inst.value as Exclude<FieldValue, null>)
-        if (def.children.length > 0) {
-          const children = inst.children && typeof inst.children === 'object' ? inst.children : {}
-          const next = isField(def) ? { ...ancestors, [def.name]: inst.value ?? null } : ancestors
-          walk(def.children, children, target, here, next, root)
-        }
-      })
-    }
-  }
-
   for (const p of project.papers) {
     const paper = node(`paper:${p.id}`, 'Paper', p.title, paperProps(p))
     for (const a of p.authors) {
@@ -146,11 +124,22 @@ export function buildGraph(
       if (id) edge(paper.id, id, 'hasKeyword')
     }
     for (const ref of strings(p.extra.references ?? p.extra.cites)) {
-      const target = paperIds.get(`id:${collapse(ref)}`) ?? paperIds.get(`doi:${normDoi(ref)}`)
+      const target = paperIds.get(`id:${collapse(ref)}`) ?? paperIds.get(`doi:${normalizeDoi(ref)}`)
       if (target && target !== paper.id) edge(paper.id, target, 'cites')
     }
     const tree = trees[p.id] ?? {}
-    walk(project.schema, tree, () => paper, p.id, {}, tree)
+    walkVisible(
+      project.schema,
+      tree,
+      (def, inst, i, ctx) => {
+        const here = `${ctx.path}/${def.name}#${i}`
+        const target =
+          def.children.length > 0 ? answerOwner(ctx.owner, `answer:${here}`, def, `${def.name} ${i + 1}`) : ctx.owner
+        if (isField(def) && isRecordedAnswer(inst.value)) literal(target, def, inst.value as Exclude<FieldValue, null>)
+        return { owner: target, path: here }
+      },
+      { owner: () => paper, path: p.id },
+    )
   }
 
   return {
@@ -159,7 +148,7 @@ export function buildGraph(
   }
 }
 
-function paperProps(p: Paper): Partial<GraphNode> {
+function paperProps(p: GraphPaper): Partial<GraphNode> {
   const out: Partial<GraphNode> = {}
   if (p.doi) out.doi = p.doi
   if (p.year !== undefined) out.year = p.year
@@ -173,7 +162,7 @@ export const CONSOLIDATION = 'consolidation'
 type GraphProject = Pick<Project, 'reviewers' | 'schema' | 'papers'>
 
 // [impl->req~dat-490~1]
-export function hasConsolidation(project: GraphProject): boolean {
+function hasConsolidation(project: GraphProject): boolean {
   return project.reviewers > 1 && project.papers.some((p) => hasAnnotations(project.schema, p.annotations ?? {}))
 }
 

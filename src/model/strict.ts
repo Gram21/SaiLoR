@@ -1,6 +1,7 @@
-import type { Paper, Project } from './project'
+import type { Paper, Project } from './projectTypes'
 import type { ValidationIssue } from './validate'
 import { paperById } from './paperIndex'
+import { isPlainObject } from './json'
 import { t } from '../i18n'
 
 export interface Person {
@@ -28,9 +29,6 @@ export interface StrictConfig {
 
 type StrictProject = Pick<Project, 'strict' | 'reviewers' | 'screening'>
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v)
-
 // [impl->req~edt-110~1]
 // [impl->req~edt-120~1]
 /**
@@ -42,7 +40,7 @@ export function parseStrictConfig(
   paperIds: ReadonlySet<string>,
 ): { strict?: StrictConfig; problems: string[] } {
   const problems: string[] = []
-  const c = isRecord(config) ? config : {}
+  const c = isPlainObject(config) ? config : {}
   if (!('strict' in c) && !('persons' in c) && !('assignments' in c) && !('personsPerPaper' in c)) return { problems }
 
   if ('strict' in c && typeof c.strict !== 'boolean') problems.push(t('editor.strictProblem.strictType'))
@@ -57,8 +55,8 @@ export function parseStrictConfig(
   const ids = new Set<string>()
   const names = new Set<string>()
   for (const [i, raw] of (Array.isArray(c.persons) ? c.persons : []).entries()) {
-    const id = isRecord(raw) && typeof raw.id === 'string' ? raw.id.trim() : ''
-    const name = isRecord(raw) && typeof raw.name === 'string' ? raw.name.trim() : ''
+    const id = isPlainObject(raw) && typeof raw.id === 'string' ? raw.id.trim() : ''
+    const name = isPlainObject(raw) && typeof raw.name === 'string' ? raw.name.trim() : ''
     if (!id || !name) {
       problems.push(t('editor.strictProblem.personEntry', { i }))
       continue
@@ -71,16 +69,16 @@ export function parseStrictConfig(
   }
 
   const assignments: Record<string, Assignment[]> = {}
-  if ('assignments' in c && !isRecord(c.assignments)) problems.push(t('editor.strictProblem.assignmentsType'))
-  for (const [paperId, list] of Object.entries(isRecord(c.assignments) ? c.assignments : {})) {
+  if ('assignments' in c && !isPlainObject(c.assignments)) problems.push(t('editor.strictProblem.assignmentsType'))
+  for (const [paperId, list] of Object.entries(isPlainObject(c.assignments) ? c.assignments : {})) {
     if (!Array.isArray(list)) {
       problems.push(t('editor.strictProblem.assignmentsList', { paperId }))
       continue
     }
     const entries: Assignment[] = []
     for (const raw of list) {
-      const person = isRecord(raw) && typeof raw.person === 'string' ? raw.person : ''
-      const seat = isRecord(raw) ? raw.seat : undefined
+      const person = isPlainObject(raw) && typeof raw.person === 'string' ? raw.person : ''
+      const seat = isPlainObject(raw) ? raw.seat : undefined
       if (!ids.has(person)) {
         problems.push(t('editor.strictProblem.unknownPerson', { paperId, person }))
         continue

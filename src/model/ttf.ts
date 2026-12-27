@@ -14,25 +14,35 @@ export interface TrueTypeFont {
 /** `fsType` bits: 1 = restricted licence, 9 = bitmap embedding only. Both forbid embedding the outlines in a document. */
 const NO_EMBEDDING = 0x0202
 
+interface TableEntry {
+  offset: number
+  length: number
+}
+
+function readTableDirectory(bytes: Uint8Array, view: DataView): Map<string, TableEntry> {
+  const tables = new Map<string, TableEntry>()
+  for (let i = 0, count = view.getUint16(4); i < count; i++) {
+    const at = 12 + i * 16
+    const tag = String.fromCharCode(...bytes.subarray(at, at + 4))
+    tables.set(tag, { offset: view.getUint32(at + 8), length: view.getUint32(at + 12) })
+  }
+  return tables
+}
+
 /** Reads a TrueType font file (glyf outlines) for embedding in a PDF. Null for CFF/OpenType, collections, damaged files and fonts whose licence forbids embedding. */
 export function parseTrueType(bytes: Uint8Array): TrueTypeFont | null {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   try {
     const version = view.getUint32(0)
     if (version !== 0x00010000 && version !== 0x74727565) return null
-    const tables = new Map<string, number>()
-    for (let i = 0, count = view.getUint16(4); i < count; i++) {
-      const at = 12 + i * 16
-      const tag = String.fromCharCode(...bytes.subarray(at, at + 4))
-      tables.set(tag, view.getUint32(at + 8))
-    }
+    const tables = readTableDirectory(bytes, view)
     const need = (tag: string) => {
-      const at = tables.get(tag)
+      const at = tables.get(tag)?.offset
       if (at === undefined || at >= bytes.length) throw new Error(`No ${tag} table`)
       return at
     }
     need('glyf')
-    const os2 = tables.get('OS/2')
+    const os2 = tables.get('OS/2')?.offset
     if (os2 !== undefined && view.getUint16(os2 + 8) & NO_EMBEDDING) return null
     const head = need('head')
     const hhea = need('hhea')
@@ -118,12 +128,9 @@ export function subsetTrueType(bytes: Uint8Array, glyphs: Iterable<number>): Uin
   try {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     const tables = new Map<string, Uint8Array>()
-    for (let i = 0, count = view.getUint16(4); i < count; i++) {
-      const at = 12 + i * 16
-      const offset = view.getUint32(at + 8)
-      const length = view.getUint32(at + 12)
+    for (const [tag, { offset, length }] of readTableDirectory(bytes, view)) {
       if (offset + length > bytes.length) return null
-      tables.set(String.fromCharCode(...bytes.subarray(at, at + 4)), bytes.subarray(offset, offset + length))
+      tables.set(tag, bytes.subarray(offset, offset + length))
     }
     const table = (tag: string) => {
       const t = tables.get(tag)

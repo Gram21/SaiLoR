@@ -1,5 +1,7 @@
 import type { PdfMeta } from './pdfMeta'
-import { aiSeatId, deepEqualJson, type Paper, type Project } from './project'
+import { deepEqualJson, isPlainObject } from './json'
+import { aiSeatId } from './seats'
+import type { Paper, Project } from './projectTypes'
 import { parseYear } from './year'
 import { normalizeDoi, normalizeTitleForMatch } from './duplicates'
 
@@ -29,20 +31,19 @@ export function parseMetadataEditMode(raw: unknown): MetadataEditMode {
 }
 
 export function parseMetadataValues(raw: unknown): MetadataValues | undefined {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined
-  const r = raw as Record<string, unknown>
+  if (!isPlainObject(raw)) return undefined
   const out: MetadataValues = {}
-  if (typeof r.title === 'string' && r.title.trim()) out.title = r.title
-  if (Array.isArray(r.authors) && r.authors.every((a) => typeof a === 'string')) out.authors = r.authors as string[]
-  const year = parseYear(r.year)
+  if (typeof raw.title === 'string' && raw.title.trim()) out.title = raw.title
+  if (Array.isArray(raw.authors) && raw.authors.every((a) => typeof a === 'string')) out.authors = raw.authors as string[]
+  const year = parseYear(raw.year)
   if (year !== undefined) out.year = year
-  if (typeof r.doi === 'string' && r.doi.trim()) out.doi = r.doi
+  if (typeof raw.doi === 'string' && raw.doi.trim()) out.doi = raw.doi
   return Object.keys(out).length > 0 ? out : undefined
 }
 
 /** Seat keys "1".."N" to `{ overrides, ignored }`; drops anything else. */
 export function parseReviewMetadata(raw: unknown): Record<string, SeatMetadata> {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
+  if (!isPlainObject(raw)) return {}
   const out: Record<string, SeatMetadata> = {}
   for (const [k, v] of Object.entries(raw)) {
     if (!/^[1-9]\d*$/.test(k) || typeof v !== 'object' || v === null) continue

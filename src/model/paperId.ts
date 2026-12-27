@@ -7,7 +7,7 @@ import { getLanguage, t, tp } from '../i18n'
  * `splitProjectFiles` (`src/model/project.ts`) writes a paper's annotations
  * to `annotations/<paper.id>/reviewer-N.json` — the id goes straight into a
  * path component, unmodified. An *auto-generated* id (`paperIdFromName`,
- * `src/state/editorStore.ts`) is already slugified to `[a-z0-9-]+` and always
+ * `src/model/pdfFolder.ts`) is already slugified to `[a-z0-9-]+` and always
  * safe, but a manually typed or edited id is free text the reviewer can put
  * anything into, and the mistakes only surface on a teammate's machine: a
  * colon or question mark is fine on macOS/Linux and unrepresentable on

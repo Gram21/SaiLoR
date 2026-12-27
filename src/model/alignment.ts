@@ -1,5 +1,6 @@
-import { makeInstance, type AnnotationValueTree, type InstanceNode } from './annotations'
+import { asList, makeInstance, type AnnotationValueTree, type InstanceNode } from './annotations'
 import { isField, type ResolvedDef } from './schema'
+import { isPlainObject } from './json'
 
 /**
  * Which of each reviewer's repeated entries are *the same entry*, recorded
@@ -55,9 +56,9 @@ export type StoredAlignment = Record<string, StoredSlot[]>
  * different claim than the file was trying to make.
  */
 export function parseAlignment(raw: unknown): StoredAlignment {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
+  if (!isPlainObject(raw)) return {}
   const out: StoredAlignment = {}
-  for (const [name, slots] of Object.entries(raw as Record<string, unknown>)) {
+  for (const [name, slots] of Object.entries(raw)) {
     if (!Array.isArray(slots)) continue
     const parsed = slots.map((slot) => parseSlot(slot))
     if (parsed.length > 0) out[name] = parsed
@@ -66,11 +67,11 @@ export function parseAlignment(raw: unknown): StoredAlignment {
 }
 
 function parseSlot(raw: unknown): StoredSlot {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { members: {} }
-  const { members: rawMembers, children: rawChildren, manual, ...unknown } = raw as Record<string, unknown>
+  if (!isPlainObject(raw)) return { members: {} }
+  const { members: rawMembers, children: rawChildren, manual, ...unknown } = raw
   const members: Record<string, number> = {}
-  if (typeof rawMembers === 'object' && rawMembers !== null && !Array.isArray(rawMembers)) {
-    for (const [reviewer, index] of Object.entries(rawMembers as Record<string, unknown>)) {
+  if (isPlainObject(rawMembers)) {
+    for (const [reviewer, index] of Object.entries(rawMembers)) {
       if (typeof index === 'number' && Number.isInteger(index) && index >= 0) members[reviewer] = index
     }
   }
@@ -103,11 +104,6 @@ export function reviewerEntriesAt(
     level = slots?.[seg.index]?.children ?? {}
   }
   return asList(current?.[name])
-}
-
-/** The project JSON is hand-editable, so a node may hold something else. */
-function asList(raw: unknown): InstanceNode[] {
-  return Array.isArray(raw) ? (raw as InstanceNode[]) : []
 }
 
 /**

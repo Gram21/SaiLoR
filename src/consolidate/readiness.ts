@@ -1,5 +1,6 @@
 import { hasAnnotations, pruneTree, type AnnotationValueTree } from '../model/annotations'
-import type { Paper } from '../model/project'
+import { djb2 } from '../model/json'
+import type { Paper } from '../model/projectTypes'
 import type { ResolvedDef } from '../model/schema'
 import { alignableNodes } from './align'
 
@@ -144,8 +145,5 @@ export function markParts(mark: string): { reviews: string; consolidated: string
 }
 
 function digest(value: unknown): string {
-  const text = JSON.stringify(value)
-  let h = 5381
-  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0
-  return h.toString(36)
+  return djb2(JSON.stringify(value))
 }

@@ -1,4 +1,5 @@
 import { instanceHoldsAnswer, type AnnotationValueTree, type InstanceNode } from './annotations'
+import { isPlainObject } from './json'
 import { parseMarks, parseReviewMarks, type PdfMark } from './pdfMarks'
 import { parsePath } from '../llm/paths'
 
@@ -27,15 +28,13 @@ export interface AnswerBearingPaper {
   extra?: Record<string, unknown>
 }
 
-function asTree(value: unknown): AnnotationValueTree | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as AnnotationValueTree)
-    : null
+export function asTree(value: unknown): AnnotationValueTree | null {
+  return isPlainObject(value) ? (value as AnnotationValueTree) : null
 }
 
 /** Every annotation tree a paper carries: the consolidated one plus each
  *  reviewer's own (the editor keeps `reviews` verbatim under `extra`). */
-function treesOf(paper: AnswerBearingPaper): AnnotationValueTree[] {
+export function treesOf(paper: AnswerBearingPaper): AnnotationValueTree[] {
   const trees: AnnotationValueTree[] = []
   const consolidated = asTree(paper.annotations)
   if (consolidated) trees.push(consolidated)

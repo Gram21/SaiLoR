@@ -122,7 +122,7 @@ export function annotationStateFor(
 export type AnnotationFilter = 'all' | 'open' | 'in-progress' | 'finished' | 'issues'
 
 /** Dropdown order: all, then `open` narrowing to `in-progress`, then the two ticked buckets. */
-export const ANNOTATION_FILTERS: AnnotationFilter[] = ['all', 'open', 'in-progress', 'finished', 'issues']
+const ANNOTATION_FILTERS: AnnotationFilter[] = ['all', 'open', 'in-progress', 'finished', 'issues']
 
 // [impl->req~lst-40~1]
 /** Drops `issues` where no paper can ever reach it (`config.finishCheckbox: false`

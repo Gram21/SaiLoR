@@ -2,7 +2,7 @@ import type { Project } from '../model/project'
 import type { MetricInput, Ratings } from './metrics'
 import { projectVerdicts, type FieldVerdict } from './disagreements'
 import { SCREENING_DECISION } from '../screening/schema'
-import { isRepeatable } from './align'
+import { isRepeatable } from '../model/schema'
 
 // [impl->req~con-310~1]
 /**

@@ -6,6 +6,7 @@ import type {
   VisibleIfSpec,
 } from './schema'
 import { isConditionGroup, isField } from './schema'
+import { isPlainObject } from './json'
 
 /**
  * Annotation data mirrors the schema: a map keyed by node name, each key
@@ -21,6 +22,11 @@ export interface InstanceNode {
 
 export interface AnnotationValueTree {
   [nodeName: string]: InstanceNode[]
+}
+
+/** The project JSON is hand-editable, so a node may hold something else. */
+export function asList(raw: unknown): InstanceNode[] {
+  return Array.isArray(raw) ? (raw as InstanceNode[]) : []
 }
 
 export function emptyValue(type: FieldType | undefined): FieldValue {
@@ -110,7 +116,7 @@ export function instanceHoldsAnswer(inst: unknown): boolean {
   const node = inst as InstanceNode
   if (isRecordedAnswer(node.value)) return true
   const children = node.children
-  if (!children || typeof children !== 'object' || Array.isArray(children)) return false
+  if (!isPlainObject(children)) return false
   for (const list of Object.values(children)) {
     if (Array.isArray(list) && list.some(instanceHoldsAnswer)) return true
   }
@@ -316,6 +322,44 @@ function instanceAtPath(
 }
 
 /**
+ * Walk every visible instance in `tree` depth-first, threading `gateAncestors`
+ * and `gateRoot` for `isFieldVisible`. The visitor receives `(def, inst, index, state)`
+ * and returns the child state to pass when recursing into `def.children`.
+ */
+export function walkVisible<S = undefined>(
+  defs: ResolvedDef[],
+  tree: AnnotationValueTree | null | undefined,
+  visit: (def: ResolvedDef, inst: InstanceNode, index: number, state: S) => S,
+  initialState?: S,
+  gateAncestors: Record<string, FieldValue> = {},
+  gateRoot?: AnnotationValueTree,
+): void {
+  const current = tree ?? {}
+  const root = gateRoot ?? current
+  const walk = (
+    level: ResolvedDef[],
+    container: AnnotationValueTree,
+    state: S,
+    ancestors: Record<string, FieldValue>,
+  ): void => {
+    for (const def of level) {
+      if (!isFieldVisible(def, container, ancestors, root)) continue
+      const instances = asList(container[def.name])
+      instances.forEach((inst, i) => {
+        if (!inst || typeof inst !== 'object') return
+        const nextState = visit(def, inst, i, state)
+        if (def.children.length > 0) {
+          const children = inst.children && typeof inst.children === 'object' ? inst.children : {}
+          const nextAncestors = isField(def) ? { ...ancestors, [def.name]: inst.value ?? null } : ancestors
+          walk(def.children, children, nextState, nextAncestors)
+        }
+      })
+    }
+  }
+  walk(defs, current, initialState as S, gateAncestors)
+}
+
+/**
  * Flatten every filled-in field value into one lowercased, space-joined
  * string for "search by annotation content" mode. Booleans are skipped:
  * every paper has one (never absent, defaults `false`), so including
@@ -382,10 +426,13 @@ export function orphanedNodePaths(
     for (const inst of tree[def.name] ?? []) {
       if (!inst?.children) continue
       const here = [...prefix, def.name]
-      // A node that lost every child keeps them under itself, with no defs
-      // left to recurse into — `orphanedNodes` with an empty list names them.
-      out.push(...Object.keys(orphanedNodes(def.children, inst.children)).map((n) => [...here, n].join(' › ')))
-      if (def.children.length > 0) out.push(...orphanedNodePaths(def.children, inst.children, here))
+      if (def.children.length > 0) {
+        out.push(...orphanedNodePaths(def.children, inst.children, here))
+      } else {
+        // A node that lost every child keeps them under itself, with no defs
+        // left to recurse into — `orphanedNodes` with an empty list names them.
+        out.push(...Object.keys(orphanedNodes(def.children, inst.children)).map((n) => [...here, n].join(' › ')))
+      }
     }
   }
   return [...new Set(out)]

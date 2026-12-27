@@ -1,9 +1,9 @@
 // [impl->req~dat-600~1]
-import type { Project } from './project'
+import type { Project } from './projectTypes'
 import type { ResolvedDef } from './schema'
 import { isField } from './schema'
 import type { AnnotationValueTree, FieldValue } from './annotations'
-import { isFieldVisible, isRecordedAnswer } from './annotations'
+import { isRecordedAnswer, walkVisible } from './annotations'
 import { csv } from './graph'
 
 export const TABLE_PATH_SEPARATOR = ' > '
@@ -25,23 +25,21 @@ export function collect(
   root: AnnotationValueTree,
   out: Map<string, string[]>,
 ) {
-  for (const def of defs) {
-    if (!isFieldVisible(def, tree, ancestors, root)) continue
-    const here = [...path, def.name]
-    const raw = tree[def.name]
-    for (const inst of Array.isArray(raw) ? raw : []) {
-      if (!inst || typeof inst !== 'object') continue
+  walkVisible(
+    defs,
+    tree,
+    (def, inst, _i, prefix) => {
+      const here = [...prefix, def.name]
       if (isField(def) && isRecordedAnswer(inst.value)) {
         const key = here.join(TABLE_PATH_SEPARATOR)
         out.set(key, [...(out.get(key) ?? []), String(inst.value)])
       }
-      if (def.children.length > 0) {
-        const children = inst.children && typeof inst.children === 'object' ? inst.children : {}
-        const next = isField(def) ? { ...ancestors, [def.name]: inst.value ?? null } : ancestors
-        collect(def.children, children, here, next, root, out)
-      }
-    }
-  }
+      return here
+    },
+    path,
+    ancestors,
+    root,
+  )
 }
 
 /** Columns for keys with several values: a key keeps its name if no row has more than one value, else it gets "name 1" … "name n", n being the most values in any row. */
@@ -53,7 +51,7 @@ export function numbered(keys: string[], rows: Map<string, string[]>[]) {
   }
 }
 
-export const AUTHOR_SEPARATOR = '; '
+const AUTHOR_SEPARATOR = '; '
 
 /** One header row, then one row per paper. The authors share one cell. A field with several values gets numbered columns ("Name 1", "Name 2"). */
 export function toTable(project: TableProject, trees: Record<string, AnnotationValueTree | undefined>): string[][] {

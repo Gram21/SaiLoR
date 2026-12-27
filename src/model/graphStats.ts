@@ -11,7 +11,7 @@ export interface GraphStats {
   hubs: { node: GraphNode; degree: number }[]
 }
 
-export const HUBS = 5
+const HUBS = 5
 
 // [impl->req~ui-360~1]
 /** Counts, components and hubs of a graph. A node linked twice to the same node counts both links. */

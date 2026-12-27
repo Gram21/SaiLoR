@@ -9,7 +9,9 @@ import {
   // [impl->req~dat-180~1]
   type InstanceNode,
 } from './annotations'
-import { seatLabel, type Paper, type Project } from './project'
+import { seatLabel } from './seats'
+import type { Paper, Project } from './projectTypes'
+import { isPlainObject } from './json'
 import { YEAR_MIN, YEAR_MAX, isPlausibleYear } from './year'
 import { formatPath, type RawSeg } from '../llm/paths'
 import { duplicateIndexes } from './unique'
@@ -99,10 +101,6 @@ export function isEmptyValue(type: FieldType | undefined, value: unknown): boole
 // ---------------------------------------------------------------------------
 // Message helpers
 // ---------------------------------------------------------------------------
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
 
 function preview(value: unknown): string {
   let text: string

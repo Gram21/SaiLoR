@@ -1,14 +1,15 @@
 // [impl->req~ui-230~1]
 // [impl->req~ui-240~1]
-import type { Graph, GraphEdge, GraphEdgeType, GraphNode, GraphNodeType } from './graph'
+import { EDGE_TYPES, NODE_TYPES, type Graph, type GraphEdge, type GraphEdgeType, type GraphNode, type GraphNodeType } from './graph'
+import { isPlainObject } from './json'
 import { indexGraph, type GraphIndex, type SubGraph } from './graphQuery'
 import type { MessageKey, Params } from '../i18n'
 
 export const MAX_INPUT = 4000
-export const MAX_NESTING = 32
-export const MAX_HOPS = 3
+const MAX_NESTING = 32
+const MAX_HOPS = 3
 export const MAX_ROWS = 10_000
-export const MAX_WORK = 2_000_000
+const MAX_WORK = 2_000_000
 
 /** A query problem; key and params name the i18n message. */
 export class CypherError extends Error {
@@ -65,9 +66,7 @@ export interface CypherQuery {
 export const isCypher = (input: string) => /^\s*match\b/i.test(input)
 
 const norm = (s: string) => s.toLowerCase().replace(/_/g, '')
-const NODE_LABELS: GraphNodeType[] = ['Paper', 'Author', 'Venue', 'Keyword', 'Choice', 'Answer']
-const EDGE_TYPES: GraphEdgeType[] = ['authoredBy', 'publishedIn', 'hasKeyword', 'cites', 'hasAnswer']
-const LABELS = new Map(NODE_LABELS.map((l) => [norm(l), l]))
+const LABELS = new Map(NODE_TYPES.map((l) => [norm(l), l]))
 const TYPES = new Map(EDGE_TYPES.map((l) => [norm(l), l]))
 const UNSUPPORTED = new Set(
   'CREATE MERGE DELETE DETACH SET REMOVE OPTIONAL WITH UNWIND CALL ORDER SKIP UNION LOAD FOREACH'.split(' '),
@@ -351,8 +350,8 @@ function slotsOf(e: Expr, out: number[] = []): number[] {
   return out
 }
 
-const isNode = (v: Val): v is GraphNode => typeof v === 'object' && v !== null && !Array.isArray(v) && 'values' in v
-const isEdge = (v: Val): v is GraphEdge => typeof v === 'object' && v !== null && !Array.isArray(v) && 'source' in v
+const isNode = (v: Val): v is GraphNode => isPlainObject(v) && 'values' in v
+const isEdge = (v: Val): v is GraphEdge => isPlainObject(v) && 'source' in v
 
 function prop(v: Val | undefined, name: string): Val {
   if (v === undefined || !(isNode(v) || isEdge(v))) return null
@@ -455,7 +454,7 @@ const byTypeCache = new WeakMap<GraphIndex, Map<GraphNodeType, GraphNode[]>>()
 function byType(index: GraphIndex) {
   let out = byTypeCache.get(index)
   if (!out) {
-    out = new Map(NODE_LABELS.map((l) => [l, []]))
+    out = new Map(NODE_TYPES.map((l) => [l, []]))
     for (const n of index.graph.nodes) out.get(n.type)?.push(n)
     byTypeCache.set(index, out)
   }

@@ -1,5 +1,5 @@
 // [impl->req~plt-95~1]
-import { loadProject } from './project'
+import { resolveProjectSchema } from './projectParse'
 import type { ResolvedDef } from './schema'
 import { ancestorsOf, parseSchemaHistory, parseSchemaVersion } from './schemaVersion'
 import { parsePath } from '../llm/paths'
@@ -68,12 +68,7 @@ function known(p: SplitProject): Known {
     versions.add(e.id)
     for (const a of e.absorbed ?? []) versions.add(a.id)
   }
-  let schema: ResolvedDef[] = []
-  try {
-    schema = loadProject(p.meta).schema
-  } catch {
-    // An unloadable sibling just cannot win on schema fit.
-  }
+  const schema = resolveProjectSchema(p.meta)
   return { path: p.path, ids, screening: Boolean(meta.config?.screening), versions, schema }
 }
 

@@ -32,7 +32,7 @@ export interface ChartImage {
 /** Draws a bar chart as PNG, or returns null where no drawing is possible. */
 export type ChartRenderer = (spec: ChartSpec) => Promise<ChartImage | null>
 
-export const NO_ANSWER = '(no answer)'
+const NO_ANSWER = '(no answer)'
 const GROUP_SEPARATOR = ' > '
 
 export interface FieldSummary {

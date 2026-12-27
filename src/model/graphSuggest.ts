@@ -1,4 +1,5 @@
 // [impl->req~ui-400~1]
+import { BUILT_IN_PROPS, EDGE_TYPES, NODE_TYPES } from './graph'
 import { isCypher } from './graphCypher'
 
 export interface Suggestion {
@@ -8,8 +9,6 @@ export interface Suggestion {
   items: string[]
 }
 
-const NODE_LABELS = ['Paper', 'Author', 'Venue', 'Keyword', 'Choice', 'Answer']
-const EDGE_TYPES = ['authoredBy', 'publishedIn', 'hasKeyword', 'cites', 'hasAnswer']
 const CYPHER_WORDS = ['MATCH', 'WHERE', 'RETURN', 'DISTINCT', 'AS', 'LIMIT', 'AND', 'OR', 'NOT', 'CONTAINS', 'STARTS WITH', 'ENDS WITH', 'IN', 'IS NULL', 'IS NOT NULL', 'count(*)']
 const TEXT_KEYS = ['type:', 'author:', 'venue:', 'keyword:', 'choice:', 'answer:', 'field:', 'depth:']
 
@@ -31,7 +30,7 @@ export function suggest(input: string, caret: number, fields: string[], props: s
 
   if (isCypher(input)) {
     if (/\[[^\]]*[:|]\s*$/.test(head)) return done(pick(EDGE_TYPES, prefix))
-    if (/\([^(){}]*:\s*$/.test(head)) return done(pick(NODE_LABELS, prefix))
+    if (/\([^(){}]*:\s*$/.test(head)) return done(pick(NODE_TYPES, prefix))
     if (/[\p{L}\p{N}_]\.$/u.test(head) || /\{(?:[^{}]*,)?\s*$/.test(head)) return done(pick(props, prefix))
     if (/['"`]/.test(head.slice(-1))) return null
     return prefix || force ? done(pick(CYPHER_WORDS, prefix)) : null
@@ -40,15 +39,13 @@ export function suggest(input: string, caret: number, fields: string[], props: s
   const colon = /([^\s:="]+):$/.exec(head)
   if (colon) {
     const key = colon[1].toLowerCase()
-    if (key === 'type') return done(pick(NODE_LABELS.map((l) => l.toLowerCase()), prefix))
+    if (key === 'type') return done(pick(NODE_TYPES.map((l) => l.toLowerCase()), prefix))
     if (key === 'field') return done(pick(fields, prefix))
     return null
   }
   if (!prefix && !force) return null
   return done(pick([...TEXT_KEYS, ...fields.map((f) => `${f}=`), 'MATCH'], prefix.replace(/^-/, '')))
 }
-
-const BUILT_IN_PROPS = ['id', 'type', 'label', 'field', 'doi', 'year', 'abstract']
 
 /** Cypher property names: the built-in ones, then the answer keys of the graph (in backticks if not a plain name). */
 export function cypherProps(answerKeys: Iterable<string>): string[] {

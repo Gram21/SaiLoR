@@ -1,7 +1,10 @@
 import type { AnnotationValueTree, InstanceNode } from '../model/annotations'
 import type { ResolvedDef } from '../model/schema'
-import { isField } from '../model/schema'
+import { isField, isRepeatable } from '../model/schema'
 import type { StoredAlignment, StoredSlot } from '../model/alignment'
+
+// [impl->req~con-80~1]
+export { isRepeatable } from '../model/schema'
 import { maxWeightAssignment } from './assign'
 import {
   agreementMass,
@@ -107,12 +110,6 @@ function singlePairing(def: ResolvedDef, lists: Record<string, InstanceNode[]>):
   return def.children.length === 0 && Object.values(lists).every((l) => l.length <= 1)
 }
 
-// [impl->req~con-80~1]
-/** A node holds several entries, so its entries need matching at all. */
-export function isRepeatable(def: ResolvedDef): boolean {
-  return def.max === null || def.max > 1
-}
-
 /**
  * How alike two entries of the same node are. Recursive and bottom-up: a
  * Finding is compared through its Claim and Evidence, with Evidence's own
@@ -177,7 +174,7 @@ function listSim(
 function simAgainstSlot(
   def: ResolvedDef,
   entry: InstanceNode | undefined,
-  slot: AlignedSlot,
+  slot: { members: Record<string, number> },
   lists: Record<string, InstanceNode[]>,
   cache: TextSimCache,
 ): Sim {
@@ -244,6 +241,52 @@ function sortSlots<T extends { members: Record<string, number> }>(slots: T[], re
 }
 
 /**
+ * Fold one reviewer's entries into existing `slots` via optimal assignment.
+ * Mutates matched slots' `members[reviewer]` in place and returns the entry
+ * indices that chose to open new slots (plus whether any entry was placed).
+ */
+function foldReviewerIntoSlots<T extends { members: Record<string, number> }>(
+  def: ResolvedDef,
+  reviewer: string,
+  slots: T[],
+  lists: Record<string, InstanceNode[]>,
+  cache: TextSimCache,
+): { opened: number[]; placed: boolean } {
+  const order = contentOrder(lists[reviewer])
+  const entries = order.map((i) => lists[reviewer][i])
+  if (entries.length === 0) return { opened: [], placed: false }
+  const baseSlotCount = slots.length
+  const weights = entries.map((entry, i) => {
+    const row = slots.map((slot, s) => {
+      const sim = simAgainstSlot(def, entry, slot, lists, cache)
+      // Nothing comparable either way: no grounds to pair them and none to
+      // separate them, so fall back to the same position in content order.
+      if (sim.weight === 0) return i === s ? ORDER_TIE_BREAK : 0
+      // Not the same entry (see `MIN_MATCH_SCORE`) — score 0, not the real
+      // mass, so the new-slot column below can win instead.
+      if (sim.score <= MIN_MATCH_SCORE) return 0
+      return agreementMass(sim)
+    })
+    // One "open a new slot" column per entry — interchangeable, so it does
+    // not matter which entry lands on which; each still starts its own slot.
+    for (let j = 0; j < entries.length; j++) row.push(NEW_SLOT_WEIGHT)
+    return row
+  })
+  const opened: number[] = []
+  let placed = false
+  maxWeightAssignment(weights).forEach((col, entryIndex) => {
+    if (col < 0) return
+    placed = true
+    if (col < baseSlotCount) {
+      slots[col].members[reviewer] = order[entryIndex]
+    } else {
+      opened.push(order[entryIndex])
+    }
+  })
+  return { opened, placed }
+}
+
+/**
  * Build the slots for one repeatable node across every reviewer.
  *
  * Matching N reviewers at once is NP-hard, so instead the reviewer with the
@@ -290,36 +333,12 @@ function alignList(
   })
 
   for (const reviewer of rest) {
-    const order = contentOrder(lists[reviewer])
-    const entries = order.map((i) => lists[reviewer][i])
-    if (entries.length === 0) continue
-    const baseSlotCount = slots.length
-    const weights = entries.map((entry, i) => {
-      const row = slots.map((slot, s) => {
-        const sim = simAgainstSlot(def, entry, slot, lists, cache)
-        // Nothing comparable either way: no grounds to pair them and none to
-        // separate them, so fall back to the same position in content order.
-        if (sim.weight === 0) return i === s ? ORDER_TIE_BREAK : 0
-        // Not the same entry (see `MIN_MATCH_SCORE`) — score 0, not the real
-        // mass, so the new-slot column below can win instead.
-        if (sim.score <= MIN_MATCH_SCORE) return 0
-        return agreementMass(sim)
-      })
-      // One "open a new slot" column per entry — interchangeable, so it does
-      // not matter which entry lands on which; each still starts its own slot.
-      for (let j = 0; j < entries.length; j++) row.push(NEW_SLOT_WEIGHT)
-      return row
-    })
-    maxWeightAssignment(weights).forEach((col, entryIndex) => {
-      if (col < 0) return
-      if (col < baseSlotCount) {
-        slots[col].members[reviewer] = order[entryIndex]
-        return
-      }
+    const { opened } = foldReviewerIntoSlots(def, reviewer, slots, lists, cache)
+    for (const index of opened) {
       const slot = newSlot()
-      slot.members[reviewer] = order[entryIndex]
+      slot.members[reviewer] = index
       slots.push(slot)
-    })
+    }
   }
   slots = sortSlots(slots, reviewers)
 
@@ -526,35 +545,8 @@ function widenList(
   let changed = false
 
   for (const reviewer of newcomers) {
-    const order = contentOrder(lists[reviewer])
-    const entries = order.map((i) => lists[reviewer][i])
-    const asAlignedSlots: AlignedSlot[] = slots.map((s) => ({
-      members: s.members,
-      children: {},
-      agreement: 0,
-      evidence: 0,
-    }))
-    const baseSlotCount = slots.length
-    const weights = entries.map((entry, i) => {
-      const row = asAlignedSlots.map((slot, s) => {
-        const sim = simAgainstSlot(def, entry, slot, lists, cache)
-        if (sim.weight === 0) return i === s ? ORDER_TIE_BREAK : 0
-        if (sim.score <= MIN_MATCH_SCORE) return 0
-        return agreementMass(sim)
-      })
-      for (let j = 0; j < entries.length; j++) row.push(NEW_SLOT_WEIGHT)
-      return row
-    })
-    const opened: number[] = []
-    maxWeightAssignment(weights).forEach((col, entryIndex) => {
-      if (col < 0) return
-      changed = true
-      if (col < baseSlotCount) {
-        slots[col].members[reviewer] = order[entryIndex]
-      } else {
-        opened.push(order[entryIndex])
-      }
-    })
+    const { opened, placed } = foldReviewerIntoSlots(def, reviewer, slots, lists, cache)
+    if (placed) changed = true
     for (const index of opened.sort((x, y) => x - y)) slots.push({ members: { [reviewer]: index } })
   }
 

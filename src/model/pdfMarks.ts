@@ -1,4 +1,5 @@
 // [impl->req~pdf-110~1]
+import { isPlainObject } from './json'
 /**
  * A reviewer's highlights/notes on a paper's PDF, rendered as an overlay
  * rather than written into the PDF file — keeps the PDF binary untouched so
@@ -210,9 +211,9 @@ export function orderMarksForLinking(marks: PdfMark[], sessionMarkIds: ReadonlyS
 /** Parse `paper.reviewMarks` defensively (see `parseReviews` in
  *  `project.ts`): only a key that looks like a reviewer number survives. */
 export function parseReviewMarks(raw: unknown): Record<string, PdfMark[]> {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {}
+  if (!isPlainObject(raw)) return {}
   const out: Record<string, PdfMark[]> = {}
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(raw)) {
     if (!/^[1-9]\d*$/.test(key)) continue
     const marks = parseMarks(value)
     if (marks.length > 0) out[key] = marks

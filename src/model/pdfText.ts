@@ -94,7 +94,7 @@ function collapseWhitespace(text: string): string {
  * Pages read when the caller names no limit. Comfortably past any real paper,
  * including a thesis or a proceedings volume.
  */
-export const DEFAULT_MAX_PAGES = 2000
+const DEFAULT_MAX_PAGES = 2000
 
 // [impl->req~llm-430~1]
 /**

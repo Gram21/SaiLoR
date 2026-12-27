@@ -1,7 +1,9 @@
-import { normalizeText, stringSimilarity } from '../consolidate/similarity'
+import { diceOfSets, LEV_MAX_LEN, normalizeDoi, normalizeText, stringSimilarity } from './textSim'
+
+export { normalizeDoi } from './textSim'
 
 /**
- * Flags probable duplicate papers at import time, reusing `consolidate/similarity`'s
+ * Flags probable duplicate papers at import time, reusing `model/textSim`'s
  * lexical matcher (same known ceiling: "RCT" vs "randomised controlled trial" scores low).
  *
  * Pure and store-free: knows nothing of `EditorPaper`/DOM/React. `editorStore.ts`
@@ -45,19 +47,6 @@ export function normalizeTitleForMatch(title: string): string {
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
-}
-
-// [impl->req~dat-320~1]
-/** Lowercased/trimmed with a leading `https://doi.org/`, `http://dx.doi.org/`, or
- *  `doi:` stripped — CSL-JSON often carries the URL form, which would otherwise
- *  miss a match against a bare DOI. */
-export function normalizeDoi(doi: string | undefined): string {
-  if (!doi) return ''
-  return doi
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\/(dx\.)?doi\.org\//, '')
-    .replace(/^doi:\s*/, '')
 }
 
 // ---------------------------------------------------------------------------
@@ -132,14 +121,6 @@ function surnameOf(name: string): string {
   return tokens.length > 0 ? tokens[tokens.length - 1] : ''
 }
 
-/** Dice coefficient over two sets of tokens (title words or author surnames). */
-function diceOfSets(a: Set<string>, b: Set<string>): number {
-  if (a.size === 0 || b.size === 0) return 0
-  let shared = 0
-  for (const w of a) if (b.has(w)) shared++
-  return (2 * shared) / (a.size + b.size)
-}
-
 // ---------------------------------------------------------------------------
 // Cost guards
 //
@@ -156,10 +137,6 @@ function diceOfSets(a: Set<string>, b: Set<string>): number {
 //  - histogram: lev(a,b) >= (sum of |countA(c) - countB(c)| over every char) / 2
 //               (each edit changes that sum by at most 2)
 // ---------------------------------------------------------------------------
-
-/** Mirrors `similarity.ts`'s own `LEV_MAX_LEN`: past this length,
- *  `stringSimilarity` never computes Levenshtein either, so this matches. */
-const LEV_MAX_LEN = 256
 
 interface Prepared {
   /** Kept only to hand to the real `stringSimilarity` once the bounds below
