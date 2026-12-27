@@ -1,48 +1,28 @@
 // [impl->req~ann-200~1]
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '../state/store'
-import { METADATA_FIELDS, type MetadataField, type MetadataValues } from '../model/metadata'
+import { METADATA_FIELDS, type MetadataValues } from '../model/metadata'
+import { badYear, diffDraft, toDraft, type Draft } from '../model/metadataDraft'
 import type { MetadataSources, PdfProposal } from '../model/pdfFolder'
-import { parseYear } from '../model/year'
 import { useT } from '../i18n'
 import { Modal } from './Modal'
-
-type Draft = Record<MetadataField, string>
-
-function toDraft(v: MetadataValues): Draft {
-  return {
-    title: v.title ?? '',
-    authors: (v.authors ?? []).join(', '),
-    year: v.year === undefined ? '' : String(v.year),
-    doi: v.doi ?? '',
-  }
-}
+import { MetadataEntryFields } from './MetadataEntryFields'
 
 function confirmed(proposal: PdfProposal, draft: Draft): PdfProposal {
   const start = toDraft(proposal.values)
+  const changed = diffDraft(draft, start)
   const values: Record<string, unknown> = {}
   const sources: MetadataSources = {}
   for (const f of METADATA_FIELDS) {
-    const text = draft[f].trim()
     // Unedited: keep the found value, or an author named "Smith, Jr." would split in two.
-    const value =
-      draft[f] === start[f]
-        ? proposal.values[f]
-        : f === 'authors'
-          ? text.split(',').map((a) => a.trim()).filter(Boolean)
-          : f === 'year'
-            ? parseYear(text)
-            : text || undefined
+    const edited = Object.prototype.hasOwnProperty.call(changed, f)
+    const value = edited ? changed[f] : proposal.values[f]
     if (value === undefined || (Array.isArray(value) && value.length === 0)) continue
     values[f] = value
-    const source = draft[f] === start[f] ? proposal.sources[f] : 'manual'
+    const source = edited ? 'manual' : proposal.sources[f]
     if (source) sources[f] = source
   }
   return { file: proposal.file, values: values as MetadataValues, sources }
-}
-
-function badYear(draft: Draft): boolean {
-  return draft.year.trim() !== '' && parseYear(draft.year.trim()) === undefined
 }
 
 /** Lists the new PDF files of the last folder scan, so the user confirms each paper before it is added. */
@@ -59,14 +39,6 @@ export function PdfFolderDialog() {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
   const [skipped, setSkipped] = useState<Set<string>>(() => new Set())
   const onClose = () => setPdfDialogOpen(false)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPdfDialogOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [setPdfDialogOpen])
 
   const draftOf = (p: PdfProposal) => drafts[p.file.sha256] ?? toDraft(p.values)
   const open = proposals.filter((p) => !skipped.has(p.file.sha256))
@@ -118,23 +90,14 @@ export function PdfFolderDialog() {
             <section key={key} className="metadata-entry" aria-label={p.file.path}>
               <h4>{p.file.path}</h4>
               {p.sources.title === 'filename' && <p className="metadata-disagreement">{t('pdfFolder.metadataMissing')}</p>}
-              {METADATA_FIELDS.map((f) => {
-                const source = draft[f] !== start[f] ? 'manual' : p.sources[f]
-                return (
-                  <div key={f} className="metadata-field">
-                    <label>
-                      <span>{t(`metadata.field.${f}`)}</span>
-                      <input
-                        type="text"
-                        value={draft[f]}
-                        onChange={(ev) => setDrafts((prev) => ({ ...prev, [key]: { ...draft, [f]: ev.target.value } }))}
-                      />
-                    </label>
-                    {source && <small>{t('pdfFolder.source', { source: t(`pdfFolder.source.${source}`) })}</small>}
-                  </div>
-                )
-              })}
-              {badYear(draft) && <p className="ai-error">{t('metadata.badYear')}</p>}
+              <MetadataEntryFields
+                draft={draft}
+                onChange={(next) => setDrafts((prev) => ({ ...prev, [key]: next }))}
+                renderHint={(f) => {
+                  const source = draft[f] !== start[f] ? 'manual' : p.sources[f]
+                  return source ? <small>{t('pdfFolder.source', { source: t(`pdfFolder.source.${source}`) })}</small> : null
+                }}
+              />
               <div className="screening-import-actions">
                 <button type="button" title={t('pdfFolder.skipTitle')} onClick={() => setSkipped((prev) => new Set([...prev, key]))}>
                   {t('pdfFolder.skip')}

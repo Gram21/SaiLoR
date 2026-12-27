@@ -2,7 +2,7 @@
 import { useStore } from '../state/store'
 import { useEditorStore } from '../state/editorStore'
 import { useT } from '../i18n'
-import { getPlatform } from '../platform'
+import { usesCmdKey } from '../hooks/useModKey'
 
 const PATHS = {
   undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11'],
@@ -30,8 +30,7 @@ function HistoryIcon({ name }: { name: keyof typeof PATHS }) {
 }
 
 function modKey(t: ReturnType<typeof useT>): string {
-  const mac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)
-  return getPlatform().kind !== 'browser' && mac ? '⌘' : t('toolbar.key.ctrl')
+  return usesCmdKey() ? '⌘' : t('toolbar.key.ctrl')
 }
 
 /** Undo/redo for whatever the keyboard shortcut would act on: the project

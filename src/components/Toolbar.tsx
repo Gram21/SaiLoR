@@ -17,6 +17,8 @@ import { UndoRedoButtons } from './UndoRedoButtons'
 import { useGitStore } from '../state/gitStore'
 import { CONSOLIDATION_SEAT } from '../git/seatOwner'
 import { getPlatform } from '../platform'
+import { formatRecentItem } from '../platform/recents'
+import { usesCmdKey } from '../hooks/useModKey'
 import { Dropdown, type MenuItem } from './Dropdown'
 import { SidebarToggle } from './SidebarToggle'
 import { StrictPersonBar } from './StrictPersonBar'
@@ -163,7 +165,16 @@ export function Toolbar() {
   const requestCloseProject = useStore((s) => s.requestCloseProject)
   const editorOpen = useEditorStore((s) => s.open)
   const personMode = useStore((s) => activePerson(s) !== null)
-  const project = useStore((s) => s.project)
+  const hasProject = useStore((s) => s.project !== null)
+  const reviewerCount = useStore((s) => s.project?.reviewers ?? 1)
+  const aiEnabled = useStore((s) => s.project?.aiEnabled ?? false)
+  const aiSeat = useStore((s) => s.project?.aiSeat ?? false)
+  const screening = useStore((s) => s.project?.screening ?? null)
+  const metadataEdit = useStore((s) => s.project?.metadataEdit ?? 'off')
+  const pdfFolder = useStore((s) => s.project?.pdfFolder ?? null)
+  const projectMeta = hasProject
+    ? { reviewers: reviewerCount, aiEnabled, aiSeat, screening, metadataEdit }
+    : null
   const busy = useStore((s) => s.busy)
   // [impl->req~plt-443~1]
   // Features over the whole project wait until every paper has loaded.
@@ -180,7 +191,9 @@ export function Toolbar() {
   const setUserSettingsOpen = useStore((s) => s.setUserSettingsOpen)
   const currentReviewer = useStore((s) => s.currentReviewer)
   const metadataUnavailable =
-    !!project && metadataSeatKey(project, currentReviewer) === null && !canUpdateProject(project, currentReviewer)
+    !!projectMeta &&
+    metadataSeatKey(projectMeta, currentReviewer) === null &&
+    !canUpdateProject(projectMeta, currentReviewer)
   const selectReviewer = useStore((s) => s.selectReviewer)
   const readOnly = useStore((s) => s.readOnly)
   const setReadOnly = useStore((s) => s.setReadOnly)
@@ -191,7 +204,7 @@ export function Toolbar() {
   const showCorruptFiles = useStore((s) => s.showCorruptFiles)
   const openAnnotationAi = useAiStore((s) => s.openDialog)
   const openScreeningAi = useAiScreeningStore((s) => s.openDialog)
-  const openAiDialog = project?.screening ? openScreeningAi : openAnnotationAi
+  const openAiDialog = screening ? openScreeningAi : openAnnotationAi
 
   // Git support is desktop-only: `getGit()` is null in the browser (no local
   // git to reach at all). The entry points stay visible there too, disabled
@@ -206,7 +219,7 @@ export function Toolbar() {
   const ownStashes = useGitStore((s) => s.stashes.filter((e) => e.origin !== 'other').length)
   const openClone = useGitStore((s) => s.openClone)
   const openGitPanel = useGitStore((s) => s.openPanel)
-  const gitState = gitButtonState(!!git, gitProbe, !!project, gitRepo, busy, editorOpen, t(GIT_BROWSER_DISABLED_HINT))
+  const gitState = gitButtonState(!!git, gitProbe, hasProject, gitRepo, busy, editorOpen, t(GIT_BROWSER_DISABLED_HINT))
   const gitBtn = loading ? { disabled: true, title: loadingHint } : gitState
 
   // A transient "Saved" confirmation, shown a few seconds after every
@@ -220,26 +233,25 @@ export function Toolbar() {
   useEffect(() => {
     if (lastSavedAt === null) return
     setShowSaved(true)
-    const t = setTimeout(() => setShowSaved(false), 2500)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setShowSaved(false), 2500)
+    return () => clearTimeout(timer)
   }, [lastSavedAt])
 
-  const modKey = getPlatform().kind !== 'browser' && isMac() ? '⌘' : t('toolbar.key.ctrl')
+  const modKey = usesCmdKey() ? '⌘' : t('toolbar.key.ctrl')
 
-  const reviewerCount = project?.reviewers ?? 1
-  const showReviewerSwitch = !!project && reviewerCount > 1
+  const showReviewerSwitch = hasProject && reviewerCount > 1
   const reviewerUnset = showReviewerSwitch && currentReviewer === null
   const reviewerIds = Array.from({ length: reviewerCount }, (_, i) => String(i + 1))
   const useReviewerDropdown = reviewerCount > REVIEWER_DROPDOWN_THRESHOLD
   const aiBtn = aiButtonState(
-    !!project,
-    !!project?.screening,
+    hasProject,
+    !!screening,
     currentReviewer === CONSOLIDATION_SEAT,
     reviewerUnset,
-    project?.aiEnabled ?? false,
+    aiEnabled,
     busy,
     editorOpen,
-    !!project && aiSeatId(project) !== null,
+    !!projectMeta && aiSeatId(projectMeta) !== null,
   )
 
   // The closed dropdown must still read "you are Reviewer 3" — a caret alone
@@ -248,8 +260,8 @@ export function Toolbar() {
     ? t('toolbar.reviewer.pick')
     : currentReviewer === 'consolidation'
       ? t('toolbar.reviewer.consolidation')
-      : project
-        ? seatLabel(project, currentReviewer!)
+      : projectMeta
+        ? seatLabel(projectMeta, currentReviewer!)
         : t('toolbar.reviewer.name', { n: currentReviewer! })
 
   const reviewerMenuItems: MenuItem[] = [
@@ -260,10 +272,10 @@ export function Toolbar() {
           className={`reviewer-menu-label${currentReviewer === rid ? ' is-current' : ''}`}
         >
           {currentReviewer === rid ? '✓ ' : ''}
-          {project ? seatLabel(project, rid) : t('toolbar.reviewer.name', { n: rid })}
+          {projectMeta ? seatLabel(projectMeta, rid) : t('toolbar.reviewer.name', { n: rid })}
         </span>
       ),
-      hint: t('toolbar.reviewer.hint', { seat: project ? seatLabel(project, rid) : t('toolbar.reviewer.name', { n: rid }) }),
+      hint: t('toolbar.reviewer.hint', { seat: projectMeta ? seatLabel(projectMeta, rid) : t('toolbar.reviewer.name', { n: rid }) }),
       disabled: busy,
       onSelect: () => selectReviewer(rid),
     })),
@@ -304,10 +316,8 @@ export function Toolbar() {
     { type: 'header', label: t('toolbar.recent.header') },
     ...(recents.length > 0
       ? recents.map<MenuItem>((r) => {
-          const label = r.title || r.name
-          const where = r.path ?? r.name
           // Only an explicit false disables it; undefined = not checked yet.
-          const missing = r.available === false
+          const { label, where, missing } = formatRecentItem(r)
           return {
             type: 'item',
             // The title when the project sets one, else the bare file name.
@@ -340,7 +350,7 @@ export function Toolbar() {
       label: t('common.save'),
       shortcut: `${modKey}+S`,
       hint: DEMO_MODE ? DEMO_NOT_SAVED : loading ? loadingHint : undefined,
-      disabled: !project || loading || DEMO_MODE,
+      disabled: !hasProject || loading || DEMO_MODE,
       onSelect: () => void save(),
     },
     {
@@ -348,7 +358,7 @@ export function Toolbar() {
       label: t('toolbar.save.saveAs'),
       shortcut: t('toolbar.save.saveAsShortcut', { mod: modKey }),
       hint: DEMO_MODE ? DEMO_NOT_SAVED : loading ? loadingHint : undefined,
-      disabled: !project || loading || DEMO_MODE,
+      disabled: !hasProject || loading || DEMO_MODE,
       onSelect: () => void saveAs(),
     },
     { type: 'separator' },
@@ -400,13 +410,13 @@ export function Toolbar() {
         <button
           type="button"
           className="icon-btn"
-          style={project ? undefined : { visibility: 'hidden' }}
+          style={hasProject ? undefined : { visibility: 'hidden' }}
           title={t('toolbar.close.title')}
           aria-label={t('toolbar.close.title')}
-          aria-hidden={!project}
-          tabIndex={project ? undefined : -1}
+          aria-hidden={!hasProject}
+          tabIndex={hasProject ? undefined : -1}
           onClick={requestCloseProject}
-          disabled={!project || busy || editorOpen}
+          disabled={!hasProject || busy || editorOpen}
         >
           <Icon name="close" size={16} />
         </button>
@@ -424,7 +434,7 @@ export function Toolbar() {
 
         <div className="toolbar-actions">
           <Dropdown label={t('toolbar.open.label')} title={t('toolbar.open.title')} disabled={busy} items={openItems} />
-          {project && (
+          {hasProject && (
             <>
               <Dropdown label={t('common.save')} title={t('toolbar.save.title')} disabled={busy} items={saveItems} />
               <Dropdown label={t('toolbar.graphMenu')} disabled={busy || editorOpen} items={graphItems} />
@@ -487,7 +497,7 @@ export function Toolbar() {
                   key={rid}
                   type="button"
                   className={`reviewer-btn${currentReviewer === rid ? ' active' : ''}`}
-                  title={t('toolbar.reviewer.hint', { seat: project ? seatLabel(project, rid) : t('toolbar.reviewer.name', { n: rid }) })}
+                  title={t('toolbar.reviewer.hint', { seat: projectMeta ? seatLabel(projectMeta, rid) : t('toolbar.reviewer.name', { n: rid }) })}
                   disabled={busy}
                   onClick={() => selectReviewer(rid)}
                 >
@@ -507,7 +517,7 @@ export function Toolbar() {
               </button>
             </div>
           ))}
-        {project && !editorOpen && (
+        {hasProject && !editorOpen && (
           <label
             className="read-only-toggle"
             title={t('toolbar.readOnly.title')}
@@ -580,7 +590,7 @@ export function Toolbar() {
             with no PDF is not one of those reasons — the dialog itself
             handles that case once opened. */}
         <div className="toolbar-tools" role="group" aria-label={t('toolbar.review.group')}>
-          {project && (
+          {hasProject && (
           <button
             type="button"
             className="tb-btn"
@@ -594,13 +604,13 @@ export function Toolbar() {
             onClick={runValidation}
             // Validation is about the annotations, so it means nothing while the
             // project editor is open, or before a reviewer has been picked.
-            disabled={!project || busy || editorOpen || reviewerUnset || loading}
+            disabled={!hasProject || busy || editorOpen || reviewerUnset || loading}
           >
             <Icon name="check" />
             {t('toolbar.validate.label')}
           </button>
           )}
-          {project?.aiEnabled && (
+          {hasProject && aiEnabled && (
             <button
               type="button"
               className="tb-btn tb-btn-ai"
@@ -612,7 +622,7 @@ export function Toolbar() {
               {t('toolbar.ai.label')}
             </button>
           )}
-          {project && (project.metadataEdit ?? 'off') !== 'off' && (
+          {hasProject && metadataEdit !== 'off' && (
             <button
               type="button"
               className="tb-btn"
@@ -623,7 +633,7 @@ export function Toolbar() {
               {t('toolbar.metadata.label')}
             </button>
           )}
-          {project?.pdfFolder && getPlatform().kind !== 'browser' && (
+          {pdfFolder && getPlatform().kind !== 'browser' && (
             <button
               type="button"
               className="tb-btn"
@@ -641,7 +651,7 @@ export function Toolbar() {
         {pdfDialogOpen && !editorOpen && <PdfFolderDialog />}
 
         <div className="toolbar-view">
-          {(project || editorOpen) && <UndoRedoButtons disabled={busy} />}
+          {(hasProject || editorOpen) && <UndoRedoButtons disabled={busy} />}
           <div className="font-controls" role="group" aria-label={t('toolbar.font.group')}>
             <button
               type="button"
@@ -697,7 +707,6 @@ const ICON_PATHS = {
   check: 'M20 6 9 17l-5-5',
   close: 'M18 6 6 18M6 6l12 12',
   sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
-  chevron: 'm6 9 6 6 6-6',
   spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z',
 }
 
@@ -718,8 +727,4 @@ function Icon({ name, size = 14 }: { name: keyof typeof ICON_PATHS; size?: numbe
       <path d={ICON_PATHS[name]} />
     </svg>
   )
-}
-
-function isMac(): boolean {
-  return typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)
 }

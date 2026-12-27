@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HANDLE, mockPlatform, paper, projectText } from './strictTestProject'
+import { HANDLE, mockPlatform, paper, projectText } from '../test/strictTestProject'
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

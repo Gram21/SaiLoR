@@ -9,9 +9,11 @@ import { normalizeTree, isFieldVisible } from '../model/annotations'
 import { useT } from '../i18n'
 import { aiSeatId, seatLabel } from '../model/project'
 import { effectiveMetadata, metadataSeatKey } from '../model/metadata'
-import { paperCompleteness, paperAnnotationState } from './PaperList'
+import { paperCompleteness, paperAnnotationState } from '../model/paperStatus'
+import { readyToConsolidate } from '../consolidate/readiness'
 import { paperVerdicts } from '../consolidate/disagreements'
 import { AnnotationNode } from './AnnotationNode'
+import { ConsolidationReadyContext } from './AnnotationFormContext'
 import { SeatConflictNotice } from './SeatConflictNotice'
 import { AiUsageDisclosure } from './AiUsageDisclosure'
 import { StrictGate } from './StrictGate'
@@ -84,6 +86,12 @@ export function AnnotationPanel() {
     return verdicts
   }, [isConsolidation, paper, project])
 
+  // Computed once per panel rather than inside every Field's Zustand selector.
+  const consolidationReady = useMemo(
+    () => isConsolidation && !!project && !!paper && readyToConsolidate(project.schema, paper, project.reviewers),
+    [isConsolidation, project, paper],
+  )
+
   // Which of the current paper's AI-usage records this seat should see:
   // Consolidation sees every run, a reviewer seat only the runs with no
   // `reviewer` attribution (predating that field, or genuinely seat-agnostic)
@@ -113,8 +121,8 @@ export function AnnotationPanel() {
   // `flashFieldPath` is always the one thing that starts (and restarts) it.
   useEffect(() => {
     if (!flashFieldPath) return
-    const t = window.setTimeout(() => setFlashFieldPath(null), 4000)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => setFlashFieldPath(null), 4000)
+    return () => window.clearTimeout(timer)
   }, [flashFieldPath, setFlashFieldPath])
 
   if (!paper) {
@@ -300,22 +308,24 @@ export function AnnotationPanel() {
       </div>
       <div className="annotations-body">
         <fieldset className="read-only-fieldset" disabled={readOnly || locked}>
-        <ConsolidationVerdictsContext.Provider value={consolidationVerdicts}>
-          {schema
-            // `container` is both the top level and the root a cross-branch
-            // `visibleIf` path resolves against — the same pair
-            // `validatePaper`/`completeness` pass.
-            .filter((def) => isFieldVisible(def, container, {}, container))
-            .map((def) => (
-              <AnnotationNode
-                key={def.id}
-                def={def}
-                path={[]}
-                container={container}
-                root={container}
-              />
-            ))}
-        </ConsolidationVerdictsContext.Provider>
+        <ConsolidationReadyContext.Provider value={consolidationReady}>
+          <ConsolidationVerdictsContext.Provider value={consolidationVerdicts}>
+            {schema
+              // `container` is both the top level and the root a cross-branch
+              // `visibleIf` path resolves against — the same pair
+              // `validatePaper`/`completeness` pass.
+              .filter((def) => isFieldVisible(def, container, {}, container))
+              .map((def) => (
+                <AnnotationNode
+                  key={def.id}
+                  def={def}
+                  path={[]}
+                  container={container}
+                  root={container}
+                />
+              ))}
+          </ConsolidationVerdictsContext.Provider>
+        </ConsolidationReadyContext.Provider>
         </fieldset>
       </div>
     </div>

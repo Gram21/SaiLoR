@@ -17,7 +17,7 @@ export function ResultView({ initial = 'graph', onClose }: { initial?: ResultTab
   const [diagram, setDiagram] = useState<DiagramConfig>(loadDiagramConfig)
   useEffect(() => saveDiagramConfig(diagram), [diagram])
   return (
-    <Modal className="graph-view result-view" aria-label={t('resultView.title')}>
+    <Modal onClose={onClose} className="graph-view result-view" aria-label={t('resultView.title')}>
       <div className="modal-head result-head">
         <strong>{t('resultView.title')}</strong>
         <div className="result-tabs" role="tablist" aria-label={t('resultView.tabs')}>

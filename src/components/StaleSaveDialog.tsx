@@ -1,4 +1,4 @@
-import { useStore } from '../state/store'
+import { useStore, type StaleSave } from '../state/store'
 import { seatLabel, type Project } from '../model/project'
 import { DEFAULT_ANNOTATIONS_DIR } from '../model/annotationsDir'
 import { ConflictResolutionDialog } from './ConflictResolutionDialog'
@@ -38,6 +38,11 @@ export function describeClash(path: string, project: Project | null): string {
  */
 export function StaleSaveDialog() {
   const staleSave = useStore((s) => s.staleSave)
+  if (!staleSave || staleSave.dismissed) return null
+  return <StaleSaveDialogBody staleSave={staleSave} />
+}
+
+function StaleSaveDialogBody({ staleSave }: { staleSave: StaleSave }) {
   const project = useStore((s) => s.project)
   const busy = useStore((s) => s.busy)
   const resolveStaleSave = useStore((s) => s.resolveStaleSave)
@@ -48,7 +53,6 @@ export function StaleSaveDialog() {
   const dismissStaleSave = useStore((s) => s.dismissStaleSave)
   const dismissStaleSaveError = useStore((s) => s.dismissStaleSaveError)
   const t = useT()
-  if (!staleSave || staleSave.dismissed) return null
 
   if (staleSave.merge) {
     return (

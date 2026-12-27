@@ -18,15 +18,18 @@ import { AnnotationFormContext, type AnnotationFormWrites } from './AnnotationFo
  *  closing the editor) discards them. */
 export function SchemaPreview() {
   const t = useT()
+  const version = useEditorStore((s) => s.version)
+  const aiEnabled = useEditorStore((s) => s.aiEnabled)
+  const reviewers = useEditorStore((s) => s.reviewers)
+  const extra = useEditorStore((s) => s.extra)
   const nodes = useEditorStore((s) => s.nodes)
   const papers = useEditorStore((s) => s.papers)
   const paper = papers[0]
 
   const { schema, problems } = useMemo(() => {
-    const st = useEditorStore.getState()
-    const problems = validateDraft({ ...st, nodes, papers: [], strict: null })
+    const problems = validateDraft({ version, aiEnabled, reviewers, extra, nodes, papers: [], strict: null })
     return { schema: problems.length === 0 ? resolveSchema(toAnnotationDefs(nodes)) : null, problems }
-  }, [nodes])
+  }, [version, aiEnabled, reviewers, extra, nodes])
 
   return (
     <div className="editor-preview">

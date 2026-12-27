@@ -1,10 +1,9 @@
 // [impl->req~ann-180~1]
 // [impl->req~con-530~1]
 // [impl->req~dat-470~1]
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { metadataSeat, useStore, type MetadataEdit } from '../state/store'
 import {
-  METADATA_FIELDS,
   canUpdateProject,
   consolidationPending,
   effectiveMetadata,
@@ -12,15 +11,14 @@ import {
   mergeSeatMetadata,
   metadataSeatKey,
   type FieldMerge,
-  type MetadataField,
   type MetadataValues,
 } from '../model/metadata'
+import { badYear, diffDraft, toDraft, type Draft } from '../model/metadataDraft'
 import { seatLabel, type Paper } from '../model/project'
-import { parseYear } from '../model/year'
 import { useT } from '../i18n'
 import { Modal } from './Modal'
+import { MetadataEntryFields } from './MetadataEntryFields'
 
-type Draft = Record<MetadataField, string>
 type Kind = 'current' | 'proposal' | 'consolidation'
 
 interface Entry {
@@ -31,31 +29,6 @@ interface Entry {
   start: Draft
   proposal?: MetadataValues
   merge?: FieldMerge[]
-}
-
-function toDraft(v: MetadataValues): Draft {
-  return {
-    title: v.title ?? '',
-    authors: (v.authors ?? []).join(', '),
-    year: v.year === undefined ? '' : String(v.year),
-    doi: v.doi ?? '',
-  }
-}
-
-function fromDraft(draft: Draft, base: Draft): MetadataValues {
-  const out: Record<string, unknown> = {}
-  for (const f of METADATA_FIELDS) {
-    if (draft[f] === base[f]) continue
-    const text = draft[f].trim()
-    if (f === 'authors') out[f] = text.split(',').map((a) => a.trim()).filter(Boolean)
-    else if (f === 'year') out[f] = parseYear(text)
-    else out[f] = text || undefined
-  }
-  return out as MetadataValues
-}
-
-function badYear(draft: Draft): boolean {
-  return draft.year.trim() !== '' && parseYear(draft.year.trim()) === undefined
 }
 
 function shown(v: unknown, none: string): string {
@@ -76,14 +49,6 @@ export function MetadataDialog({ onClose }: { onClose: () => void }) {
   const [scanning, setScanning] = useState(false)
   const [hidden, setHidden] = useState<Set<string>>(() => new Set())
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
 
   const entries = useMemo(() => {
     if (!project) return []
@@ -135,7 +100,7 @@ export function MetadataDialog({ onClose }: { onClose: () => void }) {
   const draftOf = (e: Entry) => drafts[e.key] ?? e.start
   const hide = (keys: string[]) => setHidden((prev) => new Set([...prev, ...keys]))
   const editOf = (e: Entry): MetadataEdit => {
-    const values = fromDraft(draftOf(e), e.base)
+    const values = diffDraft(draftOf(e), e.base)
     return e.kind === 'consolidation' ? { paperId: e.paper.id, update: values } : { paperId: e.paper.id, values }
   }
   const submit = (e: Entry) => {
@@ -213,33 +178,30 @@ export function MetadataDialog({ onClose }: { onClose: () => void }) {
               <h4>
                 {t(`metadata.kind.${e.kind}`)}: {e.paper.id}
               </h4>
-              {METADATA_FIELDS.map((f) => {
-                const m = e.merge?.find((x) => x.field === f)
-                return (
-                  <div key={f} className="metadata-field">
-                    <label>
-                      <span>{t(`metadata.field.${f}`)}</span>
-                      <input
-                        type="text"
-                        value={draft[f]}
-                        onChange={(ev) => setDrafts((prev) => ({ ...prev, [e.key]: { ...draft, [f]: ev.target.value } }))}
-                      />
-                    </label>
-                    {e.kind === 'proposal' && draft[f] !== e.base[f] && (
-                      <small>{t('metadata.current', { value: e.base[f] || none })}</small>
-                    )}
-                    {m && (
-                      <small className={m.agreed ? undefined : 'metadata-disagreement'}>
-                        {m.agreed ? '' : `${t('metadata.disagreement')} `}
-                        {Object.entries(m.seats)
-                          .map(([seat, v]) => t('metadata.seatValue', { seat: seatLabel(project, seat), value: shown(v, none) }))
-                          .join('; ')}
-                      </small>
-                    )}
-                  </div>
-                )
-              })}
-              {badYear(draft) && <p className="ai-error">{t('metadata.badYear')}</p>}
+              <MetadataEntryFields
+                draft={draft}
+                onChange={(next) => setDrafts((prev) => ({ ...prev, [e.key]: next }))}
+                renderHint={(f) => {
+                  const m = e.merge?.find((x) => x.field === f)
+                  return (
+                    <>
+                      {e.kind === 'proposal' && draft[f] !== e.base[f] && (
+                        <small>{t('metadata.current', { value: e.base[f] || none })}</small>
+                      )}
+                      {m && (
+                        <small className={m.agreed ? undefined : 'metadata-disagreement'}>
+                          {m.agreed ? '' : `${t('metadata.disagreement')} `}
+                          {Object.entries(m.seats)
+                            .map(([seat, v]) =>
+                              t('metadata.seatValue', { seat: seatLabel(project, seat), value: shown(v, none) }),
+                            )
+                            .join('; ')}
+                        </small>
+                      )}
+                    </>
+                  )
+                }}
+              />
               <div className="screening-import-actions">
                 <button type="button" title={t('metadata.skipTitle')} onClick={() => hide([e.key])}>
                   {t('metadata.skip')}

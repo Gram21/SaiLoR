@@ -1,5 +1,5 @@
 // [impl->req~con-520~1]
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { editorSeatFinished, useEditorStore } from '../state/editorStore'
 import { aiSeatId } from '../model/project'
 import { missingSeats, personCounts, personsTarget, strictActive } from '../model/strict'
@@ -32,19 +32,23 @@ export function StrictModeEditor() {
   const [onlyMissing, setOnlyMissing] = useState(false)
 
   const persons = strict?.persons ?? []
-  const ai = aiSeatId({ aiSeat, aiEnabled, reviewers, screening: null })
+  const ai = aiSeatId({ aiSeat, aiEnabled, reviewers, screening })
   const seats = Array.from({ length: reviewers }, (_, i) => i + 1)
   const humanSeats = seats.filter((n) => String(n) !== ai).length
   const maxPerPaper = Math.max(1, Math.min(persons.length, humanSeats))
   const shownPerPaper = Math.min(perPaper ?? strict?.personsPerPaper ?? 2, maxPerPaper)
-  const byUid = new Map(papers.map((p) => [p.uid, p]))
-  const counts = strict
-    ? personCounts(strict, reviewers, (uid, seat) => editorSeatFinished(byUid.get(uid), seat))
-    : {}
-  const missing =
-    strict && strictActive({ strict, reviewers, screening })
-      ? missingSeats(strict, papers.map((p) => p.uid), reviewers, ai)
-      : {}
+  const counts = useMemo(() => {
+    if (!strict) return {}
+    const byUid = new Map(papers.map((p) => [p.uid, p]))
+    return personCounts(strict, reviewers, (uid, seat) => editorSeatFinished(byUid.get(uid), seat))
+  }, [strict, papers, reviewers])
+  const missing = useMemo(
+    () =>
+      strict && strictActive({ strict, reviewers, screening })
+        ? missingSeats(strict, papers.map((p) => p.uid), reviewers, ai)
+        : {},
+    [strict, reviewers, screening, papers, ai],
+  )
   const target = strict ? personsTarget(strict, reviewers, ai) : 0
 
   return (

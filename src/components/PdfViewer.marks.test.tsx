@@ -70,7 +70,6 @@ const mockPlatform = {
   forgetRecent: () => [],
   checkRecents: async (e: unknown[]) => e,
   getOsInfo: () => null,
-  needsPdfFolderGrant: () => false,
   getPdfSource: async () => ({ url: 'blob:fake-pdf-url' }),
 }
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))

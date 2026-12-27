@@ -9,7 +9,7 @@ import { useT } from '../i18n'
 export function SidebarToggle() {
   const collapsed = useStore((s) => s.sidebarCollapsed)
   const toggleSidebar = useStore((s) => s.toggleSidebar)
-  const project = useStore((s) => s.project)
+  const hasProject = useStore((s) => s.project !== null)
   const t = useT()
 
   const label = collapsed ? t('toolbar.sidebar.show') : t('toolbar.sidebar.hide')
@@ -22,7 +22,7 @@ export function SidebarToggle() {
       aria-label={label}
       aria-expanded={!collapsed}
       onClick={toggleSidebar}
-      disabled={!project}
+      disabled={!hasProject}
     >
       {/* The familiar "panel" glyph: a pane with its sidebar column marked off. */}
       <svg

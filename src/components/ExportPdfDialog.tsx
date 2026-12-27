@@ -58,15 +58,6 @@ export function ExportPdfDialog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, paper?.id, saveHandle?.path])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, setOpen])
-
   if (!open || !paper) return null
 
   const close = () => setOpen(false)
@@ -77,25 +68,17 @@ export function ExportPdfDialog() {
     setBusy(true)
     try {
       const platform = getPlatform()
+      let destination: 'original' | { newPath: string } = 'original'
       if (target === 'new') {
         const chosen = await platform.pickPdfExportPath(annotatedFileName(paper.pdf.split(/[\\/]/).pop() ?? paper.pdf))
-        if (!chosen) {
-          setBusy(false)
-          return // cancelled — stay in the dialog
-        }
-        const res = await platform.embedPdfAnnotations(absPath, marks, { newPath: chosen })
-        if (!res.ok) setExportError(res.error)
-        else {
-          setSuccessPath(res.path)
-          closeTimer.current = setTimeout(() => setOpen(false), 1500)
-        }
-      } else {
-        const res = await platform.embedPdfAnnotations(absPath, marks, 'original')
-        if (!res.ok) setExportError(res.error)
-        else {
-          setSuccessPath(res.path)
-          closeTimer.current = setTimeout(() => setOpen(false), 1500)
-        }
+        if (!chosen) return // cancelled — stay in the dialog
+        destination = { newPath: chosen }
+      }
+      const res = await platform.embedPdfAnnotations(absPath, marks, destination)
+      if (!res.ok) setExportError(res.error)
+      else {
+        setSuccessPath(res.path)
+        closeTimer.current = setTimeout(() => setOpen(false), 1500)
       }
     } finally {
       setBusy(false)

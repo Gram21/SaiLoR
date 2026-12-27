@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '../i18n'
+import { FLOATING_MENU_MAX_HEIGHT, useFloatingMenu } from '../hooks/useFloatingMenu'
 
 /** Keep in sync with `.combo-menu`'s `max-height` in index.css — used to
- *  decide whether there's enough room to open downward at all. Exported for
- *  `ModelPicker`, which reuses the same `.combo-menu` class/flip logic. */
-export const COMBO_MENU_MAX_HEIGHT = 240
+ *  decide whether there's enough room to open downward at all. */
+export const COMBO_MENU_MAX_HEIGHT = FLOATING_MENU_MAX_HEIGHT
 
 /** The menu never grows wider than this, however long an option's label is —
  *  a generous cap so a single absurd label can't produce an absurd menu;
@@ -91,23 +91,33 @@ export function ComboBox({
   const inputRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
-  const [highlight, setHighlight] = useState(0)
-  const [rect, setRect] = useState<{
-    left: number
-    width: number
-    maxHeight: number
-    /** Exactly one of `top`/`bottom` is set — `bottom` when the menu opens
-     *  upward (not enough room below the input) so it grows away from
-     *  whichever screen edge triggered the flip, without needing to know its
-     *  own rendered height up front. */
-    top?: number
-    bottom?: number
-  } | null>(null)
 
   const needle = filter.trim().toLowerCase()
   const filtered = needle
     ? options.filter((o) => o.label.toLowerCase().includes(needle))
     : options
+
+  const { highlight, setHighlight, rect, handleKeyDown } = useFloatingMenu({
+    anchorRef: inputRef,
+    open,
+    setOpen,
+    itemCount: filtered.length,
+    measureDesiredWidth: () =>
+      Math.min(COMBO_MENU_MAX_WIDTH, measureWidestLabel(options.map((o) => o.label)) + COMBO_MENU_WIDTH_PADDING),
+    computeHorizontal: (r, desiredWidth, el) => {
+      // The nearest panel or dialog the input sits in — `.panel` covers the
+      // annotation/screening panes, `.modal` covers a dialog like AiDialog's
+      // — falling back to the viewport when neither is an ancestor.
+      const MARGIN = 8
+      const boundRect = el.closest('.panel, .modal')?.getBoundingClientRect()
+      const boundLeft = (boundRect?.left ?? 0) + MARGIN
+      const boundRight = (boundRect?.right ?? window.innerWidth) - MARGIN
+
+      const width = Math.max(r.width, Math.min(desiredWidth, boundRight - boundLeft))
+      const growLeftOnly = r.right - width >= boundLeft
+      return { left: growLeftOnly ? r.right - width : boundLeft, width }
+    },
+  })
 
   const openMenu = () => {
     setFilter('')
@@ -121,86 +131,16 @@ export function ComboBox({
     setFilter('')
   }
 
-  // Position the portaled menu under the input, following scroll/resize —
-  // or above it, when there isn't enough room below (a field near the
-  // bottom of the annotation panel) but there is above, so the menu never
-  // opens off-screen.
-  //
-  // Horizontally, the menu is no longer bound to the input's own (often
-  // narrow) width: it grows to fit the widest option label, up to
-  // `COMBO_MENU_MAX_WIDTH` — first leftward, keeping its right edge pinned
-  // to the input's own right edge, since that reads as "expanding out of
-  // the field" rather than sliding the whole menu sideways. Only once that
-  // alone can't fit (the nearest panel/dialog's left edge is reached first)
-  // does it also grow rightward, past the input, up to that container's
-  // right edge. If even the full container span isn't enough, `.combo-option`
-  // ellipsizes whatever is left over — this never makes the menu narrower
-  // than the input itself.
-  useLayoutEffect(() => {
-    if (!open) return
-    const desiredWidth =
-      Math.min(COMBO_MENU_MAX_WIDTH, measureWidestLabel(options.map((o) => o.label)) + COMBO_MENU_WIDTH_PADDING)
-    const update = () => {
-      const el = inputRef.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const spaceBelow = window.innerHeight - r.bottom
-      const spaceAbove = r.top
-      const openUp = spaceBelow < COMBO_MENU_MAX_HEIGHT && spaceAbove > spaceBelow
-      const maxHeight = Math.max(0, (openUp ? spaceAbove : spaceBelow) - 8)
-
-      // The nearest panel or dialog the input sits in — `.panel` covers the
-      // annotation/screening panes, `.modal` covers a dialog like AiDialog's
-      // — falling back to the viewport when neither is an ancestor.
-      const MARGIN = 8
-      const boundRect = el.closest('.panel, .modal')?.getBoundingClientRect()
-      const boundLeft = (boundRect?.left ?? 0) + MARGIN
-      const boundRight = (boundRect?.right ?? window.innerWidth) - MARGIN
-
-      const width = Math.max(r.width, Math.min(desiredWidth, boundRight - boundLeft))
-      const growLeftOnly = r.right - width >= boundLeft
-      const left = growLeftOnly ? r.right - width : boundLeft
-
-      setRect(
-        openUp
-          ? { left, width, bottom: window.innerHeight - r.top + 4, maxHeight }
-          : { left, width, top: r.bottom + 4, maxHeight },
-      )
-    }
-    update()
-    window.addEventListener('scroll', update, true)
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update, true)
-      window.removeEventListener('resize', update)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
-
-  // Keep the highlighted option within bounds as the filter narrows.
-  useEffect(() => {
-    if (highlight >= filtered.length) setHighlight(filtered.length > 0 ? filtered.length - 1 : 0)
-  }, [filtered.length, highlight])
-
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      if (!open) openMenu()
-      else setHighlight((h) => Math.min(filtered.length - 1, h + 1))
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setHighlight((h) => Math.max(0, h - 1))
-    } else if (e.key === 'Enter') {
-      if (open && filtered[highlight]) {
-        e.preventDefault()
-        select(filtered[highlight])
-      }
-    } else if (e.key === 'Escape') {
-      if (open) {
-        e.preventDefault()
-        setOpen(false)
-      }
-    } else if ((e.key === 'Backspace' || e.key === 'Delete') && filter === '' && value !== null) {
+    if (
+      handleKeyDown(e, {
+        onOpen: openMenu,
+        onSelect: (index) => select(filtered[index]),
+      })
+    ) {
+      return
+    }
+    if ((e.key === 'Backspace' || e.key === 'Delete') && filter === '' && value !== null) {
       // Clear the selection when backspacing on an empty filter.
       e.preventDefault()
       onChange(null)

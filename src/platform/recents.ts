@@ -39,6 +39,25 @@ export function shortenPath(path: string, keepSegments = 3): string {
   return `…/${parts.slice(-keepSegments).join('/')}`
 }
 
+export interface FormattedRecentItem {
+  label: string
+  where: string
+  shortWhere: string
+  missing: boolean
+}
+
+/** Common display fields derived from a recent-project entry (welcome screen and File menu). */
+export function formatRecentItem(item: RecentEntry): FormattedRecentItem {
+  const label = item.title || item.name
+  const where = item.path ?? item.name
+  return {
+    label,
+    where,
+    shortWhere: shortenPath(where),
+    missing: item.available === false,
+  }
+}
+
 export function readRecents(key: string): RecentEntry[] {
   try {
     const raw = localStorage?.getItem(key)

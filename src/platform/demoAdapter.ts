@@ -61,8 +61,6 @@ export function createDemoAdapter(): PlatformAdapter {
       return { url }
     },
     scanPdfFolder: async () => ({ files: [], known: [] }),
-    needsPdfFolderGrant: () => false,
-    grantPdfFolderAccess: async () => {},
     pickProjectLocation: async () => (DEMO_SCHEMA_MODE ? { handle: SCHEMA_HANDLE, name: SCHEMA_FILE_NAME } : null),
     annotationsDirUsers: async () => [],
     screeningSource: async () => null,

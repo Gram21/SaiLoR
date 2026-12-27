@@ -135,20 +135,6 @@ export interface PlatformAdapter {
 
   scanPdfFolder(folder: string, known: string[], projectHandle: SaveHandle): Promise<PdfFolderScan>
 
-  /**
-   * True when `getPdfSource` would need to prompt for a local folder first and
-   * hasn't been granted one this session. Lets a caller trigger that prompt
-   * from a visible button instead of `getPdfSource` popping it unannounced.
-   * Always `false` on the desktop and for server-mode browser projects.
-   */
-  needsPdfFolderGrant(): boolean
-
-  /**
-   * Prompts for that folder now. Must be called from a real user gesture (some
-   * browsers refuse the native picker otherwise). No-op if grant not needed.
-   */
-  grantPdfFolderAccess(): Promise<void>
-
   // ---- Project editor (create / edit a project JSON) ----
 
   /**

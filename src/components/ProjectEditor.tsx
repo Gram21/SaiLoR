@@ -1,29 +1,16 @@
 // [impl->req~edt-10~1]
-// [impl->req~llm-470~1]
-// [impl->req~llm-650~1]
-// [impl->req~edt-180~1]
-// [impl->req~edt-200~1]
 // [impl->req~edt-300~1]
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useEditorStore } from '../state/editorStore'
-import { annotationsDirProblem, DEFAULT_ANNOTATIONS_DIR } from '../model/annotationsDir'
-import { pdfFolderProblem } from '../model/pdfFolder'
-import { getPlatform } from '../platform'
-import { getLanguage, rich, tp, useT, type MessageKey } from '../i18n'
+import { usesCmdKey } from '../hooks/useModKey'
+import { rich, tp, useT, type MessageKey } from '../i18n'
 import { SchemaTreeEditor } from './SchemaTreeEditor'
 import { ScreeningReasonsEditor } from './ScreeningReasonsEditor'
-import { ProtocolEditor } from './ProtocolEditor'
 import { PapersEditor } from './PapersEditor'
-import { StrictModeEditor } from './StrictModeEditor'
-import { PromptOverridesEditor } from './PromptOverridesEditor'
 import { SchemaPreview } from './SchemaPreview'
-import type { ProjectProvenance } from '../model/project'
-import type { MetadataEditMode } from '../model/metadata'
+import { ProjectSettingsTab } from './ProjectSettingsTab'
 import '../styles/editor.css'
-
-const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform)
-const MOD = getPlatform().kind !== 'browser' && isMac ? '⌘' : 'Ctrl'
 
 /** Issues stay a flat string list (`validateDraft` in editorStore.ts) rather
  *  than structured per-paper objects, so a "Paper N: …" line is recognized by
@@ -48,9 +35,9 @@ const TAB_LABELS: Record<EditorTab, MessageKey> = {
  * annotation schema, and attach the PDFs to annotate. Shown instead of the
  * annotation workspace while `open` is true.
  *
- * The "Allow AI-assisted annotation" toggle below binds `EditorState.aiEnabled`,
- * which defaults to `false` for a new project (see the initial state /
- * `startNew` in editorStore.ts) — on is an explicit opt-in.
+ * The "Allow AI-assisted annotation" toggle in `ProjectSettingsTab` binds
+ * `EditorState.aiEnabled`, which defaults to `false` for a new project (see
+ * the initial state / `startNew` in editorStore.ts) — on is an explicit opt-in.
  * For a screening draft it reads "Allow AI-assisted screening".
  */
 export function ProjectEditor() {
@@ -58,27 +45,7 @@ export function ProjectEditor() {
   const open = useEditorStore((s) => s.open)
   const mode = useEditorStore((s) => s.mode)
   const location = useEditorStore((s) => s.location)
-  const title = useEditorStore((s) => s.title)
-  const setTitle = useEditorStore((s) => s.setTitle)
-  const reviewers = useEditorStore((s) => s.reviewers)
-  const setReviewers = useEditorStore((s) => s.setReviewers)
-  const finishCheckbox = useEditorStore((s) => s.finishCheckbox)
-  const setFinishCheckbox = useEditorStore((s) => s.setFinishCheckbox)
-  const aiEnabled = useEditorStore((s) => s.aiEnabled)
-  const setAiEnabled = useEditorStore((s) => s.setAiEnabled)
-  const aiSeat = useEditorStore((s) => s.aiSeat)
-  const setAiSeat = useEditorStore((s) => s.setAiSeat)
-  const metadataEdit = useEditorStore((s) => s.metadataEdit)
-  const setMetadataEdit = useEditorStore((s) => s.setMetadataEdit)
-  const pdfFolder = useEditorStore((s) => s.pdfFolder)
-  const setPdfFolder = useEditorStore((s) => s.setPdfFolder)
-  const pdfFolderIssue = pdfFolder.trim() ? pdfFolderProblem(pdfFolder.trim()) : null
-  const crossrefLookup = useEditorStore((s) => s.crossrefLookup)
-  const setCrossrefLookup = useEditorStore((s) => s.setCrossrefLookup)
   const screening = useEditorStore((s) => s.screening)
-  const setScreening = useEditorStore((s) => s.setScreening)
-  const provenance = useEditorStore((s) => s.provenance)
-  const protocol = useEditorStore((s) => s.protocol)
   const schemaInfo = useEditorStore((s) => s.schemaInfo)
   const setSchemaInfo = useEditorStore((s) => s.setSchemaInfo)
   const dirty = useEditorStore((s) => s.dirty)
@@ -88,9 +55,6 @@ export function ProjectEditor() {
   const notice = useEditorStore((s) => s.notice)
   const extracting = useEditorStore((s) => s.extracting)
   const changeLocation = useEditorStore((s) => s.changeLocation)
-  const annotationsDir = useEditorStore((s) => s.annotationsDir)
-  const setAnnotationsDir = useEditorStore((s) => s.setAnnotationsDir)
-  const annotationsDirIssue = annotationsDir.trim() ? annotationsDirProblem(annotationsDir.trim()) : null
   const save = useEditorStore((s) => s.save)
   const saveAndAnnotate = useEditorStore((s) => s.saveAndAnnotate)
   const close = useEditorStore((s) => s.close)
@@ -146,8 +110,7 @@ export function ProjectEditor() {
 
   // The full path is the useful bit on the desktop; in the browser only a name exists.
   const locationLabel = location ? (location.path ?? location.name) : t('editor.project.notSet')
-  const multiReviewer = reviewers > 1
-  const mod = MOD === 'Ctrl' ? t('editor.project.ctrl') : MOD
+  const mod = usesCmdKey() ? '⌘' : t('editor.project.ctrl')
 
   return (
     <div className="editor">
@@ -266,7 +229,7 @@ export function ProjectEditor() {
       <div {...tabPanel('schema')} className="editor-body">
         <section className="editor-section">
           {/* Same "open when already recorded" rule as the protocol section
-              above, for the same reason. */}
+              in settings, for the same reason. */}
           <details className="editor-protocol-details" open={schemaInfo !== null}>
             <summary>
               <h2>{t('editor.project.schemaInfoTitle')}</h2>
@@ -328,223 +291,7 @@ export function ProjectEditor() {
       </div>
 
       <div {...tabPanel('settings')} className="editor-tabpanel">
-        <div className="editor-location">
-          <span className="editor-location-label">{t('editor.project.annotationsFolder')}</span>
-          <input
-            className="editor-title-input"
-            type="text"
-            value={annotationsDir}
-            onChange={(e) => setAnnotationsDir(e.target.value)}
-            placeholder={t('editor.project.annotationsDirPlaceholder', { dir: DEFAULT_ANNOTATIONS_DIR })}
-            title={t('editor.project.annotationsDirTitle')}
-            disabled={busy}
-            aria-invalid={annotationsDirIssue !== null}
-          />
-        </div>
-        {annotationsDirIssue && <p className="editor-field-problem">{annotationsDirIssue}</p>}
-
-        {provenance && <ProvenanceNote provenance={provenance} />}
-
-        <div className="editor-location">
-          <span className="editor-location-label">{t('editor.project.projectTitle')}</span>
-          <input
-            className="editor-title-input"
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t('editor.project.titlePlaceholder', {
-              name: location?.name ?? t('editor.project.fileNameFallback'),
-            })}
-            disabled={busy}
-          />
-        </div>
-
-        <div className="editor-location">
-          <span className="editor-location-label">{t('editor.project.screening')}</span>
-          <label className="editor-ai-toggle" title={t('editor.project.screeningTitle')}>
-            <input
-              type="checkbox"
-              checked={screening !== null}
-              onChange={(e) => setScreening(e.target.checked)}
-              disabled={busy}
-            />
-            <span>{t('editor.project.screeningToggle')}</span>
-          </label>
-        </div>
-        {screening && <p className="editor-hint editor-screening-hint">{rich('editor.project.screeningHint')}</p>}
-
-        <div className="editor-location">
-          <span className="editor-location-label">{t('editor.project.reviewers')}</span>
-          <label className="editor-ai-toggle" title={t('editor.project.reviewersTitle')}>
-            <input
-              type="checkbox"
-              checked={multiReviewer}
-              onChange={(e) => setReviewers(e.target.checked ? 2 : 1)}
-              disabled={busy}
-            />
-            <span>{t('editor.project.multiReviewers')}</span>
-          </label>
-          {multiReviewer && (
-            <input
-              className="editor-reviewers-input"
-              type="number"
-              min={2}
-              max={10}
-              value={reviewers}
-              onChange={(e) => setReviewers(Number(e.target.value) || 2)}
-              disabled={busy}
-            />
-          )}
-        </div>
-        {multiReviewer && (
-          <p className="editor-hint editor-reviewers-hint">{rich('editor.project.reviewersHint', { reviewers })}</p>
-        )}
-
-        <div className="editor-location">
-          <span className="editor-location-label">{t('editor.project.aiLabel')}</span>
-          <label
-            className="editor-ai-toggle"
-            title={screening ? t('editor.project.aiTitleScreening') : t('editor.project.aiTitleAnnotation')}
-          >
-            <input
-              type="checkbox"
-              checked={aiEnabled}
-              onChange={(e) => setAiEnabled(e.target.checked)}
-              disabled={busy}
-            />
-            <span>{screening ? t('editor.project.allowAiScreening') : t('editor.project.allowAiAnnotation')}</span>
-          </label>
-        </div>
-        {/* Only meaningful with AI use allowed and at least one other, human,
-            reviewer to compare it against — disabled-with-a-reason otherwise
-            rather than hidden, so turning either on reveals a control that
-            already exists rather than a surprise new one. */}
-        <div className="editor-location">
-          <span className="editor-location-label">{t('editor.project.aiSeatLabel')}</span>
-          <label
-            className="editor-ai-toggle"
-            title={
-              !aiEnabled
-                ? t('editor.project.aiSeatNeedsAi')
-                : !multiReviewer
-                  ? t('editor.project.aiSeatNeedsReviewers')
-                  : t('editor.project.aiSeatTitle', { n: reviewers })
-            }
-          >
-            <input
-              type="checkbox"
-              checked={aiSeat}
-              onChange={(e) => setAiSeat(e.target.checked)}
-              disabled={busy || !aiEnabled || !multiReviewer}
-            />
-            <span>{t('editor.project.aiSeatToggle', { n: reviewers })}</span>
-          </label>
-          {aiSeat && aiEnabled && multiReviewer && (
-            <p className="editor-hint editor-reviewers-hint">{t('editor.project.aiSeatHint', { n: reviewers })}</p>
-          )}
-        </div>
-
-        {/* Hidden for a screening draft: one include/exclude decision already
-            settles a paper there, so the annotation panel shows no checkbox and
-            the setting would configure nothing. */}
-        {!screening && (
-          <>
-            <div className="editor-location">
-              <span className="editor-location-label">{t('editor.project.finishing')}</span>
-              <label className="editor-ai-toggle" title={t('editor.project.finishingTitle')}>
-                <input
-                  type="checkbox"
-                  checked={finishCheckbox}
-                  onChange={(e) => setFinishCheckbox(e.target.checked)}
-                  disabled={busy}
-                />
-                <span>{t('editor.project.finishingToggle')}</span>
-              </label>
-            </div>
-            <p className="editor-hint editor-reviewers-hint">
-              {finishCheckbox ? (
-                <>
-                  {rich('editor.project.finishedHintOn')}
-                  {multiReviewer && (
-                    <>
-                      {' '}
-                      {rich('editor.project.finishedHintOnMulti')}
-                    </>
-                  )}
-                </>
-              ) : (
-                rich('editor.project.finishedHintOff')
-              )}
-            </p>
-          </>
-        )}
-
-        <div className="editor-location">
-          <label className="editor-location-label" htmlFor="editor-metadata-edit">
-            {t('editor.project.metadataEdit')}
-          </label>
-          <select
-            id="editor-metadata-edit"
-            value={metadataEdit}
-            title={t('editor.project.metadataEditTitle')}
-            onChange={(e) => setMetadataEdit(e.target.value as MetadataEditMode)}
-            disabled={busy}
-          >
-            <option value="off">{t('editor.project.metadataEditOff')}</option>
-            <option value="annotation">{t('editor.project.metadataEditAnnotation')}</option>
-          </select>
-        </div>
-
-        <div className="editor-location">
-          <label className="editor-location-label" htmlFor="editor-pdf-folder">
-            {t('editor.project.pdfFolder')}
-          </label>
-          <input
-            id="editor-pdf-folder"
-            className="editor-title-input"
-            type="text"
-            value={pdfFolder}
-            onChange={(e) => setPdfFolder(e.target.value)}
-            placeholder={t('editor.project.pdfFolderPlaceholder')}
-            title={t('editor.project.pdfFolderTitle')}
-            disabled={busy}
-            aria-invalid={pdfFolderIssue !== null}
-          />
-          <label className="editor-ai-toggle" title={t('editor.project.crossrefLookupTitle')}>
-            <input
-              type="checkbox"
-              checked={crossrefLookup}
-              onChange={(e) => setCrossrefLookup(e.target.checked)}
-              disabled={busy}
-            />
-            <span>{t('editor.project.crossrefLookup')}</span>
-          </label>
-        </div>
-        {pdfFolderIssue && <p className="editor-field-problem">{pdfFolderIssue}</p>}
-
-        <div className="editor-body">
-          <section className="editor-section">
-            {/* Collapsed by default: optional, and most projects that use it set
-                it once at the start and rarely reopen it — but open on its own
-                when the project already has a protocol, so an existing one is
-                never hidden behind a closed disclosure the reviewer must know to
-                expand. */}
-            <details className="editor-protocol-details" open={protocol !== null}>
-              <summary>
-                <h2>{t('editor.project.protocolTitle')}</h2>
-                <span className="editor-protocol-summary-hint">
-                  {protocol ? t('editor.project.recorded') : t('editor.project.optional')}
-                </span>
-              </summary>
-              <p className="editor-hint">{t('editor.project.protocolHint')}</p>
-              <ProtocolEditor />
-            </details>
-          </section>
-
-          {!screening && aiEnabled && <PromptOverridesEditor />}
-
-          {multiReviewer && !screening && <StrictModeEditor />}
-        </div>
+        <ProjectSettingsTab />
       </div>
 
       {activeTab === 'preview' && (
@@ -554,38 +301,4 @@ export function ProjectEditor() {
       )}
     </div>
   )
-}
-
-/** Read-only line describing where an imported project's papers came from —
- *  the recorded `provenance`, previously written to the file but shown
- *  nowhere. Not editable: it is a durable record of a past event, not a
- *  setting, so the reviewer sees it but cannot rewrite history from here. */
-function ProvenanceNote({ provenance }: { provenance: ProjectProvenance }) {
-  const t = useT()
-  const when = formatImportedAt(provenance.importedAt)
-  const from = provenance.source.title
-    ? `${provenance.source.title} (${provenance.source.file})`
-    : provenance.source.file
-  const { included, undecided, excluded, carried } = provenance.counts
-  return (
-    <div className="editor-provenance" role="note">
-      <span className="editor-provenance-label">{t('editor.project.importedFrom')}</span>
-      <div className="editor-provenance-body">
-        <div>
-          <strong>{from}</strong>
-          {when && <span className="editor-provenance-when"> · {when}</span>}
-        </div>
-        <div className="editor-provenance-counts">
-          {tp('editor.project.provenanceCounts', carried, { included, undecided, excluded })}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** The ISO instant as a plain local date, or '' if it cannot be parsed — a
- *  hand-edited file could hold anything, and a bad date must not throw. */
-function formatImportedAt(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(getLanguage())
 }

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useStore } from '../state/store'
 import { ScreeningPanel } from './ScreeningPanel'
@@ -49,5 +49,16 @@ describe('ScreeningPanel: live progress line (REQ-SCR-220)', () => {
 
     expect(screen.getByText(/1 of 2 screened/)).toBeInTheDocument()
     expect(screen.getByText(/0 included, 1 excluded, 1 left/)).toBeInTheDocument()
+  })
+
+  it('switches from no paper to an active paper without violating Rules of Hooks', () => {
+    render(<ScreeningPanel />)
+    expect(screen.getByText(/Select a paper/)).toBeInTheDocument()
+
+    act(() => {
+      st().loadFromText(screeningProjectJson(), null, 'test.json')
+    })
+
+    expect(screen.getByText(/0 of 2 screened/)).toBeInTheDocument()
   })
 })

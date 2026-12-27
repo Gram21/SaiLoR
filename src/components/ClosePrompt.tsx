@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useStore } from '../state/store'
 import { useT } from '../i18n'
 import { Modal } from './Modal'
@@ -15,15 +14,6 @@ export function ClosePrompt() {
   const projectTitle = useStore((s) => s.projectTitle)
   const projectName = useStore((s) => s.projectName)
   const t = useT()
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') void resolve('cancel')
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, resolve])
 
   if (!open) return null
 

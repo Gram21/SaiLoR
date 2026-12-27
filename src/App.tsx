@@ -5,9 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from './state/store'
 import { useEditorStore } from './state/editorStore'
 import { useGitStore } from './state/gitStore'
-import { getPlatform } from './platform'
 import { isTauri } from './platform/adapter'
-import { NEW_ISSUE_URL } from './model/version'
 import { ProjectEditor } from './components/ProjectEditor'
 import { Toolbar } from './components/Toolbar'
 import { PaperList } from './components/PaperList'
@@ -15,39 +13,8 @@ import { PdfViewer } from './components/PdfViewer'
 import { AnnotationPanel } from './components/AnnotationPanel'
 import { ScreeningPanel } from './components/ScreeningPanel'
 import { ScreeningRecord } from './components/ScreeningRecord'
-import { ScreeningSummary } from './components/ScreeningSummary'
-import { ScreeningImportDialog } from './components/ScreeningImportDialog'
-import { DuplicateReviewDialog } from './components/DuplicateReviewDialog'
-import { ErrorPanel } from './components/ErrorPanel'
-import { HelpDialog } from './components/HelpDialog'
-import { SettingsDialog } from './components/SettingsDialog'
-import { SchemaInfoDialog } from './components/SchemaInfoDialog'
-import { ValidationDialog } from './components/ValidationDialog'
-import { ExportPdfDialog } from './components/ExportPdfDialog'
-import { ConsolidationDialog } from './components/ConsolidationDialog'
-import { ReviewerPrompt } from './components/ReviewerPrompt'
-import { PersonPicker } from './components/PersonPicker'
-import { RepoSetupPrompt } from './components/RepoSetupPrompt'
-import { RepoSetupToast } from './components/RepoSetupToast'
-import { AgreementDialog } from './components/AgreementDialog'
-import { DisagreementOverview } from './components/DisagreementOverview'
-import { ConsolidationOverview } from './components/ConsolidationOverview'
-import { ClosePrompt } from './components/ClosePrompt'
-import { ConsolidationUpdatePrompt } from './components/ConsolidationUpdatePrompt'
-import { AiDialog } from './components/AiDialog'
-import { AiScreeningDialog } from './components/AiScreeningDialog'
-import { LlmSettingsDialog } from './components/LlmSettingsDialog'
-import { GitCloneDialog } from './components/GitCloneDialog'
-import { GitDialog } from './components/GitDialog'
-import { GitMergeDialog } from './components/GitMergeDialog'
-import { StaleSaveDialog } from './components/StaleSaveDialog'
-import { SplitAnnotationsDialog } from './components/SplitAnnotationsDialog'
-import { BranchSwitchPrompt } from './components/BranchSwitchPrompt'
-import { NewBranchPrompt } from './components/NewBranchPrompt'
-import { MergeBranchPrompt } from './components/MergeBranchPrompt'
-import { DeleteBranchPrompt } from './components/DeleteBranchPrompt'
-import { GitHistoryDialog } from './components/GitHistoryDialog'
-import { shortenPath } from './platform/recents'
+import { WelcomeScreen } from './components/WelcomeScreen'
+import { AppDialogs } from './components/AppDialogs'
 import { Splitter, offsetFromStart } from './components/Splitter'
 import { useKeybindings } from './hooks/useKeybindings'
 import { useDirtyGuard } from './hooks/useDirtyGuard'
@@ -64,7 +31,7 @@ import {
   PANE_RIGHT_MIN,
   PANE_RIGHT_MAX,
 } from './state/settings'
-import { rich, useLanguage, useT } from './i18n'
+import { useLanguage, useT } from './i18n'
 import { getBridge } from './platform/bridge'
 import { DEMO_MODE } from './demo/mode'
 import { DEMO_SCHEMA_MODE } from './demo/schemaMode'
@@ -80,38 +47,22 @@ export function App() {
   useAutosave()
   useUpstreamPolling()
 
-  const project = useStore((s) => s.project)
+  const hasProject = useStore((s) => s.project !== null)
   const sidebarCollapsed = useStore((s) => s.sidebarCollapsed)
   const openProject = useStore((s) => s.openProject)
-  const recents = useStore((s) => s.recents)
-  const openRecent = useStore((s) => s.openRecent)
-  const forgetRecent = useStore((s) => s.forgetRecent)
   const refreshRecents = useStore((s) => s.refreshRecents)
   const screening = useStore((s) => s.project?.screening != null)
   const screeningShowPdf = useStore((s) => s.screeningShowPdf)
   const editorOpen = useEditorStore((s) => s.open)
   const startNew = useEditorStore((s) => s.startNew)
-  const startEdit = useEditorStore((s) => s.startEdit)
-  const startEditRecent = useEditorStore((s) => s.startEditRecent)
-  const startFromScreening = useEditorStore((s) => s.startFromScreening)
-  const appVersion = useStore((s) => s.appVersion)
-  const update = useStore((s) => s.update)
   const checkForUpdate = useStore((s) => s.checkForUpdate)
-  const nativeUpdate = useStore((s) => s.nativeUpdate)
-  const updateProgress = useStore((s) => s.updateProgress)
-  const updateReady = useStore((s) => s.updateReady)
-  const updateError = useStore((s) => s.updateError)
-  const downloadUpdate = useStore((s) => s.downloadUpdate)
-  const installUpdate = useStore((s) => s.installUpdate)
 
   const saveHandle = useStore((s) => s.saveHandle)
   const projectGeneration = useStore((s) => s.projectGeneration)
   const pdfFolder = useStore((s) => s.project?.pdfFolder)
   const scanPdfFolder = useStore((s) => s.scanPdfFolder)
-  const gitProbe = useGitStore((s) => s.probe)
   const probeGit = useGitStore((s) => s.probeGit)
   const refreshRepo = useGitStore((s) => s.refreshRepo)
-  const openClone = useGitStore((s) => s.openClone)
 
   const workspaceRef = useRef<HTMLDivElement>(null)
   const [panes, setPanes] = useState(loadPaneWidths)
@@ -242,7 +193,7 @@ export function App() {
       <Toolbar />
       {editorOpen ? (
         <ProjectEditor />
-      ) : project ? (
+      ) : hasProject ? (
         <div className="workspace" ref={workspaceRef} style={{ gridTemplateColumns }}>
           {!sidebarCollapsed && (
             <>
@@ -255,221 +206,9 @@ export function App() {
           {screening ? <ScreeningPanel /> : <AnnotationPanel />}
         </div>
       ) : (
-        <div className="welcome">
-          <div className="welcome-box">
-            {/* `BASE_URL`, not a root-absolute path: `base: './'` (vite.config.ts)
-                is what lets the same build run from a server subpath and from
-                the packaged app's asset URL, and a hard-coded "/logo.svg" would 404 under
-                the latter. */}
-            <img
-              className="welcome-logo"
-              src={`${import.meta.env.BASE_URL}logo.svg`}
-              alt=""
-              width={80}
-              height={80}
-            />
-            <h1>SaiLoR</h1>
-            <p>{t('app.welcome.intro')}</p>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => void openProject()}
-              title={t('app.welcome.openTitle')}
-            >
-              {t('app.welcome.open')}
-            </button>
-            <div className="welcome-create">
-              <button type="button" onClick={() => void startNew()} title={t('app.welcome.newTitle')}>
-                {t('app.welcome.new')}
-              </button>
-              <button
-                type="button"
-                onClick={() => void startEdit()}
-                title={t('app.welcome.editTitle')}
-              >
-                {t('app.welcome.edit')}
-              </button>
-              <button
-                type="button"
-                onClick={() => void startFromScreening()}
-                title={t('app.welcome.fromScreeningTitle')}
-              >
-                {t('app.welcome.fromScreening')}
-              </button>
-              {/* Absent in the browser build entirely — see GitCloneDialog's
-                  doc comment and PlatformAdapter.getGit() for why there is no
-                  "local git" for a browser page to fall back to. */}
-              {getPlatform().getGit() && (
-                <button
-                  type="button"
-                  onClick={() => openClone()}
-                  disabled={gitProbe !== null && !gitProbe.available}
-                  title={gitProbe && !gitProbe.available ? gitProbe.error : undefined}
-                >
-                  {t('toolbar.git.importRemote')}
-                </button>
-              )}
-            </div>
-            {recents.length > 0 && (
-              <div className="welcome-recents">
-                <div className="welcome-recents-label">{t('toolbar.recent.header')}</div>
-                {recents.map((item) => {
-                  const label = item.title || item.name
-                  const where = item.path ?? item.name
-                  // Keep the tail: the folder + file name are what tell two
-                  // same-named projects apart. Full path is on hover.
-                  const shortWhere = shortenPath(where)
-                  // `undefined` means "not checked yet" — only an explicit false
-                  // greys the entry out, so nothing flickers on first paint.
-                  const missing = item.available === false
-                  return (
-                    <div key={item.id} className="welcome-recent-row">
-                      <button
-                        type="button"
-                        className={`welcome-recent${missing ? ' unavailable' : ''}`}
-                        // The full text on hover, since both lines truncate.
-                        title={missing ? t('toolbar.recent.missingHint', { where }) : `${label}\n${where}`}
-                        disabled={missing}
-                        onClick={() => void openRecent(item.id)}
-                      >
-                        {/* The project's own title, falling back to the file name. */}
-                        <span className="recent-title">
-                          {label}
-                          {missing && <span className="recent-missing">{t('app.welcome.notFound')}</span>}
-                        </span>
-                        {/* The path distinguishes two projects sharing a name. */}
-                        <span className="recent-path">{shortWhere}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn recent-edit"
-                        title={t('app.welcome.editRecent')}
-                        aria-label={t('app.welcome.editRecentAria', { name: label })}
-                        disabled={missing}
-                        onClick={() => void startEditRecent(item.id)}
-                      >
-                        ✎
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-btn recent-remove"
-                        title={t('toolbar.recent.remove')}
-                        aria-label={t('app.welcome.removeRecentAria', { name: label })}
-                        onClick={() => forgetRecent(item.id)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-
-            <div className="welcome-version">
-              {update && (
-                <div className="update-notice">
-                  <span>
-                    {rich('app.update.available', { version: update.latest, current: appVersion })}
-                  </span>
-                  <span className="update-links">
-                    {nativeUpdate ? (
-                      // A real, explicitly user-triggered download + install, never
-                      // automatic. Only where the shell reported it can self-update
-                      // (`checkForNativeUpdate`); elsewhere (e.g. a .deb/.rpm install,
-                      // a Tauri .deb) the plain download link below stays.
-                      updateReady ? (
-                        <button
-                          type="button"
-                          className="update-download"
-                          onClick={() => void installUpdate()}
-                          title={t('app.update.restartTitle')}
-                        >
-                          {t('app.update.restart')}
-                        </button>
-                      ) : updateProgress != null ? (
-                        <span>{t('app.update.progress', { percent: Math.round(updateProgress) })}</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="update-download"
-                          onClick={() => void downloadUpdate()}
-                          title={t('app.update.downloadTitle')}
-                        >
-                          {t('app.update.download')}
-                        </button>
-                      )
-                    ) : (
-                      // When we know the machine, link straight at its installer;
-                      // otherwise the release page is the best we can offer.
-                      update.download && (
-                        <a
-                          className="update-download"
-                          href={update.download.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={update.download.name}
-                        >
-                          {t('app.update.downloadFor', { label: update.download.label })}
-                        </a>
-                      )
-                    )}
-                    <a href={update.url} target="_blank" rel="noopener noreferrer">
-                      {t('app.update.notes')}
-                    </a>
-                  </span>
-                  {updateError && (
-                    <span className="update-error">
-                      {t('app.update.failed')}
-                    </span>
-                  )}
-                </div>
-              )}
-              <span className="version-label">SaiLoR v{appVersion}</span>
-              <a
-                className="welcome-report-bug"
-                href={NEW_ISSUE_URL}
-                target="_blank"
-                rel="noreferrer"
-                title={t('app.report.title')}
-              >
-                {t('app.report.label')}
-              </a>
-            </div>
-          </div>
-        </div>
+        <WelcomeScreen />
       )}
-      <ErrorPanel />
-      <HelpDialog />
-      <SettingsDialog />
-      <SchemaInfoDialog />
-      <ValidationDialog />
-      <ExportPdfDialog />
-      <ConsolidationDialog />
-      <ReviewerPrompt />
-      <PersonPicker />
-      <RepoSetupPrompt />
-      <RepoSetupToast />
-      <AgreementDialog />
-      <ConsolidationOverview />
-      <DisagreementOverview />
-      <ClosePrompt />
-      <ConsolidationUpdatePrompt />
-      <AiDialog />
-      <AiScreeningDialog />
-      <LlmSettingsDialog />
-      <ScreeningSummary />
-      <ScreeningImportDialog />
-      <DuplicateReviewDialog />
-      <GitCloneDialog />
-      <GitDialog />
-      <GitMergeDialog />
-      <StaleSaveDialog />
-      <SplitAnnotationsDialog />
-      <BranchSwitchPrompt />
-      <NewBranchPrompt />
-      <MergeBranchPrompt />
-      <DeleteBranchPrompt />
-      <GitHistoryDialog />
+      <AppDialogs />
     </div>
   )
 }

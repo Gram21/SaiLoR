@@ -1,12 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ResolvedDef } from '../model/schema'
 import { linkifyText, type LinkifySegment } from '../model/linkify'
-import { getPlatform } from '../platform'
+import { usesCmdKey } from '../hooks/useModKey'
+import { useClampedAnchor } from '../hooks/useClampedAnchor'
+import { useDismiss } from '../hooks/useDismiss'
 import { useT } from '../i18n'
-
-const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform)
-const USES_CMD = getPlatform().kind !== 'browser' && isMac
+import { LinkifiedText } from './LinkifiedText'
 
 /** The one link to jump straight to on modifier-click, or `undefined` when the
  *  description has none or more than one — a multi-link description still
@@ -50,12 +50,9 @@ export function NodeName({
   const ref = useRef<HTMLSpanElement>(null)
   const [coords, setCoords] = useState<{ x: number; top?: number; bottom?: number } | null>(null)
 
-  // The persistent popover. `origin` is where the right-click landed; `pos` is
-  // the on-screen position after clamping to the viewport, computed once the
-  // popover's real size is known — see the layout effect below.
+  // The persistent popover. `origin` is where the right-click landed;
+  // clamping to the viewport lives inside `DescriptionPopover`.
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null)
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
-  const popoverRef = useRef<HTMLDivElement>(null)
 
   // A required field is marked so the reviewer sees it before validating.
   // [impl->req~ann-70~1]
@@ -97,7 +94,6 @@ export function NodeName({
   const openPopover = (e: React.MouseEvent) => {
     e.preventDefault()
     hide() // the hover tooltip would otherwise render behind/over this
-    setPos(null) // clamp again for the new click position, not the last one
     setOrigin({ x: e.clientX, y: e.clientY })
   }
   const closePopover = () => setOrigin(null)
@@ -129,7 +125,7 @@ export function NodeName({
         name: def.name,
         description: def.description,
         hint: singleLink
-          ? t('annotation.name.openLink', { modifier: USES_CMD ? '⌘' : t('annotation.name.ctrlKey') })
+          ? t('annotation.name.openLink', { modifier: usesCmdKey() ? '⌘' : t('annotation.name.ctrlKey') })
           : '',
       })}
     >
@@ -153,12 +149,9 @@ export function NodeName({
         )}
       {origin && (
         <DescriptionPopover
-          ref={popoverRef}
           name={def.name}
           description={def.description}
           origin={origin}
-          pos={pos}
-          setPos={setPos}
           onClose={closePopover}
         />
       )}
@@ -173,71 +166,23 @@ export function NodeName({
  * every `NodeName` render.
  */
 function DescriptionPopover({
-  ref,
   name,
   description,
   origin,
-  pos,
-  setPos,
   onClose,
 }: {
-  ref: React.Ref<HTMLDivElement>
   name: string
   description: string
   origin: { x: number; y: number }
-  pos: { left: number; top: number } | null
-  setPos: (p: { left: number; top: number }) => void
   onClose: () => void
 }) {
   const t = useT()
-  const localRef = useRef<HTMLDivElement>(null)
-
-  // Two passes, both before the browser paints: the first mount is at the raw
-  // click coordinates so the popover's real size can be measured; this effect
-  // then clamps that into the viewport. `useLayoutEffect`, not `useEffect`, is
-  // what keeps this invisible to the user — it runs before paint, so there is
-  // one commit, not a flash of the unclamped position first.
-  useLayoutEffect(() => {
-    const el = localRef.current
-    if (!el) return
-    const margin = 8
-    const rect = el.getBoundingClientRect()
-    const left = Math.min(Math.max(margin, origin.x), window.innerWidth - rect.width - margin)
-    const top = Math.min(Math.max(margin, origin.y), window.innerHeight - rect.height - margin)
-    setPos({ left, top })
-    // Deliberately just `[origin]`: its identity changes on every right-click
-    // (a fresh object), which is exactly the "re-measure for the new click"
-    // trigger this needs. `setPos` is a stable setState function, not a value
-    // this effect should re-run for.
-  }, [origin])
-
-  // Outside click or Escape closes it — the same dismissal rule as `Dropdown`,
-  // deliberately not "the mouse moved away", which is what made the hover
-  // tooltip unusable for this in the first place.
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (localRef.current && !localRef.current.contains(e.target as Node)) onClose()
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [onClose])
-
-  const setRefs = (el: HTMLDivElement | null) => {
-    localRef.current = el
-    if (typeof ref === 'function') ref(el)
-    else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = el
-  }
+  const { ref, pos } = useClampedAnchor(origin)
+  useDismiss(true, ref, onClose)
 
   return createPortal(
     <div
-      ref={setRefs}
+      ref={ref}
       className="desc-popover"
       role="dialog"
       aria-label={t('annotation.name.popoverLabel', { name })}
@@ -258,15 +203,7 @@ function DescriptionPopover({
         </button>
       </div>
       <p className="desc-popover-text">
-        {linkifyText(description).map((seg, i) =>
-          seg.href ? (
-            <a key={i} href={seg.href} target="_blank" rel="noreferrer">
-              {seg.text}
-            </a>
-          ) : (
-            seg.text
-          ),
-        )}
+        <LinkifiedText text={description} />
       </p>
     </div>,
     document.body,

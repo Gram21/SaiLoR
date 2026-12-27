@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '../i18n'
 import type { ModelInfo } from '../llm/types'
-import { COMBO_MENU_MAX_HEIGHT } from './ComboBox'
+import { useFloatingMenu } from '../hooks/useFloatingMenu'
 
 // [impl->req~llm-270~1]
 interface ModelPickerProps {
@@ -40,14 +40,6 @@ export function ModelPicker({
   const t = useT()
   const inputRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
-  const [highlight, setHighlight] = useState(0)
-  const [rect, setRect] = useState<{
-    left: number
-    width: number
-    maxHeight: number
-    top?: number
-    bottom?: number
-  } | null>(null)
   // Set on the first blur, and never reset: the point is "this field has been
   // left in a state the reviewer should look at", not a live typing check.
   const [touched, setTouched] = useState(false)
@@ -59,37 +51,13 @@ export function ModelPicker({
       )
     : models
 
-  // Opens above the input instead, when there isn't room below (a field near
-  // the bottom of the panel) but there is above — see `ComboBox`, the same fix.
-  useLayoutEffect(() => {
-    if (!open) return
-    const update = () => {
-      const el = inputRef.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const width = Math.max(r.width, 280)
-      const spaceBelow = window.innerHeight - r.bottom
-      const spaceAbove = r.top
-      const openUp = spaceBelow < COMBO_MENU_MAX_HEIGHT && spaceAbove > spaceBelow
-      const maxHeight = Math.max(0, (openUp ? spaceAbove : spaceBelow) - 8)
-      setRect(
-        openUp
-          ? { left: r.left, width, bottom: window.innerHeight - r.top + 4, maxHeight }
-          : { left: r.left, width, top: r.bottom + 4, maxHeight },
-      )
-    }
-    update()
-    window.addEventListener('scroll', update, true)
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update, true)
-      window.removeEventListener('resize', update)
-    }
-  }, [open])
-
-  useEffect(() => {
-    if (highlight >= filtered.length) setHighlight(filtered.length > 0 ? filtered.length - 1 : 0)
-  }, [filtered.length, highlight])
+  const { highlight, setHighlight, rect, handleKeyDown } = useFloatingMenu({
+    anchorRef: inputRef,
+    open,
+    setOpen,
+    itemCount: filtered.length,
+    measureDesiredWidth: () => 280,
+  })
 
   const select = (m: ModelInfo) => {
     onChange(m.id)
@@ -97,22 +65,10 @@ export function ModelPicker({
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      if (!open) setOpen(true)
-      else setHighlight((h) => Math.min(filtered.length - 1, h + 1))
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setHighlight((h) => Math.max(0, h - 1))
-    } else if (e.key === 'Enter') {
-      if (open && filtered[highlight]) {
-        e.preventDefault()
-        select(filtered[highlight])
-      }
-    } else if (e.key === 'Escape' && open) {
-      e.preventDefault()
-      setOpen(false)
-    }
+    handleKeyDown(e, {
+      onOpen: () => setOpen(true),
+      onSelect: (index) => select(filtered[index]),
+    })
   }
 
   // Only judged against a catalog we actually have — an empty list means

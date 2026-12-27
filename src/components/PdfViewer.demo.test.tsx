@@ -22,7 +22,6 @@ const mockPlatform = {
   forgetRecent: () => [],
   checkRecents: async (e: unknown[]) => e,
   getOsInfo: () => null,
-  needsPdfFolderGrant: () => false,
   getPdfSource: async (): Promise<{ url: string }> => {
     throw new Error(DEMO_NO_PDF)
   },

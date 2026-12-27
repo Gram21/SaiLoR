@@ -14,3 +14,7 @@ export interface AnnotationFormWrites {
 }
 
 export const AnnotationFormContext = createContext<AnnotationFormWrites | null>(null)
+
+/** Whether the current paper is ready to consolidate (computed once per panel,
+ *  shared by every `Field`'s compare button instead of re-running per field). */
+export const ConsolidationReadyContext = createContext<boolean>(false)

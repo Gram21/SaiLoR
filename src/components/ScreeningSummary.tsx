@@ -1,6 +1,6 @@
 // [impl->req~scr-210~1]
-import { useEffect } from 'react'
 import { useStore } from '../state/store'
+import { seatLabel } from '../model/project'
 import { screeningCounts } from '../screening/counts'
 import { useT } from '../i18n'
 import { Modal } from './Modal'
@@ -12,33 +12,27 @@ import { Modal } from './Modal'
  * → `.modal` → `.modal-head` + `.modal-body`, Escape-to-close, backdrop click.
  */
 export function ScreeningSummary() {
-  const t = useT()
   const open = useStore((s) => s.screeningSummaryOpen)
+  if (!open) return null
+  return <ScreeningSummaryBody />
+}
+
+function ScreeningSummaryBody() {
+  const t = useT()
   const setOpen = useStore((s) => s.setScreeningSummaryOpen)
   const project = useStore((s) => s.project)
   const currentReviewer = useStore((s) => s.currentReviewer)
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, setOpen])
-
-  if (!open || !project || !project.screening) return null
+  if (!project || !project.screening) return null
 
   const counts = screeningCounts(project, currentReviewer)
   const reasons = project.screening.reasons
-  const seatLabel =
+  const seatText =
     project.reviewers <= 1
       ? t('screening.summary.seatAll')
-      : currentReviewer === 'consolidation'
-        ? t('screening.summary.seatConsolidated')
-        : currentReviewer
-          ? t('screening.summary.seatReviewer', { id: currentReviewer })
-          : t('screening.summary.seatNone')
+      : currentReviewer
+        ? seatLabel(project, currentReviewer)
+        : t('screening.summary.seatNone')
 
   return (
     <Modal onClose={() => setOpen(false)} className="screening-summary">
@@ -55,7 +49,7 @@ export function ScreeningSummary() {
         </button>
       </div>
       <div className="modal-body">
-        <p className="screening-summary-seat">{t('screening.summary.counting', { seat: seatLabel })}</p>
+        <p className="screening-summary-seat">{t('screening.summary.counting', { seat: seatText })}</p>
         <div className="screening-summary-headline">
           <div>
             <strong>{counts.total}</strong>

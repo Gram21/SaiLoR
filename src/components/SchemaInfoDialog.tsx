@@ -1,9 +1,8 @@
 // [impl->req~edt-80~1]
-import { useEffect } from 'react'
 import { useStore } from '../state/store'
-import { linkifyText } from '../model/linkify'
 import { useT } from '../i18n'
 import { Modal } from './Modal'
+import { LinkifiedText } from './LinkifiedText'
 
 /**
  * The schema-wide comment authored via `Project.schemaInfo`. Auto-opened once
@@ -19,15 +18,6 @@ export function SchemaInfoDialog() {
   const setOpen = useStore((s) => s.setSchemaInfoOpen)
   const text = useStore((s) => s.project?.schemaInfo ?? null)
   const t = useT()
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, setOpen])
 
   if (!open || !text) return null
 
@@ -47,15 +37,7 @@ export function SchemaInfoDialog() {
       </div>
       <div className="modal-body">
         <p className="schema-info-text">
-          {linkifyText(text).map((seg, i) =>
-            seg.href ? (
-              <a key={i} href={seg.href} target="_blank" rel="noreferrer">
-                {seg.text}
-              </a>
-            ) : (
-              seg.text
-            ),
-          )}
+          <LinkifiedText text={text} />
         </p>
       </div>
       <div className="schema-info-actions">

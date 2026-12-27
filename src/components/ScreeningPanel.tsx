@@ -1,6 +1,7 @@
 // [impl->req~scr-130~1]
 // [impl->req~ui-80~1]
 import { useStore, useAiMark, selectCurrentPaper, currentTree } from '../state/store'
+import { seatLabel } from '../model/project'
 import {
   SCREENING_DECISION,
   SCREENING_REASON,
@@ -33,6 +34,8 @@ export function ScreeningPanel() {
   const setDisagreementsOpen = useStore((s) => s.setDisagreementsOpen)
   // [impl->req~scr-80~1]
   const adoptAllUnanimousScreening = useStore((s) => s.adoptAllUnanimousScreening)
+  // [impl->req~plt-443~1]
+  const loading = useStore((s) => s.loadState === 'loading')
 
   const [decisionMarked, confirmDecision] = useAiMark([], SCREENING_DECISION, 0)
   const [reasonMarked, confirmReason] = useAiMark([], SCREENING_REASON, 0)
@@ -51,8 +54,6 @@ export function ScreeningPanel() {
   }
 
   const isConsolidation = currentReviewer === 'consolidation'
-  // [impl->req~plt-443~1]
-  const loading = useStore((s) => s.loadState === 'loading')
   const tree = currentTree(project, currentReviewer, paper)
   const status = screeningStatus(tree)
   const reasons = project.screening?.reasons ?? []
@@ -75,10 +76,8 @@ export function ScreeningPanel() {
         </div>
         <div className="annotations-paper-title">
           {paper.title}
-          {(project.reviewers ?? 1) > 1 && (
-            <span className="reviewer-badge">
-              {isConsolidation ? t('consolidation.seatName') : t('consolidation.reviewerName', { id: currentReviewer ?? '' })}
-            </span>
+          {(project.reviewers ?? 1) > 1 && currentReviewer && (
+            <span className="reviewer-badge">{seatLabel(project, currentReviewer)}</span>
           )}
         </div>
         {/* Its own row, not squeezed next to the title: Consolidation adds two
