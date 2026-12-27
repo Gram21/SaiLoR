@@ -3,7 +3,7 @@
 //! hop's host is checked, and the client's resolver refuses blocked addresses too:
 //! that pins the checked answer and closes the DNS-rebinding gap Electron accepted.
 
-use crate::net::{self, Flight};
+use crate::net::{self, Flight, RedirectError};
 use reqwest::Client;
 use serde::Serialize;
 use std::future::Future;
@@ -19,12 +19,12 @@ const ACCEPT: &str = "text/html,text/plain,application/json,application/xml;q=0.
 
 /// True if `address` (a literal IP) must not be reached; anything that is not an IP is refused.
 #[cfg(test)]
-pub fn is_blocked_address(address: &str) -> bool {
+fn is_blocked_address(address: &str) -> bool {
     address.parse::<IpAddr>().map_or(true, is_blocked_ip)
 }
 
 // [impl->req~llm-400~1]
-pub fn is_blocked_ip(ip: IpAddr) -> bool {
+pub(crate) fn is_blocked_ip(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v4) => is_blocked_v4(v4),
         IpAddr::V6(v6) => is_blocked_v6(v6),
@@ -77,12 +77,12 @@ fn is_blocked_v6(ip: Ipv6Addr) -> bool {
         ));
     }
     // fe80::/10 link-local, fc00::/7 unique-local, ff00::/8 multicast.
-    (seg[0] & 0xffc0) == 0xfe80 || (seg[0] & 0xfe00) == 0xfc00 || (seg[0] & 0xff00) == 0xff00
+    net::is_ipv6_link_local(ip) || (seg[0] & 0xfe00) == 0xfc00 || (seg[0] & 0xff00) == 0xff00
 }
 
 // [impl->req~llm-400~1]
 /// Local/internal by name alone, before any DNS lookup.
-pub fn is_blocked_hostname(hostname: &str) -> bool {
+pub(crate) fn is_blocked_hostname(hostname: &str) -> bool {
     let h = hostname.to_lowercase();
     h == "localhost"
         || [".localhost", ".local", ".internal"]
@@ -93,7 +93,7 @@ pub fn is_blocked_hostname(hostname: &str) -> bool {
 // [impl->req~llm-400~1]
 /// Scheme, credential and hostname checks that need no DNS lookup. Re-run on every hop.
 /// Ok carries the hostname (an IP without brackets, or a domain to resolve).
-pub fn validate_fetch_url(raw: &str) -> Result<Host<String>, String> {
+fn validate_fetch_url(raw: &str) -> Result<Host<String>, String> {
     let url = Url::parse(raw).map_err(|_| "Invalid URL.".to_string())?;
     if url.scheme() != "http" && url.scheme() != "https" {
         return Err(format!("Unsupported URL scheme \"{}:\"", url.scheme()));
@@ -212,7 +212,7 @@ fn charset(content_type: &str) -> &'static encoding_rs::Encoding {
 }
 
 /// Innermost cause: the resolver's refusal or the OS error, not reqwest's wrapper text.
-pub fn cause(e: &reqwest::Error) -> String {
+pub(crate) fn cause(e: &reqwest::Error) -> String {
     let mut msg = e.to_string();
     let mut src = std::error::Error::source(e);
     while let Some(s) = src {
@@ -227,59 +227,48 @@ where
     C: Fn(String) -> F,
     F: Future<Output = Result<(), String>>,
 {
-    for redirects in 0.. {
-        if let Err(e) = check(url.clone()).await {
-            return fail(url, 0, e, "");
+    let headers = [("User-Agent", ua), ("Accept", ACCEPT)];
+    let res = match net::send_with_checked_redirects(client, url, &headers, MAX_REDIRECTS, |u| {
+        check(u.to_string())
+    })
+    .await
+    {
+        Ok(r) => r,
+        Err(RedirectError::Check(e)) => return fail(url, 0, e, ""),
+        Err(RedirectError::Request(e)) => return fail(url, 0, cause(&e), ""),
+        Err(RedirectError::TooMany(status)) => {
+            return fail(url, status, "Too many redirects.".into(), "");
         }
-        let res = match client
-            .get(url.as_str())
-            .header("User-Agent", ua)
-            .header("Accept", ACCEPT)
-            .send()
-            .await
-        {
-            Ok(r) => r,
-            Err(e) => return fail(url, 0, cause(&e), ""),
-        };
-        let status = res.status().as_u16();
-        let header = |n: &str| {
-            res.headers()
-                .get(n)
-                .and_then(|v| v.to_str().ok())
-                .map(str::to_string)
-        };
-        if let (300..=399, Some(location)) = (status, header("location")) {
-            if redirects >= MAX_REDIRECTS {
-                return fail(url, status, "Too many redirects.".into(), "");
-            }
-            match Url::parse(url).and_then(|base| base.join(&location)) {
-                Ok(next) => *url = next.to_string(),
-                Err(_) => return fail(url, status, "Invalid redirect location.".into(), ""),
-            }
-            continue;
+        Err(RedirectError::InvalidLocation(status)) => {
+            return fail(url, status, "Invalid redirect location.".into(), "");
         }
-        let content_type = header("content-type").unwrap_or_default();
-        if !is_textual(&content_type) {
-            let e = format!("Unsupported content type \"{content_type}\".");
-            return fail(url, status, e, &content_type);
-        }
-        let ok = res.status().is_success();
-        let (bytes, truncated) = match read_capped(res, MAX_BYTES).await {
-            Ok(b) => b,
-            Err(e) => return fail(url, status, cause(&e), &content_type),
-        };
-        let (body, _) = charset(&content_type).decode_with_bom_removal(&bytes);
-        return WebFetchResult {
-            ok,
-            status,
-            url: url.clone(),
-            content_type,
-            body: body.into_owned(),
-            truncated,
-            error: None,
-        };
+    };
+    let status = res.status().as_u16();
+    let content_type = res
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or_default()
+        .to_string();
+    if !is_textual(&content_type) {
+        let e = format!("Unsupported content type \"{content_type}\".");
+        return fail(url, status, e, &content_type);
     }
-    unreachable!()
+    let ok = res.status().is_success();
+    let (bytes, truncated) = match read_capped(res, MAX_BYTES).await {
+        Ok(b) => b,
+        Err(e) => return fail(url, status, cause(&e), &content_type),
+    };
+    let (body, _) = charset(&content_type).decode_with_bom_removal(&bytes);
+    WebFetchResult {
+        ok,
+        status,
+        url: url.clone(),
+        content_type,
+        body: body.into_owned(),
+        truncated,
+        error: None,
+    }
 }
 
 pub(crate) async fn read_capped(
@@ -314,7 +303,7 @@ where
     let r = flight
         .run(TIMEOUT, fetch_loop(client, check, ua, &mut url))
         .await;
-    r.unwrap_or_else(|_| fail(&url, 0, "This operation was aborted".into(), ""))
+    r.unwrap_or_else(|stop| fail(&url, 0, stop.message().into(), ""))
 }
 
 // [impl->req~llm-400~1]

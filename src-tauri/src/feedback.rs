@@ -1,7 +1,8 @@
 //! `project:writeFeedback`/`project:listFeedback` (electron/feedback.ts and its handlers).
 
 use crate::authz::{err, lock, Session};
-use crate::paths::{dir_of, normalize, relative};
+use crate::paths::{dir_of, normalize, relative, write_atomic_new};
+use crate::proc::blocking_session;
 use crate::project::{annotations_dir_for, read_meta, FEEDBACK_DIR};
 use serde::Serialize;
 use serde_json::Value;
@@ -9,12 +10,12 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use tauri::State;
+use tauri::AppHandle;
 
-pub const MAX_FEEDBACK_BYTES: usize = 1024 * 1024;
+const MAX_FEEDBACK_BYTES: usize = 1024 * 1024;
 
 /// `/^[A-Za-z0-9_-][A-Za-z0-9._-]{0,114}\.json$/`
-pub fn file_name_problem(name: &str) -> Option<&'static str> {
+fn file_name_problem(name: &str) -> Option<&'static str> {
     let ok_char = |c: u8| c.is_ascii_alphanumeric() || c == b'_' || c == b'-';
     let ok = name.strip_suffix(".json").is_some_and(|stem| {
         let b = stem.as_bytes();
@@ -25,7 +26,7 @@ pub fn file_name_problem(name: &str) -> Option<&'static str> {
     )
 }
 
-pub fn content_problem(content: &str) -> Option<&'static str> {
+fn content_problem(content: &str) -> Option<&'static str> {
     if content.len() > MAX_FEEDBACK_BYTES {
         return Some("Feedback content is larger than 1 MB.");
     }
@@ -76,7 +77,7 @@ fn feedback_dir_for(
 }
 
 // [impl->req~dat-390~1]
-pub fn write_feedback(
+fn write_feedback(
     session: &Mutex<Session>,
     project: &Path,
     name: &str,
@@ -87,13 +88,13 @@ pub fn write_feedback(
     }
     let dir = feedback_dir_for(session, project, true)?.ok_or("Feedback folder missing.")?;
     let target = dir.join(name);
-    if fs::symlink_metadata(&target).is_ok() {
-        return Err(format!("Feedback file \"{name}\" already exists."));
-    }
-    // ponytail: exists-check then rename can race a concurrent writer of the same name; callers use unique names.
-    let tmp = dir.join(format!(".{name}.{}.tmp", std::process::id()));
-    fs::write(&tmp, content).map_err(err)?;
-    fs::rename(&tmp, &target).map_err(err)?;
+    write_atomic_new(&target, content).map_err(|e| {
+        if e.kind() == io::ErrorKind::AlreadyExists {
+            format!("Feedback file \"{name}\" already exists.")
+        } else {
+            err(e)
+        }
+    })?;
     Ok(relative(dir_of(&normalize(project)), &target))
 }
 
@@ -104,10 +105,7 @@ pub struct FeedbackFile {
 }
 
 // [impl->req~dat-390~1]
-pub fn list_feedback(
-    session: &Mutex<Session>,
-    project: &Path,
-) -> Result<Vec<FeedbackFile>, String> {
+fn list_feedback(session: &Mutex<Session>, project: &Path) -> Result<Vec<FeedbackFile>, String> {
     let Some(dir) = feedback_dir_for(session, project, false)? else {
         return Ok(vec![]);
     };
@@ -131,21 +129,24 @@ pub fn list_feedback(
 // [impl->req~dat-390~1]
 #[tauri::command]
 pub async fn project_write_feedback(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
     file_name: String,
     content: String,
 ) -> Result<String, String> {
-    write_feedback(&session, Path::new(&project_path), &file_name, &content)
+    blocking_session(app, move |s| {
+        write_feedback(s, Path::new(&project_path), &file_name, &content)
+    })
+    .await
 }
 
 // [impl->req~dat-390~1]
 #[tauri::command]
 pub async fn project_list_feedback(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
 ) -> Result<Vec<FeedbackFile>, String> {
-    list_feedback(&session, Path::new(&project_path))
+    blocking_session(app, move |s| list_feedback(s, Path::new(&project_path))).await
 }
 
 #[cfg(test)]

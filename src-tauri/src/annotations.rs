@@ -3,8 +3,8 @@
 //! write stay here; `planSplit` (which file goes where) stays in TypeScript.
 
 use crate::authz::{assert_not_symlink, err, lock, stamp, within, ListedSplit, Session};
-use crate::git::truthy;
-use crate::paths::{dir_of, normalize, resolve, write_atomic};
+use crate::paths::{dir_of, normalize, resolve, truthy, write_atomic};
+use crate::proc::blocking_session;
 use crate::project::{
     annotations_dir_for, annotations_dir_of, annotations_dir_ok, paper_ids, projects_using_folder,
     read_lossy, safe_read, FileText, FEEDBACK_DIR,
@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use tauri::State;
+use tauri::AppHandle;
 use unicode_normalization::UnicodeNormalization;
 
 /// `paperIdKey`: ids compared the way a case-insensitive disk would.
@@ -28,7 +28,7 @@ fn is_screening(raw: &Value) -> bool {
 }
 
 /// `filesCollide` from src/model/annotationsDir.ts.
-pub fn files_collide(ids: &[String], screening: bool, raw: &Value) -> bool {
+fn files_collide(ids: &[String], screening: bool, raw: &Value) -> bool {
     if is_screening(raw) != screening {
         return false;
     }
@@ -88,7 +88,7 @@ fn non_empty_dir(p: &Path) -> bool {
 }
 
 // [impl->req~plt-90~1]
-pub fn annotations_dir_users(
+fn annotations_dir_users(
     session: &Mutex<Session>,
     project_path: &str,
     folder: &str,
@@ -104,18 +104,25 @@ pub fn annotations_dir_users(
 
 #[tauri::command]
 pub async fn project_annotations_dir_users(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
     folder: String,
     paper_ids: Vec<String>,
     screening: bool,
 ) -> Result<Vec<String>, String> {
-    annotations_dir_users(&session, &project_path, &folder, &paper_ids, screening)
+    blocking_session(app, move |s| {
+        annotations_dir_users(s, &project_path, &folder, &paper_ids, screening)
+    })
+    .await
 }
 
 // [impl->req~plt-96~1]
 /// Rename the folder first and put it back if the project file cannot be written.
-pub fn move_dir(session: &Mutex<Session>, project_path: &str, folder: &str) -> Result<(), String> {
+pub(crate) fn move_dir(
+    session: &Mutex<Session>,
+    project_path: &str,
+    folder: &str,
+) -> Result<(), String> {
     let key = known(session, project_path, "change")?;
     folder_ok(folder)?;
     let raw = read_json(&key)?;
@@ -164,11 +171,11 @@ pub fn move_dir(session: &Mutex<Session>, project_path: &str, folder: &str) -> R
 
 #[tauri::command]
 pub async fn project_move_annotations_dir(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
     folder: String,
 ) -> Result<(), String> {
-    move_dir(&session, &project_path, &folder)
+    blocking_session(app, move |s| move_dir(s, &project_path, &folder)).await
 }
 
 #[derive(Serialize, Debug)]
@@ -197,7 +204,7 @@ fn sorted_names(dir: &Path) -> Option<Vec<String>> {
 
 // [impl->req~plt-95~1]
 /// The folder and every project file using it, if others share it; recorded for the split.
-pub fn shared(session: &Mutex<Session>, project_path: &str) -> Result<Option<Shared>, String> {
+fn shared(session: &Mutex<Session>, project_path: &str) -> Result<Option<Shared>, String> {
     let key = known(session, project_path, "inspect")?;
     let own_text = read_lossy(&key).map_err(err)?;
     let own: Value = serde_json::from_str(&own_text).map_err(err)?;
@@ -256,10 +263,10 @@ pub fn shared(session: &Mutex<Session>, project_path: &str) -> Result<Option<Sha
 
 #[tauri::command]
 pub async fn project_shared_annotations(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
 ) -> Result<Option<Shared>, String> {
-    shared(&session, &project_path)
+    blocking_session(app, move |s| shared(s, &project_path)).await
 }
 
 #[derive(Deserialize, Debug)]
@@ -290,7 +297,7 @@ fn base_name(p: &str) -> String {
 // [impl->req~plt-95~1]
 /// Split the listed folder. All checks run first; then `applySplit`'s order:
 /// copy, point each project file at its folder, delete, remove emptied folders.
-pub fn split(session: &Mutex<Session>, project_path: &str, plan: &SplitPlan) -> Result<(), String> {
+fn split(session: &Mutex<Session>, project_path: &str, plan: &SplitPlan) -> Result<(), String> {
     let key = normalize(Path::new(project_path));
     let listed = lock(session)
         .listed_splits
@@ -421,11 +428,11 @@ pub fn split(session: &Mutex<Session>, project_path: &str, plan: &SplitPlan) -> 
 
 #[tauri::command]
 pub async fn project_split_annotations(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
     plan: SplitPlan,
 ) -> Result<(), String> {
-    split(&session, &project_path, &plan)
+    blocking_session(app, move |s| split(s, &project_path, &plan)).await
 }
 
 // [utest->req~plt-90~1]

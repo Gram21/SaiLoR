@@ -9,56 +9,56 @@ use std::sync::{Mutex, MutexGuard};
 
 // [impl->req~plt-30~1]
 #[derive(Default)]
-pub struct Session {
+pub(crate) struct Session {
     /// Directory PDFs resolve against (`projectDir`).
-    pub project_dir: Option<PathBuf>,
+    pub(crate) project_dir: Option<PathBuf>,
     /// Stored `pdf` values the reviewer agreed to open outside `project_dir` (`allowedEscapes`).
-    pub allowed_escapes: HashSet<String>,
+    pub(crate) allowed_escapes: HashSet<String>,
     /// Project files opened or chosen via a dialog this session (`knownProjectPaths`).
-    pub known_projects: HashSet<PathBuf>,
+    pub(crate) known_projects: HashSet<PathBuf>,
     /// PDFs returned by `pdf:pick`/`pdf:pickFolder` (`readablePdfPaths`).
-    pub readable_pdfs: HashSet<PathBuf>,
+    pub(crate) readable_pdfs: HashSet<PathBuf>,
     /// Targets chosen in an export dialog (`writableExportPaths`).
-    pub writable_exports: HashSet<PathBuf>,
+    pub(crate) writable_exports: HashSet<PathBuf>,
     /// `mtime:size` per file, per project, as last read or written (`projectFileStamps`).
-    pub stamps: HashMap<PathBuf, HashMap<PathBuf, String>>,
+    pub(crate) stamps: HashMap<PathBuf, HashMap<PathBuf, String>>,
     /// Repository roots resolved by `git:info` or created by `git:clone` (`knownGitRoots`).
-    pub known_git_roots: HashSet<PathBuf>,
+    pub(crate) known_git_roots: HashSet<PathBuf>,
     /// What `project:sharedAnnotations` listed, per open project (`listedSplits`).
-    pub listed_splits: HashMap<PathBuf, ListedSplit>,
+    pub(crate) listed_splits: HashMap<PathBuf, ListedSplit>,
     /// Split projects as `project:open` parsed them, for reading their papers in batches.
-    pub heads: HashMap<PathBuf, Head>,
+    pub(crate) heads: HashMap<PathBuf, Head>,
 }
 
 /// The parts of an opened split `project.json` a paper batch needs.
-pub struct Head {
+pub(crate) struct Head {
     /// Validated annotations folder name.
-    pub folder: String,
+    pub(crate) folder: String,
     /// Paper ids the project lists.
-    pub listed: HashSet<String>,
+    pub(crate) listed: HashSet<String>,
 }
 
 #[derive(Clone)]
-pub struct ListedSplit {
-    pub folder: String,
+pub(crate) struct ListedSplit {
+    pub(crate) folder: String,
     /// Each listed project file and its stamp at listing time.
-    pub projects: HashMap<PathBuf, Option<String>>,
+    pub(crate) projects: HashMap<PathBuf, Option<String>>,
     /// `<paperId>/<name>.json`, relative to `folder`.
-    pub files: HashSet<String>,
+    pub(crate) files: HashSet<String>,
 }
 
 impl Session {
-    pub fn is_known(&self, project: &Path) -> bool {
+    pub(crate) fn is_known(&self, project: &Path) -> bool {
         self.known_projects.contains(&normalize(project))
     }
 
     /// Remember `abs` as it is right now for `project` (`rememberStamp`).
-    pub fn remember(&mut self, project: &Path, abs: &Path) {
+    pub(crate) fn remember(&mut self, project: &Path, abs: &Path) {
         self.remember_stamps(project, [(abs.to_path_buf(), stamp(abs))]);
     }
 
     /// `remember` for stamps already taken.
-    pub fn remember_stamps(
+    pub(crate) fn remember_stamps(
         &mut self,
         project: &Path,
         taken: impl IntoIterator<Item = (PathBuf, Option<String>)>,
@@ -73,22 +73,22 @@ impl Session {
     }
 }
 
-pub fn lock(m: &Mutex<Session>) -> MutexGuard<'_, Session> {
+pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// Error text for the renderer.
-pub fn err(e: impl std::fmt::Display) -> String {
+pub(crate) fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
 // [impl->req~plt-135~1]
-pub fn stamp(abs: &Path) -> Option<String> {
+pub(crate) fn stamp(abs: &Path) -> Option<String> {
     stamp_of(&std::fs::metadata(abs).ok()?)
 }
 
 /// `stamp` of metadata already read.
-pub fn stamp_of(m: &std::fs::Metadata) -> Option<String> {
+pub(crate) fn stamp_of(m: &std::fs::Metadata) -> Option<String> {
     let t = m
         .modified()
         .ok()?
@@ -99,7 +99,7 @@ pub fn stamp_of(m: &std::fs::Metadata) -> Option<String> {
 
 // [impl->req~plt-135~1]
 /// `changedTargets` from src/model/fileStamps.ts.
-pub fn changed(known: Option<&String>, now: Option<&String>) -> bool {
+pub(crate) fn changed(known: Option<&String>, now: Option<&String>) -> bool {
     match known {
         None => now.is_some(),
         Some(k) => now.is_some_and(|n| n != k),
@@ -108,13 +108,13 @@ pub fn changed(known: Option<&String>, now: Option<&String>) -> bool {
 
 // [impl->req~plt-70~1]
 /// `real` is `base` or below it, component-wise (`x === b || x.startsWith(b + sep)`).
-pub fn within(real: &Path, base: &Path) -> bool {
+pub(crate) fn within(real: &Path, base: &Path) -> bool {
     real.starts_with(base)
 }
 
 // [impl->req~plt-70~1]
 /// `assertNotSymlink`: a missing file is fine, a link is refused.
-pub fn assert_not_symlink(p: &Path) -> Result<(), String> {
+pub(crate) fn assert_not_symlink(p: &Path) -> Result<(), String> {
     match std::fs::symlink_metadata(p) {
         Ok(m) if m.file_type().is_symlink() => Err(format!(
             "Refusing to write to \"{}\": it is a symbolic link, and writing would modify the file it points at instead.",

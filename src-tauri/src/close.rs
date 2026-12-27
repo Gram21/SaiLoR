@@ -14,7 +14,7 @@ const CANCEL: &str = "Cancel";
 
 // [impl->req~plt-360~1]
 #[derive(Default)]
-pub struct Guard {
+pub(crate) struct Guard {
     dirty: AtomicBool,
     /// The dialog is on screen.
     asking: AtomicBool,
@@ -53,7 +53,7 @@ fn choice(result: &MessageDialogResult) -> Choice {
 
 impl Guard {
     // [impl->req~plt-360~1]
-    pub fn is_dirty(&self) -> bool {
+    pub(crate) fn is_dirty(&self) -> bool {
         self.dirty.load(SeqCst)
     }
 
@@ -124,7 +124,7 @@ impl Guard {
 
 // [impl->req~plt-100~1]
 /// True when the close or exit must be prevented. Shows the dialog if needed.
-pub fn intercept(app: &AppHandle) -> bool {
+pub(crate) fn intercept(app: &AppHandle) -> bool {
     let guard = app.state::<Guard>();
     let Some(ask) = guard.on_close() else {
         return false;
@@ -137,7 +137,7 @@ pub fn intercept(app: &AppHandle) -> bool {
 
 // [impl->req~plt-120~1]
 /// Reloads the page now when nothing is unsaved, otherwise asks first.
-pub fn request_reload(app: &AppHandle) {
+pub(crate) fn request_reload(app: &AppHandle) {
     match app.state::<Guard>().on_reload() {
         None => reload_main(app),
         Some(true) => ask_user(app),
@@ -147,7 +147,7 @@ pub fn request_reload(app: &AppHandle) {
 
 // [impl->req~plt-370~1]
 /// Quits through the same guard as a window close.
-pub fn request_quit(app: &AppHandle) {
+pub(crate) fn request_quit(app: &AppHandle) {
     if !intercept(app) {
         app.exit(0);
     }

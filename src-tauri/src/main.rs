@@ -9,6 +9,7 @@ mod feedback;
 mod git;
 mod paths;
 mod pdf;
+mod proc;
 mod project;
 mod protocol;
 mod shell;
@@ -60,17 +61,7 @@ fn probe_report(line: String) {
 
 /// `process.platform` / `process.arch` names, as `SlrBridge.os` documents.
 fn os_info() -> serde_json::Value {
-    let platform = match std::env::consts::OS {
-        "macos" => "darwin",
-        "windows" => "win32",
-        os => os,
-    };
-    let arch = match std::env::consts::ARCH {
-        "x86_64" => "x64",
-        "aarch64" => "arm64",
-        "x86" => "ia32",
-        arch => arch,
-    };
+    let (platform, arch) = hardware::node_names();
     serde_json::json!({ "platform": platform, "arch": arch })
 }
 

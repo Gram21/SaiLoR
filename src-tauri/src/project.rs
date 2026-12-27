@@ -4,7 +4,8 @@
 use crate::authz::{
     assert_not_symlink, changed, err, lock, stamp, stamp_of, within, Head, Session,
 };
-use crate::paths::{dir_of, normalize, resolve, write_atomic};
+use crate::paths::{dir_of, js_trim, normalize, resolve, write_atomic};
+use crate::proc::{blocking, blocking_session};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -12,14 +13,14 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 
-pub const DEFAULT_ANNOTATIONS_DIR: &str = "annotations";
-pub const FEEDBACK_DIR: &str = "feedback";
+pub(crate) const DEFAULT_ANNOTATIONS_DIR: &str = "annotations";
+pub(crate) const FEEDBACK_DIR: &str = "feedback";
 
 /// `paperIdProblem(id) === null` from src/model/paperId.ts.
-pub fn paper_id_ok(id: &str) -> bool {
+pub(crate) fn paper_id_ok(id: &str) -> bool {
     const RESERVED: [&str; 4] = ["CON", "PRN", "AUX", "NUL"];
     let base = id.split('.').next().unwrap_or("").to_uppercase();
     let numbered = |p: &str| {
@@ -40,14 +41,12 @@ pub fn paper_id_ok(id: &str) -> bool {
 
 // [impl->req~dat-169~1]
 /// `annotationsDirProblem(name) === null` from src/model/annotationsDir.ts.
-pub fn annotations_dir_ok(name: &str) -> bool {
-    name == name.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
-        && paper_id_ok(name)
-        && !name.starts_with('.')
+pub(crate) fn annotations_dir_ok(name: &str) -> bool {
+    name == js_trim(name) && paper_id_ok(name) && !name.starts_with('.')
 }
 
 /// `annotationsDirOf`: the folder a parsed project file names, or the default.
-pub fn annotations_dir_of(raw: &Value) -> String {
+pub(crate) fn annotations_dir_of(raw: &Value) -> String {
     match raw.get("annotationsDir").and_then(Value::as_str) {
         Some(n) if annotations_dir_ok(n) => n.to_string(),
         _ => DEFAULT_ANNOTATIONS_DIR.to_string(),
@@ -56,7 +55,7 @@ pub fn annotations_dir_of(raw: &Value) -> String {
 
 // [impl->req~plt-50~1]
 /// `isLegacyProjectShape`: papers still carry `annotations`/`reviews` inline.
-pub fn is_legacy_shape(raw: &Value) -> bool {
+pub(crate) fn is_legacy_shape(raw: &Value) -> bool {
     raw.get("papers")
         .and_then(Value::as_array)
         .is_some_and(|ps| {
@@ -67,7 +66,7 @@ pub fn is_legacy_shape(raw: &Value) -> bool {
 
 // [impl->req~dat-169~1]
 /// `annotationsDirFor`: one folder directly inside the project's directory, never a link.
-pub fn annotations_dir_for(file: &Path, raw: &Value) -> Result<PathBuf, String> {
+pub(crate) fn annotations_dir_for(file: &Path, raw: &Value) -> Result<PathBuf, String> {
     annotations_folder_for(file, &annotations_dir_of(raw))
 }
 
@@ -102,12 +101,12 @@ fn annotations_folder_for(file: &Path, folder: &str) -> Result<PathBuf, String> 
     Ok(dir)
 }
 
-pub fn read_lossy(p: &Path) -> io::Result<String> {
+pub(crate) fn read_lossy(p: &Path) -> io::Result<String> {
     fs::read(p).map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
 /// `readProjectMeta`: parsed project file, or `null` when missing or unreadable.
-pub fn read_meta(file: &Path) -> Value {
+pub(crate) fn read_meta(file: &Path) -> Value {
     read_lossy(file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
@@ -117,7 +116,7 @@ pub fn read_meta(file: &Path) -> Value {
 // [impl->req~dat-172~1]
 // [impl->req~plt-60~1]
 /// `safeReadAnnotationFile`: `None` when missing or resolving (via any link) outside `base`.
-pub fn safe_read(base: &Path, rel: &str) -> Option<String> {
+pub(crate) fn safe_read(base: &Path, rel: &str) -> Option<String> {
     let resolved = resolve(base, Path::new(rel));
     if !within(&resolved, base) {
         return None;
@@ -129,7 +128,7 @@ pub fn safe_read(base: &Path, rel: &str) -> Option<String> {
     read_lossy(&real).ok()
 }
 
-pub fn paper_ids(raw: &Value) -> Vec<String> {
+pub(crate) fn paper_ids(raw: &Value) -> Vec<String> {
     let mut seen = HashSet::new();
     raw.get("papers")
         .and_then(Value::as_array)
@@ -170,7 +169,7 @@ pub struct Opened {
 // [impl->req~plt-90~1]
 /// `projectsUsingFolder` without the `keep` filter: other project files next to
 /// `file` whose annotations folder is `folder`. Links and non-projects skipped.
-pub fn projects_using_folder(file: &Path, folder: &str) -> Vec<Sibling> {
+pub(crate) fn projects_using_folder(file: &Path, folder: &str) -> Vec<Sibling> {
     let own = file.file_name();
     let Ok(entries) = fs::read_dir(dir_of(&normalize(file))) else {
         return vec![];
@@ -285,7 +284,7 @@ fn read_head(
 }
 
 /// `readProjectText` minus the assembly; records stamps for a later save.
-pub fn read_project(session: &Mutex<Session>, file: &Path) -> Result<Opened, String> {
+pub(crate) fn read_project(session: &Mutex<Session>, file: &Path) -> Result<Opened, String> {
     let (mut opened, split) = read_head(session, file)?;
     if let Some((raw, dir)) = split {
         opened.files = read_paper_files(session, file, &dir, &paper_ids(&raw));
@@ -318,7 +317,7 @@ fn head_of(raw: &Value) -> Head {
 // [impl->req~plt-441~1]
 /// One batch of an opened project's paper files. Only papers `project.json`
 /// listed when opened are read, so a renderer cannot name other folders.
-pub fn read_papers(
+fn read_papers(
     session: &Mutex<Session>,
     file: &Path,
     ids: &[String],
@@ -357,38 +356,42 @@ fn listed(head: &Head, ids: &[String]) -> Vec<String> {
 
 #[tauri::command]
 pub async fn project_read_papers(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     file_path: String,
     ids: Vec<String>,
 ) -> Result<Vec<FileText>, String> {
-    read_papers(&session, Path::new(&file_path), &ids)
+    blocking_session(app, move |s| read_papers(s, Path::new(&file_path), &ids)).await
 }
 
 // [impl->req~plt-20~1]
 // [impl->req~plt-30~1]
 #[tauri::command]
-pub async fn project_open(
-    app: AppHandle,
-    session: State<'_, Mutex<Session>>,
-) -> Result<Option<Opened>, String> {
-    let picked = app
-        .dialog()
-        .file()
-        .set_title("Open SLR project")
-        .add_filter("SLR project", &["json"])
-        .blocking_pick_file();
-    let Some(picked) = picked else {
-        return Ok(None);
-    };
-    open(&session, &picked.into_path().map_err(err)?).map(Some)
+pub async fn project_open(app: AppHandle) -> Result<Option<Opened>, String> {
+    blocking(move || {
+        let picked = app
+            .dialog()
+            .file()
+            .set_title("Open SLR project")
+            .add_filter("SLR project", &["json"])
+            .blocking_pick_file();
+        let Some(picked) = picked else {
+            return Ok(None);
+        };
+        open(
+            &app.state::<Mutex<Session>>(),
+            &picked.into_path().map_err(err)?,
+        )
+        .map(Some)
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn project_open_path(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     file_path: String,
 ) -> Result<Option<Opened>, String> {
-    Ok(open_recent(&session, Path::new(&file_path)).ok())
+    blocking_session(app, move |s| Ok(open_recent(s, Path::new(&file_path)).ok())).await
 }
 
 /// A path the renderer names (from its recents list) is opened only when it
@@ -450,7 +453,7 @@ fn outside_project(rel: &str) -> String {
 // [impl->req~plt-70~1]
 /// `writeProjectFiles`: meta, then reconcile the annotations folder against `files`.
 /// Every path is checked before the first write, so a refused batch changes nothing.
-pub fn write_project_files(
+pub(crate) fn write_project_files(
     session: &Mutex<Session>,
     file: &Path,
     meta_text: Option<&str>,
@@ -513,7 +516,7 @@ pub fn write_project_files(
 // [impl->req~plt-30~1]
 // [impl->req~plt-135~1]
 /// `project:save`: refuses unknown paths; writes nothing when any target changed on disk.
-pub fn save(
+fn save(
     session: &Mutex<Session>,
     file: &Path,
     meta_text: Option<&str>,
@@ -569,22 +572,21 @@ pub fn save(
 
 #[tauri::command]
 pub async fn project_save(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     file_path: String,
     meta_text: Option<String>,
     files: Vec<SaveFile>,
 ) -> Result<Saved, String> {
-    save(
-        &session,
-        Path::new(&file_path),
-        meta_text.as_deref(),
-        &files,
-    )
+    blocking_session(app, move |s| {
+        save(s, Path::new(&file_path), meta_text.as_deref(), &files)
+    })
+    .await
 }
 
 // [impl->req~plt-458~1]
-pub fn set_dir(session: &Mutex<Session>, file: &Path) -> Result<(), String> {
-    let dir = dir_of(file).to_path_buf();
+pub(crate) fn set_dir(session: &Mutex<Session>, file: &Path) -> Result<(), String> {
+    let norm = normalize(file);
+    let dir = dir_of(&norm).to_path_buf();
     let mut s = lock(session);
     if !s.is_known(file) {
         return Err(format!(
@@ -608,7 +610,7 @@ pub async fn project_set_dir(
 }
 
 /// Native save dialog; `suggested` may be a bare name or a full path.
-pub fn save_dialog(
+pub(crate) fn save_dialog(
     app: &AppHandle,
     title: &str,
     suggested: &str,
@@ -641,22 +643,26 @@ pub struct PickedPath {
 #[tauri::command]
 pub async fn project_pick_save_path(
     app: AppHandle,
-    session: State<'_, Mutex<Session>>,
     suggested_name: String,
 ) -> Result<Option<PickedPath>, String> {
-    let Some(p) = save_dialog(
-        &app,
-        "Choose where to store the project JSON",
-        &suggested_name,
-        ("SLR project", &["json"]),
-    )?
-    else {
-        return Ok(None);
-    };
-    lock(&session).known_projects.insert(normalize(&p));
-    Ok(Some(PickedPath {
-        path: p.display().to_string(),
-    }))
+    blocking(move || {
+        let Some(p) = save_dialog(
+            &app,
+            "Choose where to store the project JSON",
+            &suggested_name,
+            ("SLR project", &["json"]),
+        )?
+        else {
+            return Ok(None);
+        };
+        lock(&app.state::<Mutex<Session>>())
+            .known_projects
+            .insert(normalize(&p));
+        Ok(Some(PickedPath {
+            path: p.display().to_string(),
+        }))
+    })
+    .await
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -667,16 +673,24 @@ pub struct Peek {
 }
 
 // [impl->req~plt-150~1]
-pub fn peek(path: &str) -> Peek {
-    if fs::File::open(path).is_err() {
-        return Peek {
-            exists: false,
-            title: None,
-        };
-    }
-    let title = read_lossy(Path::new(path))
+fn peek(path: &str) -> Peek {
+    let text = match read_lossy(Path::new(path)) {
+        Ok(t) => t,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            return Peek {
+                exists: false,
+                title: None,
+            };
+        }
+        Err(_) => {
+            return Peek {
+                exists: true,
+                title: None,
+            };
+        }
+    };
+    let title = serde_json::from_str::<Value>(&text)
         .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|raw| raw.get("title")?.as_str().map(str::to_string))
         .filter(|t| !t.trim().is_empty());
     Peek {
@@ -688,7 +702,7 @@ pub fn peek(path: &str) -> Peek {
 // [impl->req~plt-150~1]
 #[tauri::command]
 pub async fn project_peek(paths: Vec<String>) -> Result<Vec<Peek>, String> {
-    Ok(paths.iter().map(|p| peek(p)).collect())
+    blocking(move || Ok(paths.iter().map(|p| peek(p)).collect())).await
 }
 
 #[derive(Serialize, Debug)]
@@ -700,7 +714,7 @@ pub struct Source {
 
 /// The screening project an open project names in its provenance: a plain file
 /// name next to it, read like `project:open` reads; `None` when absent or refused.
-pub fn screening_source(
+fn screening_source(
     session: &Mutex<Session>,
     project_path: &str,
 ) -> Result<Option<Source>, String> {
@@ -739,10 +753,10 @@ pub fn screening_source(
 // [impl->req~pdf-185~1]
 #[tauri::command]
 pub async fn project_screening_source(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     project_path: String,
 ) -> Result<Option<Source>, String> {
-    screening_source(&session, &project_path)
+    blocking_session(app, move |s| screening_source(s, &project_path)).await
 }
 
 #[derive(Serialize)]
@@ -753,24 +767,27 @@ pub struct PickedReference {
 
 #[tauri::command]
 pub async fn reference_pick(app: AppHandle) -> Result<Option<PickedReference>, String> {
-    let Some(picked) = app
-        .dialog()
-        .file()
-        .set_title("Import references")
-        .add_filter("Reference files", &["bib", "ris", "json"])
-        .blocking_pick_file()
-    else {
-        return Ok(None);
-    };
-    let p = picked.into_path().map_err(err)?;
-    Ok(Some(PickedReference {
-        text: read_lossy(&p).map_err(err)?,
-        name: p
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned(),
-    }))
+    blocking(move || {
+        let Some(picked) = app
+            .dialog()
+            .file()
+            .set_title("Import references")
+            .add_filter("Reference files", &["bib", "ris", "json"])
+            .blocking_pick_file()
+        else {
+            return Ok(None);
+        };
+        let p = picked.into_path().map_err(err)?;
+        Ok(Some(PickedReference {
+            text: read_lossy(&p).map_err(err)?,
+            name: p
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
+        }))
+    })
+    .await
 }
 
 #[cfg(test)]
@@ -1152,6 +1169,8 @@ pub mod tests {
         set_dir(&s, Path::new("/a/p.json")).unwrap();
         lock(&s).allowed_escapes.insert("../x.pdf".into());
         set_dir(&s, Path::new("/a/q.json")).unwrap();
+        assert_eq!(lock(&s).allowed_escapes.len(), 1);
+        set_dir(&s, Path::new("/a/sub/../q.json")).unwrap();
         assert_eq!(lock(&s).allowed_escapes.len(), 1);
         set_dir(&s, Path::new("/b/p.json")).unwrap();
         assert!(lock(&s).allowed_escapes.is_empty());

@@ -1,6 +1,7 @@
 //! `update:*` channels on tauri-plugin-updater. User-triggered only; the
 //! feed URL and public key come from tauri.conf.json, never the renderer.
 
+use crate::authz::lock;
 use serde_json::{json, Value};
 use std::sync::Mutex;
 use tauri::utils::config::BundleType;
@@ -9,12 +10,12 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 #[derive(Default)]
-pub struct Pending {
+pub(crate) struct Pending {
     update: Option<Update>,
     bytes: Option<Vec<u8>>,
 }
 
-pub type State = Mutex<Pending>;
+pub(crate) type State = Mutex<Pending>;
 
 // [impl->req~plt-270~1]
 /// deb/rpm and unbundled binaries update through the package manager or by hand.
@@ -45,9 +46,7 @@ pub async fn update_check(app: AppHandle) -> Value {
         Ok(updater) => match updater.check().await {
             Ok(Some(update)) => {
                 let version = update.version.clone();
-                *app.state::<State>()
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner) = Pending {
+                *lock(&app.state::<State>()) = Pending {
                     update: Some(update),
                     bytes: None,
                 };
@@ -65,13 +64,7 @@ pub async fn update_check(app: AppHandle) -> Value {
 // [impl->req~plt-290~1]
 #[tauri::command]
 pub fn update_download(app: AppHandle) {
-    let Some(update) = app
-        .state::<State>()
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .update
-        .clone()
-    else {
+    let Some(update) = lock(&app.state::<State>()).update.clone() else {
         return;
     };
     tauri::async_runtime::spawn(async move {
@@ -86,10 +79,7 @@ pub fn update_download(app: AppHandle) {
         };
         match update.download(progress, || {}).await {
             Ok(bytes) => {
-                app.state::<State>()
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner)
-                    .bytes = Some(bytes);
+                lock(&app.state::<State>()).bytes = Some(bytes);
                 let _ = app.emit("update:downloaded", ());
             }
             Err(e) => error(&app, e),
@@ -105,12 +95,7 @@ pub async fn update_install(app: AppHandle) {
         error(&app, "Save your project before you install the update.");
         return;
     }
-    let pending = std::mem::take(
-        &mut *app
-            .state::<State>()
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner),
-    );
+    let pending = std::mem::take(&mut *lock(&app.state::<State>()));
     let (Some(update), Some(bytes)) = (pending.update, pending.bytes) else {
         return;
     };

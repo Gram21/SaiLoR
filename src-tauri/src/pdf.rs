@@ -2,24 +2,26 @@
 //! protocol shares.
 
 use crate::authz::{assert_not_symlink, err, lock, within, Session};
-use crate::paths::{normalize, resolve, write_atomic};
+use crate::paths::{normalize, resolve, slashed, write_atomic};
+use crate::proc::{blocking, blocking_session};
 use crate::project::save_dialog;
 use lopdf::{dictionary, Dictionary, Document, Object, ObjectId, StringFormat};
-use ring::digest::{Context, SHA256};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use std::time::SystemTime;
-use tauri::{ipc::Response, AppHandle, Manager, State};
+use tauri::{ipc::Response, AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 // [impl->req~plt-200~1]
 /// `resolveProjectPath`: the real file `rel` names inside the open project's
 /// directory, or why not (`no-project`, `escapes`, `not-found`).
-pub fn resolve_project_path(session: &Mutex<Session>, rel: &str) -> Result<PathBuf, &'static str> {
+pub(crate) fn resolve_project_path(
+    session: &Mutex<Session>,
+    rel: &str,
+) -> Result<PathBuf, &'static str> {
     let (dir, allowed) = {
         let s = lock(session);
         (s.project_dir.clone(), s.allowed_escapes.contains(rel))
@@ -45,14 +47,14 @@ pub fn resolve_project_path(session: &Mutex<Session>, rel: &str) -> Result<PathB
 
 // [impl->req~plt-210~1]
 #[tauri::command]
-pub async fn pdf_check_path(
-    session: State<'_, Mutex<Session>>,
-    rel: String,
-) -> Result<Value, String> {
-    Ok(match resolve_project_path(&session, &rel) {
-        Ok(_) => json!({ "ok": true }),
-        Err(reason) => json!({ "ok": false, "reason": reason }),
+pub async fn pdf_check_path(app: AppHandle, rel: String) -> Result<Value, String> {
+    blocking_session(app, move |s| {
+        Ok(match resolve_project_path(s, &rel) {
+            Ok(_) => json!({ "ok": true }),
+            Err(reason) => json!({ "ok": false, "reason": reason }),
+        })
     })
+    .await
 }
 
 fn readable(session: &Mutex<Session>, paths: Vec<PathBuf>) -> Vec<String> {
@@ -67,27 +69,27 @@ fn readable(session: &Mutex<Session>, paths: Vec<PathBuf>) -> Vec<String> {
 }
 
 #[tauri::command]
-pub async fn pdf_pick(
-    app: AppHandle,
-    session: State<'_, Mutex<Session>>,
-) -> Result<Vec<String>, String> {
-    let picked = app
-        .dialog()
-        .file()
-        .set_title("Add PDFs")
-        .add_filter("PDF", &["pdf"])
-        .blocking_pick_files();
-    let paths = picked
-        .unwrap_or_default()
-        .into_iter()
-        .map(|p| p.into_path().map_err(err))
-        .collect::<Result<_, _>>()?;
-    Ok(readable(&session, paths))
+pub async fn pdf_pick(app: AppHandle) -> Result<Vec<String>, String> {
+    blocking(move || {
+        let picked = app
+            .dialog()
+            .file()
+            .set_title("Add PDFs")
+            .add_filter("PDF", &["pdf"])
+            .blocking_pick_files();
+        let paths = picked
+            .unwrap_or_default()
+            .into_iter()
+            .map(|p| p.into_path().map_err(err))
+            .collect::<Result<_, _>>()?;
+        Ok(readable(&app.state::<Mutex<Session>>(), paths))
+    })
+    .await
 }
 
 // [impl->req~plt-220~1]
 /// `collectPdfsRecursive`: links are neither followed nor returned; unreadable folders skipped.
-pub fn collect_pdfs(dir: &Path, out: &mut Vec<PathBuf>) {
+fn collect_pdfs(dir: &Path, out: &mut Vec<PathBuf>) {
     let Ok(entries) = fs::read_dir(dir) else {
         return;
     };
@@ -108,21 +110,21 @@ pub fn collect_pdfs(dir: &Path, out: &mut Vec<PathBuf>) {
 
 // [impl->req~plt-220~1]
 #[tauri::command]
-pub async fn pdf_pick_folder(
-    app: AppHandle,
-    session: State<'_, Mutex<Session>>,
-) -> Result<Vec<String>, String> {
-    let Some(dir) = app
-        .dialog()
-        .file()
-        .set_title("Add a folder of PDFs")
-        .blocking_pick_folder()
-    else {
-        return Ok(vec![]);
-    };
-    let mut paths = vec![];
-    collect_pdfs(&dir.into_path().map_err(err)?, &mut paths);
-    Ok(readable(&session, paths))
+pub async fn pdf_pick_folder(app: AppHandle) -> Result<Vec<String>, String> {
+    blocking(move || {
+        let Some(dir) = app
+            .dialog()
+            .file()
+            .set_title("Add a folder of PDFs")
+            .blocking_pick_folder()
+        else {
+            return Ok(vec![]);
+        };
+        let mut paths = vec![];
+        collect_pdfs(&dir.into_path().map_err(err)?, &mut paths);
+        Ok(readable(&app.state::<Mutex<Session>>(), paths))
+    })
+    .await
 }
 
 type HashCache = HashMap<PathBuf, (u64, SystemTime, String)>;
@@ -132,36 +134,18 @@ static HASHES: LazyLock<Mutex<HashCache>> = LazyLock::new(Default::default);
 fn sha256_file(path: &Path) -> std::io::Result<String> {
     let meta = fs::metadata(path)?;
     let (len, mtime) = (meta.len(), meta.modified()?);
-    if let Some((l, m, h)) = HASHES.lock().unwrap_or_else(|e| e.into_inner()).get(path) {
+    if let Some((l, m, h)) = lock(&HASHES).get(path) {
         if *l == len && *m == mtime {
             return Ok(h.clone());
         }
     }
-    let mut file = fs::File::open(path)?;
-    let mut ctx = Context::new(&SHA256);
-    let mut buf = vec![0u8; 1 << 16];
-    loop {
-        let n = file.read(&mut buf)?;
-        if n == 0 {
-            break;
-        }
-        ctx.update(&buf[..n]);
-    }
-    let hex: String = ctx
-        .finish()
-        .as_ref()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
-    HASHES
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .insert(path.to_path_buf(), (len, mtime, hex.clone()));
+    let hex = crate::paths::sha256_file(path)?;
+    lock(&HASHES).insert(path.to_path_buf(), (len, mtime, hex.clone()));
     Ok(hex)
 }
 
 // [impl->req~plt-420~1]
-pub fn scan_folder(session: &Mutex<Session>, folder: &str, known: &[String]) -> Value {
+fn scan_folder(session: &Mutex<Session>, folder: &str, known: &[String]) -> Value {
     let Some(base) = lock(session)
         .project_dir
         .clone()
@@ -181,13 +165,8 @@ pub fn scan_folder(session: &Mutex<Session>, folder: &str, known: &[String]) -> 
     let files: Vec<Value> = paths
         .iter()
         .filter_map(|p| {
-            let rel: Vec<String> = p
-                .strip_prefix(&base)
-                .ok()?
-                .components()
-                .map(|c| c.as_os_str().to_string_lossy().into_owned())
-                .collect();
-            Some(json!({ "path": rel.join("/"), "sha256": sha256_file(p).ok()? }))
+            let rel = slashed(p.strip_prefix(&base).ok()?);
+            Some(json!({ "path": rel, "sha256": sha256_file(p).ok()? }))
         })
         .collect();
     let known: Vec<Value> = known
@@ -204,27 +183,27 @@ pub fn scan_folder(session: &Mutex<Session>, folder: &str, known: &[String]) -> 
 // [impl->req~plt-420~1]
 #[tauri::command]
 pub async fn pdf_scan_folder(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     folder: String,
     known: Vec<String>,
 ) -> Result<Value, String> {
-    Ok(scan_folder(&session, &folder, &known))
+    blocking_session(app, move |s| Ok(scan_folder(s, &folder, &known))).await
 }
 
 #[tauri::command]
-pub async fn pdf_read(
-    session: State<'_, Mutex<Session>>,
-    file_path: String,
-) -> Result<Response, String> {
-    if !lock(&session)
-        .readable_pdfs
-        .contains(&normalize(Path::new(&file_path)))
-    {
-        return Err(format!(
-            "\"{file_path}\" was not selected via a file picker."
-        ));
-    }
-    fs::read(&file_path).map(Response::new).map_err(err)
+pub async fn pdf_read(app: AppHandle, file_path: String) -> Result<Response, String> {
+    blocking_session(app, move |s| {
+        if !lock(s)
+            .readable_pdfs
+            .contains(&normalize(Path::new(&file_path)))
+        {
+            return Err(format!(
+                "\"{file_path}\" was not selected via a file picker."
+            ));
+        }
+        fs::read(&file_path).map(Response::new).map_err(err)
+    })
+    .await
 }
 
 // [impl->req~plt-460~1]
@@ -272,36 +251,37 @@ fn nth_readable_font(candidates: &[PathBuf], index: usize) -> Vec<u8> {
 
 #[tauri::command]
 pub async fn pdf_system_font(index: usize) -> Result<Response, String> {
-    Ok(Response::new(nth_readable_font(&font_candidates(), index)))
+    blocking(move || Ok(Response::new(nth_readable_font(&font_candidates(), index)))).await
 }
 
 // [impl->req~plt-200~1]
 #[tauri::command]
-pub async fn pdf_allow_path(
-    app: AppHandle,
-    session: State<'_, Mutex<Session>>,
-    rel: String,
-) -> Result<bool, String> {
-    let Some(window) = app.get_webview_window("main") else {
-        return Ok(false);
-    };
-    // ponytail: no defaultId in the plugin, so Enter may pick "Open anyway"; a custom dialog if that matters.
-    let approved = app
-        .dialog()
-        .message(format!(
-            "PDF \"{rel}\" is stored outside this project's own folder.\n\n\
-             Opening it means reading a file at a path the project itself names. If you didn't author this \
-             project yourself — it came from a collaborator, or somewhere else — that path could point at a file \
-             on your disk you didn't intend to share. Only continue if you trust where this project came from."
-        ))
-        .kind(MessageDialogKind::Warning)
-        .buttons(MessageDialogButtons::OkCancelCustom("Open anyway".into(), "Cancel".into()))
-        .parent(&window)
-        .blocking_show();
-    if approved {
-        lock(&session).allowed_escapes.insert(rel);
-    }
-    Ok(approved)
+pub async fn pdf_allow_path(app: AppHandle, rel: String) -> Result<bool, String> {
+    blocking(move || {
+        let Some(window) = app.get_webview_window("main") else {
+            return Ok(false);
+        };
+        // ponytail: no defaultId in the plugin, so Enter may pick "Open anyway"; a custom dialog if that matters.
+        let approved = app
+            .dialog()
+            .message(format!(
+                "PDF \"{rel}\" is stored outside this project's own folder.\n\n\
+                 Opening it means reading a file at a path the project itself names. If you didn't author this \
+                 project yourself — it came from a collaborator, or somewhere else — that path could point at a file \
+                 on your disk you didn't intend to share. Only continue if you trust where this project came from."
+            ))
+            .kind(MessageDialogKind::Warning)
+            .buttons(MessageDialogButtons::OkCancelCustom("Open anyway".into(), "Cancel".into()))
+            .parent(&window)
+            .blocking_show();
+        if approved {
+            lock(&app.state::<Mutex<Session>>())
+                .allowed_escapes
+                .insert(rel);
+        }
+        Ok(approved)
+    })
+    .await
 }
 
 fn export_path(
@@ -321,16 +301,18 @@ fn export_path(
 #[tauri::command]
 pub async fn pdf_pick_export_path(
     app: AppHandle,
-    session: State<'_, Mutex<Session>>,
     suggested_name: String,
 ) -> Result<Option<String>, String> {
-    export_path(
-        &app,
-        &session,
-        "Export annotated PDF",
-        &suggested_name,
-        ("PDF", &["pdf"]),
-    )
+    blocking(move || {
+        export_path(
+            &app,
+            &app.state::<Mutex<Session>>(),
+            "Export annotated PDF",
+            &suggested_name,
+            ("PDF", &["pdf"]),
+        )
+    })
+    .await
 }
 
 // [impl->req~dat-520~1]
@@ -348,18 +330,20 @@ fn text_export_extension(extension: Option<&str>) -> Result<&'static str, String
 #[tauri::command]
 pub async fn text_pick_export_path(
     app: AppHandle,
-    session: State<'_, Mutex<Session>>,
     suggested_name: String,
     extension: Option<String>,
 ) -> Result<Option<String>, String> {
     let ext = text_export_extension(extension.as_deref())?;
-    export_path(
-        &app,
-        &session,
-        "Export as text",
-        &suggested_name,
-        (&ext.to_uppercase(), &[ext]),
-    )
+    blocking(move || {
+        export_path(
+            &app,
+            &app.state::<Mutex<Session>>(),
+            "Export as text",
+            &suggested_name,
+            (&ext.to_uppercase(), &[ext]),
+        )
+    })
+    .await
 }
 
 // ---- `pdf:embedMarks` and `text:write` ----
@@ -394,22 +378,18 @@ fn write_file(dest: &str, bytes: &[u8]) -> Result<String, String> {
 
 // [impl->req~plt-260~1]
 #[tauri::command]
-pub async fn text_write(
-    session: State<'_, Mutex<Session>>,
-    abs_path: String,
-    text: String,
-) -> Result<Value, String> {
-    Ok(outcome(write_text(&session, &abs_path, &text)))
+pub async fn text_write(app: AppHandle, abs_path: String, text: String) -> Result<Value, String> {
+    blocking_session(app, move |s| Ok(outcome(write_text(s, &abs_path, &text)))).await
 }
 
 // [impl->req~plt-260~1]
 #[tauri::command]
 pub async fn export_write_bytes(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     abs_path: String,
     bytes: Vec<u8>,
 ) -> Result<Value, String> {
-    Ok(outcome(write_bytes(&session, &abs_path, &bytes)))
+    blocking_session(app, move |s| Ok(outcome(write_bytes(s, &abs_path, &bytes)))).await
 }
 
 fn write_bytes(session: &Mutex<Session>, abs_path: &str, bytes: &[u8]) -> Result<String, String> {
@@ -645,17 +625,15 @@ fn embed(doc: &mut Document, marks: &[Mark]) -> lopdf::Result<()> {
 // [impl->req~plt-260~1]
 #[tauri::command]
 pub async fn pdf_embed_marks(
-    session: State<'_, Mutex<Session>>,
+    app: AppHandle,
     pdf_abs_path: String,
     marks: Value,
     target: Value,
 ) -> Result<Value, String> {
-    Ok(outcome(embed_marks(
-        &session,
-        &pdf_abs_path,
-        &marks,
-        &target,
-    )))
+    blocking_session(app, move |s| {
+        Ok(outcome(embed_marks(s, &pdf_abs_path, &marks, &target)))
+    })
+    .await
 }
 
 fn embed_marks(

@@ -319,14 +319,14 @@ fn build_menu<M: Manager<Wry>>(app: &M) -> tauri::Result<Menu<Wry>> {
 
 // [impl->req~plt-250~1]
 /// Only these schemes leave the app, in the system browser.
-pub fn is_external(url: &Url) -> bool {
+fn is_external(url: &Url) -> bool {
     matches!(url.scheme(), "http" | "https")
 }
 
 // [impl->req~plt-250~1]
 /// The app document itself: `tauri://localhost`, `http(s)://tauri.localhost` on Windows,
 /// or the dev server in debug builds.
-pub fn is_app_url(url: &Url, dev_url: Option<&Url>) -> bool {
+fn is_app_url(url: &Url, dev_url: Option<&Url>) -> bool {
     match url.scheme() {
         "tauri" => url.host_str() == Some("localhost"),
         "about" => url.path() == "blank",
@@ -440,7 +440,7 @@ fn run(app: &AppHandle, action: Action) {
 // [impl->req~plt-250~1]
 // [impl->req~plt-390~1]
 /// Builds the `main` window from `tauri.conf.json` (`create: false`) with link routing.
-pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+pub(crate) fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(dir) = app.path().config_dir() {
         if let Ok(home) = app.path().home_dir() {
             migrate_data_dir(
@@ -485,7 +485,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 
 // [impl->req~plt-11~1]
 /// A second launch exits; the running instance comes to the front.
-pub fn focus_main(app: &AppHandle) {
+pub(crate) fn focus_main(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
@@ -504,7 +504,7 @@ fn has_profile(dir: &Path) -> bool {
 // [impl->req~plt-180~1]
 /// Copies the pre-rename settings into `<config>/SaiLoR` once, only into an unused
 /// profile. Best effort: errors are logged, startup goes on.
-pub fn migrate_legacy(config_dir: &Path) {
+fn migrate_legacy(config_dir: &Path) {
     let target = config_dir.join("SaiLoR");
     if has_profile(&target) {
         return;
@@ -527,7 +527,7 @@ pub fn migrate_legacy(config_dir: &Path) {
 /// Moves the 1.x data folder (`<config>/SaiLoR`) to `~/.sailor` once, only if the new
 /// folder does not exist. Falls back to a copy when a rename is not possible.
 /// Best effort: errors are logged, startup goes on.
-pub fn migrate_data_dir(old: &Path, new: &Path) {
+fn migrate_data_dir(old: &Path, new: &Path) {
     if new.exists() || !old.is_dir() {
         return;
     }
@@ -541,15 +541,15 @@ pub fn migrate_data_dir(old: &Path, new: &Path) {
 }
 
 #[cfg(windows)]
-pub fn hide(dir: &Path) {
-    let _ = std::process::Command::new("attrib")
+pub(crate) fn hide(dir: &Path) {
+    let _ = crate::proc::command_hidden("attrib")
         .arg("+h")
         .arg(dir)
         .status();
 }
 
 #[cfg(not(windows))]
-pub fn hide(_dir: &Path) {}
+pub(crate) fn hide(_dir: &Path) {}
 
 // [impl->req~plt-180~1]
 /// Recursive copy that skips symlinks and never replaces an existing file.

@@ -4,12 +4,9 @@
 //! is ever attached.
 
 use crate::net::{self, Flight};
-use crate::webfetch::{is_blocked_hostname, is_blocked_ip};
 use reqwest::{Client, Method};
 use serde::Serialize;
 use serde_json::{json, Value};
-use std::net::IpAddr;
-use std::sync::LazyLock;
 use std::time::Duration;
 use tauri::Emitter;
 use url::{Host, Url};
@@ -18,10 +15,8 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(15);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 /// A pull that delivers nothing for this long is considered dead.
 const PULL_IDLE: Duration = Duration::from_secs(120);
+const MAX_MANIFEST_BYTES: usize = 4 * 1024 * 1024;
 const REGISTRY: &str = "https://registry.ollama.ai";
-
-/// Registry manifests may redirect to a CDN; this is the one client that follows.
-static FOLLOW: LazyLock<Client> = LazyLock::new(|| net::builder().build().expect("http client"));
 
 // ---- Parsers (src/llm/ollama.ts) ----
 
@@ -38,7 +33,7 @@ fn items<'a>(v: &'a Value, key: &str) -> &'a [Value] {
 }
 
 // [impl->req~llm-722~1]
-pub fn is_valid_model_tag(tag: &str) -> bool {
+fn is_valid_model_tag(tag: &str) -> bool {
     let name_ok = |s: &str| {
         !s.is_empty()
             && s.bytes()
@@ -58,7 +53,7 @@ pub fn is_valid_model_tag(tag: &str) -> bool {
 
 #[derive(Serialize, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
-pub struct OllamaModel {
+struct OllamaModel {
     name: String,
     size_bytes: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -71,7 +66,7 @@ pub struct OllamaModel {
     family: Option<String>,
 }
 
-pub fn parse_tags(json: &Value) -> Vec<OllamaModel> {
+fn parse_tags(json: &Value) -> Vec<OllamaModel> {
     items(json, "models")
         .iter()
         .filter(|m| m.is_object())
@@ -89,20 +84,20 @@ pub fn parse_tags(json: &Value) -> Vec<OllamaModel> {
         .collect()
 }
 
-pub fn capabilities_of(show: &Value) -> Vec<String> {
+fn capabilities_of(show: &Value) -> Vec<String> {
     items(show, "capabilities")
         .iter()
         .filter_map(|c| c.as_str().map(str::to_string))
         .collect()
 }
 
-pub fn context_of(show: &Value) -> Option<f64> {
+fn context_of(show: &Value) -> Option<f64> {
     let info = &show["model_info"];
     let arch = text(&info["general.architecture"])?;
     num(&info[format!("{arch}.context_length").as_str()]).filter(|n| *n > 0.0)
 }
 
-pub fn thinking_of(show: &Value) -> Value {
+fn thinking_of(show: &Value) -> Value {
     let values: Vec<&str> = items(&show["thinking"], "values")
         .iter()
         .filter_map(Value::as_str)
@@ -125,7 +120,7 @@ fn num_or_max(v: &Value) -> Option<f64> {
 }
 
 /// KV-cache size at `num_ctx` (f16 K and V): 2 * layers * kv heads * head dim * 2 bytes * ctx.
-pub fn estimate_kv_bytes(info: &Value, num_ctx: f64) -> Option<f64> {
+fn estimate_kv_bytes(info: &Value, num_ctx: f64) -> Option<f64> {
     let arch = text(&info["general.architecture"])?;
     let key = |k: &str| &info[format!("{arch}.{k}").as_str()];
     let nonzero = |n: Option<f64>| n.filter(|x| *x != 0.0);
@@ -143,7 +138,7 @@ pub fn estimate_kv_bytes(info: &Value, num_ctx: f64) -> Option<f64> {
 
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "camelCase")]
-pub struct OllamaRunning {
+struct OllamaRunning {
     name: String,
     size_bytes: f64,
     size_vram: f64,
@@ -153,7 +148,7 @@ pub struct OllamaRunning {
     expires_at: Option<String>,
 }
 
-pub fn parse_ps(json: &Value) -> Vec<OllamaRunning> {
+fn parse_ps(json: &Value) -> Vec<OllamaRunning> {
     items(json, "models")
         .iter()
         .filter(|m| m.is_object())
@@ -170,7 +165,7 @@ pub fn parse_ps(json: &Value) -> Vec<OllamaRunning> {
 }
 
 /// One NDJSON line of `POST /api/pull`, as the `{...p}` object; None when not a status/error object.
-pub fn parse_pull_line(line: &str) -> Option<serde_json::Map<String, Value>> {
+fn parse_pull_line(line: &str) -> Option<serde_json::Map<String, Value>> {
     let j: Value = serde_json::from_str(line).ok()?;
     j.as_object()?;
     let error = text(&j["error"]);
@@ -198,7 +193,7 @@ pub fn parse_pull_line(line: &str) -> Option<serde_json::Map<String, Value>> {
 }
 
 // [impl->req~llm-723~1]
-pub fn manifest_url(tag: &str) -> Option<String> {
+fn manifest_url(tag: &str) -> Option<String> {
     if !is_valid_model_tag(tag) {
         return None;
     }
@@ -212,7 +207,7 @@ pub fn manifest_url(tag: &str) -> Option<String> {
 }
 
 // [impl->req~llm-723~1]
-pub fn sum_manifest_bytes(json: &Value) -> Option<f64> {
+fn sum_manifest_bytes(json: &Value) -> Option<f64> {
     let layers = json["layers"].as_array().filter(|l| !l.is_empty())?;
     layers
         .iter()
@@ -222,7 +217,7 @@ pub fn sum_manifest_bytes(json: &Value) -> Option<f64> {
 
 #[derive(Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
-pub struct LocalServerModel {
+struct LocalServerModel {
     id: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     context_tokens: Option<f64>,
@@ -233,7 +228,7 @@ pub struct LocalServerModel {
 }
 
 /// LM Studio `GET /api/v1/models`; embedding models are dropped.
-pub fn parse_lm_studio_models(json: &Value) -> Vec<LocalServerModel> {
+fn parse_lm_studio_models(json: &Value) -> Vec<LocalServerModel> {
     items(json, "models")
         .iter()
         .filter(|m| m.is_object() && m["type"] != "embedding")
@@ -254,12 +249,12 @@ pub fn parse_lm_studio_models(json: &Value) -> Vec<LocalServerModel> {
         .collect()
 }
 
-pub fn parse_llama_cpp_props(json: &Value) -> Option<f64> {
+fn parse_llama_cpp_props(json: &Value) -> Option<f64> {
     num(&json["default_generation_settings"]["n_ctx"])
 }
 
 /// `GET /v1/models` of llama.cpp (`meta.n_ctx_train`) or vLLM (`max_model_len`).
-pub fn parse_open_ai_models_meta(json: &Value) -> (Vec<LocalServerModel>, bool) {
+fn parse_open_ai_models_meta(json: &Value) -> (Vec<LocalServerModel>, bool) {
     let mut vllm = false;
     let models = items(json, "data")
         .iter()
@@ -282,7 +277,7 @@ pub fn parse_open_ai_models_meta(json: &Value) -> (Vec<LocalServerModel>, bool) 
 
 // [impl->req~llm-722~1]
 /// Origin and `isLocal` of a renderer-supplied server URL.
-pub fn check_base_url(raw: &str) -> Result<(String, bool), String> {
+fn check_base_url(raw: &str) -> Result<(String, bool), String> {
     let url = Url::parse(raw).map_err(|_| "Invalid server URL.".to_string())?;
     if url.scheme() != "http" && url.scheme() != "https" {
         return Err(format!("Unsupported URL scheme \"{}:\".", url.scheme()));
@@ -292,18 +287,14 @@ pub fn check_base_url(raw: &str) -> Result<(String, bool), String> {
     }
     let link_local = match url.host() {
         Some(Host::Ipv4(v4)) => v4.is_link_local(),
-        Some(Host::Ipv6(v6)) => (v6.segments()[0] & 0xffc0) == 0xfe80,
-        _ => false,
+        Some(Host::Ipv6(v6)) => net::is_ipv6_link_local(v6),
+        Some(Host::Domain(_)) => false,
+        None => return Err("Invalid server URL.".into()),
     };
     if link_local {
         return Err("Link-local addresses are not allowed.".into());
     }
-    let is_local = match url.host() {
-        Some(Host::Domain(d)) => is_blocked_hostname(d),
-        Some(Host::Ipv4(v4)) => is_blocked_ip(IpAddr::V4(v4)),
-        Some(Host::Ipv6(v6)) => is_blocked_ip(IpAddr::V6(v6)),
-        None => return Err("Invalid server URL.".into()),
-    };
+    let is_local = net::is_local_url(&url);
     // ponytail: the path is dropped, so a server behind a path-prefixed reverse proxy is unreachable here.
     Ok((url.origin().ascii_serialization(), is_local))
 }
@@ -375,89 +366,103 @@ async fn request(
 }
 
 /// Check the URL and the optional model tag before any request.
-fn server(base_url: &str, model: Option<&str>) -> Result<(String, bool), Value> {
-    let base = check_base_url(base_url).map_err(fail)?;
+fn server(base_url: &str, model: Option<&str>) -> Result<(String, bool), String> {
+    let base = check_base_url(base_url)?;
     if model.is_some_and(|m| !is_valid_model_tag(m)) {
-        return Err(fail("Invalid model name."));
+        return Err("Invalid model name.".into());
     }
     Ok(base)
 }
 
-macro_rules! try_ {
-    ($e:expr) => {
-        match $e {
-            Ok(v) => v,
-            Err(e) => return e,
+fn unwrap_or_fail(r: Result<Value, String>) -> Value {
+    r.unwrap_or_else(fail)
+}
+
+async fn get(client: &Client, origin: &str, path: &str) -> Result<Value, String> {
+    request(client, origin, path, Method::GET, None, REQUEST_TIMEOUT).await
+}
+
+async fn version(client: &Client, base_url: &str) -> Value {
+    unwrap_or_fail(
+        async {
+            let (origin, is_local) = server(base_url, None)?;
+            let j = get(client, &origin, "/api/version").await?;
+            let v = j["version"].as_str().ok_or("Not an Ollama server.")?;
+            Ok(json!({ "ok": true, "version": v, "isLocal": is_local }))
         }
-    };
-}
-
-async fn get(client: &Client, origin: &str, path: &str) -> Result<Value, Value> {
-    request(client, origin, path, Method::GET, None, REQUEST_TIMEOUT)
-        .await
-        .map_err(fail)
-}
-
-pub async fn version(client: &Client, base_url: &str) -> Value {
-    let (origin, is_local) = try_!(server(base_url, None));
-    let j = try_!(get(client, &origin, "/api/version").await);
-    match j["version"].as_str() {
-        Some(v) => json!({ "ok": true, "version": v, "isLocal": is_local }),
-        None => fail("Not an Ollama server."),
-    }
-}
-
-pub async fn list(client: &Client, base_url: &str) -> Value {
-    let (origin, is_local) = try_!(server(base_url, None));
-    let j = try_!(get(client, &origin, "/api/tags").await);
-    json!({ "ok": true, "models": parse_tags(&j), "isLocal": is_local })
-}
-
-pub async fn show(client: &Client, base_url: &str, model: &str, num_ctx: Option<f64>) -> Value {
-    let (origin, _) = try_!(server(base_url, Some(model)));
-    let body = Some(json!({ "model": model }));
-    let j = try_!(request(
-        client,
-        &origin,
-        "/api/show",
-        Method::POST,
-        body,
-        REQUEST_TIMEOUT
+        .await,
     )
-    .await
-    .map_err(fail));
-    let ctx = num_ctx.filter(|n| n.fract() == 0.0 && *n > 0.0);
-    json!({ "ok": true, "info": {
-        "capabilities": capabilities_of(&j),
-        "contextTokens": context_of(&j),
-        "thinking": thinking_of(&j),
-        "kvBytes": ctx.and_then(|c| estimate_kv_bytes(&j["model_info"], c)),
-    }})
 }
 
-pub async fn ps(client: &Client, base_url: &str) -> Value {
-    let (origin, _) = try_!(server(base_url, None));
-    let j = try_!(get(client, &origin, "/api/ps").await);
-    json!({ "ok": true, "running": parse_ps(&j) })
-}
-
-pub async fn delete(client: &Client, base_url: &str, model: &str) -> Value {
-    let (origin, _) = try_!(server(base_url, Some(model)));
-    let body = Some(json!({ "model": model }));
-    try_!(request(
-        client,
-        &origin,
-        "/api/delete",
-        Method::DELETE,
-        body,
-        REQUEST_TIMEOUT
+async fn list(client: &Client, base_url: &str) -> Value {
+    unwrap_or_fail(
+        async {
+            let (origin, is_local) = server(base_url, None)?;
+            let j = get(client, &origin, "/api/tags").await?;
+            Ok(json!({ "ok": true, "models": parse_tags(&j), "isLocal": is_local }))
+        }
+        .await,
     )
-    .await
-    .map_err(fail));
-    json!({ "ok": true })
 }
 
-pub async fn manifest_size_at(client: &Client, url: &str) -> Value {
+async fn show(client: &Client, base_url: &str, model: &str, num_ctx: Option<f64>) -> Value {
+    unwrap_or_fail(
+        async {
+            let (origin, _) = server(base_url, Some(model))?;
+            let body = Some(json!({ "model": model }));
+            let j = request(
+                client,
+                &origin,
+                "/api/show",
+                Method::POST,
+                body,
+                REQUEST_TIMEOUT,
+            )
+            .await?;
+            let ctx = num_ctx.filter(|n| n.fract() == 0.0 && *n > 0.0);
+            Ok(json!({ "ok": true, "info": {
+                "capabilities": capabilities_of(&j),
+                "contextTokens": context_of(&j),
+                "thinking": thinking_of(&j),
+                "kvBytes": ctx.and_then(|c| estimate_kv_bytes(&j["model_info"], c)),
+            }}))
+        }
+        .await,
+    )
+}
+
+async fn ps(client: &Client, base_url: &str) -> Value {
+    unwrap_or_fail(
+        async {
+            let (origin, _) = server(base_url, None)?;
+            let j = get(client, &origin, "/api/ps").await?;
+            Ok(json!({ "ok": true, "running": parse_ps(&j) }))
+        }
+        .await,
+    )
+}
+
+async fn delete(client: &Client, base_url: &str, model: &str) -> Value {
+    unwrap_or_fail(
+        async {
+            let (origin, _) = server(base_url, Some(model))?;
+            let body = Some(json!({ "model": model }));
+            request(
+                client,
+                &origin,
+                "/api/delete",
+                Method::DELETE,
+                body,
+                REQUEST_TIMEOUT,
+            )
+            .await?;
+            Ok(json!({ "ok": true }))
+        }
+        .await,
+    )
+}
+
+async fn manifest_size_at(client: &Client, url: &str) -> Value {
     let go = async {
         let res = client
             .get(url)
@@ -474,10 +479,12 @@ pub async fn manifest_size_at(client: &Client, url: &str) -> Value {
         if !res.status().is_success() {
             return Err(read_error(res).await);
         }
-        let bytes = res
-            .bytes()
+        let (bytes, capped) = crate::webfetch::read_capped(res, MAX_MANIFEST_BYTES)
             .await
             .map_err(|_| unreachable("registry.ollama.ai"))?;
+        if capped {
+            return Err("The Ollama manifest is too large.".into());
+        }
         let j: Value =
             serde_json::from_slice(&bytes).map_err(|_| unreachable("registry.ollama.ai"))?;
         Ok(json!({ "ok": true, "bytes": sum_manifest_bytes(&j) }))
@@ -501,14 +508,17 @@ async fn within_idle<T>(
     }
 }
 
-pub async fn pull(
+async fn pull(
     client: &Client,
     request_id: &str,
     base_url: &str,
     model: &str,
     emit: impl Fn(Value),
 ) -> Value {
-    let (origin, _) = try_!(server(base_url, Some(model)));
+    let (origin, _) = match server(base_url, Some(model)) {
+        Ok(b) => b,
+        Err(e) => return fail(e),
+    };
     if request_id.is_empty() {
         return fail("Missing request id.");
     }
@@ -564,8 +574,11 @@ pub async fn pull(
 }
 
 // [impl->req~llm-722~1]
-pub async fn discover(client: &Client, base_url: &str) -> Value {
-    let (origin, is_local) = try_!(server(base_url, None));
+async fn discover(client: &Client, base_url: &str) -> Value {
+    let (origin, is_local) = match server(base_url, None) {
+        Ok(b) => b,
+        Err(e) => return fail(e),
+    };
     let probe = |path: &'static str| {
         let origin = origin.clone();
         async move {
@@ -653,7 +666,7 @@ pub async fn ollama_delete(base_url: String, model: String) -> Result<Value, Str
 #[tauri::command]
 pub async fn ollama_manifest_size(model: String) -> Result<Value, String> {
     match manifest_url(&model) {
-        Some(url) => Ok(manifest_size_at(&FOLLOW, &url).await),
+        Some(url) => Ok(manifest_size_at(&net::FOLLOW, &url).await),
         None => Ok(fail("Invalid model name.")),
     }
 }

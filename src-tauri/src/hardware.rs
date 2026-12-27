@@ -5,7 +5,6 @@
 use serde::Serialize;
 use std::path::Path;
 use std::time::Duration;
-use tauri::Manager;
 
 #[derive(Serialize, Debug, PartialEq, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -36,7 +35,7 @@ fn has_word(lower: &str, word: &str) -> bool {
     })
 }
 
-pub fn vendor_of(name: &str) -> &'static str {
+fn vendor_of(name: &str) -> &'static str {
     let n = name.to_lowercase();
     let any = |ws: &[&str]| ws.iter().any(|w| n.contains(w));
     if any(&["nvidia", "geforce", "quadro", "tesla", "rtx", "gtx"]) {
@@ -61,7 +60,7 @@ fn gpu(name: &str) -> Gpu {
 }
 
 /// `nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits` (memory in MiB).
-pub fn parse_nvidia_smi(out: &str) -> Vec<Gpu> {
+fn parse_nvidia_smi(out: &str) -> Vec<Gpu> {
     out.lines()
         .filter_map(|line| {
             let (name, mib) = line.rsplit_once(',')?;
@@ -80,7 +79,7 @@ pub fn parse_nvidia_smi(out: &str) -> Vec<Gpu> {
 }
 
 /// `system_profiler SPDisplaysDataType -json`. Apple GPUs share system RAM, so no VRAM figure.
-pub fn parse_system_profiler(json: &str) -> Vec<Gpu> {
+fn parse_system_profiler(json: &str) -> Vec<Gpu> {
     let Ok(v) = serde_json::from_str::<serde_json::Value>(json) else {
         return vec![];
     };
@@ -93,7 +92,7 @@ pub fn parse_system_profiler(json: &str) -> Vec<Gpu> {
 }
 
 /// One adapter name per line (`Get-CimInstance Win32_VideoController`). Skips software adapters.
-pub fn parse_windows_video(out: &str) -> Vec<Gpu> {
+fn parse_windows_video(out: &str) -> Vec<Gpu> {
     const SOFTWARE: [&str; 4] = ["basic render", "basic display", "remote display", "virtual"];
     out.lines()
         .map(str::trim)
@@ -103,7 +102,7 @@ pub fn parse_windows_video(out: &str) -> Vec<Gpu> {
 }
 
 /// `lspci` lines for display controllers.
-pub fn parse_lspci(out: &str) -> Vec<Gpu> {
+fn parse_lspci(out: &str) -> Vec<Gpu> {
     const KINDS: [&str; 3] = [
         "vga compatible controller",
         "3d controller",
@@ -123,7 +122,7 @@ pub fn parse_lspci(out: &str) -> Vec<Gpu> {
 }
 
 // [impl->req~llm-702~1]
-pub fn recommend_backend(platform: &str, arch: &str, gpus: &[Gpu]) -> &'static str {
+fn recommend_backend(platform: &str, arch: &str, gpus: &[Gpu]) -> &'static str {
     let has = |v: &str| gpus.iter().any(|g| g.vendor == v);
     if platform == "darwin" {
         return if arch == "arm64" { "metal" } else { "cpu" };
@@ -143,14 +142,8 @@ pub fn recommend_backend(platform: &str, arch: &str, gpus: &[Gpu]) -> &'static s
 
 /// stdout of a tool, or "" when it is missing, fails, or outlives `limit`.
 async fn run(cmd: &str, args: &[&str], limit: Duration) -> String {
-    let mut c = tokio::process::Command::new(cmd);
-    c.args(args)
-        .kill_on_drop(true)
-        .stdin(std::process::Stdio::null());
-    #[cfg(windows)]
-    c.creation_flags(crate::localruntime::CREATE_NO_WINDOW);
-    match tokio::time::timeout(limit, c.output()).await {
-        Ok(Ok(o)) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
+    match crate::proc::run_with_timeout(cmd, args, limit).await {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
         _ => String::new(),
     }
 }
@@ -194,7 +187,7 @@ async fn probe_gpus(platform: &str, arch: &str) -> Vec<Gpu> {
 }
 
 /// Node's `process.platform` / `process.arch` names, which the renderer and catalogs use.
-fn node_names() -> (&'static str, &'static str) {
+pub(crate) fn node_names() -> (&'static str, &'static str) {
     let platform = match std::env::consts::OS {
         "macos" => "darwin",
         "windows" => "win32",
@@ -221,7 +214,7 @@ pub(crate) fn disk_free(dir: &Path) -> i64 {
 }
 
 // [impl->req~llm-702~1]
-pub async fn probe(data_dir: &Path) -> HardwareInfo {
+pub(crate) async fn probe(data_dir: &Path) -> HardwareInfo {
     let (platform, arch) = node_names();
     let gpus = probe_gpus(platform, arch).await;
     let dir = data_dir.to_path_buf();
@@ -245,11 +238,7 @@ pub async fn probe(data_dir: &Path) -> HardwareInfo {
 
 #[tauri::command]
 pub async fn local_probe(app: tauri::AppHandle) -> Result<HardwareInfo, String> {
-    let dir = app
-        .path()
-        .config_dir()
-        .map_err(crate::authz::err)?
-        .join("SaiLoR");
+    let dir = crate::localruntime::data_dir(&app)?;
     Ok(probe(&dir).await)
 }
 

@@ -7,8 +7,10 @@
 //! `"keyring": true` on the entry; Electron's safeStorage `key` blob is left in
 //! place but cannot be decrypted, so such keys must be entered once more.
 
-use crate::authz::err;
+use crate::authz::{err, lock};
 use crate::net::{self, Flight};
+use crate::paths::{truthy, write_atomic_private};
+use crate::proc::blocking;
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use reqwest::{Client, Method};
 use serde::{Deserialize, Serialize};
@@ -30,7 +32,7 @@ const MARKER: &str = "keyring";
 /// Serializes the read-modify-write of the config file across concurrent commands.
 static FILE: Mutex<()> = Mutex::new(());
 
-pub trait Keys: Sync {
+trait Keys: Sync {
     fn set(&self, id: &str, key: &str) -> Result<(), String>;
     fn get(&self, id: &str) -> Result<Option<String>, String>;
     fn delete(&self, id: &str) -> Result<(), String>;
@@ -69,17 +71,6 @@ impl Keys for Keyring {
     }
 }
 
-/// JavaScript truthiness, for `Boolean(config.noKey)`.
-fn truthy(v: &Value) -> bool {
-    match v {
-        Value::Null => false,
-        Value::Bool(b) => *b,
-        Value::Number(n) => n.as_f64().is_some_and(|f| f != 0.0),
-        Value::String(s) => !s.is_empty(),
-        _ => true,
-    }
-}
-
 // [impl->req~llm-430~1]
 fn valid_price(v: &Value) -> bool {
     v.as_f64().is_some_and(|n| n >= 0.0)
@@ -111,7 +102,7 @@ fn valid_managed(v: &Value) -> Option<Value> {
 // [impl->req~llm-40~1]
 // [impl->req~llm-60~1]
 // [impl->req~llm-530~1]
-pub fn build_call_headers(
+fn build_call_headers(
     headers: &HashMap<String, String>,
     api_key: Option<&str>,
     no_key: bool,
@@ -132,7 +123,7 @@ pub fn build_call_headers(
         .collect())
 }
 
-pub fn read_configs(path: &Path) -> Vec<Value> {
+fn read_configs(path: &Path) -> Vec<Value> {
     std::fs::read(path)
         .ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
@@ -156,19 +147,11 @@ fn read_configs_strict(path: &Path) -> Result<Vec<Value>, String> {
 
 // [impl->req~llm-50~1]
 fn write_configs(path: &Path, configs: &[Value]) -> Result<(), String> {
-    use std::io::Write;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(err)?;
     }
     let text = serde_json::to_string_pretty(configs).map_err(err)?;
-    let tmp = path.with_extension("json.tmp");
-    let mut f = std::fs::File::create(&tmp).map_err(err)?;
-    #[cfg(unix)]
-    f.set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))
-        .map_err(err)?;
-    f.write_all(text.as_bytes()).map_err(err)?;
-    drop(f);
-    std::fs::rename(&tmp, path).map_err(err)
+    write_atomic_private(path, text).map_err(err)
 }
 
 fn has_key(c: &Value) -> bool {
@@ -177,7 +160,7 @@ fn has_key(c: &Value) -> bool {
 
 // [impl->req~llm-40~1]
 /// The renderer's view: no key, no marker, only `hasKey`.
-pub fn public_configs(configs: &[Value]) -> Vec<Value> {
+fn public_configs(configs: &[Value]) -> Vec<Value> {
     configs
         .iter()
         .map(|c| {
@@ -201,7 +184,7 @@ fn id_of(c: &Value) -> Option<&str> {
 // [impl->req~llm-50~1]
 // [impl->req~llm-430~1]
 // [impl->req~llm-530~1]
-pub fn save_config(
+fn save_config(
     path: &Path,
     keys: &dyn Keys,
     config: Value,
@@ -234,14 +217,14 @@ pub fn save_config(
         }
     }
     let managed = next.get("managed").and_then(valid_managed);
-    let no_key = next.get("noKey").is_some_and(truthy) || managed.is_some();
+    let no_key = truthy(next.get("noKey")) || managed.is_some();
     next.remove("managed");
     if let Some(m) = managed {
         next.insert("managed".into(), m);
     }
     next.insert("noKey".into(), Value::Bool(no_key));
 
-    let _guard = FILE.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = lock(&FILE);
     let mut configs = read_configs_strict(path)?;
     let existing = configs.iter().position(|c| id_of(c) == Some(id.as_str()));
     // An edit with a blank key field keeps the stored key: the user cannot read it back to retype it.
@@ -264,8 +247,8 @@ pub fn save_config(
     Ok(public_configs(&configs))
 }
 
-pub fn delete_config(path: &Path, keys: &dyn Keys, id: &str) -> Result<Vec<Value>, String> {
-    let _guard = FILE.lock().unwrap_or_else(|e| e.into_inner());
+fn delete_config(path: &Path, keys: &dyn Keys, id: &str) -> Result<Vec<Value>, String> {
+    let _guard = lock(&FILE);
     let mut configs = read_configs_strict(path)?;
     if configs.iter().any(|c| id_of(c) == Some(id) && has_key(c)) {
         keys.delete(id)?;
@@ -329,21 +312,12 @@ fn http_date_ms(s: &str) -> Option<i64> {
 
 // [impl->req~llm-440~1]
 /// `Retry-After` in ms: delta-seconds or an HTTP-date, None when absent or unreadable.
-pub fn parse_retry_after(header: Option<&str>, now_ms: i64) -> Option<u64> {
+fn parse_retry_after(header: Option<&str>, now_ms: i64) -> Option<u64> {
     let t = header?.trim();
     if !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit()) {
         return t.parse::<u64>().ok().map(|s| s.saturating_mul(1000));
     }
     Some(http_date_ms(t)?.saturating_sub(now_ms).max(0) as u64)
-}
-
-fn is_local_host(u: &Url) -> bool {
-    match u.host() {
-        Some(url::Host::Domain(d)) => crate::webfetch::is_blocked_hostname(d),
-        Some(url::Host::Ipv4(v4)) => crate::webfetch::is_blocked_ip(std::net::IpAddr::V4(v4)),
-        Some(url::Host::Ipv6(v6)) => crate::webfetch::is_blocked_ip(std::net::IpAddr::V6(v6)),
-        None => false,
-    }
 }
 
 fn origin(u: &Url) -> String {
@@ -369,7 +343,7 @@ fn managed_target_url(request: &Url, server_base: &str) -> Result<Url, String> {
 // [impl->req~llm-60~1]
 // [impl->req~llm-70~1]
 // [impl->req~llm-440~1]
-pub async fn call(
+async fn call(
     path: &Path,
     keys: &dyn Keys,
     client: &Client,
@@ -380,7 +354,7 @@ pub async fn call(
         .into_iter()
         .find(|c| id_of(c) == Some(request.config_id.as_str()))
         .ok_or("That LLM target no longer exists.")?;
-    let no_key = truthy(&config["noKey"]);
+    let no_key = truthy(Some(&config["noKey"]));
     if !has_key(&config) && !no_key {
         return Err("No API key is stored for this target.".into());
     }
@@ -400,7 +374,7 @@ pub async fn call(
             origin(&target)
         ));
     }
-    if target.scheme() == "http" && has_key(&config) && !is_local_host(&target) {
+    if target.scheme() == "http" && has_key(&config) && !net::is_local_url(&target) {
         return Err("Refusing to send the API key over http to a non-local host.".into());
     }
     let api_key = if has_key(&config) {
@@ -422,13 +396,10 @@ pub async fn call(
             let (base, key) = flight
                 .run(LLM_TIMEOUT, start)
                 .await
-                .map_err(|_| "This operation was aborted")?
+                .map_err(|stop| stop.message())?
                 .map_err(err)??;
             headers.insert("Authorization".into(), format!("Bearer {key}"));
-            (
-                managed_target_url(&target, &base)?,
-                &*crate::localruntime::LOOPBACK,
-            )
+            (managed_target_url(&target, &base)?, &*net::LOOPBACK)
         }
         None => (target.clone(), client),
     };
@@ -488,7 +459,7 @@ pub async fn call(
     flight
         .run(LLM_TIMEOUT, send)
         .await
-        .unwrap_or_else(|_| Err("This operation was aborted".into()))
+        .unwrap_or_else(|stop| Err(stop.message().into()))
 }
 
 // [impl->req~plt-390~1]
@@ -498,7 +469,8 @@ fn config_file(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 
 #[tauri::command]
 pub async fn llm_configs(app: tauri::AppHandle) -> Result<Vec<Value>, String> {
-    Ok(public_configs(&read_configs(&config_file(&app)?)))
+    let path = config_file(&app)?;
+    blocking(move || Ok(public_configs(&read_configs(&path)))).await
 }
 
 #[tauri::command]
@@ -508,17 +480,13 @@ pub async fn llm_save_config(
     api_key: Option<String>,
 ) -> Result<Vec<Value>, String> {
     let path = config_file(&app)?;
-    tokio::task::spawn_blocking(move || save_config(&path, &Keyring, config, api_key))
-        .await
-        .map_err(err)?
+    blocking(move || save_config(&path, &Keyring, config, api_key)).await
 }
 
 #[tauri::command]
 pub async fn llm_delete_config(app: tauri::AppHandle, id: String) -> Result<Vec<Value>, String> {
     let path = config_file(&app)?;
-    tokio::task::spawn_blocking(move || delete_config(&path, &Keyring, &id))
-        .await
-        .map_err(err)?
+    blocking(move || delete_config(&path, &Keyring, &id)).await
 }
 
 // [impl->req~llm-530~1]
@@ -556,7 +524,7 @@ mod tests {
             ("http://api.example.com", false),
             ("http://8.8.8.8", false),
         ] {
-            assert_eq!(is_local_host(&Url::parse(u).unwrap()), local, "{u}");
+            assert_eq!(net::is_local_url(&Url::parse(u).unwrap()), local, "{u}");
         }
     }
 

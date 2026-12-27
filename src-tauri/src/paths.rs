@@ -1,12 +1,18 @@
 //! Node `path` semantics the Electron handlers relied on, plus the `paths:*` commands.
 
 use crate::authz::{lock, Session};
+use ring::digest::{Context, SHA256};
+use serde_json::Value;
+use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf, MAIN_SEPARATOR_STR};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use tauri::State;
 
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
 /// Node's `path.resolve(base, rel)`: absolute, `.`/`..` folded lexically, no links followed.
-pub fn resolve(base: &Path, rel: &Path) -> PathBuf {
+pub(crate) fn resolve(base: &Path, rel: &Path) -> PathBuf {
     let joined = base.join(rel);
     let joined = std::path::absolute(&joined).unwrap_or(joined);
     let mut out = PathBuf::new();
@@ -23,34 +29,138 @@ pub fn resolve(base: &Path, rel: &Path) -> PathBuf {
 }
 
 /// Node's `path.resolve(p)`.
-pub fn normalize(p: &Path) -> PathBuf {
+pub(crate) fn normalize(p: &Path) -> PathBuf {
     resolve(p, Path::new(""))
 }
 
-/// Node's `path.dirname(p)` for the absolute paths the renderer sends.
-/// Writes beside `dest` and renames over it, so a failed write never leaves a truncated file.
-pub fn write_atomic(dest: &Path, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
-    if std::fs::metadata(dest).is_ok_and(|m| m.permissions().readonly()) {
-        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
-    }
+fn temp_path(dest: &Path) -> PathBuf {
     let name = dest
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let tmp = dest.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
-    std::fs::write(&tmp, bytes)?;
+    let n = TEMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    dest.with_file_name(format!(".{name}.{}.{n}.tmp", std::process::id()))
+}
+
+fn write_temp(tmp: &Path, bytes: &[u8], private: bool) -> std::io::Result<()> {
+    let mut opts = std::fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    if private {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut f = opts.open(tmp)?;
+    let res = (|| -> std::io::Result<()> {
+        #[cfg(unix)]
+        if private {
+            use std::os::unix::fs::PermissionsExt;
+            f.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+        }
+        #[cfg(not(unix))]
+        let _ = private;
+        f.write_all(bytes)?;
+        f.flush()
+    })();
+    drop(f);
+    if res.is_err() {
+        let _ = std::fs::remove_file(tmp);
+    }
+    res
+}
+
+fn write_atomic_inner(dest: &Path, bytes: &[u8], private: bool) -> std::io::Result<()> {
+    if std::fs::metadata(dest).is_ok_and(|m| m.permissions().readonly()) {
+        return Err(std::io::Error::from(std::io::ErrorKind::PermissionDenied));
+    }
+    let tmp = temp_path(dest);
+    write_temp(&tmp, bytes, private)?;
     std::fs::rename(&tmp, dest).inspect_err(|_| {
         let _ = std::fs::remove_file(&tmp);
     })
 }
 
-pub fn dir_of(p: &Path) -> &Path {
+/// Writes beside `dest` and renames over it, so a failed write never leaves a truncated file.
+pub(crate) fn write_atomic(dest: &Path, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
+    write_atomic_inner(dest, bytes.as_ref(), false)
+}
+
+/// Like `write_atomic`, setting `0o600` permissions on Unix and cleaning up `.tmp` on failure.
+pub(crate) fn write_atomic_private(dest: &Path, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
+    write_atomic_inner(dest, bytes.as_ref(), true)
+}
+
+/// Like `write_atomic`, refusing to overwrite an existing file or symlink (`AlreadyExists`).
+pub(crate) fn write_atomic_new(dest: &Path, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
+    if std::fs::symlink_metadata(dest).is_ok() {
+        return Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists));
+    }
+    let tmp = temp_path(dest);
+    write_temp(&tmp, bytes.as_ref(), false)?;
+    match std::fs::hard_link(&tmp, dest) {
+        Ok(()) => {
+            let _ = std::fs::remove_file(&tmp);
+            Ok(())
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            let _ = std::fs::remove_file(&tmp);
+            Err(e)
+        }
+        Err(_) => {
+            if std::fs::symlink_metadata(dest).is_ok() {
+                let _ = std::fs::remove_file(&tmp);
+                return Err(std::io::Error::from(std::io::ErrorKind::AlreadyExists));
+            }
+            std::fs::rename(&tmp, dest).inspect_err(|_| {
+                let _ = std::fs::remove_file(&tmp);
+            })
+        }
+    }
+}
+
+/// Node's `path.dirname(p)` for the absolute paths the renderer sends.
+pub(crate) fn dir_of(p: &Path) -> &Path {
     p.parent().unwrap_or(p)
 }
 
 // [impl->req~plt-190~1]
 /// Native separators to `/`, like `.split(path.sep).join('/')`.
-pub fn slashed(p: &Path) -> String {
+pub(crate) fn slashed(p: &Path) -> String {
     p.to_string_lossy().replace(MAIN_SEPARATOR_STR, "/")
+}
+
+/// JavaScript's `String.prototype.trim` (whitespace plus UTF-8 BOM `\u{feff}`).
+pub(crate) fn js_trim(s: &str) -> &str {
+    s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+}
+
+/// JavaScript truthiness of a JSON value.
+pub(crate) fn truthy(v: Option<&Value>) -> bool {
+    match v {
+        None | Some(Value::Null) => false,
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Number(n)) => n.as_f64().is_some_and(|f| f != 0.0),
+        Some(Value::String(s)) => !s.is_empty(),
+        Some(_) => true,
+    }
+}
+
+/// Lowercase hexadecimal encoding of `bytes`.
+pub(crate) fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Lowercase hex SHA-256 digest of a file.
+pub(crate) fn sha256_file(path: &Path) -> std::io::Result<String> {
+    let mut file = std::fs::File::open(path)?;
+    let mut ctx = Context::new(&SHA256);
+    let mut buf = vec![0u8; 1 << 18];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 {
+            return Ok(hex(ctx.finish().as_ref()));
+        }
+        ctx.update(&buf[..n]);
+    }
 }
 
 #[cfg(windows)]
@@ -65,7 +175,7 @@ fn same(a: &Component, b: &Component) -> bool {
 
 // [impl->req~plt-190~1]
 /// Node's `path.relative(from, to)`, `/`-separated. Another drive yields `to` itself.
-pub fn relative(from: &Path, to: &Path) -> String {
+pub(crate) fn relative(from: &Path, to: &Path) -> String {
     let (from, to) = (normalize(from), normalize(to));
     let a: Vec<_> = from.components().collect();
     let b: Vec<_> = to.components().collect();
@@ -119,11 +229,7 @@ pub async fn paths_absolute(from_file: String, rels: Vec<String>) -> Result<Vec<
 }
 
 /// A fresh file next to a project this session knows; registered as a save target.
-pub fn sibling(
-    session: &Mutex<Session>,
-    source_file: &str,
-    file_name: &str,
-) -> Result<String, String> {
+fn sibling(session: &Mutex<Session>, source_file: &str, file_name: &str) -> Result<String, String> {
     let source = Path::new(source_file);
     if !lock(session).is_known(source) {
         return Err(format!(
@@ -237,5 +343,42 @@ mod tests {
         }
         let made = sibling(&session, &src, "b.json").unwrap();
         assert!(lock(&session).is_known(Path::new(&made)));
+    }
+
+    #[test]
+    fn atomic_writes_trim_truthy_and_sha256() {
+        let dir = std::env::temp_dir().join(format!("sailor-paths-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let p = dir.join("secret.json");
+        write_atomic_private(&p, b"abc").unwrap();
+        assert_eq!(std::fs::read(&p).unwrap(), b"abc");
+        #[cfg(unix)]
+        assert_eq!(
+            std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&p).unwrap().permissions())
+                & 0o777,
+            0o600
+        );
+        assert_eq!(
+            sha256_file(&p).unwrap(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+
+        let n = dir.join("once.json");
+        write_atomic_new(&n, b"1").unwrap();
+        assert_eq!(
+            write_atomic_new(&n, b"2").unwrap_err().kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(std::fs::read(&n).unwrap(), b"1");
+
+        assert_eq!(js_trim("\u{feff} hi \n"), "hi");
+        assert!(!truthy(None));
+        assert!(!truthy(Some(&serde_json::json!(0))));
+        assert!(!truthy(Some(&serde_json::json!(""))));
+        assert!(truthy(Some(&serde_json::json!(1))));
+        assert!(truthy(Some(&serde_json::json!({}))));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
