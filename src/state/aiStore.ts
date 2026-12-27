@@ -19,15 +19,14 @@ import {
   EXTRACT_PROMPT_VERSION,
   type Delivery,
 } from '../llm/prompt'
-import { buildRequest, extractText, extractError, wasTruncated, baseOf, PROVIDERS } from '../llm/providers'
+import { buildRequest, extractText, extractError, wasTruncated, PROVIDERS } from '../llm/providers'
 import { buildModelsRequest, parseModelsResponse } from '../llm/models'
 import { parseAnswer, coerce } from '../llm/parse'
 import { markEvidence } from '../llm/verify'
 import { resolvePath, MAX_UNBOUNDED_INDEX } from '../llm/paths'
 import { parseChatResponse } from '../llm/chat'
 import { runAgent } from '../llm/agent'
-import { chatInputBudget, estimateTokens, fitPaperText } from '../llm/budget'
-import { isLocalHost, systemOneProfileFor } from '../llm/modelProfiles'
+import { systemOneProfileFor } from '../llm/modelProfiles'
 import { withRetry, runPool, type CallLlm } from '../llm/retry'
 import { costOf } from '../llm/cost'
 import { buildFewShotBlock, countAnsweredFields, pickFewShotExamples, type FewShotExample } from '../llm/fewshot'
@@ -64,7 +63,34 @@ import { promptOverridesTag } from '../model/promptOverrides'
 import type { ResolvedDef } from '../model/schema'
 import type { AnnotationValueTree, FieldValue } from '../model/annotations'
 import { extractPdfText, countPdfPages } from '../model/pdfText'
-import { safeGet, safeRemove, safeSet } from './settings'
+import { readBoundedNum, safeGet, safeJson, safeRemove, safeSet, writeOptionalString } from './settings'
+import { readPdfBytes } from './pdfBytes'
+import {
+  DEFAULT_CONCURRENCY,
+  MAX_CONCURRENCY,
+  DEFAULT_THRESHOLD,
+  type PaperFit,
+  localTruncatedMessage,
+  fitForChat,
+  describeFit,
+  worseFit,
+  agentContextReason,
+  startBlocker,
+  isLocalModel,
+  destinationNote,
+  ensureLocalModel,
+} from './llmHelpers'
+
+export {
+  localTruncatedMessage,
+  fitForChat,
+  describeFit,
+  agentContextReason,
+  startBlocker,
+  isLocalModel,
+  destinationNote,
+  ensureLocalModel,
+}
 
 /**
  * State for the AI-assisted annotation flow, kept out of the main store as
@@ -78,12 +104,9 @@ const MODE_KEY = 'slr.llm.mode'
 const JUDGE_KEY = 'slr.llm.judge'
 const CROSSCHECK_KEY = 'slr.llm.crosscheck'
 const THRESHOLD_KEY = 'slr.llm.threshold'
-const DEFAULT_THRESHOLD = 0.8
 const FEW_SHOT_KEY = 'slr.llm.fewshot'
 const DEFAULT_FEW_SHOT_COUNT = 2
 const CONCURRENCY_KEY = 'slr.llm.concurrency'
-const DEFAULT_CONCURRENCY = 2
-const MAX_CONCURRENCY = 4
 const WEB_SEARCH_KEY = 'slr.llm.websearch'
 const FEEDBACK_KEY = 'slr.llm.feedback'
 
@@ -108,7 +131,7 @@ const MAX_AGENT_EVENTS = 5
 
 // [impl->req~llm-150~1]
 // [impl->req~llm-300~1]
-export type AiPhase =
+type AiPhase =
   | 'setup' // choosing a target, nothing sent yet
   | 'reading' // extracting the PDF's text
   | 'starting' // the app-managed local model is being started
@@ -160,7 +183,7 @@ export interface RecheckRow {
 
 // [impl->req~llm-80~1]
 /** A paper a batch run failed on, kept so the run can continue past it. */
-export interface PaperRunError {
+interface PaperRunError {
   paperId: string
   paperTitle: string
   message: string
@@ -177,7 +200,7 @@ export interface PaperSkip {
 
 /** Candidate for "annotate all papers": has a PDF, isn't finished for this
  *  seat, and has at least one unanswered field. */
-export interface AiCandidate {
+interface AiCandidate {
   id: string
   title: string
 }
@@ -458,122 +481,6 @@ function combinedSignal(a: AbortSignal, b: AbortSignal): AbortSignal {
   return c.signal
 }
 
-// ---------------------------------------------------------------------------
-// Input-window budgeting, run guards and consent wording
-// ---------------------------------------------------------------------------
-
-/** How much of a paper reached the model after it was cut to fit the window. */
-export interface PaperFit {
-  pagesKept: number
-  pagesTotal: number
-  droppedReferences: boolean
-}
-
-/** Less paper than this makes a read pointless: report the window as too small instead. */
-const MIN_PAPER_TOKENS = 256
-/** Room kept for hidden reasoning when a reasoning effort is configured. */
-const THINK_RESERVE = 4096
-
-export const AGENT_MIN_CONTEXT = 32_000
-// [impl->req~llm-741~1]
-export function localTruncatedMessage(): string {
-  return t('ai.error.localTruncated')
-}
-
-// [impl->req~llm-740~1]
-/**
- * Cuts `paperText` to what is left of `cfg`'s window after `fixedText` (system
- * prompt, few-shot block and the user-message wrapper) and the reply. Unchanged
- * when the window is unknown. Throws when the fixed parts leave no room.
- */
-export function fitForChat(cfg: LlmConfig, fixedText: string, paperText: string): { text: string; fit?: PaperFit } {
-  const budget = chatInputBudget(cfg, {
-    systemTokens: estimateTokens(fixedText),
-    thinkReserve: cfg.reasoningEffort ? THINK_RESERVE : 0,
-  })
-  if (budget === null) return { text: paperText }
-  if (budget < MIN_PAPER_TOKENS) {
-    throw new Error(
-      t('ai.fit.windowTooSmall', { tokens: cfg.contextTokens!.toLocaleString(getLanguage()) }),
-    )
-  }
-  const f = fitPaperText(paperText, budget)
-  if (!f.truncated) return { text: paperText }
-  return { text: f.text, fit: { pagesKept: f.pagesKept, pagesTotal: f.pagesTotal, droppedReferences: f.droppedReferences } }
-}
-
-// [impl->req~llm-740~1]
-/** The review note for a trimmed paper. */
-export function describeFit(model: string, fit: PaperFit): string {
-  const pages = fit.pagesKept <= 1 ? t('ai.fit.pageOne') : t('ai.fit.pageRange', { last: fit.pagesKept })
-  return (
-    t('ai.fit.trimmed', { model, pages, total: fit.pagesTotal }) +
-    (fit.droppedReferences ? `, ${t('ai.fit.referencesDropped')}` : '')
-  )
-}
-
-/** The more cut-down of two fits (the paper is judged by the least the model saw). */
-function worseFit(a: PaperFit | undefined, b: PaperFit | undefined): PaperFit | undefined {
-  return !a || (b && b.pagesKept < a.pagesKept) ? (b ?? a) : a
-}
-
-// [impl->req~llm-743~1]
-/** Why Agent mode cannot use this model, or null. Its tool results pile up in the window. */
-export function agentContextReason(cfg: Pick<LlmConfig, 'contextTokens'>): string | null {
-  return cfg.contextTokens !== undefined && cfg.contextTokens < AGENT_MIN_CONTEXT ? t('ai.agent.contextReason') : null
-}
-
-// [impl->req~llm-741~1]
-// [impl->req~llm-743~1]
-/** Why a run with these models must not start, or null. */
-export function startBlocker(mode: AiMode, annotator: LlmConfig, judge?: LlmConfig | null): string | null {
-  if (annotator.provider === 'ollama' && !annotator.contextTokens) return t('ai.ollama.contextReason')
-  if (mode !== 'agent') return null
-  const own = agentContextReason(annotator)
-  if (own) return own
-  return judge && agentContextReason(judge) ? `${t('ai.agent.contextReason')} ${t('ai.agent.judgeTooSmall')}` : null
-}
-
-/** True when the model runs on this machine (app-managed, or a loopback server). */
-export function isLocalModel(cfg: LlmConfig): boolean {
-  return !!cfg.managed || isLocalHost(baseOf(cfg))
-}
-
-// [impl->req~llm-741~1]
-/** Where a paper goes for this model, for the consent line. */
-export function destinationNote(cfg: LlmConfig): string {
-  if (isLocalModel(cfg)) return t('ai.dest.local')
-  const host = cfg.systemOneFlavor === 'cloudflare' ? 'api.cloudflare.com' : hostOf(baseOf(cfg))
-  return t('ai.dest.remote', { host })
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host
-  } catch {
-    return url
-  }
-}
-
-// [impl->req~llm-742~1]
-/**
- * An app-managed local model starts on its first call, which can take seconds
- * and fail; start it here so the run can show that phase and the real error.
- */
-export async function ensureLocalModel(cfg: LlmConfig, onStarting: () => void): Promise<void> {
-  const rt = cfg.managed ? getPlatform().localRuntime : null
-  if (!cfg.managed || !rt) return
-  const id = cfg.managed.catalogId
-  if ((await rt.status()).some((s) => s.catalogId === id && s.state === 'running')) return
-  onStarting()
-  try {
-    await rt.start(id)
-  } catch (err) {
-    const msg = (err instanceof Error ? err.message : String(err)).replace(/^Error invoking remote method '[^']*': (Error: )?/, '')
-    throw new Error(t('ai.local.couldNotStart', { model: cfg.model || t('ai.local.fallbackModel'), message: msg }))
-  }
-}
-
 // [impl->req~llm-100~1]
 // [impl->req~llm-390~1]
 // [impl->req~llm-470~1]
@@ -608,7 +515,7 @@ export function batchCandidates(project: Project, currentReviewer: string | null
 }
 
 /** One finished paper usable as a few-shot worked example. */
-export interface FewShotCandidate {
+interface FewShotCandidate {
   paperId: string
   title: string
   abstract?: string
@@ -676,7 +583,7 @@ export function buildFewShotForPaper(
 /** What an interrupted all-papers run needs to pick back up where it left
  *  off. Keyed by project identity + target seat (see `batchStorageKey`), one
  *  entry per project — a newer run overwrites an older one outright. */
-export interface PersistedBatch {
+interface PersistedBatch {
   version: 1
   mode: AiMode
   configId: string
@@ -719,37 +626,23 @@ function batchStorageKey(seat: string | null): string {
 function persistBatch(seat: string | null, data: PersistedBatch): void {
   // No project (closed mid-run) or no identity: a key would collide with others.
   if (!projectIdentityKey()) return
-  try {
-    const full = JSON.stringify(data)
-    const toWrite = full.length > PERSIST_SIZE_CAP
-      ? JSON.stringify({ ...data, rows: undefined, notes: undefined, errors: undefined, recheckRows: undefined })
-      : full
-    localStorage?.setItem(batchStorageKey(seat), toWrite)
-  } catch {
-    /* ignore (private mode / disabled storage / quota) */
-  }
+  const full = JSON.stringify(data)
+  const toWrite = full.length > PERSIST_SIZE_CAP
+    ? JSON.stringify({ ...data, rows: undefined, notes: undefined, errors: undefined, recheckRows: undefined })
+    : full
+  safeSet(batchStorageKey(seat), toWrite)
 }
 
 // [impl->req~llm-510~1]
 function readPersistedBatch(seat: string | null): PersistedBatch | null {
   if (!projectIdentityKey()) return null
-  try {
-    const raw = localStorage?.getItem(batchStorageKey(seat))
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as PersistedBatch
-    return parsed.version === 1 ? parsed : null
-  } catch {
-    return null
-  }
+  const parsed = safeJson(safeGet(batchStorageKey(seat))) as PersistedBatch | null
+  return parsed?.version === 1 ? parsed : null
 }
 
 // [impl->req~llm-510~1]
 function clearPersistedBatch(seat: string | null): void {
-  try {
-    localStorage?.removeItem(batchStorageKey(seat))
-  } catch {
-    /* ignore */
-  }
+  safeRemove(batchStorageKey(seat))
 }
 
 // ---------------------------------------------------------------------------
@@ -773,26 +666,386 @@ function rolesStorageKey(): string {
 // [impl->req~llm-540~1]
 function readProjectRoles(): StoredRoles {
   if (!projectIdentityKey()) return {}
-  try {
-    const raw = localStorage?.getItem(rolesStorageKey())
-    return raw ? (JSON.parse(raw) as StoredRoles) : {}
-  } catch {
-    return {}
-  }
+  const parsed = safeJson(safeGet(rolesStorageKey()))
+  return parsed && typeof parsed === 'object' ? (parsed as StoredRoles) : {}
 }
 
 // [impl->req~llm-540~1]
 function writeProjectRole(patch: StoredRoles): void {
   if (!projectIdentityKey()) return
-  try {
-    localStorage?.setItem(rolesStorageKey(), JSON.stringify({ ...readProjectRoles(), ...patch }))
-  } catch {
-    /* ignore (private mode / disabled storage) */
+  safeSet(rolesStorageKey(), JSON.stringify({ ...readProjectRoles(), ...patch }))
+}
+
+interface PaperDispatchResult {
+  answer: LlmAnswer
+  paperText: string
+  calls: number
+  baseUsage: { inputTokens: number; outputTokens: number }
+  paperCost: number
+  roundsForPaper?: number
+  webSearchesForPaper: number
+  fitForPaper?: PaperFit
+  infoNotes: string[]
+  recheckReply?: Awaited<ReturnType<typeof runOnePaperPrompt>>['recheck']
+  rowChecked: (sug: Suggestion) => boolean
+}
+
+/** Drop suggestions hidden by conditional visibility or duplicating existing unique values. */
+function filterSuggestions(
+  schema: Project['schema'],
+  tree: AnnotationValueTree | undefined,
+  answer: LlmAnswer,
+): LlmAnswer {
+  let out = answer
+  // [impl->req~llm-760~1]
+  const hidden = dropHiddenSuggestions(schema, tree, out.fields)
+  if (hidden.dropped.length > 0) {
+    out = {
+      ...out,
+      fields: hidden.kept,
+      rejected: [
+        ...out.rejected,
+        ...hidden.dropped.map((d) => ({ path: d.path, raw: d.value, reason: t('ai.paper.hiddenByCondition') })),
+      ],
+    }
+  }
+  if (tree) {
+    const { kept, dropped } = dropDuplicateSuggestions(schema, tree, out.fields)
+    if (dropped.length > 0) {
+      out = {
+        ...out,
+        fields: kept,
+        rejected: [
+          ...out.rejected,
+          ...dropped.map((d) => ({ path: d.suggestion.path, raw: d.suggestion.value, reason: d.reason })),
+        ],
+      }
+    }
+  }
+  return out
+}
+
+/** Dispatch one paper through the selected mode (agent, classify, or prompt) and normalize its outcome. */
+async function dispatchPaperMode(opts: {
+  mode: AiMode
+  project: Project
+  paper: Paper
+  tree: AnnotationValueTree | undefined
+  targets: FieldTarget[]
+  recheckTargets: RecheckTarget[]
+  config: LlmConfig
+  judgeCfg: LlmConfig | undefined
+  callLlm: CallLlm
+  signal: AbortSignal
+  setPhase: (p: AiPhase) => void
+  onAgentEvent: (msg: string) => void
+  fewShotBlock: string
+  webSearchOn: boolean
+  confidenceThreshold: number
+}): Promise<PaperDispatchResult> {
+  const { mode, project, paper, tree, targets, recheckTargets, config, judgeCfg, callLlm, signal, setPhase } = opts
+  // [impl->req~llm-410~1]
+  // [impl->req~llm-580~1]
+  if (mode === 'agent') {
+    const result = await runOnePaperAgent(
+      project,
+      paper,
+      tree,
+      targets,
+      config,
+      judgeCfg,
+      callLlm,
+      signal,
+      opts.onAgentEvent,
+      setPhase,
+      opts.fewShotBlock,
+      opts.webSearchOn,
+    )
+    // Agent + judge share one combined `usage`; the judge's own portion
+    // (`judgeUsage`) is priced against the judge target, the remainder against
+    // the agent's — see `estimateCostSplit`'s sibling logic in cost.ts.
+    const agentPortion = {
+      inputTokens: result.usage.inputTokens - result.judgeUsage.inputTokens,
+      outputTokens: result.usage.outputTokens - result.judgeUsage.outputTokens,
+    }
+    return {
+      answer: result.answer,
+      paperText: result.paperText,
+      calls: result.usage.calls,
+      baseUsage: { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens },
+      paperCost: (costOf(agentPortion, config) ?? 0) + (costOf(result.judgeUsage, judgeCfg ?? config) ?? 0),
+      roundsForPaper: result.rounds,
+      webSearchesForPaper: result.usage.webSearches ?? 0,
+      fitForPaper: result.fit,
+      infoNotes: [],
+      // Web-sourced values whose page we never saw start unticked too.
+      rowChecked: (sug) => sug.judge?.verdict === 'accept' && !sug.webUnverified,
+    }
+  }
+  if (mode === 'classify') {
+    const result = await runOnePaperClassify(
+      project.schema,
+      paper,
+      tree,
+      targets,
+      config,
+      callLlm,
+      signal,
+      setPhase,
+    )
+    return {
+      answer: result.answer,
+      paperText: '',
+      calls: result.calls,
+      baseUsage: result.usage,
+      paperCost: costOf(result.usage, config) ?? 0,
+      webSearchesForPaper: 0,
+      infoNotes: result.info,
+      rowChecked: (sug) => (sug.confidence ?? 0) >= opts.confidenceThreshold,
+    }
+  }
+  const result = await runOnePaperPrompt(
+    project,
+    paper,
+    tree,
+    targets,
+    recheckTargets,
+    config,
+    callLlm,
+    signal,
+    setPhase,
+    opts.fewShotBlock,
+  )
+  return {
+    answer: result.answer,
+    paperText: result.paperText,
+    calls: result.calls,
+    baseUsage: result.usage,
+    paperCost: costOf(result.usage, config) ?? 0,
+    webSearchesForPaper: 0,
+    fitForPaper: result.fit,
+    infoNotes: [],
+    recheckReply: result.recheck,
+    // Confidence-aware default (REQ-LLM-580): a row with no confidence stays
+    // ticked, one below the threshold starts unticked for a closer look.
+    // Classify mode is stricter: a row with no confidence starts unticked there.
+    // A quote missing from the paper starts unticked too (REQ-LLM-770).
+    rowChecked: (sug) =>
+      (sug.confidence === null || sug.confidence >= opts.confidenceThreshold) && sug.evidenceCheck !== 'notFound',
   }
 }
 
 export const useAiStore = create<AiState>()(
   immer((set, get) => {
+    /** Commit one completed paper's rows, usage, spend, and notes into store state. */
+    const recordPaperResult = (
+      paper: Paper,
+      config: LlmConfig,
+      crossCheckCfg: LlmConfig | undefined,
+      confidenceThreshold: number,
+      fewShotIncluded: number,
+      dispatched: PaperDispatchResult,
+      crossCheckResult: Awaited<ReturnType<typeof runCrossCheck>> | null,
+    ): void => {
+      const { answer, calls, baseUsage, paperCost, roundsForPaper, webSearchesForPaper, fitForPaper, infoNotes, recheckReply, rowChecked } = dispatched
+      set((s) => {
+        for (const sug of answer.fields) {
+          const cmp = crossCheckResult?.comparisons.get(sug.path)
+          let checked = rowChecked(sug)
+          if (cmp && !cmp.agrees && cmp.p >= confidenceThreshold) checked = false
+          s.rows.push({
+            paperId: paper.id,
+            paperTitle: paper.title,
+            reviewer: get().targetSeat,
+            suggestion: sug,
+            checked,
+            crossCheck: cmp,
+            // Mirrors the initial `checked` decision, so it survives
+            // the reviewer re-ticking the row (REQ-LLM-580).
+            // [impl->req~llm-410~1]
+            // [impl->req~llm-580~1]
+            flagged: !checked,
+          })
+        }
+        s.usage.calls += calls + (crossCheckResult?.calls ?? 0)
+        s.usage.inputTokens += baseUsage.inputTokens + (crossCheckResult?.usage.inputTokens ?? 0)
+        s.usage.outputTokens += baseUsage.outputTokens + (crossCheckResult?.usage.outputTokens ?? 0)
+        s.spentSoFar += paperCost + (crossCheckResult ? (costOf(crossCheckResult.usage, crossCheckCfg!) ?? 0) : 0)
+        if (roundsForPaper !== undefined) s.roundsByPaper[paper.id] = roundsForPaper
+        if (webSearchesForPaper > 0) s.webSearchesByPaper[paper.id] = webSearchesForPaper
+        for (const outcome of recheckReply?.outcomes ?? []) {
+          s.recheckRows.push({
+            paperId: paper.id,
+            paperTitle: paper.title,
+            reviewer: get().targetSeat,
+            outcome,
+            checked: false,
+          })
+        }
+        for (const m of [...(answer.schemaRemarks ?? []), ...(recheckReply?.schemaRemarks ?? [])]) {
+          s.remarks.push({ ...m, paperId: paper.id })
+        }
+        if (fewShotIncluded > 0) s.fewShotByPaper[paper.id] = fewShotIncluded
+        if (fitForPaper) s.fitByPaper[paper.id] = fitForPaper
+        const skipped = [
+          ...answer.skipped,
+          ...(crossCheckResult?.error ? [{ path: '(cross-check)', reason: crossCheckResult.error }] : []),
+          ...(recheckReply?.error ? [{ path: '(re-check)', reason: recheckReply.error }] : []),
+        ]
+        const rejected = [...answer.rejected, ...(recheckReply?.rejected ?? [])]
+        const info = [...(fitForPaper ? [describeFit(config.model, fitForPaper)] : []), ...infoNotes]
+        if (skipped.length > 0 || rejected.length > 0 || info.length > 0) {
+          s.notes.push({ paperId: paper.id, paperTitle: paper.title, skipped, rejected, ...(info.length ? { info } : {}) })
+        }
+      })
+    }
+
+    /** Run a single paper within `executeBatch`, handling spend cap, skip/abort, errors, and persistence. */
+    const executeOnePaper = async (
+      paper: Paper,
+      ctx: {
+        project: Project
+        targetSeat: string | null
+        myController: AbortController
+        setPhase: (p: AiPhase) => void
+        persist: () => void
+        doneIds: string[]
+        config: LlmConfig
+        judgeCfg: LlmConfig | undefined
+        crossCheckCfg: LlmConfig | undefined
+        mode: AiMode
+        callLlm: CallLlm
+        cap: number | null
+        fewShotOn: boolean
+        fewShotCandidatesList: FewShotCandidate[]
+        fewShotCount: number
+        confidenceThreshold: number
+        recheck: boolean
+        webSearchOn: boolean
+      },
+    ): Promise<void> => {
+      if (controller !== ctx.myController) return // superseded — discard silently
+      const paperController = new AbortController()
+      try {
+        if (ctx.cap !== null && get().spentSoFar > ctx.cap) {
+          set((s) => { s.spendCapHit = true })
+          return // stop starting new papers; this one stays a resume candidate
+        }
+
+        set((s) => { s.inFlightPapers.push({ id: paper.id, title: paper.title }) })
+
+        // A per-paper controller, layered on the batch's own — aborting it
+        // (via `skipPaper`) cancels only this paper's calls, leaving the rest
+        // of the batch (and its own `myController`) untouched.
+        paperControllers.set(paper.id, paperController)
+        const paperSignal = combinedSignal(ctx.myController.signal, paperController.signal)
+
+        const tree = currentTree(ctx.project, ctx.targetSeat, paper)
+        // A finished paper is only ever re-checked (it is a candidate only
+        // because re-check is on), never filled.
+        const finished = currentFinished(ctx.project, ctx.targetSeat, paper) === true
+        const targets = get().allPapers
+          ? finished
+            ? []
+            : unansweredFields(ctx.project.schema, tree ?? undefined)
+          : get().targets
+        const recheckTargets = ctx.recheck && tree ? answeredFields(ctx.project.schema, tree) : []
+        if (get().allPapers && targets.length === 0 && recheckTargets.length === 0) return
+
+        const fewShotForPaper = ctx.fewShotOn
+          ? buildFewShotForPaper(ctx.project.schema, ctx.fewShotCandidatesList, ctx.fewShotCount, paper.id)
+          : { block: '', included: 0 }
+
+        const dispatched = await dispatchPaperMode({
+          mode: ctx.mode,
+          project: ctx.project,
+          paper,
+          tree: tree ?? undefined,
+          targets,
+          recheckTargets,
+          config: ctx.config,
+          judgeCfg: ctx.judgeCfg,
+          callLlm: ctx.callLlm,
+          signal: paperSignal,
+          setPhase: ctx.setPhase,
+          onAgentEvent: (msg) => {
+            if (controller !== ctx.myController) return
+            set((s) => {
+              // Tagged with the paper's title: several papers can be in flight
+              // together, so a bare message no longer says which one it's about.
+              s.agentEvents.push(`${paper.title}: ${msg}`)
+              if (s.agentEvents.length > MAX_AGENT_EVENTS) s.agentEvents.shift()
+            })
+          },
+          fewShotBlock: fewShotForPaper.block,
+          webSearchOn: ctx.webSearchOn,
+          confidenceThreshold: ctx.confidenceThreshold,
+        })
+        if (controller !== ctx.myController) return
+
+        dispatched.answer = filterSuggestions(ctx.project.schema, tree ?? undefined, dispatched.answer)
+
+        // Cross-check (prompt/agent only, optional role): compare each eligible
+        // proposed value against System One's own answer. Never fails the paper.
+        const crossCheckResult =
+          ctx.crossCheckCfg && ctx.mode !== 'classify'
+            ? await runCrossCheck(
+                paper,
+                targets,
+                dispatched.answer.fields,
+                ctx.crossCheckCfg,
+                dispatched.paperText,
+                ctx.callLlm,
+                paperSignal,
+                ctx.setPhase,
+              )
+            : null
+        if (controller !== ctx.myController) return
+
+        recordPaperResult(
+          paper,
+          ctx.config,
+          ctx.crossCheckCfg,
+          ctx.confidenceThreshold,
+          fewShotForPaper.included,
+          dispatched,
+          crossCheckResult,
+        )
+        if (controller === ctx.myController) {
+          ctx.doneIds.push(paper.id)
+          set((s) => { s.batchDone++ })
+        }
+      } catch (err) {
+        if (controller !== ctx.myController) return // superseded mid-call — discard silently
+        if (ctx.myController.signal.aborted) return // whole batch cancelled — stays a resume candidate, not an error
+        if (paperController.signal.aborted) {
+          // Skipped, not failed (REQ-LLM-590): not pushed to `doneIds`,
+          // so a resume re-runs it like any other not-yet-done paper.
+          set((s) => { s.skippedPapers.push({ paperId: paper.id, paperTitle: paper.title }) })
+          return
+        }
+        set((s) => {
+          s.errors.push({
+            paperId: paper.id,
+            paperTitle: paper.title,
+            message: err instanceof Error ? err.message : String(err),
+          })
+          if (err instanceof Error && (err as Error & { scanned?: boolean }).scanned) s.scanned = true
+        })
+        // A paper that failed this run isn't retried by resuming the same
+        // batch — it stays recorded in `errors` instead. Starting a fresh
+        // "annotate all papers" run picks it up again if it's still a candidate.
+        ctx.doneIds.push(paper.id)
+        set((s) => { s.batchDone++ })
+      } finally {
+        paperControllers.delete(paper.id)
+        if (controller === ctx.myController) {
+          set((s) => { s.inFlightPapers = s.inFlightPapers.filter((p) => p.id !== paper.id) })
+          ctx.persist()
+        }
+      }
+    }
+
     // [impl->req~dat-410~1]
     // [impl->req~llm-490~1]
     // [impl->req~llm-500~1]
@@ -886,287 +1139,29 @@ export const useAiStore = create<AiState>()(
       // [impl->req~llm-390~1]
       // [impl->req~llm-500~1]
       const concurrency = get().allPapers ? Math.min(Math.max(1, get().concurrency), MAX_CONCURRENCY) : 1
+      const ctx = {
+        project: app.project!,
+        targetSeat,
+        myController,
+        setPhase,
+        persist,
+        doneIds,
+        config,
+        judgeCfg,
+        crossCheckCfg,
+        mode,
+        callLlm,
+        cap,
+        fewShotOn,
+        fewShotCandidatesList,
+        fewShotCount,
+        confidenceThreshold,
+        recheck,
+        webSearchOn,
+      }
 
       try {
-        await runPool(
-          papers,
-          concurrency,
-          async (paper) => {
-            if (controller !== myController) return // superseded — discard silently
-            // Declared outside the try so the catch/finally below (a separate
-            // block scope) can still see it.
-            const paperController = new AbortController()
-            try {
-              if (cap !== null && get().spentSoFar > cap) {
-                set((s) => { s.spendCapHit = true })
-                return // stop starting new papers; this one stays a resume candidate
-              }
-
-              set((s) => { s.inFlightPapers.push({ id: paper.id, title: paper.title }) })
-
-              // A per-paper controller, layered on the batch's own — aborting
-              // it (via `skipPaper`) cancels only this paper's calls, leaving
-              // the rest of the batch (and its own `myController`) untouched.
-              paperControllers.set(paper.id, paperController)
-              const paperSignal = combinedSignal(myController.signal, paperController.signal)
-
-              const tree = currentTree(app.project!, targetSeat, paper)
-              // A finished paper is only ever re-checked (it is a candidate
-              // only because re-check is on), never filled.
-              const finished = currentFinished(app.project!, targetSeat, paper) === true
-              const targets = get().allPapers
-                ? finished
-                  ? []
-                  : unansweredFields(app.project!.schema, tree ?? undefined)
-                : get().targets
-              const recheckTargets = recheck && tree ? answeredFields(app.project!.schema, tree) : []
-              if (get().allPapers && targets.length === 0 && recheckTargets.length === 0) return
-
-              const fewShotForPaper = fewShotOn
-                ? buildFewShotForPaper(app.project!.schema, fewShotCandidatesList, fewShotCount, paper.id)
-                : { block: '', included: 0 }
-
-              // Each mode does its own model call(s), then rows/usage/cost
-              // are recorded uniformly below — cross-check (prompt/agent
-              // only) piggybacks on the same shared block.
-              let answer: LlmAnswer
-              let paperText = ''
-              let calls: number
-              let baseUsage: { inputTokens: number; outputTokens: number }
-              let paperCost: number
-              let roundsForPaper: number | undefined
-              let webSearchesForPaper = 0
-              let fitForPaper: PaperFit | undefined
-              let infoNotes: string[] = []
-              let recheckReply: Awaited<ReturnType<typeof runOnePaperPrompt>>['recheck']
-              // [impl->req~llm-410~1]
-              // [impl->req~llm-580~1]
-              let rowChecked: (sug: Suggestion) => boolean
-
-              if (mode === 'agent') {
-                const result = await runOnePaperAgent(
-                  app.project!,
-                  paper,
-                  tree ?? undefined,
-                  targets,
-                  config,
-                  judgeCfg,
-                  callLlm,
-                  paperSignal,
-                  (msg) => {
-                    if (controller !== myController) return
-                    set((s) => {
-                      // Tagged with the paper's title: several papers can be
-                      // in flight together, so a bare message no longer says
-                      // which one it's about.
-                      s.agentEvents.push(`${paper.title}: ${msg}`)
-                      if (s.agentEvents.length > MAX_AGENT_EVENTS) s.agentEvents.shift()
-                    })
-                  },
-                  setPhase,
-                  fewShotForPaper.block,
-                  webSearchOn,
-                )
-                if (controller !== myController) return
-                webSearchesForPaper = result.usage.webSearches ?? 0
-                fitForPaper = result.fit
-                // Agent + judge share one combined `usage`; the judge's own
-                // portion (`judgeUsage`) is priced against the judge target,
-                // the remainder against the agent's — see `estimateCostSplit`'s
-                // sibling logic in cost.ts for the same split, done ahead of time.
-                const agentPortion = {
-                  inputTokens: result.usage.inputTokens - result.judgeUsage.inputTokens,
-                  outputTokens: result.usage.outputTokens - result.judgeUsage.outputTokens,
-                }
-                answer = result.answer
-                paperText = result.paperText
-                calls = result.usage.calls
-                baseUsage = { inputTokens: result.usage.inputTokens, outputTokens: result.usage.outputTokens }
-                paperCost = (costOf(agentPortion, config) ?? 0) + (costOf(result.judgeUsage, judgeCfg ?? config) ?? 0)
-                roundsForPaper = result.rounds
-                // Web-sourced values whose page we never saw start unticked too.
-                rowChecked = (sug) => sug.judge?.verdict === 'accept' && !sug.webUnverified
-              } else if (mode === 'classify') {
-                const result = await runOnePaperClassify(
-                  app.project!.schema,
-                  paper,
-                  tree ?? undefined,
-                  targets,
-                  config,
-                  callLlm,
-                  paperSignal,
-                  setPhase,
-                )
-                if (controller !== myController) return
-                answer = result.answer
-                infoNotes = result.info
-                calls = result.calls
-                baseUsage = result.usage
-                paperCost = costOf(result.usage, config) ?? 0
-                rowChecked = (sug) => (sug.confidence ?? 0) >= confidenceThreshold
-              } else {
-                const result = await runOnePaperPrompt(
-                  app.project!,
-                  paper,
-                  tree ?? undefined,
-                  targets,
-                  recheckTargets,
-                  config,
-                  callLlm,
-                  paperSignal,
-                  setPhase,
-                  fewShotForPaper.block,
-                )
-                if (controller !== myController) return
-                answer = result.answer
-                paperText = result.paperText
-                fitForPaper = result.fit
-                recheckReply = result.recheck
-                calls = result.calls
-                baseUsage = result.usage
-                paperCost = costOf(result.usage, config) ?? 0
-                // Confidence-aware default (REQ-LLM-580): a row with no
-                // confidence stays ticked, one below the threshold starts
-                // unticked for a closer look. Classify mode is stricter: a row
-                // with no confidence starts unticked there.
-                // A quote missing from the paper starts unticked too (REQ-LLM-770).
-                rowChecked = (sug) =>
-                  (sug.confidence === null || sug.confidence >= confidenceThreshold) && sug.evidenceCheck !== 'notFound'
-              }
-
-              // [impl->req~llm-760~1]
-              const hidden = dropHiddenSuggestions(app.project!.schema, tree ?? undefined, answer.fields)
-              if (hidden.dropped.length > 0) {
-                answer = {
-                  ...answer,
-                  fields: hidden.kept,
-                  rejected: [
-                    ...answer.rejected,
-                    ...hidden.dropped.map((d) => ({ path: d.path, raw: d.value, reason: t('ai.paper.hiddenByCondition') })),
-                  ],
-                }
-              }
-
-              if (tree) {
-                const { kept, dropped } = dropDuplicateSuggestions(app.project!.schema, tree, answer.fields)
-                if (dropped.length > 0) {
-                  answer = {
-                    ...answer,
-                    fields: kept,
-                    rejected: [
-                      ...answer.rejected,
-                      ...dropped.map((d) => ({ path: d.suggestion.path, raw: d.suggestion.value, reason: d.reason })),
-                    ],
-                  }
-                }
-              }
-
-              // Cross-check (prompt/agent only, optional role): compare each
-              // eligible proposed value against System One's own answer.
-              // Never fails the paper — a cross-check error is just a note.
-              const crossCheckResult =
-                crossCheckCfg && mode !== 'classify'
-                  ? await runCrossCheck(
-                      paper,
-                      targets,
-                      answer.fields,
-                      crossCheckCfg,
-                      paperText,
-                      callLlm,
-                      paperSignal,
-                      setPhase,
-                    )
-                  : null
-              if (controller !== myController) return
-
-              set((s) => {
-                for (const sug of answer.fields) {
-                  const cmp = crossCheckResult?.comparisons.get(sug.path)
-                  let checked = rowChecked(sug)
-                  if (cmp && !cmp.agrees && cmp.p >= confidenceThreshold) checked = false
-                  s.rows.push({
-                    paperId: paper.id,
-                    paperTitle: paper.title,
-                    reviewer: get().targetSeat,
-                    suggestion: sug,
-                    checked,
-                    crossCheck: cmp,
-                    // Mirrors the initial `checked` decision, so it survives
-                    // the reviewer re-ticking the row (REQ-LLM-580).
-                    // [impl->req~llm-410~1]
-                    // [impl->req~llm-580~1]
-                    flagged: !checked,
-                  })
-                }
-                s.usage.calls += calls + (crossCheckResult?.calls ?? 0)
-                s.usage.inputTokens += baseUsage.inputTokens + (crossCheckResult?.usage.inputTokens ?? 0)
-                s.usage.outputTokens += baseUsage.outputTokens + (crossCheckResult?.usage.outputTokens ?? 0)
-                s.spentSoFar +=
-                  paperCost + (crossCheckResult ? (costOf(crossCheckResult.usage, crossCheckCfg!) ?? 0) : 0)
-                if (roundsForPaper !== undefined) s.roundsByPaper[paper.id] = roundsForPaper
-                if (webSearchesForPaper > 0) s.webSearchesByPaper[paper.id] = webSearchesForPaper
-                for (const outcome of recheckReply?.outcomes ?? []) {
-                  s.recheckRows.push({
-                    paperId: paper.id,
-                    paperTitle: paper.title,
-                    reviewer: get().targetSeat,
-                    outcome,
-                    checked: false,
-                  })
-                }
-                for (const m of [...(answer.schemaRemarks ?? []), ...(recheckReply?.schemaRemarks ?? [])]) {
-                  s.remarks.push({ ...m, paperId: paper.id })
-                }
-                if (fewShotForPaper.included > 0) s.fewShotByPaper[paper.id] = fewShotForPaper.included
-                if (fitForPaper) s.fitByPaper[paper.id] = fitForPaper
-                const skipped = [
-                  ...answer.skipped,
-                  ...(crossCheckResult?.error ? [{ path: '(cross-check)', reason: crossCheckResult.error }] : []),
-                  ...(recheckReply?.error ? [{ path: '(re-check)', reason: recheckReply.error }] : []),
-                ]
-                const rejected = [...answer.rejected, ...(recheckReply?.rejected ?? [])]
-                const info = [...(fitForPaper ? [describeFit(config.model, fitForPaper)] : []), ...infoNotes]
-                if (skipped.length > 0 || rejected.length > 0 || info.length > 0) {
-                  s.notes.push({ paperId: paper.id, paperTitle: paper.title, skipped, rejected, ...(info.length ? { info } : {}) })
-                }
-              })
-              if (controller === myController) {
-                doneIds.push(paper.id)
-                set((s) => { s.batchDone++ })
-              }
-            } catch (err) {
-              if (controller !== myController) return // superseded mid-call — discard silently
-              if (myController.signal.aborted) return // whole batch cancelled — stays a resume candidate, not an error
-              if (paperController.signal.aborted) {
-                // Skipped, not failed (REQ-LLM-590): not pushed to `doneIds`,
-                // so a resume re-runs it like any other not-yet-done paper.
-                set((s) => { s.skippedPapers.push({ paperId: paper.id, paperTitle: paper.title }) })
-                return
-              }
-              set((s) => {
-                s.errors.push({
-                  paperId: paper.id,
-                  paperTitle: paper.title,
-                  message: err instanceof Error ? err.message : String(err),
-                })
-                if (err instanceof Error && (err as Error & { scanned?: boolean }).scanned) s.scanned = true
-              })
-              // A paper that failed this run isn't retried by resuming the
-              // same batch — it stays recorded in `errors` instead. Starting a
-              // fresh "annotate all papers" run picks it up again if it's
-              // still a candidate.
-              doneIds.push(paper.id)
-              set((s) => { s.batchDone++ })
-            } finally {
-              paperControllers.delete(paper.id)
-              if (controller === myController) {
-                set((s) => { s.inFlightPapers = s.inFlightPapers.filter((p) => p.id !== paper.id) })
-                persist()
-              }
-            }
-          },
-          myController.signal,
-        )
+        await runPool(papers, concurrency, (paper) => executeOnePaper(paper, ctx), myController.signal)
       } finally {
         if (controller === myController) {
           stopTicker()
@@ -1367,6 +1362,7 @@ export const useAiStore = create<AiState>()(
       const tree = currentTree(app.project, targetSeat, paper)
       if (!tree) return
 
+      const saved = readPersistedBatch(targetSeat)
       set((s) => {
         s.open = true
         s.minimized = false
@@ -1409,13 +1405,11 @@ export const useAiStore = create<AiState>()(
         ).length
         // A saved batch is only offered once its target still exists —
         // otherwise there is nothing to resume with.
-        const saved = readPersistedBatch(targetSeat)
         s.resumeAvailable = saved && s.configs.some((c) => c.id === saved.configId) ? saved : null
       })
       await get().refreshConfigs()
       // `configs` may have just been (re)loaded — re-check now that it's current.
       set((s) => {
-        const saved = readPersistedBatch(targetSeat)
         s.resumeAvailable = saved && s.configs.some((c) => c.id === saved.configId) ? saved : null
       })
       // This project's own remembered role assignment wins over the global
@@ -1555,13 +1549,7 @@ export const useAiStore = create<AiState>()(
             return
           }
           try {
-            const src = await getPlatform().getPdfSource(paper.pdf, app.saveHandle ?? { kind: 'download' })
-            let bytes: ArrayBuffer
-            try {
-              bytes = await (await fetch(src.url)).arrayBuffer()
-            } finally {
-              src.revoke?.()
-            }
+            const bytes = await readPdfBytes(paper.pdf, app.saveHandle)
             const pages = await countPdfPages(bytes)
             set((s) => {
               s.pageCounts[id] = pages
@@ -1578,24 +1566,30 @@ export const useAiStore = create<AiState>()(
 
     refreshConfigs: async () => {
       const configs = await getPlatform().listLlmConfigs()
+      let persistSelected: string | undefined
+      let clearJudge = false
+      let clearCrossCheck = false
       set((s) => {
         s.configs = configs
         // Keep the selection pointing at something that still exists.
         if (!configs.some((c) => c.id === s.selectedId)) {
           s.selectedId = configs[0]?.id ?? null
-          if (s.selectedId) writeSelected(s.selectedId)
+          if (s.selectedId) persistSelected = s.selectedId
         }
         // Unlike `selectedId`, `null` here is a valid choice ("same as agent"),
         // not "nothing picked yet" — only a stale target id needs clearing.
         if (s.judgeSelectedId && !configs.some((c) => c.id === s.judgeSelectedId)) {
           s.judgeSelectedId = null
-          writeJudge(null)
+          clearJudge = true
         }
         if (s.crossCheckId && !configs.some((c) => c.id === s.crossCheckId)) {
           s.crossCheckId = null
-          writeCrossCheck(null)
+          clearCrossCheck = true
         }
       })
+      if (persistSelected !== undefined) writeSelected(persistSelected)
+      if (clearJudge) writeJudge(null)
+      if (clearCrossCheck) writeCrossCheck(null)
     },
 
     saveConfig: async (config, apiKey) => {
@@ -2163,13 +2157,7 @@ async function runOnePaperPrompt(
   setPhase('reading')
   const app = useStore.getState()
   // Same URL the viewer renders, so this works unchanged in both runtimes.
-  const src = await getPlatform().getPdfSource(paper.pdf, app.saveHandle ?? { kind: 'download' })
-  let bytes: ArrayBuffer
-  try {
-    bytes = await (await fetch(src.url)).arrayBuffer()
-  } finally {
-    src.revoke?.()
-  }
+  const bytes = await readPdfBytes(paper.pdf, app.saveHandle)
 
   let delivery = config.attach
   let paperText = ''
@@ -2292,13 +2280,7 @@ async function runOnePaperAgent(
 }> {
   setPhase('reading')
   const app = useStore.getState()
-  const src = await getPlatform().getPdfSource(paper.pdf, app.saveHandle ?? { kind: 'download' })
-  let bytes: ArrayBuffer
-  try {
-    bytes = await (await fetch(src.url)).arrayBuffer()
-  } finally {
-    src.revoke?.()
-  }
+  const bytes = await readPdfBytes(paper.pdf, app.saveHandle)
 
   // Agent mode always extracts text, even when the target delivers the PDF
   // itself: the search/read tools and the evidence check both work off it.
@@ -2428,13 +2410,7 @@ async function runOnePaperClassify(
 }> {
   setPhase('reading')
   const app = useStore.getState()
-  const src = await getPlatform().getPdfSource(paper.pdf, app.saveHandle ?? { kind: 'download' })
-  let bytes: ArrayBuffer
-  try {
-    bytes = await (await fetch(src.url)).arrayBuffer()
-  } finally {
-    src.revoke?.()
-  }
+  const bytes = await readPdfBytes(paper.pdf, app.saveHandle)
   // Unlike prompt/agent mode, no text is not fatal here: for a small-context
   // model only the title/abstract may fit anyway (see systemone.ts), and a
   // boolean/choice question can still be meaningfully answered from those alone.
@@ -2513,14 +2489,6 @@ function scannedError(): Error & { scanned: true } {
   return err
 }
 
-function safeJson(body: string): unknown {
-  try {
-    return JSON.parse(body)
-  } catch {
-    return null
-  }
-}
-
 /** ArrayBuffer → base64, in chunks so a large PDF cannot blow the argument limit. */
 function toBase64(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf)
@@ -2535,42 +2503,27 @@ function toBase64(buf: ArrayBuffer): string {
 function readSelected(): string | null { return safeGet(SELECTED_KEY) }
 function writeSelected(id: string): void { return safeSet(SELECTED_KEY, id) }
 
-function readMode(): AiMode { return (safeGet(MODE_KEY) === 'agent' ? 'agent' : 'prompt') }
+function readMode(): AiMode {
+  const raw = safeGet(MODE_KEY)
+  return raw === 'agent' || raw === 'classify' ? raw : 'prompt'
+}
 function writeMode(mode: AiMode): void { return safeSet(MODE_KEY, mode) }
 
 /** `null` ("same as agent") is stored as no key at all, not an empty string. */
 function readJudge(): string | null { return safeGet(JUDGE_KEY) }
-
-function writeJudge(id: string | null): void {
-  if (id) safeSet(JUDGE_KEY, id)
-  else safeRemove(JUDGE_KEY)
-}
+function writeJudge(id: string | null): void { writeOptionalString(JUDGE_KEY, id) }
 
 /** `null` ("no cross-check model") is stored as no key at all, same rule as `readJudge`. */
 function readCrossCheck(): string | null { return safeGet(CROSSCHECK_KEY) }
+function writeCrossCheck(id: string | null): void { writeOptionalString(CROSSCHECK_KEY, id) }
 
-function writeCrossCheck(id: string | null): void {
-  if (id) safeSet(CROSSCHECK_KEY, id)
-  else safeRemove(CROSSCHECK_KEY)
-}
-
-function readThreshold(): number {
-  const stored = safeGet(THRESHOLD_KEY)
-  if (stored === null || stored.trim() === '') return DEFAULT_THRESHOLD
-  const raw = Number(stored)
-  return Number.isFinite(raw) && raw >= 0 && raw <= 1 ? raw : DEFAULT_THRESHOLD
-}
-
+function readThreshold(): number { return readBoundedNum(THRESHOLD_KEY, DEFAULT_THRESHOLD, 0, 1) }
 function writeThreshold(n: number): void { return safeSet(THRESHOLD_KEY, String(n)) }
 
 /** Both the toggle and the count live in one key — nothing else needs them separately. */
 function readFewShotJson(): { on?: unknown; count?: unknown } {
-  try {
-    const raw = safeGet(FEW_SHOT_KEY)
-    return raw ? JSON.parse(raw) : {}
-  } catch {
-    return {}
-  }
+  const parsed = safeJson(safeGet(FEW_SHOT_KEY))
+  return parsed && typeof parsed === 'object' ? (parsed as { on?: unknown; count?: unknown }) : {}
 }
 
 function readFewShot(): boolean { return Boolean(readFewShotJson().on) }
@@ -2590,8 +2543,7 @@ function readSaveFeedback(): boolean { return safeGet(FEEDBACK_KEY) !== 'false' 
 function writeFlag(key: string, on: boolean): void { return safeSet(key, String(on)) }
 
 function readConcurrency(): number {
-  const raw = Number(safeGet(CONCURRENCY_KEY))
-  return Number.isInteger(raw) && raw >= 1 && raw <= MAX_CONCURRENCY ? raw : DEFAULT_CONCURRENCY
+  return readBoundedNum(CONCURRENCY_KEY, DEFAULT_CONCURRENCY, 1, MAX_CONCURRENCY, { integer: true })
 }
 
 function writeConcurrency(n: number): void { return safeSet(CONCURRENCY_KEY, String(n)) }

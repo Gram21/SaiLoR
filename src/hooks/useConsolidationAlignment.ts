@@ -113,9 +113,9 @@ export function useConsolidationAlignment(): void {
       if (changed) pushedUndo = true
       // Back to the event loop between nodes, so typing and scrolling stay
       // responsive while a big paper is still being matched.
-      setTimeout(step, 0)
+      handle = setTimeout(step, 0)
     }
-    const handle = setTimeout(step, 0)
+    let handle = setTimeout(step, 0)
 
     return () => {
       cancelled = true

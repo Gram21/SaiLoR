@@ -1,6 +1,6 @@
 import { CHART_TYPES, DEFAULT_CONFIG, PALETTES, type DiagramConfig } from '../model/diagram'
 import { NODE_TYPES, type GraphNodeType } from '../model/graph'
-import { safeGet, safeSet } from './settings'
+import { safeGet, safeJson, safeSet } from './settings'
 
 // [impl->req~ui-380~1]
 const DIAGRAM_KEY = 'slr.result.diagram'
@@ -9,12 +9,8 @@ const GRAPH_KEY = 'slr.result.graph'
 const clamp = (v: unknown, min: number, max: number, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback)
 
 function read(key: string): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(safeGet(key) ?? 'null')
-    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
-  } catch {
-    return {}
-  }
+  const value = safeJson(safeGet(key))
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 }
 
 /** The stored diagram settings, each value checked; anything missing or wrong falls back to the default. */
@@ -42,7 +38,7 @@ export function saveDiagramConfig(config: DiagramConfig): void {
   safeSet(DIAGRAM_KEY, JSON.stringify(config))
 }
 
-export interface GraphFilters {
+interface GraphFilters {
   /** Bit t hides edge type t of the graph legend. */
   edges: number
   nodeTypes: GraphNodeType[]

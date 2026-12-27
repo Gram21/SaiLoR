@@ -1669,4 +1669,14 @@ describe('keeping the unpulled count fresh', () => {
     await useGitStore.getState().refreshUpstream()
     expect(fetched).toBe(false)
   })
+
+  it('recovers panel.phase to idle and records error when a git operation rejects', async () => {
+    await useGitStore.getState().openPanel()
+    fakeGit.push = async () => {
+      throw new Error('network exploded')
+    }
+    await useGitStore.getState().runPush()
+    expect(useGitStore.getState().panel?.phase).toBe('idle')
+    expect(useGitStore.getState().panel?.error).toBe('network exploded')
+  })
 })

@@ -2,43 +2,22 @@
 // [impl->req~plt-96~1]
 import { create } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
-import { z } from 'zod'
-import {
-  projectSchema,
-  resolveSchema,
-  SchemaError,
-  compactVisibleIf,
-  gateOn,
-  isConditionGroup,
-  type AnnotationDef,
-  type FieldType,
-  type VisibleCondition,
-  type VisibleIfEntry,
-  type VisibleIfSpec,
-  type ScreeningConfig,
-} from '../model/schema'
-import { instanceHoldsAnswer } from '../model/annotations'
+import type { ScreeningConfig } from '../model/schema'
 import { extractPdfMeta } from '../model/pdfMeta'
-import { parseReferences, pdfHintFileName, type RefEntry } from '../model/references'
+import { parseReferences } from '../model/references'
 import {
   loadProject,
-  parseProvenance,
-  parseProtocol,
-  parseSchemaInfo,
-  KNOWN_ROOT_KEYS,
   aiSeatId,
   type Project,
   type ProjectProvenance,
   type ProjectProtocol,
 } from '../model/project'
-import { classifyImport, type DupRecord, type DupVerdict } from '../model/duplicates'
-import { paperIdProblem, paperIdsCollide } from '../model/paperId'
+import { classifyImport } from '../model/duplicates'
 import { parseYear } from '../model/year'
-import { parseMetadataEditMode, type MetadataEditMode } from '../model/metadata'
-import { paperIdFromName, parsePdfFolder, pdfFolderProblem, titleFromName } from '../model/pdfFolder'
-import { getPlatform, type OpenedProject, type PickedPdf, type ProjectLocation, type SaveHandle } from '../platform'
-import { DEFAULT_SCREENING_REASONS, screeningSchemaDefs } from '../screening/schema'
-import { screeningReason, screeningStatus } from '../screening/status'
+import type { MetadataEditMode } from '../model/metadata'
+import { pdfFolderProblem } from '../model/pdfFolder'
+import { getPlatform, type OpenedProject, type PickedPdf, type ProjectLocation } from '../platform'
+import { DEFAULT_SCREENING_REASONS } from '../screening/schema'
 import { pendingUnanimousDecisions } from '../screening/counts'
 import { renameReasonInPapers } from '../screening/reasonUsage'
 import { annotationsDirProblem, DEFAULT_ANNOTATIONS_DIR, defaultSplitDirName } from '../model/annotationsDir'
@@ -47,13 +26,84 @@ import {
   amendVersion,
   newSchemaVersionId,
   parseSchemaHistory,
-  parseSchemaVersion,
   type SchemaHistoryEntry,
 } from '../model/schemaVersion'
 import { useStore } from './store'
-import { bulkAssign, parseStrictConfig, strictConfigJson, type StrictConfig } from '../model/strict'
-import { cleanPromptOverrides, parsePromptOverrides, type PromptOverrides } from '../model/promptOverrides'
-import { HISTORY_LIMIT, pushPast } from './history'
+import { bulkAssign, type StrictConfig } from '../model/strict'
+import type { PromptOverrides } from '../model/promptOverrides'
+import { pushPast, stepHistory } from './history'
+import {
+  nextUid,
+  makeNode,
+  toAnnotationDefs,
+  fromAnnotationDefs,
+  findAndRemove,
+  findNode,
+  nodePathNames,
+  parentUidOf,
+  brokenGateFields,
+  renameGateRefs,
+  isSelfOrDescendant,
+  moveNodeIn,
+  pendingSchemaMoves,
+  pdfKeys,
+  uniqueId,
+  makePaperFromPdf,
+  splitAuthors,
+  paperToDupRecord,
+  refToDupRecord,
+  findMatchingPaper,
+  makePaperFromRef,
+  summarizeImport,
+  commitImport,
+  anyPaperAnnotated,
+  savedSchemaJsonOf,
+  buildProjectJson,
+  editorSeatFinished,
+  validateDraft,
+  partitionScreeningPapers,
+  editorStateFromOpened,
+  openError,
+  type EditorNodeKind,
+  type EditorNode,
+  type EditorPaper,
+  type EditorError,
+  type DropPosition,
+  type DuplicateDecision,
+  type DuplicateReviewDraft,
+  type ScreeningImportRow,
+  type ScreeningImportDraft,
+  type OpenedEditorState,
+} from './editorTransforms'
+
+export {
+  makeNode,
+  toAnnotationDefs,
+  fromAnnotationDefs,
+  findNode,
+  nodePathNames,
+  parentUidOf,
+  brokenGateFields,
+  isSelfOrDescendant,
+  moveNodeIn,
+  pendingSchemaMoves,
+  pdfKeys,
+  makePaperFromPdf,
+  findMatchingPaper,
+  makePaperFromRef,
+  buildProjectJson,
+  editorSeatFinished,
+  validateDraft,
+  editorStateFromOpened,
+  type EditorNodeKind,
+  type EditorNode,
+  type EditorPaper,
+  type DropPosition,
+  type DuplicateDecision,
+  type DuplicateReviewDraft,
+  type ScreeningImportRow,
+  type ScreeningImportDraft,
+}
 
 /**
  * Draft state for the project editor: build or edit a project JSON before/
@@ -62,72 +112,6 @@ import { HISTORY_LIMIT, pushPast } from './history'
  * the schema is edited — they're normalized against it next time the project
  * is opened for annotating.
  */
-
-/** A schema node in the editor. `group` means "no `type`" — a name-only
- *  sub-tree. The rest is `FieldType`, imported so it can't drift from the
- *  model layer's own set of types. */
-export type EditorNodeKind = 'group' | FieldType
-
-export interface EditorNode {
-  /** Client-side id, stable across renders. Used for React keys and drag/drop. */
-  uid: string
-  name: string
-  kind: EditorNodeKind
-  min: number
-  /** null = unbounded. */
-  max: number | null
-  description: string
-  /** Enum values; only meaningful when kind === 'string'. */
-  options: string[]
-  /** The reviewer must fill this field in; meaningless on a group. */
-  required: boolean
-  /** Gate on this node's visibility, or null for "always visible" — see
-   *  `AnnotationDef.visibleIf`. Always the expanded spec form, even for a
-   *  bare-name shorthand file; `toAnnotationDefs` compacts it back on save. */
-  visibleIf: VisibleIfSpec | null
-  /** No two entries may hold the same answer; only written for a repeatable node. */
-  unique?: boolean
-  /** Child uids that decide equality for `unique`; absent or empty means every child. */
-  uniqueBy?: string[]
-  children: EditorNode[]
-  collapsed: boolean
-}
-
-export interface EditorPaper {
-  uid: string
-  id: string
-  title: string
-  /** Comma-separated in the UI; split on save. */
-  authors: string
-  doi: string
-  /** Free text, parsed to `Paper.year`'s number (or dropped) at
-   *  `buildProjectJson`. Never a number in the editor: a mid-typed "202"
-   *  would otherwise fight a numeric input's own ideas about partial numbers. */
-  year: string
-  /** See `Paper.venue`. */
-  venue: string
-  /** What screening reads when there is no PDF attached. */
-  abstract: string
-  /** The relative path written to the JSON. */
-  pdf: string
-  /** Absolute source path (desktop only) so `pdf` can be re-derived if the JSON moves. */
-  sourcePath?: string
-  /** Preserved verbatim when editing an existing file. */
-  annotations?: unknown
-  /** True when `abstract` came from the PDF-text heuristic (`addPickedPdfs`)
-   *  rather than a reference file or typing — see `Paper.abstractFromPdf`.
-   *  Cleared once a reference import provides a real one (`fillFromRef`). */
-  abstractFromPdf?: boolean
-  extra?: Record<string, unknown>
-}
-
-export interface EditorError {
-  message: string
-  details: string[]
-}
-
-/** Where a node is dropped relative to the target. */
-export type DropPosition = 'before' | 'after' | 'inside'
 
 /**
  * One undo/redo snapshot of the draft. immer gives every field structural
@@ -159,596 +143,15 @@ interface EditorSnapshot {
  *  one undo step instead of one per keystroke. Mirrors the annotation store. */
 let lastEditKey: string | null = null
 
+/** Monotonic counter bumped on every draft mutation so `save()` can tell
+ *  whether an edit landed while the write was in flight without serializing twice. */
+let draftVersion = 0
+
 /** True when `key` repeats the previous edit (one undo step); records `key` as the latest edit either way. */
 function coalescesWithLast(key: string): boolean {
   const same = key === lastEditKey
   lastEditKey = key
   return same
-}
-
-let uidCounter = 0
-const nextUid = () => `n${uidCounter++}`
-
-export function makeNode(): EditorNode {
-  return {
-    uid: nextUid(),
-    name: '',
-    kind: 'string',
-    min: 1,
-    max: 1,
-    description: '',
-    options: [],
-    required: false,
-    visibleIf: null,
-    children: [],
-    collapsed: false,
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Conversion between the editor tree and the on-disk AnnotationDef shape
-// ---------------------------------------------------------------------------
-
-/** Deep copy of a gate, so the editor's draft never aliases the parsed file's
- *  objects (immer freezes them, and the dialog edits in place). */
-function cloneSpec(spec: VisibleIfSpec): VisibleIfSpec {
-  return {
-    mode: spec.mode,
-    conditions: spec.conditions.map((entry) =>
-      isConditionGroup(entry)
-        ? cloneSpec(entry)
-        : // `equals` copied too, not aliased — same reason as cloneSpec itself.
-          { field: entry.field, ...(entry.equals ? { equals: [...entry.equals] } : {}) },
-    ),
-  }
-}
-
-/** Drop a gate that says nothing: blank field names, and the whole thing once
- *  no condition is left. Mirrors `resolveSchema`, which drops unresolvable
- *  conditions on load — this just keeps them out of the file to begin with. */
-function cleanVisibleIf(spec: VisibleIfSpec | null): VisibleIfSpec | null {
-  if (!spec) return null
-  const conditions: VisibleIfEntry[] = []
-  for (const entry of spec.conditions) {
-    if (isConditionGroup(entry)) {
-      // An empty nested group says nothing either — same rule, one level down.
-      const nested = cleanVisibleIf(entry)
-      if (nested) conditions.push(nested)
-      continue
-    }
-    const field = entry.field.trim()
-    if (field !== '') conditions.push({ ...entry, field })
-  }
-  return conditions.length > 0 ? { mode: spec.mode, conditions } : null
-}
-
-// [impl->req~edt-100~1]
-/** Editor tree → the compact AnnotationDef[] written to `config.schema`. */
-export function toAnnotationDefs(nodes: EditorNode[]): AnnotationDef[] {
-  return nodes.map((n) => {
-    const def: AnnotationDef = { name: n.name.trim() }
-    if (n.kind !== 'group') def.type = n.kind
-    if (n.min !== 1) def.min = n.min
-    if (n.max !== 1) def.max = n.max
-    const desc = n.description.trim()
-    if (desc) def.description = desc
-    const opts = n.options.map((o) => o.trim()).filter(Boolean)
-    if (n.kind === 'string' && opts.length > 0) def.options = opts
-    // Never written for a boolean: a checkbox is never empty, so `required`
-    // is a no-op there — matches `resolveSchema`, which drops it on load too.
-    if (n.kind !== 'group' && n.kind !== 'boolean' && n.required) def.required = true
-    const vis = cleanVisibleIf(n.visibleIf)
-    if (vis) def.visibleIf = compactVisibleIf(vis)
-    if (n.unique && n.max !== 1) {
-      def.unique = true
-      const by = n.children.filter((c) => n.uniqueBy?.includes(c.uid)).map((c) => c.name.trim())
-      if (by.length > 0) def.uniqueBy = by
-    }
-    if (n.children.length > 0) def.children = toAnnotationDefs(n.children)
-    return def
-  })
-}
-
-// [impl->req~edt-100~1]
-/** AnnotationDef[] from an existing file → editor tree (assigning uids). */
-export function fromAnnotationDefs(defs: AnnotationDef[]): EditorNode[] {
-  return defs.map((d) => {
-    const children = d.children ? fromAnnotationDefs(d.children) : []
-    const uniqueBy = children.filter((c) => d.uniqueBy?.includes(c.name)).map((c) => c.uid)
-    return {
-      uid: nextUid(),
-      name: d.name,
-      kind: (d.type ?? 'group') as EditorNodeKind,
-      min: d.min ?? 1,
-      max: d.max === undefined ? 1 : d.max,
-      description: d.description ?? '',
-      options: d.options ? [...d.options] : [],
-      required: d.required ?? false,
-      visibleIf:
-        d.visibleIf === undefined
-          ? null
-          : typeof d.visibleIf === 'string'
-            ? gateOn(d.visibleIf)
-            : cloneSpec(d.visibleIf),
-      ...(d.unique ? { unique: true } : {}),
-      ...(uniqueBy.length > 0 ? { uniqueBy } : {}),
-      children,
-      collapsed: false,
-    }
-  })
-}
-
-// ---------------------------------------------------------------------------
-// Tree helpers (pure, exported for tests)
-// ---------------------------------------------------------------------------
-
-function findAndRemove(nodes: EditorNode[], uid: string): EditorNode | null {
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i].uid === uid) return nodes.splice(i, 1)[0]
-    const found = findAndRemove(nodes[i].children, uid)
-    if (found) return found
-  }
-  return null
-}
-
-export function findNode(nodes: EditorNode[], uid: string): EditorNode | null {
-  for (const n of nodes) {
-    if (n.uid === uid) return n
-    const found = findNode(n.children, uid)
-    if (found) return found
-  }
-  return null
-}
-
-/**
- * The names from the schema root down to `uid`, which is the path answers are
- * stored under — or null if the uid is not in the tree.
- */
-export function nodePathNames(nodes: EditorNode[], uid: string): string[] | null {
-  for (const n of nodes) {
-    if (n.uid === uid) return [n.name]
-    const below = nodePathNames(n.children, uid)
-    if (below) return [n.name, ...below]
-  }
-  return null
-}
-
-// [impl->req~edt-30~1]
-/** The uid of `uid`'s parent, or null at the root. Distinguishes a reorder
- *  (same parent) from a re-parenting (answer path changes, orphaning answers). */
-export function parentUidOf(nodes: EditorNode[], uid: string, parent: string | null = null): string | null | undefined {
-  for (const n of nodes) {
-    if (n.uid === uid) return parent
-    const below = parentUidOf(n.children, uid, n.uid)
-    if (below !== undefined) return below
-  }
-  return undefined
-}
-
-/**
- * The field a gate condition on `node` resolves to, by `resolveVisibleIf`'s
- * lookup order: a sibling, then an ancestor (both by bare name), then an
- * absolute path outside the node's own subtree. `bare` tells which kind of
- * reference it was.
- */
-function gateTarget(
-  nodes: EditorNode[],
-  node: EditorNode,
-  siblings: EditorNode[],
-  chain: EditorNode[],
-  field: string,
-): { target: EditorNode; bare: boolean } | undefined {
-  if (field === node.name) return undefined
-  const sib = siblings.find((x) => x.uid !== node.uid && x.name === field && x.kind !== 'group')
-  if (sib) return { target: sib, bare: true }
-  const anc = chain.find((a) => a.name === field && a.kind !== 'group')
-  if (anc) return { target: anc, bare: true }
-  const own = [...chain.map((a) => a.name), node.name].join('/')
-  if (field === own || field.startsWith(`${own}/`)) return undefined
-  let level = nodes
-  let found: EditorNode | undefined
-  for (const seg of field.split('/')) {
-    found = level.find((x) => x.name === seg)
-    if (!found) return undefined
-    level = found.children
-  }
-  return found !== undefined && found.kind !== 'group' ? { target: found, bare: false } : undefined
-}
-
-/** Every leaf condition of every gate in the tree, with how it resolves. */
-function gateConditions(
-  nodes: EditorNode[],
-): { owner: EditorNode; cond: VisibleCondition; hit: ReturnType<typeof gateTarget> }[] {
-  const out: ReturnType<typeof gateConditions> = []
-  const leaves = (spec: VisibleIfSpec): VisibleCondition[] =>
-    spec.conditions.flatMap((e) => (isConditionGroup(e) ? leaves(e) : [e]))
-  const walk = (level: EditorNode[], chain: EditorNode[]) => {
-    for (const node of level) {
-      if (node.visibleIf) {
-        for (const cond of leaves(node.visibleIf)) {
-          out.push({ owner: node, cond, hit: gateTarget(nodes, node, level, chain, cond.field) })
-        }
-      }
-      walk(node.children, [...chain, node])
-    }
-  }
-  walk(nodes, [])
-  return out
-}
-
-/**
- * Visibility conditions that name a field the node can no longer watch — the
- * field was removed, or moved out of reach. Maps the gated node's uid to the
- * offending `field` strings; absent when all of its conditions still resolve.
- */
-export function brokenGateFields(nodes: EditorNode[]): Map<string, string[]> {
-  const out = new Map<string, string[]>()
-  for (const { owner, cond, hit } of gateConditions(nodes)) {
-    if (!hit) out.set(owner.uid, [...(out.get(owner.uid) ?? []), cond.field])
-  }
-  return out
-}
-
-/**
- * After `uid` was renamed from `from`, point every gate condition that watched
- * it — or a field beneath it, by absolute path — at the new name. Resolution
- * runs against the old name, so a condition that was already broken stays so.
- */
-function renameGateRefs(nodes: EditorNode[], uid: string, from: string): void {
-  const node = findNode(nodes, uid)
-  if (!node || node.name === from || !node.name.trim()) return
-  const to = node.name
-  node.name = from
-  const hits = gateConditions(nodes).filter(
-    ({ hit }) => hit && (hit.bare ? hit.target.uid === uid : isSelfOrDescendant(nodes, uid, hit.target.uid)),
-  )
-  const targets = hits.map(({ hit }) => hit!)
-  node.name = to
-  hits.forEach(({ cond }, i) => {
-    cond.field = targets[i].bare ? to : (nodePathNames(nodes, targets[i].target.uid) ?? [to]).join('/')
-  })
-}
-
-/** True if `uid` is `ancestorUid` or lives underneath it (guards illegal moves). */
-export function isSelfOrDescendant(nodes: EditorNode[], ancestorUid: string, uid: string): boolean {
-  const ancestor = findNode(nodes, ancestorUid)
-  if (!ancestor) return false
-  if (ancestor.uid === uid) return true
-  return findNode(ancestor.children, uid) !== null
-}
-
-/** Insert `node` relative to `targetUid`. Returns false if the target is gone. */
-function insertRelative(
-  nodes: EditorNode[],
-  targetUid: string,
-  node: EditorNode,
-  position: DropPosition,
-): boolean {
-  for (let i = 0; i < nodes.length; i++) {
-    if (nodes[i].uid === targetUid) {
-      if (position === 'inside') nodes[i].children.push(node)
-      else nodes.splice(position === 'before' ? i : i + 1, 0, node)
-      return true
-    }
-    if (insertRelative(nodes[i].children, targetUid, node, position)) return true
-  }
-  return false
-}
-
-/** Move a node in the tree. Rejects dropping a node into itself or its own
- *  subtree (that would detach the subtree from the root). Exported for tests. */
-export function moveNodeIn(
-  nodes: EditorNode[],
-  dragUid: string,
-  targetUid: string,
-  position: DropPosition,
-): boolean {
-  if (dragUid === targetUid) return false
-  if (isSelfOrDescendant(nodes, dragUid, targetUid)) return false
-  const node = findAndRemove(nodes, dragUid)
-  if (!node) return false
-  if (!insertRelative(nodes, targetUid, node, position)) {
-    // Target vanished (shouldn't happen) — put it back at the top level.
-    nodes.push(node)
-    return false
-  }
-  return true
-}
-
-/** A node whose name path changed since the schema was last saved. */
-export interface PendingSchemaMove {
-  uid: string
-  /** The name path its answers are stored under now. */
-  from: string[]
-  to: string[]
-  /** Whether the answers can follow: not through a repeated group, where it
-   *  is unclear which entry an answer would land in. */
-  carried: boolean
-  /** The reviewer chose to leave the answers hidden instead. */
-  kept: boolean
-}
-
-// [impl->req~edt-41~1]
-function pathsByUid(
-  nodes: EditorNode[],
-  prefix: EditorNode[] = [],
-  out = new Map<string, EditorNode[]>(),
-): Map<string, EditorNode[]> {
-  for (const n of nodes) {
-    const chain = [...prefix, n]
-    out.set(n.uid, chain)
-    pathsByUid(n.children, chain, out)
-  }
-  return out
-}
-
-const startsWith = (path: string[], prefix: string[]) =>
-  prefix.length <= path.length && prefix.every((p, i) => path[i] === p)
-
-/**
- * The renames and moves between the schema as last saved and the draft, in
- * the order they apply (parents first, so a child's own move is expressed
- * after its parent's). A node the reviewer chose to leave behind takes its
- * descendants with it, and so does one whose answers cannot follow.
- */
-export function pendingSchemaMoves(
-  saved: EditorNode[],
-  draft: EditorNode[],
-  keepHidden: Record<string, true>,
-): PendingSchemaMove[] {
-  const before = pathsByUid(saved)
-  const after = pathsByUid(draft)
-  const out: PendingSchemaMove[] = []
-  const applied: { from: string[]; to: string[] }[] = []
-  const stuck: string[][] = []
-  const uids = [...before.keys()].sort((a, b) => before.get(a)!.length - before.get(b)!.length)
-  for (const uid of uids) {
-    const oldChain = before.get(uid)!
-    // [impl->req~dat-380~1]
-    const newChain = after.get(uid)
-    if (!newChain) continue
-    const old = oldChain.map((n) => n.name)
-    if (stuck.some((p) => startsWith(old, p))) continue
-    const cur = applied.reduce(
-      (path, m) => (startsWith(path, m.from) ? [...m.to, ...path.slice(m.from.length)] : path),
-      old,
-    )
-    const to = newChain.map((n) => n.name)
-    if (cur.length === to.length && cur.every((n, i) => n === to[i])) continue
-    let c = 0
-    while (c < cur.length - 1 && c < to.length - 1 && cur[c] === to[c]) c++
-    const single = (chain: EditorNode[]) => chain.slice(c, -1).every((n) => n.max === 1)
-    const carried = single(oldChain) && single(newChain)
-    // [impl->req~dat-350~1]
-    const kept = !!keepHidden[uid]
-    out.push({ uid, from: cur, to, carried, kept })
-    if (carried && !kept) applied.push({ from: cur, to })
-    else stuck.push(old)
-  }
-  return out
-}
-
-// ---------------------------------------------------------------------------
-// Building + validating the project JSON
-// ---------------------------------------------------------------------------
-
-export { titleFromName }
-
-/** Identity of a referenced PDF, for duplicate detection: the absolute path
- *  when we have one (desktop), else the stored relative path (browser has none). */
-export function pdfKeys(paper: Pick<EditorPaper, 'pdf' | 'sourcePath'>): string[] {
-  const keys: string[] = []
-  if (paper.sourcePath) keys.push(paper.sourcePath)
-  if (paper.pdf) keys.push(paper.pdf)
-  return keys
-}
-
-/** `base`, or `base-2`, `base-3`, … — the first form not in `taken`. */
-function uniqueId(base: string, taken: ReadonlySet<string>): string {
-  let id = base
-  let n = 2
-  while (taken.has(id)) id = `${base}-${n++}`
-  return id
-}
-
-export function makePaperFromPdf(
-  fileName: string,
-  relativePath: string,
-  sourcePath: string | undefined,
-  existingIds: Set<string>,
-): EditorPaper {
-  const id = uniqueId(paperIdFromName(fileName), existingIds)
-  return {
-    uid: nextUid(),
-    id,
-    title: titleFromName(fileName),
-    authors: '',
-    doi: '',
-    year: '',
-    venue: '',
-    abstract: '',
-    pdf: relativePath,
-    sourcePath,
-    annotations: {},
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Importing references (BibTeX / RIS / CSL-JSON)
-// ---------------------------------------------------------------------------
-
-/** Same split `buildProjectJson` uses, so the duplicate-detection adapter and
- *  the save path never disagree on what an author list is. */
-function splitAuthors(authors: string): string[] {
-  return authors
-    .split(',')
-    .map((a) => a.trim())
-    .filter(Boolean)
-}
-
-function paperToDupRecord(p: EditorPaper): DupRecord {
-  return {
-    title: p.title,
-    authors: splitAuthors(p.authors),
-    doi: p.doi || undefined,
-    // Needed on both sides so the year-gap veto (duplicates.ts) can tell a
-    // same-title/different-year pair apart, not just when the incoming ref has one.
-    year: parseYear(p.year),
-  }
-}
-
-function refToDupRecord(entry: RefEntry): DupRecord {
-  return { title: entry.title, authors: entry.authors, doi: entry.doi, year: entry.year }
-}
-
-/**
- * The existing paper a parsed reference *certainly* refers to, if any (DOI or
- * exact normalized title). A merely *probable* match is deliberately not
- * returned here: callers fill fields into the result or skip the row
- * outright, neither of which is safe on a guess. Delegates to
- * `classifyImport` so there is one place deciding "the same paper".
- */
-export function findMatchingPaper(papers: EditorPaper[], entry: RefEntry): EditorPaper | undefined {
-  const verdict = classifyImport(papers.map(paperToDupRecord), [refToDupRecord(entry)])[0]
-  if (verdict.kind !== 'certain' || verdict.target.where !== 'existing') return undefined
-  return papers[verdict.target.index]
-}
-
-/** A new row for a reference with no matching paper. No PDF is attached yet —
- *  `pdfHint`'s file name is a placeholder the user (or a later "Add PDFs…") fills in. */
-export function makePaperFromRef(entry: RefEntry, existingIds: Set<string>): EditorPaper {
-  const base = entry.title || 'paper'
-  const id = uniqueId(paperIdFromName(base), existingIds)
-  return {
-    uid: nextUid(),
-    id,
-    title: entry.title,
-    authors: entry.authors.join(', '),
-    doi: entry.doi ?? '',
-    year: entry.year !== undefined ? String(entry.year) : '',
-    venue: entry.venue ?? '',
-    abstract: entry.abstract ?? '',
-    pdf: entry.pdfHint ? pdfHintFileName(entry.pdfHint) : '',
-    annotations: {},
-  }
-}
-
-/** Fill in `match`'s empty fields from `entry`; never overwrites something the
- *  reviewer (or an earlier import) already put there. Returns whether anything changed. */
-function fillFromRef(match: EditorPaper, entry: RefEntry): boolean {
-  let changed = false
-  if (!match.title.trim() && entry.title) {
-    match.title = entry.title
-    changed = true
-  }
-  if (!match.authors.trim() && entry.authors.length > 0) {
-    match.authors = entry.authors.join(', ')
-    changed = true
-  }
-  if (!match.doi.trim() && entry.doi) {
-    match.doi = entry.doi
-    changed = true
-  }
-  if (!match.year.trim() && entry.year !== undefined) {
-    match.year = String(entry.year)
-    changed = true
-  }
-  if (!match.venue.trim() && entry.venue) {
-    match.venue = entry.venue
-    changed = true
-  }
-  // Unlike every other field here, a heuristic-extracted abstract IS allowed
-  // to be overwritten: it's lower-confidence than one a reference manager recorded.
-  if ((!match.abstract.trim() || match.abstractFromPdf) && entry.abstract) {
-    match.abstract = entry.abstract
-    match.abstractFromPdf = undefined
-    changed = true
-  }
-  return changed
-}
-
-function summarizeImport(total: number, updated: number, unchanged: number): string {
-  const parts: string[] = []
-  if (updated > 0) parts.push(tp('editor.store.updatedExisting', updated))
-  if (unchanged > 0) parts.push(t('editor.store.alreadyComplete', { count: unchanged }))
-  const detail = parts.length > 0 ? t('editor.store.importDetail', { parts: parts.join(', ') }) : ''
-  return tp('editor.store.imported', total, { detail })
-}
-
-/** `'merge'` fills `entry` into whatever paper the verdict points at (never
- *  overwriting, via `fillFromRef`); `'separate'` adds it as its own row even
- *  though something looked like a match for it. */
-export type DuplicateDecision = 'merge' | 'separate'
-
-/**
- * A batch with at least one `classifyImport`-flagged *probable* duplicate,
- * waiting on the reviewer's per-pair decision before anything is written
- * (same "nothing committed until a choice is made" shape as
- * `ScreeningImportDraft`). Only a `'probable'` verdict is ever read from `decisions`.
- */
-export interface DuplicateReviewDraft {
-  sourceName: string
-  entries: RefEntry[]
-  /** Index-aligned with `entries`, straight from `classifyImport`. */
-  verdicts: DupVerdict[]
-  /** `existingUids[j]` is the uid `classifyImport`'s `{ where: 'existing', index: j }`
-   *  refers to — a snapshot, since a verdict's index only makes sense against
-   *  the papers array as it stood at classification time. */
-  existingUids: string[]
-  /** Keyed by entry index; absent means "not decided yet". */
-  decisions: Record<number, DuplicateDecision>
-}
-
-/**
- * Commit a parsed batch into `s.papers`, in index order, per verdict and (for
- * `'probable'`) the reviewer's decision.
- *
- * Must run in index order: a `{ where: 'batch', index }` target always points
- * at an earlier entry, so `resolvedUid[target.index]` is already set by the
- * time entry `i` runs — resolving chained matches without needing a union-find.
- */
-function commitImport(
-  s: EditorState,
-  entries: RefEntry[],
-  verdicts: DupVerdict[],
-  decisions: Record<number, DuplicateDecision>,
-  existingUids: string[],
-): { updated: number; unchanged: number; added: number } {
-  const ids = new Set(s.papers.map((p) => p.id))
-  const resolvedUid: string[] = []
-  let updated = 0
-  let unchanged = 0
-  // [impl->req~edt-10~1]
-  let added = 0
-
-  entries.forEach((entry, i) => {
-    const verdict = verdicts[i]
-    const shouldMerge = verdict.kind === 'certain' || (verdict.kind === 'probable' && decisions[i] === 'merge')
-
-    if (shouldMerge && (verdict.kind === 'certain' || verdict.kind === 'probable')) {
-      const targetUid =
-        verdict.target.where === 'existing' ? existingUids[verdict.target.index] : resolvedUid[verdict.target.index]
-      // [impl->req~edt-42~1]
-      const match = targetUid ? s.papers.find((p) => p.uid === targetUid) : undefined
-      if (match) {
-        if (fillFromRef(match, entry)) updated++
-        else unchanged++
-        resolvedUid[i] = match.uid
-        return
-      }
-      // The target vanished (shouldn't happen — nothing removes a paper mid-import)
-      // — fall through and add it as its own row rather than silently dropping it.
-    }
-
-    const paper = makePaperFromRef(entry, ids)
-    ids.add(paper.id)
-    s.papers.push(paper)
-    s.justAdded[paper.uid] = true
-    resolvedUid[i] = paper.uid
-    added++
-  })
-
-  return { updated, unchanged, added }
 }
 
 /** How long a version stays open to further edits when there is no git to
@@ -801,326 +204,6 @@ async function nextSchemaVersion(
   return { schemaVersion: id, schemaHistory: [...st.schemaHistory, entry] }
 }
 
-/** Does any paper hold a recorded answer, consolidated or from a reviewer? */
-function anyPaperAnnotated(papers: EditorPaper[]): boolean {
-  const holds = (tree: unknown) =>
-    !!tree &&
-    typeof tree === 'object' &&
-    Object.values(tree).some((list) => Array.isArray(list) && list.some(instanceHoldsAnswer))
-  return papers.some((p) => {
-    const reviews = (p.extra as { reviews?: unknown } | undefined)?.reviews
-    return holds(p.annotations) || (!!reviews && typeof reviews === 'object' && Object.values(reviews).some(holds))
-  })
-}
-
-/** The schema as a save would write it, to tell whether it changed. */
-function savedSchemaJsonOf(state: { screening?: ScreeningConfig | null; nodes: EditorNode[] }): string {
-  return JSON.stringify(state.screening ? screeningSchemaDefs(state.screening) : toAnnotationDefs(state.nodes))
-}
-
-/** Assemble the raw JSON object the editor writes. */
-export function buildProjectJson(state: {
-  version: number
-  title?: string
-  aiEnabled: boolean
-  /** Optional so callers predating this option keep compiling; absent means
-   *  enabled, matching `Project.finishCheckbox`'s default. */
-  finishCheckbox?: boolean
-  reviewers: number
-  /** Optional so callers predating this option keep compiling; absent means
-   *  no AI seat, matching `Project.aiSeat`'s default. */
-  aiSeat?: boolean
-  /** Optional for the same reason; absent means `off`. */
-  metadataEdit?: MetadataEditMode
-  pdfFolder?: string
-  crossrefLookup?: boolean
-  /** Optional so existing test fixtures (and any other caller predating this
-   *  feature) keep compiling unchanged — absent means "not a screening draft". */
-  screening?: ScreeningConfig | null
-  /** Optional for the same reason `screening?` is above. Absent/null means
-   *  "not imported from another project" — the overwhelmingly common case. */
-  provenance?: ProjectProvenance | null
-  /** Optional for the same reason. Absent/null means no authored protocol. */
-  protocol?: ProjectProtocol | null
-  /** Optional for the same reason. Absent/null means no schema comment. */
-  schemaInfo?: string | null
-  /** Optional for the same reason; see `model/schemaVersion.ts`. */
-  schemaVersion?: string | null
-  schemaHistory?: SchemaHistoryEntry[]
-  /** Optional for the same reason; empty/absent means the default folder. */
-  annotationsDir?: string
-  /** Optional for the same reason. Assignments are keyed by paper `uid`. */
-  strict?: StrictConfig | null
-  promptOverrides?: PromptOverrides
-  extra: Record<string, unknown>
-  nodes: EditorNode[]
-  papers: EditorPaper[]
-}): Record<string, unknown> {
-  const promptOverrides = cleanPromptOverrides(state.promptOverrides)
-  const title = state.title?.trim()
-  const screening = state.screening ?? null
-  return {
-    ...state.extra,
-    version: state.version,
-    // Omitted when blank, so the app falls back to the file name.
-    ...(title ? { title } : {}),
-    ...(state.provenance ? { provenance: state.provenance } : {}),
-    ...(state.protocol ? { protocol: state.protocol } : {}),
-    ...(state.schemaInfo ? { schemaInfo: state.schemaInfo } : {}),
-    ...(state.annotationsDir?.trim() ? { annotationsDir: state.annotationsDir.trim() } : {}),
-    ...(state.schemaVersion ? { schemaVersion: state.schemaVersion } : {}),
-    ...(state.schemaHistory && state.schemaHistory.length > 0 ? { schemaHistory: state.schemaHistory } : {}),
-    // `ai` is only written when disabled, and `reviewers` only when it says
-    // more than the single-reviewer default — matching serializeProject.
-    config: {
-      // A screening draft's schema is the derived projection of its reasons,
-      // never the (empty) authored node list — see `Project.screening`.
-      schema: screening ? screeningSchemaDefs(screening) : toAnnotationDefs(state.nodes),
-      ...(state.aiEnabled ? { ai: true } : {}),
-      ...(state.finishCheckbox === false ? { finishCheckbox: false } : {}),
-      ...(state.reviewers > 1 ? { reviewers: state.reviewers } : {}),
-      ...(state.aiSeat ? { aiSeat: true } : {}),
-      ...(screening ? { screening: { reasons: screening.reasons } } : {}),
-      ...strictConfigJson(strictForFile(state.strict ?? null, state.papers)),
-      ...(state.metadataEdit && state.metadataEdit !== 'off' ? { metadataEdit: state.metadataEdit } : {}),
-      ...(state.pdfFolder?.trim() ? { pdfFolder: state.pdfFolder.trim() } : {}),
-      ...(state.crossrefLookup ? { crossrefLookup: true } : {}),
-      // [impl->req~llm-790~1]
-      ...(promptOverrides ? { promptOverrides } : {}),
-    },
-    papers: state.papers.map((p) => {
-      const out: Record<string, unknown> = { ...(p.extra ?? {}) }
-      out.id = p.id.trim()
-      out.title = p.title.trim()
-      out.authors = splitAuthors(p.authors)
-      // A second serializer (doesn't go through `serializeProject`), so the
-      // string→number boundary for `year` lives here, mirroring `editorStateFromOpened`.
-      const y = parseYear(p.year)
-      if (y !== undefined) out.year = y
-      if (p.venue.trim()) out.venue = p.venue.trim()
-      if (p.doi.trim()) out.doi = p.doi.trim()
-      if (p.abstract && p.abstract.trim()) out.abstract = p.abstract.trim()
-      if (p.abstractFromPdf && p.abstract && p.abstract.trim()) out.abstractFromPdf = true
-      out.pdf = p.pdf.trim()
-      out.annotations = p.annotations ?? {}
-      return out
-    }),
-  }
-}
-
-function strictForFile(strict: StrictConfig | null, papers: EditorPaper[]): StrictConfig | undefined {
-  if (!strict) return undefined
-  return {
-    enabled: strict.enabled,
-    persons: strict.persons.map((p) => ({ id: p.id, name: p.name.trim() })),
-    assignments: Object.fromEntries(
-      papers.filter((p) => strict.assignments[p.uid]).map((p) => [p.id.trim(), strict.assignments[p.uid]]),
-    ),
-    personsPerPaper: strict.personsPerPaper,
-  }
-}
-
-/** Whether the paper's file records the seat as finished. */
-export function editorSeatFinished(paper: EditorPaper | undefined, seat: number): boolean {
-  const finished = paper?.extra?.reviewsFinished as Record<string, unknown> | undefined
-  return finished?.[String(seat)] === true
-}
-
-// [impl->req~edt-120~1]
-// [impl->req~edt-320~1]
-/**
- * Validate a draft the same way loading does (structure + schema resolution),
- * plus editor-specific checks. Returns [] when the draft is valid.
- */
-export function validateDraft(state: {
-  version: number
-  title?: string
-  aiEnabled: boolean
-  finishCheckbox?: boolean
-  reviewers: number
-  /** Optional for the same reason `buildProjectJson`'s is — see there. */
-  screening?: ScreeningConfig | null
-  strict?: StrictConfig | null
-  extra: Record<string, unknown>
-  nodes: EditorNode[]
-  papers: EditorPaper[]
-}): string[] {
-  const errors: string[] = []
-  const screening = state.screening ?? null
-
-  if (!screening) {
-    // A screening draft has no authored nodes at all — the schema-building
-    // section doesn't even render — so these checks are meaningless there.
-    if (state.nodes.length === 0) {
-      errors.push(t('editor.store.schemaNeedsField'))
-    }
-    const unnamed = countUnnamed(state.nodes)
-    if (unnamed > 0) errors.push(t('editor.store.unnamedFields', { count: unnamed }))
-  } else if (screening.reasons.filter((r) => r.trim()).length === 0) {
-    errors.push(t('editor.store.screeningNeedsReason'))
-  }
-
-  state.papers.forEach((p, i) => {
-    const id = p.id.trim()
-    if (!id) {
-      errors.push(t('editor.store.paperMissingId', { n: i + 1 }))
-    } else {
-      // The id becomes a directory name verbatim (`splitProjectFiles` in
-      // `src/model/project.ts`) — reject anything that would break, or
-      // silently mismatch, on some teammate's checkout.
-      const problem = paperIdProblem(id)
-      if (problem) errors.push(t('editor.store.paperIdProblem', { n: i + 1, id, detail: problem.detail }))
-    }
-    if (!p.title.trim()) errors.push(t('editor.store.paperMissingTitle', { n: i + 1 }))
-    // Screening runs on title + abstract from a reference-manager export with
-    // no PDFs at all, so a PDF is only required outside of screening.
-    if (!p.pdf.trim() && !screening) errors.push(t('editor.store.paperNoPdf', { n: i + 1 }))
-  })
-  const ids = state.papers.map((p) => p.id.trim()).filter(Boolean)
-  // Not just an exact string match: a case-only or Unicode-normalisation-only
-  // difference collapses to the same directory on a case-insensitive
-  // checkout, or across macOS's NFD-normalising filesystem — see `paperIdsCollide`.
-  const collidingIds = new Set<string>()
-  ids.forEach((id, i) => {
-    if (ids.some((other, j) => j !== i && paperIdsCollide(id, other))) collidingIds.add(id)
-  })
-  if (collidingIds.size > 0) errors.push(t('editor.store.duplicateIds', { ids: [...collidingIds].join(', ') }))
-
-  // Only run the structural validators once the basics hold, so their messages
-  // don't pile on top of the friendlier ones above.
-  if (errors.length > 0) return errors
-
-  const json = buildProjectJson(state)
-  try {
-    const raw = projectSchema.parse(json)
-    // `buildProjectJson` always writes a non-empty `config.schema`; the zod
-    // type is only optional to accommodate other schema-validation failures.
-    resolveSchema(raw.config.schema ?? [])
-    errors.push(...parseStrictConfig(json.config, new Set(ids)).problems)
-    // [impl->req~llm-791~1]
-    errors.push(...parsePromptOverrides((json.config as { promptOverrides?: unknown }).promptOverrides).problems)
-  } catch (err) {
-    if (err instanceof z.ZodError) {
-      errors.push(...err.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`))
-    } else if (err instanceof SchemaError) {
-      errors.push(err.message)
-    } else {
-      errors.push(String(err))
-    }
-  }
-  return errors
-}
-
-function countUnnamed(nodes: EditorNode[]): number {
-  return nodes.reduce(
-    (acc, n) => acc + (n.name.trim() ? 0 : 1) + countUnnamed(n.children),
-    0,
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Importing from a screening project
-// ---------------------------------------------------------------------------
-
-/** One paper carried over from a screening project. Narrower than `EditorPaper`:
- *  `reviews`/`equal`/`aiUsage` are the screening phase's own record, meaningless
- *  against a different (annotation) schema. */
-export interface ScreeningImportRow {
-  id: string
-  title: string
-  authors: string[]
-  doi?: string
-  year?: number
-  venue?: string
-  abstract?: string
-  /** Carried from `Paper.abstractFromPdf` — the caution stays attached to the
-   *  abstract, not to which project file it currently lives in. */
-  abstractFromPdf?: boolean
-  pdf: string
-}
-
-/**
- * What `startFromScreening`/`importFromScreening` found, before the reviewer
- * answers "what about the papers nobody screened yet" — `resolveScreeningImport`
- * is what actually commits rows.
- */
-export interface ScreeningImportDraft {
-  /** `start`: a fresh editor session next to the screening JSON. `import`:
-   *  add rows into the editor session already open. */
-  target: 'start' | 'import'
-  /** Which kind of project `target: 'start'` creates. Meaningless for
-   *  `target: 'import'` — that session's kind is already fixed. */
-  startKind: 'annotation' | 'screening'
-  sourceHandle: SaveHandle
-  sourceName: string
-  /** The source project's own `title`, when it set one — not its file name. */
-  sourceTitle?: string
-  /** The source's own reasons. Seeds a `startKind: 'screening'` target's own
-   *  (separately editable) reason list — see `resolveScreeningImport`. */
-  screening: ScreeningConfig
-  /** Not excluded — `Decision === 'Include'`. Always carried. */
-  included: ScreeningImportRow[]
-  /** No decision recorded (or an unrecognised one) — carried unless the
-   *  reviewer explicitly leaves them out. */
-  undecided: ScreeningImportRow[]
-  excludedCount: number
-  /** Reason → how many excluded papers cited it, for the summary. */
-  excludedByReason: Record<string, number>
-  /** Undecided papers every reviewer decided identically, not yet adopted by
-   *  Consolidation (see `pendingUnanimousDecisions`) — surfaced but not
-   *  auto-carried, since adopting them would change the inclusion counts.
-   *  Only nonzero when `reviewers > 1`. */
-  pendingUnanimousCount: number
-  /** The source's seat count. Not a `multiReviewer` boolean: a `startKind:
-   *  'screening'` target inherits it outright (see `resolveScreeningImport`). */
-  reviewers: number
-  /** Every id in the source project, carried or not: a `target: 'start'`
-   *  project shares the source's directory (and `annotations/` folder), so a
-   *  reused id would collide with a file the source still owns — see
-   *  `resolveScreeningImport`. */
-  sourceIds: string[]
-}
-
-/** `annotations` is the consolidated tree that ships, single- or
- *  multi-reviewer (see `openwiki/architecture.md`); `reviews` would be one
- *  reviewer's opinion, not the project's actual result. */
-function partitionScreeningPapers(project: Project): {
-  included: ScreeningImportRow[]
-  undecided: ScreeningImportRow[]
-  excludedCount: number
-  excludedByReason: Record<string, number>
-} {
-  const included: ScreeningImportRow[] = []
-  const undecided: ScreeningImportRow[] = []
-  let excludedCount = 0
-  // Null-prototype: a plain object let a reason of "constructor" tally onto a
-  // function and "__proto__" hit the prototype setter, dropping the row.
-  const excludedByReason: Record<string, number> = Object.create(null)
-
-  for (const p of project.papers) {
-    const status = screeningStatus(p.annotations)
-    const row: ScreeningImportRow = {
-      id: p.id,
-      title: p.title,
-      authors: p.authors,
-      doi: p.doi,
-      year: p.year,
-      venue: p.venue,
-      abstract: p.abstract,
-      abstractFromPdf: p.abstractFromPdf,
-      pdf: p.pdf,
-    }
-    if (status === 'included') included.push(row)
-    else if (status === 'undecided') undecided.push(row)
-    else {
-      excludedCount++
-      const reason = screeningReason(p.annotations)
-      if (reason) excludedByReason[reason] = (excludedByReason[reason] ?? 0) + 1
-    }
-  }
-  return { included, undecided, excludedCount, excludedByReason }
-}
-
 /** Shared by `startFromScreening`/`importFromScreening`: pick and parse a
  *  screening project, or set `error` and return null. */
 async function pickScreeningProject(
@@ -1153,94 +236,55 @@ async function pickScreeningProject(
 // Store
 // ---------------------------------------------------------------------------
 
-interface EditorState {
+interface EditorSessionFields {
   open: boolean
   mode: 'new' | 'edit'
   location: ProjectLocation | null
   version: number
-  /** The project's display title; empty means "use the file name". */
   title: string
-  /** Whether reviewers may use AI-assisted annotation on this project. */
   aiEnabled: boolean
-  /** Whether reviewers sign papers off by hand — see `Project.finishCheckbox`.
-   *  Carried untouched so editing a schema never silently changes it. */
   finishCheckbox: boolean
-  /** Independent reviewers before Consolidation reconciles them; 1 = single-reviewer. */
   reviewers: number
-  /** Whether the last reviewer seat is dedicated to the AI — see
-   *  `Project.aiSeat`/`aiSeatId`. Stored as authored even when currently
-   *  ineffective (AI off, or fewer than 2 reviewers); only `aiSeatId` decides
-   *  whether it actually applies. */
   aiSeat: boolean
-  /** Who may correct paper metadata — see `Project.metadataEdit`. */
   metadataEdit: MetadataEditMode
   pdfFolder: string
   crossrefLookup: boolean
-  /** Set when this draft is a screening project: its schema is derived from
-   *  these reasons (`src/screening/schema.ts`) and `nodes` is unused —
-   *  `ProjectEditor` renders `ScreeningReasonsEditor` instead of
-   *  `SchemaTreeEditor` whenever this is non-null. */
   screening: ScreeningConfig | null
   extra: Record<string, unknown>
-  /** Set when this project's papers were imported from another (see
-   *  `resolveScreeningImport`); null otherwise. Never edited in the UI —
-   *  a durable record, not a setting. */
   provenance: ProjectProvenance | null
-  /** The review's authored protocol, or null. Unlike `provenance`, this one
-   *  *is* edited in the UI (`ProjectEditor`'s protocol section). */
   protocol: ProjectProtocol | null
-  /** Free-text "about this schema" note, or null. Edited in the UI alongside
-   *  the schema tree; shown to reviewers via `AnnotationPanel`'s info button. */
   schemaInfo: string | null
-  /** The schema's version id and history (see `model/schemaVersion.ts`).
-   *  Not part of undo: they describe what was saved, not the draft. */
   schemaVersion: string | null
   schemaHistory: SchemaHistoryEntry[]
-  /** The schema as last saved, to tell which nodes were renamed or moved. */
   savedNodes: EditorNode[]
-  /** `config.schema` as last saved; a save that changes it gets a new version. */
   savedSchemaJson: string
-  /** Nodes whose answers the reviewer chose to leave hidden rather than move. */
   keepHidden: Record<string, true>
-  /** The annotations folder's name as typed; empty means the default. */
   annotationsDir: string
-  /** The folder's name as last saved, to tell a rename that must move it. */
   savedAnnotationsDir: string
   nodes: EditorNode[]
   papers: EditorPaper[]
   dirty: boolean
   busy: boolean
   error: EditorError | null
-  /** Validation problems from the last save attempt. */
   issues: string[]
-  /** Transient info, e.g. which duplicate PDFs were skipped. */
   notice: string | null
-  /** How many just-added PDFs are still being read for their title/authors. */
   extracting: number
-  /** Papers added this session the reviewer hasn't looked at yet, keyed by
-   *  `uid`. Mirrors the annotation store's `aiMarks`: session-only, not part
-   *  of undo (the add already has its own step; unmarking isn't a meaningful
-   *  edit to revert to), never written to the file. */
   justAdded: Record<string, true>
-  /** Undo/redo history of draft edits (session-only). */
   past: EditorSnapshot[]
   future: EditorSnapshot[]
-  /** A screening project picked via `startFromScreening`/`importFromScreening`,
-   *  parsed and partitioned, waiting on the reviewer's answer to "what about
-   *  the papers nobody screened yet". Session-only — nothing committed yet,
-   *  so nothing for undo to know about. */
   screeningImport: ScreeningImportDraft | null
-  /** Set by `importReferences` when `classifyImport` found a *probable*
-   *  duplicate in the batch — nothing committed yet. Session-only, same
-   *  reasoning as `screeningImport`. */
   duplicateReview: DuplicateReviewDraft | null
+  strict: StrictConfig | null
+  promptOverrides: PromptOverrides
+}
 
+interface EditorState extends EditorSessionFields {
   startNew: () => Promise<void>
   startEdit: () => Promise<void>
   /** Open a recent project (by its recents id) straight into the schema editor. */
   startEditRecent: (id: string) => Promise<void>
   close: () => void
-  changeLocation: () => Promise<void>
+  changeLocation: () => Promise<boolean>
   setTitle: (title: string) => void
   setAiEnabled: (enabled: boolean) => void
   setReviewers: (n: number) => void
@@ -1254,8 +298,6 @@ interface EditorState {
   setMetadataEdit: (mode: MetadataEditMode) => void
   setPdfFolder: (folder: string) => void
   setCrossrefLookup: (on: boolean) => void
-  /** Strict mode settings — see `model/strict.ts`. Assignments keyed by paper `uid`. */
-  strict: StrictConfig | null
   setStrictEnabled: (on: boolean) => void
   addPerson: () => void
   renamePerson: (id: string, name: string) => void
@@ -1278,7 +320,6 @@ interface EditorState {
   /** Replace the schema-wide info comment. Pass `null` to clear it. Coalesced
    *  like `setProtocol` so a burst of typing is one undo step. */
   setSchemaInfo: (schemaInfo: string | null) => void
-  promptOverrides: PromptOverrides
   setPromptOverrides: (patch: PromptOverrides, coalesce?: boolean) => void
 
   addNode: (parentUid: string | null) => void
@@ -1336,6 +377,58 @@ interface EditorState {
   clearNotice: () => void
 }
 
+/** Fresh blank editor session fields, with fresh arrays/objects per call. */
+function blankEditorSession(): EditorSessionFields {
+  return {
+    open: false,
+    mode: 'new',
+    location: null,
+    version: 1,
+    title: '',
+    // Off by default: the project's author must explicitly allow AI-assisted annotation.
+    aiEnabled: false,
+    // Enabled by default: hand sign-off is every project's behavior unless opted out.
+    finishCheckbox: true,
+    reviewers: 1,
+    aiSeat: false,
+    metadataEdit: 'off',
+    pdfFolder: '',
+    crossrefLookup: false,
+    promptOverrides: {},
+    screening: null,
+    extra: {},
+    provenance: null,
+    protocol: null,
+    schemaInfo: null,
+    strict: null,
+    schemaVersion: null,
+    schemaHistory: [],
+    savedNodes: [],
+    savedSchemaJson: '',
+    keepHidden: {},
+    annotationsDir: '',
+    savedAnnotationsDir: '',
+    nodes: [],
+    papers: [],
+    dirty: false,
+    busy: false,
+    error: null,
+    issues: [],
+    notice: null,
+    extracting: 0,
+    justAdded: {},
+    past: [],
+    future: [],
+    screeningImport: null,
+    duplicateReview: null,
+  }
+}
+
+/** Reset all session fields to a blank baseline, then apply `overrides`. */
+function resetEditorSession(s: EditorState, overrides: Partial<EditorSessionFields>): void {
+  Object.assign(s, blankEditorSession(), overrides)
+}
+
 /** The parts of the draft that undo/redo restores. */
 function snapshotOf(s: EditorState): EditorSnapshot {
   return {
@@ -1383,193 +476,100 @@ function applySnapshot(s: EditorState, snap: EditorSnapshot): void {
   s.promptOverrides = snap.promptOverrides
 }
 
-/** The editor fields an opened project populates, before it is committed to state. */
-interface OpenedEditorState {
-  location: ProjectLocation
-  version: number
-  title: string
-  aiEnabled: boolean
-  finishCheckbox: boolean
-  reviewers: number
-  aiSeat: boolean
-  metadataEdit: MetadataEditMode
-  pdfFolder: string
-  crossrefLookup: boolean
-  screening: ScreeningConfig | null
-  extra: Record<string, unknown>
-  provenance: ProjectProvenance | null
-  protocol: ProjectProtocol | null
-  schemaInfo: string | null
-  schemaVersion: string | null
-  schemaHistory: SchemaHistoryEntry[]
-  annotationsDir: string
-  strict: StrictConfig | null
-  promptOverrides: PromptOverrides
-  nodes: EditorNode[]
-  papers: EditorPaper[]
-}
-
-/**
- * Parse an opened project into the editor's draft shape. Throws on invalid
- * JSON or a rejected structure so callers can show a friendly error. Shared
- * by "Edit annotation JSON…" and the per-recent pen.
- */
-export function editorStateFromOpened(opened: OpenedProject): OpenedEditorState {
-  const data = JSON.parse(opened.text) as Record<string, unknown>
-  const parsed = projectSchema.parse(data)
-  // Trimmed/deduped like `project.ts`'s loader — a broken reasons list should
-  // open into the reasons editor so it can be fixed, not fail to load.
-  const screening: ScreeningConfig | null = parsed.config.screening
-    ? { reasons: dedupeTrim(parsed.config.screening.reasons) }
-    : null
-  const papers: EditorPaper[] = parsed.papers.map((p) => {
-    const known = new Set([
-      'id',
-      'title',
-      'authors',
-      'doi',
-      'year',
-      'venue',
-      'abstract',
-      'abstractFromPdf',
-      'pdf',
-      'annotations',
-    ])
-    const extra: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(p)) if (!known.has(k)) extra[k] = v
-    // Same lenient `year` repair as `project.ts`'s loader, so a hand-edited
-    // `"2021"` string opens here rather than landing in `extra`.
-    const year = parseYear(p.year)
-    return {
-      uid: nextUid(),
-      id: p.id,
-      title: p.title,
-      authors: (p.authors ?? []).join(', '),
-      doi: p.doi ?? '',
-      year: year !== undefined ? String(year) : '',
-      venue: p.venue ?? '',
-      abstract: p.abstract ?? '',
-      abstractFromPdf: p.abstract && p.abstractFromPdf === true ? true : undefined,
-      pdf: p.pdf,
-      // No absolute source: the file already stores a relative path, and we only
-      // re-derive paths for PDFs the user adds in this session.
-      sourcePath: undefined,
-      annotations: p.annotations ?? {},
-      extra,
-    }
-  })
-  // Shared `KNOWN_ROOT_KEYS`, not a second hand-maintained list, so a key
-  // parsed explicitly below (like `provenance`) can't also ride along in
-  // `extra` and look "changed" on every diff.
-  const rootExtra: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(data)) {
-    if (!KNOWN_ROOT_KEYS.has(k)) rootExtra[k] = v
-  }
-  const parsedStrict = parseStrictConfig(data.config, new Set(papers.map((p) => p.id)))
-  if (parsedStrict.problems.length > 0) {
-    throw new Error(t('editor.store.strictInvalid', { problems: parsedStrict.problems.join(' ') }))
-  }
-  // [impl->req~llm-791~1]
-  const parsedOverrides = parsePromptOverrides((data.config as { promptOverrides?: unknown } | undefined)?.promptOverrides)
-  if (parsedOverrides.problems.length > 0) {
-    throw new Error(t('editor.store.promptOverridesInvalid', { problems: parsedOverrides.problems.join(' ') }))
-  }
-  const uidOf = new Map(papers.map((p) => [p.id, p.uid]))
-  const strict: StrictConfig | null = parsedStrict.strict
-    ? {
-        ...parsedStrict.strict,
-        assignments: Object.fromEntries(
-          Object.entries(parsedStrict.strict.assignments).map(([id, list]) => [uidOf.get(id)!, list]),
-        ),
-      }
-    : null
-  return {
-    location: { handle: opened.handle, name: opened.name, path: opened.handle.path },
-    version: parsed.version ?? 1,
-    title: parsed.title ?? '',
-    // Absent means disabled; only an explicit `true` allows AI.
-    aiEnabled: parsed.config.ai === true,
-    // Same rule, same reason — see `Project.finishCheckbox`.
-    finishCheckbox: (parsed.config as { finishCheckbox?: unknown }).finishCheckbox !== false,
-    // Absent or 1 means single-reviewer, same default as project.ts's loader.
-    reviewers: parsed.config.reviewers ?? 1,
-    // Absent means no AI seat, same rule as `aiEnabled` above.
-    aiSeat: (parsed.config as { aiSeat?: unknown }).aiSeat === true,
-    metadataEdit: parseMetadataEditMode((data.config as { metadataEdit?: unknown } | undefined)?.metadataEdit),
-    pdfFolder: parsePdfFolder((data.config as { pdfFolder?: unknown } | undefined)?.pdfFolder) ?? '',
-    crossrefLookup: (data.config as { crossrefLookup?: unknown } | undefined)?.crossrefLookup === true,
-    screening,
-    extra: rootExtra,
-    provenance: parseProvenance(data.provenance),
-    protocol: parseProtocol(data.protocol),
-    schemaInfo: parseSchemaInfo(data.schemaInfo),
-    schemaVersion: parseSchemaVersion(data.schemaVersion),
-    schemaHistory: parseSchemaHistory(data.schemaHistory),
-    annotationsDir: typeof data.annotationsDir === 'string' ? data.annotationsDir : '',
-    strict,
-    promptOverrides: parsedOverrides.overrides ?? {},
-    // A screening project's schema is derived, not authored, so there is
-    // nothing for the schema-builder tree to hold — see `ProjectEditor.tsx`.
-    nodes: screening ? [] : fromAnnotationDefs(parsed.config.schema ?? []),
-    papers,
-  }
-}
-
-/** Trim, drop blanks, and dedupe (first-seen order) — the same rule
- *  `project.ts`'s `parseScreening` applies on load. */
-function dedupeTrim(values: string[]): string[] {
-  const seen = new Set<string>()
-  const out: string[] = []
-  for (const raw of values) {
-    const v = raw.trim()
-    if (!v || seen.has(v)) continue
-    seen.add(v)
-    out.push(v)
-  }
-  return out.length > 0 ? out : [...DEFAULT_SCREENING_REASONS]
-}
-
 /** Commit a parsed project into the editor as a fresh "edit" session. */
 function openEditorSession(s: EditorState, st: OpenedEditorState): void {
-  s.open = true
-  s.mode = 'edit'
-  s.location = st.location
-  s.version = st.version
-  s.title = st.title
-  s.aiEnabled = st.aiEnabled
-  s.finishCheckbox = st.finishCheckbox
-  s.reviewers = st.reviewers
-  s.aiSeat = st.aiSeat
-  s.metadataEdit = st.metadataEdit
-  s.pdfFolder = st.pdfFolder
-  s.crossrefLookup = st.crossrefLookup
-  s.screening = st.screening
-  s.extra = st.extra
-  s.provenance = st.provenance
-  s.protocol = st.protocol
-  s.schemaInfo = st.schemaInfo
-  s.strict = st.strict
-  s.promptOverrides = st.promptOverrides
-  s.schemaVersion = st.schemaVersion
-  s.schemaHistory = st.schemaHistory
-  s.savedNodes = st.nodes
-  s.savedSchemaJson = savedSchemaJsonOf(st)
-  s.keepHidden = {}
-  s.annotationsDir = st.annotationsDir
-  s.savedAnnotationsDir = st.annotationsDir
-  s.nodes = st.nodes
-  s.papers = st.papers
-  s.dirty = false
-  s.busy = false
-  s.error = null
-  s.issues = []
-  s.notice = null
-  s.extracting = 0
-  s.justAdded = {}
-  s.past = []
-  s.future = []
-  s.screeningImport = null
-  s.duplicateReview = null
+  resetEditorSession(s, {
+    open: true,
+    mode: 'edit',
+    ...st,
+    savedNodes: st.nodes,
+    savedSchemaJson: savedSchemaJsonOf(st),
+    savedAnnotationsDir: st.annotationsDir,
+  })
+}
+
+/** Apply `resolveScreeningImport` for `target === 'start'`: start a new draft seeded from the screening project. */
+function applyStartScreeningImport(
+  s: EditorState,
+  draft: ScreeningImportDraft,
+  location: ProjectLocation,
+  rows: EditorPaper[],
+  importedAt: string,
+): void {
+  const screeningTarget = draft.startKind === 'screening'
+  resetEditorSession(s, {
+    open: true,
+    mode: 'new',
+    location,
+    // A second screening pass keeps the same team (PRISMA-reportable); an
+    // annotation target starts with its own independent staffing default.
+    reviewers: screeningTarget ? draft.reviewers : 1,
+    // Seeded from the source's own reasons (pre-registered vocabulary).
+    screening: screeningTarget ? { reasons: [...draft.screening.reasons] } : null,
+    // Derived from `screening.reasons`, not authored.
+    nodes: screeningTarget ? [] : [makeNode()],
+    papers: rows,
+    dirty: true,
+    notice: `${tp('editor.store.importedFrom', rows.length, { source: draft.sourceName })}.`,
+    justAdded: Object.fromEntries(rows.map((r) => [r.uid, true as const])),
+    // A folder of its own next to the source's so ids cannot collide.
+    annotationsDir: defaultSplitDirName(location.name),
+    provenance: {
+      kind: 'screening-import',
+      source: {
+        file: draft.sourceName,
+        ...(draft.sourceTitle ? { title: draft.sourceTitle } : {}),
+      },
+      importedAt,
+      counts: {
+        included: draft.included.length,
+        undecided: draft.undecided.length,
+        excluded: draft.excludedCount,
+        carried: rows.length,
+      },
+    },
+  })
+}
+
+/** Apply `resolveScreeningImport` for `target === 'import'`: merge non-duplicate rows into the open draft. */
+function applyMergeScreeningImport(
+  s: EditorState,
+  draft: ScreeningImportDraft,
+  rows: EditorPaper[],
+  importSnap: EditorSnapshot,
+): void {
+  const existingIds = new Set(s.papers.map((p) => p.id))
+  for (const id of draft.sourceIds) existingIds.add(id)
+  const toAdd: EditorPaper[] = []
+  let skipped = 0
+  for (const row of rows) {
+    const match = findMatchingPaper(s.papers, {
+      title: row.title,
+      authors: splitAuthors(row.authors),
+      doi: row.doi,
+      year: parseYear(row.year),
+    })
+    if (match) {
+      skipped++
+      continue
+    }
+    const id = uniqueId(row.id, existingIds)
+    existingIds.add(id)
+    row.id = id
+    toAdd.push(row)
+  }
+  if (toAdd.length > 0) {
+    pushPast(s, importSnap)
+    for (const row of toAdd) {
+      s.papers.push(row)
+      s.justAdded[row.uid] = true
+    }
+    s.dirty = true
+    draftVersion++
+  }
+  s.notice =
+    tp('editor.store.importedFrom', toAdd.length, { source: draft.sourceName }) +
+    (skipped > 0 ? t('editor.store.skippedSuffix', { count: skipped }) : '.')
 }
 
 /**
@@ -1586,17 +586,69 @@ function commitFocusedEdit(): void {
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.blur()
 }
 
-/** Map a load failure to the editor's error shape. */
-function openError(err: unknown): EditorError {
-  const details =
-    err instanceof z.ZodError
-      ? err.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`)
-      : [String(err)]
-  return { message: t('editor.store.openFailed'), details }
-}
-
 export const useEditorStore = create<EditorState>()(
   immer((set, get) => {
+    /** Push an undo snapshot (optionally coalescing consecutive edits on the
+     *  same `coalesceKey`), run `fn`, mark dirty, and bump `draftVersion`.
+     *  Return `false` from `fn` to abort a no-op without polluting history. */
+    const mutateDraft = (fn: (s: EditorState) => boolean | void, coalesceKey?: string): void => {
+      const coalesce = coalesceKey !== undefined ? coalescesWithLast(coalesceKey) : ((lastEditKey = null), false)
+      const snap = snapshotOf(get())
+      set((s) => {
+        if (fn(s) === false) return
+        if (!coalesce) pushPast(s, snap)
+        s.dirty = true
+        draftVersion++
+      })
+    }
+
+    /** Shared by `startFromScreening` and `importFromScreening`. */
+    const beginScreeningImport = async (target: 'start' | 'import'): Promise<void> => {
+      set((s) => {
+        s.busy = true
+      })
+      const picked = await pickScreeningProject(set)
+      if (!picked) {
+        set((s) => {
+          s.busy = false
+        })
+        return
+      }
+      const { project, opened } = picked
+      const partition = partitionScreeningPapers(project)
+      set((s) => {
+        s.busy = false
+        s.screeningImport = {
+          target,
+          // For `start`, the reviewer opts into a second screening pass via its radio;
+          // for `import`, the open session's kind is already fixed.
+          startKind: 'annotation',
+          sourceHandle: opened.handle,
+          sourceName: opened.name,
+          sourceTitle: project.title,
+          screening: project.screening!,
+          ...partition,
+          pendingUnanimousCount: pendingUnanimousDecisions(project),
+          reviewers: project.reviewers,
+          sourceIds: project.papers.map((p) => p.id),
+        }
+      })
+    }
+
+    const applyHistoryStep = (direction: 'undo' | 'redo'): void => {
+      const st = get()
+      if ((direction === 'undo' ? st.past.length : st.future.length) === 0) return
+      lastEditKey = null
+      const current = snapshotOf(st)
+      set((s) => {
+        const entry = stepHistory(s, direction, current)
+        if (!entry) return
+        applySnapshot(s, entry)
+        s.dirty = true
+        draftVersion++
+      })
+    }
+
     /**
      * Shared by `addPdfs`/`addPdfFolder` (differ only in how PDFs are picked).
      * Skips already-referenced PDFs, adds a row per new one with a
@@ -1633,7 +685,10 @@ export const useEditorStore = create<EditorState>()(
           s.justAdded[paper.uid] = true
           fresh.push({ uid: paper.uid, placeholder: paper.title, read: pdf.read })
         })
-        if (fresh.length > 0) s.dirty = true
+        if (fresh.length > 0) {
+          s.dirty = true
+          draftVersion++
+        }
         s.notice =
           skipped.length > 0
             ? t('editor.store.alreadySkipped', { list: skipped.join(', ') })
@@ -1650,15 +705,22 @@ export const useEditorStore = create<EditorState>()(
             set((s) => {
               const paper = s.papers.find((p) => p.uid === entry.uid)
               if (!paper) return
+              let changed = false
               // Don't clobber anything the user typed while we were reading.
-              if (meta.title && paper.title === entry.placeholder) paper.title = meta.title
+              if (meta.title && paper.title === entry.placeholder) {
+                paper.title = meta.title
+                changed = true
+              }
               if (meta.authors?.length && !paper.authors.trim()) {
                 paper.authors = meta.authors.join(', ')
+                changed = true
               }
               if (meta.abstract && !paper.abstract.trim()) {
                 paper.abstract = meta.abstract
                 paper.abstractFromPdf = true
+                changed = true
               }
+              if (changed) draftVersion++
             })
           } catch {
             // Unreadable PDF — keep the name-derived placeholder.
@@ -1672,96 +734,17 @@ export const useEditorStore = create<EditorState>()(
     }
 
     return {
-    open: false,
-    mode: 'new',
-    location: null,
-    version: 1,
-    title: '',
-    // Off by default: the project's author must explicitly allow AI-assisted
-    // annotation (see `setAiEnabled`).
-    aiEnabled: false,
-    // Enabled by default, unlike `aiEnabled`: hand sign-off is every
-    // project's behavior unless its author opts out.
-    finishCheckbox: true,
-    reviewers: 1,
-    aiSeat: false,
-    metadataEdit: 'off',
-    pdfFolder: '',
-    crossrefLookup: false,
-    promptOverrides: {},
-    screening: null,
-    extra: {},
-    provenance: null,
-    protocol: null,
-    schemaInfo: null,
-    strict: null,
-    schemaVersion: null,
-    schemaHistory: [],
-    savedNodes: [],
-    savedSchemaJson: '',
-    keepHidden: {},
-    annotationsDir: '',
-    savedAnnotationsDir: '',
-    nodes: [],
-    papers: [],
-    dirty: false,
-    busy: false,
-    error: null,
-    issues: [],
-    notice: null,
-    extracting: 0,
-    justAdded: {},
-    past: [],
-    future: [],
-    screeningImport: null,
-    duplicateReview: null,
+    ...blankEditorSession(),
 
     startNew: async () => {
       const platform = getPlatform()
       // The location is chosen up front: PDF paths are stored relative to it.
       const location = await platform.pickProjectLocation('project.json')
       if (!location) return
+      lastEditKey = null
+      draftVersion++
       set((s) => {
-        s.open = true
-        s.mode = 'new'
-        s.location = location
-        s.version = 1
-        s.title = ''
-        // See the initial-state comment above: off by default.
-        s.aiEnabled = false
-        s.finishCheckbox = true
-        s.reviewers = 1
-        s.aiSeat = false
-        s.metadataEdit = 'off'
-        s.pdfFolder = ''
-        s.crossrefLookup = false
-        s.promptOverrides = {}
-        s.screening = null
-        s.extra = {}
-        s.provenance = null
-        s.protocol = null
-        s.schemaInfo = null
-        s.strict = null
-        s.schemaVersion = null
-        s.schemaHistory = []
-        s.savedNodes = []
-        s.savedSchemaJson = ''
-        s.keepHidden = {}
-        s.annotationsDir = ''
-        s.savedAnnotationsDir = ''
-        s.nodes = [makeNode()]
-        s.papers = []
-        s.dirty = false
-        s.busy = false
-        s.error = null
-        s.issues = []
-        s.notice = null
-        s.extracting = 0
-        s.justAdded = {}
-        s.past = []
-        s.future = []
-        s.screeningImport = null
-        s.duplicateReview = null
+        resetEditorSession(s, { open: true, mode: 'new', location, nodes: [makeNode()] })
       })
     },
 
@@ -1779,6 +762,8 @@ export const useEditorStore = create<EditorState>()(
           return
         }
         const st = editorStateFromOpened(opened)
+        lastEditKey = null
+        draftVersion++
         set((s) => openEditorSession(s, st))
       } catch (err) {
         set((s) => {
@@ -1809,18 +794,16 @@ export const useEditorStore = create<EditorState>()(
         set((s) => {
           s.busy = false
         })
-        const cur = useStore.getState()
-        useStore.setState({
-          recents: cur.recents.map((r) => (r.id === id ? { ...r, available: false } : r)),
-          loadError: {
-            message: t('editor.store.loadFailed'),
-            details: [t('editor.store.loadMovedHint')],
-          },
+        useStore.getState().markRecentMissing(id, {
+          message: t('editor.store.loadFailed'),
+          details: [t('editor.store.loadMovedHint')],
         })
         return
       }
       try {
         const st = editorStateFromOpened(opened)
+        lastEditKey = null
+        draftVersion++
         set((s) => openEditorSession(s, st))
       } catch (err) {
         set((s) => {
@@ -1830,7 +813,8 @@ export const useEditorStore = create<EditorState>()(
       }
     },
 
-    close: () =>
+    close: () => {
+      lastEditKey = null
       set((s) => {
         s.open = false
         s.error = null
@@ -1845,7 +829,8 @@ export const useEditorStore = create<EditorState>()(
         s.future = []
         s.screeningImport = null
         s.duplicateReview = null
-      }),
+      })
+    },
 
     clearError: () =>
       set((s) => {
@@ -1861,13 +846,8 @@ export const useEditorStore = create<EditorState>()(
       const platform = getPlatform()
       const current = get().location
       const location = await platform.pickProjectLocation(current?.name ?? 'project.json')
-      if (!location) return
+      if (!location) return false
       // PDFs are relative to the JSON, so moving it re-derives every path.
-      // Two mechanisms: papers added this session still have an absolute
-      // `sourcePath` to re-derive from exactly; papers loaded from the file
-      // have none (`editorStateFromOpened` leaves it undefined), so their
-      // `pdf` — relative to the *current* location — is re-anchored via
-      // `rebasePdfPaths` instead (same call `store.ts`'s `saveAs` makes).
       const papers = get().papers
       const withSource = papers.filter((p) => p.sourcePath)
       let rederived: string[] = []
@@ -1886,10 +866,7 @@ export const useEditorStore = create<EditorState>()(
           location.handle,
         )
       }
-      const snap = snapshotOf(get())
-      lastEditKey = null
-      set((s) => {
-        pushPast(s, snap)
+      mutateDraft((s) => {
         s.location = location
         let i = 0
         let j = 0
@@ -1897,156 +874,52 @@ export const useEditorStore = create<EditorState>()(
           if (p.sourcePath) p.pdf = rederived[i++] ?? p.pdf
           else p.pdf = rebased[j++] ?? p.pdf
         }
-        s.dirty = true
       })
+      return true
     },
 
-    setTitle: (title) => {
-      const key = 'project:title'
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
-        if (!coalesce) pushPast(s, snap)
-        s.title = title
-        s.dirty = true
-      })
-    },
+    setTitle: (title) => mutateDraft((s) => { s.title = title }, 'project:title'),
 
-    setAiEnabled: (enabled) => {
-      // A single toggle, so it is its own undo step (no coalescing).
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
-        s.aiEnabled = enabled
-        s.dirty = true
-      })
-    },
+    setAiEnabled: (enabled) => mutateDraft((s) => { s.aiEnabled = enabled }),
 
-    setProtocol: (protocol) => {
-      const key = 'project:protocol'
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
-        if (!coalesce) pushPast(s, snap)
-        s.protocol = protocol
-        s.dirty = true
-      })
-    },
+    setProtocol: (protocol) => mutateDraft((s) => { s.protocol = protocol }, 'project:protocol'),
 
-    setSchemaInfo: (schemaInfo) => {
-      const key = 'project:schemaInfo'
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
-        if (!coalesce) pushPast(s, snap)
-        s.schemaInfo = schemaInfo
-        s.dirty = true
-      })
-    },
+    setSchemaInfo: (schemaInfo) => mutateDraft((s) => { s.schemaInfo = schemaInfo }, 'project:schemaInfo'),
 
     // [impl->req~llm-794~1]
-    setPromptOverrides: (patch, coalesce = true) => {
-      const key = coalesce ? `project:promptOverrides:${Object.keys(patch).join(',')}` : null
-      const merge = key !== null && key === lastEditKey
-      lastEditKey = key
-      const snap = snapshotOf(get())
-      set((s) => {
-        if (!merge) pushPast(s, snap)
-        s.promptOverrides = { ...s.promptOverrides, ...patch }
-        s.dirty = true
-      })
-    },
+    setPromptOverrides: (patch, coalesce = true) =>
+      mutateDraft(
+        (s) => { s.promptOverrides = { ...s.promptOverrides, ...patch } },
+        coalesce ? `project:promptOverrides:${Object.keys(patch).join(',')}` : undefined,
+      ),
 
     setReviewers: (n) => {
       const clamped = Math.max(1, Math.min(10, Math.round(n)))
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
-        s.reviewers = clamped
-        s.dirty = true
-      })
+      mutateDraft((s) => { s.reviewers = clamped })
     },
 
-    setFinishCheckbox: (on) => {
-      // A single toggle, so it is its own undo step (no coalescing) — same
-      // shape as `setScreening` below.
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
-        s.finishCheckbox = on
-        s.dirty = true
-      })
-    },
+    setFinishCheckbox: (on) => mutateDraft((s) => { s.finishCheckbox = on }),
 
-    setAiSeat: (on) => {
-      // A single toggle, so it is its own undo step (no coalescing) — same
-      // shape as `setFinishCheckbox`. The stored value is kept even when AI
-      // is off or reviewers drop below 2 — `aiSeatId` alone decides whether
-      // it is effective, so re-enabling either restores the choice rather
-      // than losing it.
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
-        s.aiSeat = on
-        s.dirty = true
-      })
-    },
+    setAiSeat: (on) => mutateDraft((s) => { s.aiSeat = on }),
 
     // [impl->req~edt-180~1]
-    setMetadataEdit: (mode) => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
-        s.metadataEdit = mode
-        s.dirty = true
-      })
-    },
+    setMetadataEdit: (mode) => mutateDraft((s) => { s.metadataEdit = mode }),
 
     // [impl->req~edt-200~1]
-    setPdfFolder: (folder) => {
-      const key = 'project:pdfFolder'
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
-        if (!coalesce) pushPast(s, snap)
-        s.pdfFolder = folder
-        s.dirty = true
-      })
-    },
+    setPdfFolder: (folder) => mutateDraft((s) => { s.pdfFolder = folder }, 'project:pdfFolder'),
 
     // [impl->req~edt-200~1]
-    setCrossrefLookup: (on) => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
-        s.crossrefLookup = on
-        s.dirty = true
-      })
-    },
+    setCrossrefLookup: (on) => mutateDraft((s) => { s.crossrefLookup = on }),
 
     // [impl->req~edt-130~1]
-    setStrictEnabled: (on) => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
+    setStrictEnabled: (on) =>
+      mutateDraft((s) => {
         s.strict = { persons: [], assignments: {}, ...s.strict, enabled: on }
-        s.dirty = true
-      })
-    },
+      }),
 
     // [impl->req~edt-130~1]
-    addPerson: () => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
+    addPerson: () =>
+      mutateDraft((s) => {
         const strict = (s.strict ??= { enabled: false, persons: [], assignments: {} })
         const free = (taken: (n: number) => boolean) => {
           let n = 1
@@ -2056,34 +929,29 @@ export const useEditorStore = create<EditorState>()(
         const id = `p${free((n) => strict.persons.some((p) => p.id === `p${n}`))}`
         const name = `Person ${free((n) => strict.persons.some((p) => p.name.trim().toLowerCase() === `person ${n}`))}`
         strict.persons.push({ id, name })
-        s.dirty = true
-      })
-    },
+      }),
 
     // [impl->req~edt-130~1]
-    renamePerson: (id, name) => {
-      const key = `person:${id}`
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
+    renamePerson: (id, name) =>
+      mutateDraft((s) => {
         const person = s.strict?.persons.find((p) => p.id === id)
-        if (!person) return
-        if (!coalesce) pushPast(s, snap)
+        if (!person) return false
         person.name = name
-        s.dirty = true
-      })
-    },
+      }, `person:${id}`),
 
     // [impl->req~edt-130~1]
     removePerson: (id) => {
-      lastEditKey = null
       const st = get()
       const strict = st.strict
-      if (!strict) return
+      if (!strict) {
+        lastEditKey = null
+        return
+      }
       const finished = st.papers.filter((p) =>
         (strict.assignments[p.uid] ?? []).some((a) => a.person === id && editorSeatFinished(p, a.seat)),
       )
       if (finished.length > 0) {
+        lastEditKey = null
         set((s) => {
           s.error = {
             message: t('editor.store.personFinished'),
@@ -2092,27 +960,24 @@ export const useEditorStore = create<EditorState>()(
         })
         return
       }
-      const snap = snapshotOf(st)
-      set((s) => {
-        if (!s.strict) return
-        pushPast(s, snap)
+      mutateDraft((s) => {
+        if (!s.strict) return false
         s.strict.persons = s.strict.persons.filter((p) => p.id !== id)
         for (const key of Object.keys(s.strict.assignments)) {
           s.strict.assignments[key] = s.strict.assignments[key].filter((a) => a.person !== id)
           if (s.strict.assignments[key].length === 0) delete s.strict.assignments[key]
         }
-        s.dirty = true
       })
     },
 
     // [impl->req~edt-140~1]
     setAssignment: (paperUid, seat, personId) => {
-      lastEditKey = null
       const st = get()
       const paper = st.papers.find((p) => p.uid === paperUid)
       const list = st.strict?.assignments[paperUid] ?? []
       const replaced = list.filter((a) => a.seat === seat || (personId !== null && a.person === personId))
       if (replaced.some((a) => editorSeatFinished(paper, a.seat))) {
+        lastEditKey = null
         set((s) => {
           s.error = {
             message: t('editor.store.assignmentFinished'),
@@ -2124,21 +989,20 @@ export const useEditorStore = create<EditorState>()(
       const next = list.filter((a) => !replaced.includes(a))
       if (personId !== null) next.push({ person: personId, seat })
       next.sort((a, b) => a.seat - b.seat)
-      const snap = snapshotOf(st)
-      set((s) => {
-        pushPast(s, snap)
+      mutateDraft((s) => {
         const strict = (s.strict ??= { enabled: false, persons: [], assignments: {} })
         if (next.length > 0) strict.assignments[paperUid] = next
         else delete strict.assignments[paperUid]
-        s.dirty = true
       })
     },
 
     // [impl->req~edt-150~1]
     bulkAssignStrict: (perPaper) => {
-      lastEditKey = null
       const st = get()
-      if (!st.strict) return
+      if (!st.strict) {
+        lastEditKey = null
+        return
+      }
       const ai = aiSeatId({ aiSeat: st.aiSeat, aiEnabled: st.aiEnabled, reviewers: st.reviewers, screening: st.screening })
       const seats = Array.from({ length: st.reviewers }, (_, i) => i + 1).filter((n) => String(n) !== ai)
       const assignments = bulkAssign(
@@ -2148,24 +1012,18 @@ export const useEditorStore = create<EditorState>()(
         perPaper,
         seats,
       )
-      const snap = snapshotOf(st)
-      set((s) => {
-        if (!s.strict) return
-        pushPast(s, snap)
+      mutateDraft((s) => {
+        if (!s.strict) return false
         s.strict.assignments = assignments
         s.strict.personsPerPaper = perPaper
-        s.dirty = true
       })
     },
 
     // [impl->req~edt-170~1]
-    reopenWork: (paperUid, seat) => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
+    reopenWork: (paperUid, seat) =>
+      mutateDraft((s) => {
         const paper = s.papers.find((p) => p.uid === paperUid)
-        if (!paper?.extra || !editorSeatFinished(paper, seat)) return
-        pushPast(s, snap)
+        if (!paper?.extra || !editorSeatFinished(paper, seat)) return false
         const finished = paper.extra.reviewsFinished as Record<string, unknown>
         delete finished[String(seat)]
         if (Object.keys(finished).length === 0) delete paper.extra.reviewsFinished
@@ -2173,110 +1031,68 @@ export const useEditorStore = create<EditorState>()(
         const lock = (paper.extra.reviewsLock ?? {}) as Record<string, unknown>
         lock[String(seat)] = { reopenedAt: new Date().toISOString() }
         paper.extra.reviewsLock = lock
-        s.dirty = true
-      })
-    },
+      }),
 
-    setScreening: (on) => {
-      // A single toggle, so it is its own undo step (no coalescing) — same
-      // shape as `setAiEnabled`.
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        pushPast(s, snap)
+    setScreening: (on) =>
+      mutateDraft((s) => {
         s.screening = on ? { reasons: [...DEFAULT_SCREENING_REASONS] } : null
-        s.dirty = true
-      })
-    },
+      }),
 
-    setScreeningReasons: (reasons) => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
-        if (!s.screening) return
-        pushPast(s, snap)
+    setScreeningReasons: (reasons) =>
+      mutateDraft((s) => {
+        if (!s.screening) return false
         s.screening.reasons = reasons
-        s.dirty = true
-      })
-    },
+      }),
 
-    migrateScreeningReason: (from, to) => {
-      lastEditKey = null
-      const snap = snapshotOf(get())
-      set((s) => {
+    migrateScreeningReason: (from, to) =>
+      mutateDraft((s) => {
         const next = renameReasonInPapers(s.papers, from, to)
         // Nothing referenced the old reason after all — leave the draft (and
         // its undo stack) untouched rather than push a no-op step.
-        if (next === s.papers || next.every((p, i) => p === s.papers[i])) return
-        pushPast(s, snap)
+        if (next === s.papers || next.every((p, i) => p === s.papers[i])) return false
         s.papers = next
-        s.dirty = true
-      })
-    },
+      }),
 
-    addNode: (parentUid) => {
-      const snap = snapshotOf(get())
-      lastEditKey = null
-      set((s) => {
+    addNode: (parentUid) =>
+      mutateDraft((s) => {
         const node = makeNode()
         if (!parentUid) {
-          pushPast(s, snap)
           s.nodes.push(node)
-        } else {
-          const parent = findNode(s.nodes, parentUid)
-          if (!parent) return
-          pushPast(s, snap)
-          parent.children.push(node)
-          parent.collapsed = false
+          return
         }
-        s.dirty = true
-      })
-    },
+        const parent = findNode(s.nodes, parentUid)
+        if (!parent) return false
+        parent.children.push(node)
+        parent.collapsed = false
+      }),
 
-    updateNode: (uid, patch) => {
-      // Typing into one input is a single undo step, not one per keystroke.
-      const key = `node:${uid}:${Object.keys(patch).sort().join(',')}`
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
+    updateNode: (uid, patch) =>
+      mutateDraft((s) => {
         const node = findNode(s.nodes, uid)
-        if (!node) return
-        if (!coalesce) pushPast(s, snap)
+        if (!node) return false
         Object.assign(node, patch)
         // Enum options only exist on string fields.
         if (node.kind !== 'string') node.options = []
-        // `required` is meaningless on a group (no value) or boolean (never
-        // empty, see `resolveSchema`) — cleared so switching type drops the stale flag.
+        // `required` is meaningless on a group (no value) or boolean (never empty).
         if (node.kind === 'group' || node.kind === 'boolean') node.required = false
-        s.dirty = true
-      })
-    },
+      }, `node:${uid}:${Object.keys(patch).sort().join(',')}`),
 
     renameGateRefs: (uid, from) =>
       set((s) => {
         renameGateRefs(s.nodes, uid, from)
+        draftVersion++
       }),
 
-    removeNode: (uid) => {
-      const snap = snapshotOf(get())
-      lastEditKey = null
-      set((s) => {
-        pushPast(s, snap)
+    removeNode: (uid) =>
+      mutateDraft((s) => {
         findAndRemove(s.nodes, uid)
-        s.dirty = true
-      })
-    },
+      }),
 
-    moveNode: (dragUid, targetUid, position) => {
-      const snap = snapshotOf(get())
-      lastEditKey = null
-      set((s) => {
+    moveNode: (dragUid, targetUid, position) =>
+      mutateDraft((s) => {
         // Only an actual move is worth an undo step.
-        if (!moveNodeIn(s.nodes, dragUid, targetUid, position)) return
-        pushPast(s, snap)
-        s.dirty = true
-      })
-    },
+        if (!moveNodeIn(s.nodes, dragUid, targetUid, position)) return false
+      }),
 
     toggleCollapsed: (uid) =>
       set((s) => {
@@ -2324,7 +1140,10 @@ export const useEditorStore = create<EditorState>()(
       set((s) => {
         pushPast(s, snap)
         const { updated, unchanged, added } = commitImport(s, entries, verdicts, {}, existingUids)
-        if (updated > 0 || added > 0) s.dirty = true
+        if (updated > 0 || added > 0) {
+          s.dirty = true
+          draftVersion++
+        }
         s.notice = summarizeImport(entries.length, updated, unchanged)
       })
     },
@@ -2338,37 +1157,23 @@ export const useEditorStore = create<EditorState>()(
       })
     },
 
-    updatePaper: (uid, patch) => {
-      const key = `paper:${uid}:${Object.keys(patch).sort().join(',')}`
-      const coalesce = coalescesWithLast(key)
-      const snap = snapshotOf(get())
-      set((s) => {
+    updatePaper: (uid, patch) =>
+      mutateDraft((s) => {
         const paper = s.papers.find((p) => p.uid === uid)
-        if (!paper) return
-        if (!coalesce) pushPast(s, snap)
+        if (!paper) return false
         Object.assign(paper, patch)
-        s.dirty = true
-      })
-    },
+      }, `paper:${uid}:${Object.keys(patch).sort().join(',')}`),
 
-    removePaper: (uid) => {
-      const snap = snapshotOf(get())
-      lastEditKey = null
-      set((s) => {
-        pushPast(s, snap)
+    removePaper: (uid) =>
+      mutateDraft((s) => {
         s.papers = s.papers.filter((p) => p.uid !== uid)
-        s.dirty = true
-      })
-    },
+      }),
 
-    movePaper: (dragUid, targetUid, position) => {
-      const snap = snapshotOf(get())
-      lastEditKey = null
-      set((s) => {
-        if (dragUid === targetUid) return
+    movePaper: (dragUid, targetUid, position) =>
+      mutateDraft((s) => {
+        if (dragUid === targetUid) return false
         const from = s.papers.findIndex((p) => p.uid === dragUid)
-        if (from === -1) return
-        pushPast(s, snap)
+        if (from === -1) return false
         const [paper] = s.papers.splice(from, 1)
         const at = s.papers.findIndex((p) => p.uid === targetUid)
         if (at === -1) {
@@ -2376,78 +1181,15 @@ export const useEditorStore = create<EditorState>()(
         } else {
           s.papers.splice(position === 'before' ? at : at + 1, 0, paper)
         }
-        s.dirty = true
-      })
-    },
+      }),
 
-    startFromScreening: async () => {
-      set((s) => {
-        s.busy = true
-      })
-      const picked = await pickScreeningProject(set)
-      if (!picked) {
-        set((s) => {
-          s.busy = false
-        })
-        return
-      }
-      const { project, opened } = picked
-      const partition = partitionScreeningPapers(project)
-      set((s) => {
-        s.busy = false
-        s.screeningImport = {
-          target: 'start',
-          // Deciding this silently would undermine the dialog's whole point —
-          // the reviewer opts into a second screening pass via its radio.
-          startKind: 'annotation',
-          sourceHandle: opened.handle,
-          sourceName: opened.name,
-          sourceTitle: project.title,
-          screening: project.screening!,
-          ...partition,
-          pendingUnanimousCount: pendingUnanimousDecisions(project),
-          reviewers: project.reviewers,
-          sourceIds: project.papers.map((p) => p.id),
-        }
-      })
-    },
+    startFromScreening: () => beginScreeningImport('start'),
 
     importFromScreening: async () => {
-      // Importing into an open screening project is well-defined (a carried
-      // row just arrives undecided under its reasons) but stays blocked: the
-      // two-pass workflow is already served by `startFromScreening`'s second,
-      // independent project, and unblocking this is a separate feature with
-      // no demonstrated need.
+      // Importing into an open screening project stays blocked: the two-pass
+      // workflow is already served by `startFromScreening`.
       if (get().screening !== null) return
-      set((s) => {
-        s.busy = true
-      })
-      const picked = await pickScreeningProject(set)
-      if (!picked) {
-        set((s) => {
-          s.busy = false
-        })
-        return
-      }
-      const { project, opened } = picked
-      const partition = partitionScreeningPapers(project)
-      set((s) => {
-        s.busy = false
-        s.screeningImport = {
-          target: 'import',
-          // Meaningless here — the open session's kind is already fixed —
-          // but the field is not optional, so it needs a value.
-          startKind: 'annotation',
-          sourceHandle: opened.handle,
-          sourceName: opened.name,
-          sourceTitle: project.title,
-          screening: project.screening!,
-          ...partition,
-          pendingUnanimousCount: pendingUnanimousDecisions(project),
-          reviewers: project.reviewers,
-          sourceIds: project.papers.map((p) => p.id),
-        }
-      })
+      await beginScreeningImport('import')
     },
 
     setScreeningImportKind: (kind) =>
@@ -2465,9 +1207,6 @@ export const useEditorStore = create<EditorState>()(
         })
         return
       }
-      // Carried by default: silently dropping an undecided paper from a
-      // systematic review is unacceptable, so only an explicit `Decision:
-      // 'Exclude'` (or the reviewer's own opt-out) ever drops one.
       const carried =
         choice === 'include-undecided' ? [...draft.included, ...draft.undecided] : draft.included
 
@@ -2476,15 +1215,9 @@ export const useEditorStore = create<EditorState>()(
       })
       const platform = getPlatform()
 
-      // Default save location is next to the screening JSON: a sibling shares
-      // its directory, so every carried paper's relative `pdf` still resolves
-      // without being rewritten.
       let location: ProjectLocation | null = null
       if (draft.target === 'start') {
         const baseName = (draft.sourceHandle.path ?? draft.sourceName).split(/[\\/]/).pop() ?? draft.sourceName
-        // "-fulltext", not "-screening": names the workflow (the second pass
-        // *is* the full-text screen), not the data shape. Only a suggestion —
-        // the save dialog lets the reviewer rename.
         const suffix = draft.startKind === 'screening' ? 'fulltext' : 'annotation'
         const suggested = `${baseName.replace(/\.json$/i, '')}-${suffix}.json`
         location = await platform.siblingProjectLocation(draft.sourceHandle, suggested)
@@ -2497,16 +1230,7 @@ export const useEditorStore = create<EditorState>()(
         }
       }
 
-      // Each carried row needs a real absolute source, not just the relative
-      // path the screening file stored — otherwise `changeLocation` (which
-      // only re-derives `pdf` for rows with a `sourcePath`) would silently
-      // leave every PDF pointing at nothing after a later "Change…".
       const absolutes = await platform.absolutePdfPaths(carried.map((p) => p.pdf), draft.sourceHandle)
-
-      // Merging into an already-open session drops papers into whatever
-      // directory it already lives in — not the screening project's own, so
-      // re-derive `pdf` against it first (same `relativePdfPaths` pattern as
-      // `changeLocation`'s "Save as"), or every path points at nothing.
       let rebased: string[] = []
       if (draft.target !== 'start') {
         const withSource = carried
@@ -2519,22 +1243,14 @@ export const useEditorStore = create<EditorState>()(
 
       lastEditKey = null
       const importSnap = snapshotOf(get())
-      // Read once, outside the immer producer below, so the producer stays a
-      // pure function of its inputs instead of reading the ambient clock itself.
       const importedAt = new Date().toISOString()
 
       set((s) => {
         s.busy = false
         let rebasedIdx = 0
-        // `target: 'start'` shares the source's directory and `annotations/`
-        // folder, so a carried id equal to any source paper's id would make
-        // this pass's undecided marks overwrite the source's recorded decision.
         const taken = new Set(draft.sourceIds)
         const rows: EditorPaper[] = carried.map((p, i) => {
           const hasSource = !!absolutes[i]
-          // `target: 'start'` never rebases (correct by construction);
-          // `target: 'import'` uses the re-derived path when computed, else
-          // falls back to the verbatim value.
           const pdf = draft.target !== 'start' && hasSource ? (rebased[rebasedIdx++] ?? p.pdf) : p.pdf
           let id = p.id
           if (draft.target === 'start') {
@@ -2559,121 +1275,11 @@ export const useEditorStore = create<EditorState>()(
 
         if (draft.target === 'start') {
           if (!location) return
-          const screeningTarget = draft.startKind === 'screening'
-          s.open = true
-          s.mode = 'new'
-          s.location = location
-          s.version = 1
-          s.title = ''
-          // Same reasoning as the initial-state comment above: off by default.
-          s.aiEnabled = false
-          s.finishCheckbox = true
-          // A second screening pass keeps the same team, so its seat count
-          // (a PRISMA-reportable design property) is inherited, not reset to
-          // 1 — that would silently turn dual-screening into single. The
-          // annotation target has its own independent staffing default.
-          s.reviewers = screeningTarget ? draft.reviewers : 1
-          // Same reasoning as `aiEnabled` just above.
-          s.aiSeat = false
-          s.metadataEdit = 'off'
-          s.pdfFolder = ''
-          s.crossrefLookup = false
-          s.promptOverrides = {}
-          // Seeded from the source's own reasons, not DEFAULT_SCREENING_REASONS:
-          // they're the pre-registered protocol's vocabulary, and PRISMA
-          // reports exclusions per reason across both passes — a disjoint
-          // generic list would make the two un-poolable. Still editable in
-          // ScreeningReasonsEditor.
-          s.screening = screeningTarget ? { reasons: [...draft.screening.reasons] } : null
-          s.strict = null
-          s.extra = {}
-          // Derived from `screening.reasons`, not authored (see
-          // `Project.screening`) — same empty-array reasoning as
-          // `editorStateFromOpened`.
-          s.nodes = screeningTarget ? [] : [makeNode()]
-          s.papers = rows
-          s.dirty = true
-          s.error = null
-          s.issues = []
-          s.notice = `${tp('editor.store.importedFrom', rows.length, { source: draft.sourceName })}.`
-          s.extracting = 0
-          s.justAdded = Object.fromEntries(rows.map((r) => [r.uid, true as const]))
-          s.past = []
-          s.future = []
-          // Not carried from the source: the import draft doesn't currently
-          // capture the source's protocol; threading it through is a
-          // separate change. Starts empty, like a from-scratch project.
-          s.protocol = null
-          s.schemaInfo = null
-          s.schemaVersion = null
-          s.schemaHistory = []
-          s.savedNodes = []
-          s.savedSchemaJson = ''
-          s.keepHidden = {}
-          // A folder of its own next to the source's, so the two never need
-          // telling apart even if a paper id they share is added later.
-          s.annotationsDir = defaultSplitDirName(location.name)
-          s.savedAnnotationsDir = ''
-          s.provenance = {
-            kind: 'screening-import',
-            source: {
-              file: draft.sourceName,
-              ...(draft.sourceTitle ? { title: draft.sourceTitle } : {}),
-            },
-            importedAt,
-            counts: {
-              included: draft.included.length,
-              undecided: draft.undecided.length,
-              excluded: draft.excludedCount,
-              carried: rows.length,
-            },
-          }
+          applyStartScreeningImport(s, draft, location, rows, importedAt)
+          draftVersion++
         } else {
-          // Adding into an already-open session: one undo step for the whole
-          // import, and a paper already present (by DOI, then normalized
-          // title — same rule `importReferences` uses) is skipped, not duplicated.
-          const existingIds = new Set(s.papers.map((p) => p.id))
-          // Same-directory import: a screening project's highlight files from
-          // before they had their own name are `marks-*.json`, like an
-          // annotation project's, so an id matching one in the source's
-          // folder could still overwrite its PDF marks.
-          for (const id of draft.sourceIds) existingIds.add(id)
-          const toAdd: EditorPaper[] = []
-          let skipped = 0
-          for (const row of rows) {
-            // Pass the row's whole identity, not just title/DOI: omitting
-            // authors/year disables the disjoint-author demotion and the
-            // year-gap veto, so a merely same-titled paper was misreported as
-            // "already in the project" and silently dropped. `importReferences`
-            // already gets this right by passing full records.
-            const match = findMatchingPaper(s.papers, {
-              title: row.title,
-              authors: splitAuthors(row.authors),
-              doi: row.doi,
-              year: parseYear(row.year),
-            })
-            if (match) {
-              skipped++
-              continue
-            }
-            const id = uniqueId(row.id, existingIds)
-            existingIds.add(id)
-            row.id = id
-            toAdd.push(row)
-          }
-          if (toAdd.length > 0) {
-            pushPast(s, importSnap)
-            for (const row of toAdd) {
-              s.papers.push(row)
-              s.justAdded[row.uid] = true
-            }
-            s.dirty = true
-          }
-          s.notice =
-            tp('editor.store.importedFrom', toAdd.length, { source: draft.sourceName }) +
-            (skipped > 0 ? t('editor.store.skippedSuffix', { count: skipped }) : '.')
+          applyMergeScreeningImport(s, draft, rows, importSnap)
         }
-
         s.screeningImport = null
       })
     },
@@ -2715,47 +1321,25 @@ export const useEditorStore = create<EditorState>()(
           draft.decisions,
           draft.existingUids,
         )
-        if (updated > 0 || added > 0) s.dirty = true
+        if (updated > 0 || added > 0) {
+          s.dirty = true
+          draftVersion++
+        }
         s.notice = summarizeImport(draft.entries.length, updated, unchanged)
         s.duplicateReview = null
       })
     },
 
-    undo: () => {
-      const st = get()
-      if (st.past.length === 0) return
-      lastEditKey = null
-      const entry = st.past[st.past.length - 1]
-      const current = snapshotOf(st)
-      set((s) => {
-        s.past.pop()
-        s.future.unshift(current)
-        if (s.future.length > HISTORY_LIMIT) s.future.pop()
-        applySnapshot(s, entry)
-        s.dirty = true
-      })
-    },
+    undo: () => applyHistoryStep('undo'),
 
-    redo: () => {
-      const st = get()
-      if (st.future.length === 0) return
-      lastEditKey = null
-      const entry = st.future[0]
-      const current = snapshotOf(st)
-      set((s) => {
-        s.future.shift()
-        s.past.push(current)
-        if (s.past.length > HISTORY_LIMIT) s.past.shift()
-        applySnapshot(s, entry)
-        s.dirty = true
-      })
-    },
+    redo: () => applyHistoryStep('redo'),
 
     save: async () => {
       // Must run before anything below reads the draft — see
       // `commitFocusedEdit`'s own comment.
       commitFocusedEdit()
       const st = get()
+      const savedVersion = draftVersion
       if (!st.location) {
         set((s) => {
           s.error = { message: t('editor.store.chooseLocation'), details: [] }
@@ -2831,11 +1415,8 @@ export const useEditorStore = create<EditorState>()(
           // Saving only writes the file — the user stays in the editor.
           s.notice = t('editor.store.savedTo', { name: st.location?.name ?? t('editor.store.projectFile') })
           s.justAdded = {}
-        })
-        // An edit made while the write was in flight is not on disk: stay dirty.
-        const unchanged = JSON.stringify(buildProjectJson(get()), null, 2) === text
-        set((s) => {
-          s.dirty = !unchanged
+          // An edit made while the write was in flight bumped `draftVersion`: stay dirty.
+          s.dirty = draftVersion !== savedVersion
         })
         // The project's title may have just changed, and the recents list shows
         // it — re-read so closing the editor doesn't reveal the old one.
@@ -2854,6 +1435,7 @@ export const useEditorStore = create<EditorState>()(
       set((s) => {
         s.annotationsDir = name
         s.dirty = true
+        draftVersion++
       })
     },
 
@@ -2861,13 +1443,12 @@ export const useEditorStore = create<EditorState>()(
       set((s) => {
         if (keep) s.keepHidden[uid] = true
         else delete s.keepHidden[uid]
+        draftVersion++
       })
     },
 
     saveAs: async () => {
-      await get().changeLocation()
-      // changeLocation is a no-op if the user cancels, so this just re-saves to
-      // the existing location in that case.
+      if (!(await get().changeLocation())) return false
       return get().save()
     },
 

@@ -5,14 +5,19 @@ import { immer } from 'zustand/middleware/immer'
 import { getPlatform } from '../platform'
 import { t } from '../i18n'
 import { useStore, currentTree } from './store'
+import { useAiStore } from './aiStore'
 import {
-  useAiStore,
+  DEFAULT_CONCURRENCY,
+  MAX_CONCURRENCY,
+  DEFAULT_THRESHOLD,
   describeFit,
   ensureLocalModel,
   fitForChat,
   startBlocker,
   localTruncatedMessage,
-} from './aiStore'
+} from './llmHelpers'
+import { readPdfBytes } from './pdfBytes'
+import { safeGet, safeSet, safeJson, readBoundedNum } from './settings'
 import { withRetry, runPool, type CallLlm } from '../llm/retry'
 import { buildRequest, extractText, extractError, wasTruncated } from '../llm/providers'
 import { parseChatResponse } from '../llm/chat'
@@ -51,16 +56,13 @@ const SELECTED_KEY = 'slr.llm.screening.selected'
 const ENGINE_KEY = 'slr.llm.screening.engine'
 const CONCURRENCY_KEY = 'slr.llm.screening.concurrency'
 const THRESHOLD_KEY = 'slr.llm.screening.threshold'
-const DEFAULT_CONCURRENCY = 2
-const MAX_CONCURRENCY = 4
-const DEFAULT_THRESHOLD = 0.8
 /** A PDF-only paper is judged from its first pages, not the whole text. */
 const EXCERPT_PAGES = 3
 
 export type ScreeningEngine = 'prompt' | 'classify'
-export type ScreeningPhase = 'setup' | 'running' | 'review' | 'applied'
+type ScreeningPhase = 'setup' | 'running' | 'review' | 'applied'
 
-export interface ScreeningRow {
+interface ScreeningRow {
   paperId: string
   paperTitle: string
   /** The seat this proposal is for, fixed when the run started. */
@@ -158,13 +160,13 @@ export const useAiScreeningStore = create<ScreeningAiState>()(
     open: false,
     phase: 'setup',
     engine: readEngine(),
-    selectedId: readStr(SELECTED_KEY) ?? useAiStore.getState().selectedId,
+    selectedId: safeGet(SELECTED_KEY) ?? useAiStore.getState().selectedId,
     allPapers: false,
     targetSeat: null,
     candidates: [],
     currentUndecided: false,
-    concurrency: readNum(CONCURRENCY_KEY, DEFAULT_CONCURRENCY, (n) => Number.isInteger(n) && n >= 1 && n <= MAX_CONCURRENCY),
-    threshold: readNum(THRESHOLD_KEY, DEFAULT_THRESHOLD, (n) => n >= 0 && n <= 1),
+    concurrency: readBoundedNum(CONCURRENCY_KEY, DEFAULT_CONCURRENCY, 1, MAX_CONCURRENCY, { integer: true }),
+    threshold: readBoundedNum(THRESHOLD_KEY, DEFAULT_THRESHOLD, 0, 1),
     rows: [],
     errors: [],
     skipped: [],
@@ -223,14 +225,14 @@ export const useAiScreeningStore = create<ScreeningAiState>()(
     },
 
     setEngine: (engine) => {
-      writeStr(ENGINE_KEY, engine)
+      safeSet(ENGINE_KEY, engine)
       set((s) => {
         s.engine = engine
       })
     },
 
     selectConfig: (id) => {
-      writeStr(SELECTED_KEY, id)
+      safeSet(SELECTED_KEY, id)
       set((s) => {
         s.selectedId = id
       })
@@ -239,12 +241,12 @@ export const useAiScreeningStore = create<ScreeningAiState>()(
     setAllPapers: (on) => set((s) => { s.allPapers = on }),
 
     setConcurrency: (n) => {
-      writeStr(CONCURRENCY_KEY, String(n))
+      safeSet(CONCURRENCY_KEY, String(n))
       set((s) => { s.concurrency = n })
     },
 
     setThreshold: (n) => {
-      writeStr(THRESHOLD_KEY, String(n))
+      safeSet(THRESHOLD_KEY, String(n))
       set((s) => { s.threshold = n })
     },
 
@@ -400,27 +402,13 @@ export const useAiScreeningStore = create<ScreeningAiState>()(
 async function screeningText(paper: Paper): Promise<ScreeningText | null> {
   if (paper.abstract?.trim()) return { kind: 'abstract', text: paper.abstract.trim() }
   if (!paper.pdf) return null
-  const src = await getPlatform().getPdfSource(paper.pdf, useStore.getState().saveHandle ?? { kind: 'download' })
-  let bytes: ArrayBuffer
-  try {
-    bytes = await (await fetch(src.url)).arrayBuffer()
-  } finally {
-    src.revoke?.()
-  }
+  const bytes = await readPdfBytes(paper.pdf, useStore.getState().saveHandle)
   const extracted = await extractPdfText(bytes, { maxPages: EXCERPT_PAGES })
   if (extracted.empty) return null
   return { kind: 'excerpt', text: extracted.text.slice(0, MAX_SCREENING_TEXT_CHARS) }
 }
 
 type Answer = { outcome: ScreeningOutcome; usage: { inputTokens: number; outputTokens: number }; notes: string[] }
-
-function safeJson(body: string): unknown {
-  try {
-    return JSON.parse(body)
-  } catch {
-    return null
-  }
-}
 
 // [impl->req~llm-740~1]
 // [impl->req~llm-741~1]
@@ -476,30 +464,8 @@ async function classifyOne(
   return { ...parseScreeningSystemOne(asked, safeJson(res.body)), notes: notes.map((n) => t('ai.classify.leftToYou', { note: n.replace(': ', ' — ') })) }
 }
 
-function readStr(key: string): string | null {
-  try {
-    return localStorage?.getItem(key) ?? null
-  } catch {
-    return null
-  }
-}
-
-function writeStr(key: string, value: string): void {
-  try {
-    localStorage?.setItem(key, value)
-  } catch {
-    /* ignore (private mode / disabled storage) */
-  }
-}
-
 function readEngine(): ScreeningEngine {
-  return readStr(ENGINE_KEY) === 'classify' ? 'classify' : 'prompt'
-}
-
-function readNum(key: string, fallback: number, valid: (n: number) => boolean): number {
-  const raw = readStr(key)
-  const n = raw === null ? NaN : Number(raw)
-  return valid(n) ? n : fallback
+  return safeGet(ENGINE_KEY) === 'classify' ? 'classify' : 'prompt'
 }
 
 // A run belongs to the project it started in: replacing or closing that

@@ -25,7 +25,7 @@ const mockPlatform = {
     name: 'review.json',
   }),
   openRecent: async () => null,
-  saveProject: async (_t: string, h: SaveHandle) => h,
+  saveProject: vi.fn(async (_t: string, h: SaveHandle) => h),
   pickProjectLocation: async () => destination,
   // Mirrors the desktop adapter: re-anchor a JSON-relative path from one
   // project directory to another.
@@ -62,6 +62,7 @@ const PROJECT = JSON.stringify({
 describe('editor changeLocation re-derives PDF paths for a project opened from a file', () => {
   beforeEach(async () => {
     destination = null
+    mockPlatform.saveProject.mockClear()
     await es().startEdit()
   })
 
@@ -71,14 +72,20 @@ describe('editor changeLocation re-derives PDF paths for a project opened from a
 
   it('rebases every path when the project moves to a sibling directory', async () => {
     destination = { handle: { kind: 'electron', path: '/reviews/b/review.json' }, name: 'review.json' }
-    await es().changeLocation()
+    expect(await es().changeLocation()).toBe(true)
     expect(es().papers.map((p) => p.pdf)).toEqual(['../a/pdfs/a.pdf', '../a/pdfs/sub/b.pdf'])
     expect(es().location?.handle.path).toBe('/reviews/b/review.json')
   })
 
-  it('leaves the paths alone when the picker is cancelled', async () => {
+  it('leaves the paths alone and returns false when the picker is cancelled', async () => {
     destination = null
-    await es().changeLocation()
+    expect(await es().changeLocation()).toBe(false)
     expect(es().papers.map((p) => p.pdf)).toEqual(['pdfs/a.pdf', 'pdfs/sub/b.pdf'])
+  })
+
+  it('saveAs returns false without calling saveProject when the picker is cancelled', async () => {
+    destination = null
+    expect(await es().saveAs()).toBe(false)
+    expect(mockPlatform.saveProject).not.toHaveBeenCalled()
   })
 })

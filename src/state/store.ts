@@ -104,10 +104,13 @@ import {
   safeGet,
   safeSet,
   safeRemove,
+  safeJson,
   loadAutosaveEnabled,
   saveAutosaveEnabled,
 } from './settings'
-import { HISTORY_LIMIT, pushPast } from './history'
+import { pushPast, stepHistory } from './history'
+import { readPdfBytes } from './pdfBytes'
+import { stripIpcError } from './llmHelpers'
 import { seatTree } from '../model/seatTree'
 
 /** Injected from package.json by vite.config.ts; falls back for non-Vite runners (tests). */
@@ -122,27 +125,17 @@ interface UpdateCache {
 
 /** The cached release lookup, or null when it is missing or stale. */
 function readUpdateCache(): UpdateCache | null {
-  try {
-    const raw = localStorage.getItem(UPDATE_CACHE_KEY)
-    if (!raw) return null
-    // [impl->req~llm-230~1]
-    const cache = JSON.parse(raw) as UpdateCache
-    if (typeof cache.checkedAt !== 'number') return null
-    if (Date.now() - cache.checkedAt > CHECK_INTERVAL_MS) return null
-    return cache
-  } catch {
-    return null
-  }
+  // [impl->req~llm-230~1]
+  const cache = safeJson(safeGet(UPDATE_CACHE_KEY)) as UpdateCache | null
+  if (!cache || typeof cache.checkedAt !== 'number') return null
+  if (Date.now() - cache.checkedAt > CHECK_INTERVAL_MS) return null
+  return cache
 }
 
 /** Remember the lookup — including a `null` result, so a private repo or an
  *  offline launch doesn't retry on every startup. */
 function writeUpdateCache(release: UpdateInfo | null): void {
-  try {
-    localStorage.setItem(UPDATE_CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), release }))
-  } catch {
-    /* localStorage unavailable — the check simply runs again next time. */
-  }
+  safeSet(UPDATE_CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), release }))
 }
 
 /** A step into the annotation tree: pick instance `index` of node `name`. */
@@ -597,7 +590,7 @@ export interface StaleSave {
   dismissed: boolean
 }
 
-export interface LoadError {
+interface LoadError {
   message: string
   details: string[]
 }
@@ -915,6 +908,8 @@ interface AppState {
   requestOpenRecent: (id: string) => void
   /** Drop a project from the recents list. */
   forgetRecent: (id: string) => void
+  /** Mark a recent project entry unavailable and surface the corresponding load error. */
+  markRecentMissing: (id: string, error?: LoadError) => void
   /** Re-check which recents still exist, marking the rest unavailable. */
   refreshRecents: () => Promise<void>
   /** Close the open project (prompting to save first when dirty). */
@@ -931,7 +926,6 @@ interface AppState {
    *  would let Ctrl+Z resurrect what the resync just discarded. */
   resyncProjectFromDisk: () => Promise<void>
   save: () => Promise<boolean>
-  saveOnce: () => Promise<boolean>
   /** Answer a `staleSave`: overwrite the clashing files with mine, keep the
    *  disk's version of them, or combine both field by field. */
   resolveStaleSave: (choice: 'overwrite' | 'discard' | 'combine') => Promise<void>
@@ -1245,14 +1239,10 @@ interface AppState {
   adoptAllUnanimousAnnotations: () => Promise<void>
   /** Clear the summary `adoptAllUnanimousAnnotations` leaves behind when it finishes. */
   dismissUnanimousRun: () => void
-  /** Stop a batch adopt-unanimous run part-way. Called by undo/redo, whose
-   *  history entry would otherwise be inconsistent with what the run went on
-   *  to write — see the implementation. */
-  stopUnanimousRun: () => void
 }
 
 /** What `applyAiSuggestions` actually did, for the summary shown to the reviewer. */
-export interface AiApplyResult {
+interface AiApplyResult {
   filled: number
   /** Suggestions not written: the field is no longer empty, or the path no longer resolves. */
   skipped: number
@@ -1270,7 +1260,7 @@ export interface AiBatchApplyResult {
 }
 
 /** Progress of a running `adoptAllUnanimousAnnotations`. Session-only. */
-export interface UnanimousRun {
+interface UnanimousRun {
   done: number
   total: number
   /** Papers that got at least one value. */
@@ -1517,9 +1507,453 @@ async function streamPapers(readPapers: NonNullable<OpenedProject['readPapers']>
   return corrupt
 }
 
+/** True when the current paper and active seat can accept edits. */
+function canEditCurrentSeat(prev: AppState): boolean {
+  if (prev.readOnly || !prev.project) return false
+  if (prev.project.reviewers > 1 && prev.currentReviewer === null) return false
+  return !seatLocked(prev.project, prev.currentPaperId, prev.currentReviewer)
+}
+
+/** Reset the per-project session fields shared by `closeProject` and `loadFromText`. */
+function resetProjectState(s: AppState): void {
+  s.projectGeneration = projectGeneration
+  s.loadProgress = null
+  s.loadFailed = null
+  s.staleSave = null
+  s.annotationsSplit = null
+  s.screeningMarks = null
+  s.dirty = false
+  s.pdfSelection = ''
+  s.past = []
+  s.future = []
+  s.aiMarks = {}
+  s.deferredConsolidations = {}
+  s.validation = null
+  s.validationUnannotated = null
+  s.validationOpen = false
+  s.agreementOpen = false
+  s.pdfProposals = []
+  s.missingPdfs = []
+  s.pdfDialogOpen = false
+  s.pdfScanning = false
+  s.pdfScanError = null
+  s.agreementReturnToOverview = false
+  s.consolidationOverviewOpen = false
+  s.disagreementsOpen = false
+  s.disagreementsReturnToOverview = false
+  s.returnToDisagreements = false
+  // Also the run's bail-out: a step of `adoptAllUnanimousAnnotations` checks
+  // this between papers and stops once it is no longer set.
+  s.unanimousRun = null
+  s.consolidationTarget = null
+  s.consolidationUpdatePrompt = null
+  s.consolidationUpdateApproved = null
+  s.screeningFilter = 'all'
+  s.annotationFilter = 'all'
+  s.screeningShowPdf = false
+  s.screeningSummaryOpen = false
+  s.consolidationOverrides = {}
+  s.screeningAbstractReads = {}
+}
+
+/** Shift PDF mark field links after removing `path/name[index]`. */
+function shiftMarkLinks(paper: Paper, project: Project, currentReviewer: string | null, path: PathSeg[], name: string, index: number): void {
+  const marks = currentMarks(project, currentReviewer, paper, false) ?? EMPTY_MARKS
+  for (const mark of marks) {
+    if (!mark.linkedFields) continue
+    let changed = false
+    const next: typeof mark.linkedFields = []
+    for (const link of mark.linkedFields) {
+      const shifted = shiftCanonicalPath(link.path, path, name, index)
+      if (shifted === null) {
+        changed = true
+        continue
+      }
+      if (shifted !== link.path) {
+        const segs = parsePath(shifted)
+        next.push({ path: shifted, label: segs ? displayPath(segs) : link.label })
+        changed = true
+      } else {
+        next.push(link)
+      }
+    }
+    if (changed) {
+      if (next.length === 0) delete mark.linkedFields
+      else mark.linkedFields = next
+      mark.updatedAt = new Date().toISOString()
+    }
+  }
+}
+
+/** Shift AI-filled mark keys after removing `path/name[index]`. */
+function shiftAiMarks(
+  aiMarks: Record<string, true>,
+  paperId: string,
+  scope: string | null,
+  path: PathSeg[],
+  name: string,
+  index: number,
+): void {
+  const prefix = aiMarkKey(paperId, '', scope)
+  for (const key of Object.keys(aiMarks)) {
+    if (!key.startsWith(prefix)) continue
+    const canonical = key.slice(prefix.length)
+    const shifted = shiftCanonicalPath(canonical, path, name, index)
+    if (shifted === canonical) continue
+    delete aiMarks[key]
+    if (shifted !== null) aiMarks[aiMarkKey(paperId, shifted, scope)] = true
+  }
+}
+
+/** Shift `paper.equal` and `deferredConsolidations` after removing `path/name[index]`. */
+function shiftConsolidationState(
+  paper: Paper,
+  deferred: Record<string, true>,
+  path: PathSeg[],
+  name: string,
+  index: number,
+): void {
+  for (let i = 0; i < paper.equal.length; i++) {
+    const shifted = shiftCanonicalPath(paper.equal[i], path, name, index)
+    if (shifted !== paper.equal[i]) {
+      if (shifted === null) paper.equal.splice(i, 1), i--
+      else paper.equal[i] = shifted
+    }
+  }
+  // `deferredConsolidations` is session state kept outside the undo snapshot,
+  // so an undo of this removal leaves its keys shifted — pre-existing behavior.
+  const dcPrefix = `${paper.id}::`
+  for (const key of Object.keys(deferred)) {
+    if (!key.startsWith(dcPrefix)) continue
+    const canonical = key.slice(dcPrefix.length)
+    const shifted = shiftCanonicalPath(canonical, path, name, index)
+    if (shifted === canonical) continue
+    delete deferred[key]
+    if (shifted !== null) deferred[`${dcPrefix}${shifted}`] = true
+  }
+}
+
+/** Shift `paper.alignment` indices after removing `path/name[index]`. */
+function shiftAlignmentIndices(
+  paper: Paper,
+  currentReviewer: string,
+  path: PathSeg[],
+  name: string,
+  index: number,
+): void {
+  if (currentReviewer === 'consolidation') {
+    // Consolidated array is only ever grown in slot order (`growConsolidated`),
+    // never reordered, so the removed index *is* the slot position.
+    const slots = alignmentSlotsAt(paper.alignment, path, name, (_slots, seg) => seg.index)
+    if (slots && index >= 0 && index < slots.length) slots.splice(index, 1)
+    return
+  }
+  // `members[reviewer]` is this reviewer's own array index: drop the entry
+  // naming the removed index and decrement every one above it.
+  const slots = alignmentSlotsAt(paper.alignment, path, name, (levelSlots, seg) =>
+    levelSlots.findIndex((slot) => slot.members[currentReviewer] === seg.index),
+  )
+  if (!slots) return
+  for (const slot of slots) {
+    const at = slot.members[currentReviewer]
+    if (at === undefined) continue
+    if (at === index) delete slot.members[currentReviewer]
+    else if (at > index) slot.members[currentReviewer] = at - 1
+  }
+}
+
+interface PlannedAiPaper {
+  paperId: string
+  reviewer: string | null
+  usage: Omit<AiUsageRecord, 'appliedAt' | 'reviewer'>
+  accepted: { at: ResolvedPath; value: FieldValue; replace?: boolean }[]
+}
+
+type AiBatchItem = Parameters<AppState['applyAiSuggestionsBatch']>[0][number]
+
+/** Decide which AI suggestions/replacements can legally be written before mutating state. */
+function planAiBatch(
+  prev: AppState,
+  items: AiBatchItem[],
+): { planned: PlannedAiPaper[]; skipped: number } {
+  const totalSuggestions = items.reduce((n, it) => n + it.suggestions.length + (it.replacements?.length ?? 0), 0)
+  if (prev.readOnly || !prev.project) return { planned: [], skipped: totalSuggestions }
+  // The AI's own seat (REQ-LLM-470) may be written from any seat, including
+  // Consolidation or nobody selected — a run targeting only that seat skips
+  // the two seat-selection refusals below.
+  const aiSeat = aiSeatId(prev.project)
+  const targetsAiSeatOnly = aiSeat !== null && items.every((it) => it.reviewer === aiSeat)
+  if (!targetsAiSeatOnly && prev.project.reviewers > 1 && prev.currentReviewer === null) {
+    return { planned: [], skipped: totalSuggestions }
+  }
+  if (!targetsAiSeatOnly && prev.currentReviewer === 'consolidation') {
+    return { planned: [], skipped: totalSuggestions }
+  }
+  if (prev.project.screening !== null) {
+    return { planned: [], skipped: totalSuggestions }
+  }
+  const schema = prev.project.schema
+  const planned: PlannedAiPaper[] = []
+  let skipped = 0
+  for (const item of items) {
+    const itemCount = item.suggestions.length + (item.replacements?.length ?? 0)
+    if (item.reviewer !== prev.currentReviewer && (aiSeat === null || item.reviewer !== aiSeat)) {
+      skipped += itemCount
+      continue
+    }
+    const paperNow = prev.project.papers.find((p) => p.id === item.paperId)
+    if (!paperNow || seatLocked(prev.project, item.paperId, item.reviewer)) {
+      skipped += itemCount
+      continue
+    }
+    const readTree = currentTree(prev.project, item.reviewer, paperNow)
+    if (!readTree) {
+      skipped += itemCount
+      continue
+    }
+    const accepted: PlannedAiPaper['accepted'] = item.suggestions.flatMap((sug) => {
+      const at = resolvePath(schema, sug.path, { maxUnboundedIndex: MAX_UNBOUNDED_INDEX })
+      if (!at) return []
+      const current = peekValue(readTree, at.path, at.name, at.index)
+      if (!isUnanswered(at.def, current)) return []
+      return [{ at, value: sug.value }]
+    })
+    for (const { suggestion, expectedCurrent } of item.replacements ?? []) {
+      const at = resolvePath(schema, suggestion.path, { maxUnboundedIndex: MAX_UNBOUNDED_INDEX })
+      if (!at || peekValue(readTree, at.path, at.name, at.index) !== expectedCurrent) continue
+      accepted.push({ at, value: suggestion.value, replace: true })
+    }
+    const kept = dropDuplicateSuggestions(
+      schema,
+      readTree,
+      accepted.map((a) => ({ path: a.at.canonical, value: a.value, a })),
+    ).kept.map((k) => k.a)
+    skipped += itemCount - kept.length
+    if (kept.length > 0) {
+      planned.push({ paperId: item.paperId, reviewer: item.reviewer, usage: item.usage, accepted: kept })
+    }
+  }
+  return { planned, skipped }
+}
+
+/** Apply planned AI writes into draft state in one undo step, returning counts. */
+function commitAiBatch(
+  s: AppState,
+  snap: HistoryEntry,
+  planned: PlannedAiPaper[],
+): { filled: number; replaced: number; papersWritten: number } {
+  pushPast(s, snap)
+  let filled = 0
+  let replaced = 0
+  let papersWritten = 0
+  for (const p of planned) {
+    const paper = s.project?.papers.find((pp) => pp.id === p.paperId)
+    if (!paper) continue
+    const writeTree = currentTree(s.project!, p.reviewer, paper, true)
+    if (!writeTree) continue
+    const reviewerScope = markReviewerScope(s.project!, p.reviewer)
+    let paperFilled = 0
+    let paperReplaced = 0
+    for (const { at, value, replace } of p.accepted) {
+      if (!writeValue(s.project!.schema, writeTree, at, value)) continue
+      s.aiMarks[aiMarkKey(p.paperId, at.canonical, reviewerScope)] = true
+      paperFilled++
+      if (replace) paperReplaced++
+    }
+    if (paperFilled > 0) {
+      paper.aiUsage.push({
+        ...p.usage,
+        ...(paperReplaced > 0 ? { rechecked: paperReplaced } : {}),
+        appliedAt: new Date().toISOString(),
+        ...(s.project!.reviewers > 1 && p.reviewer ? { reviewer: p.reviewer } : {}),
+      })
+      papersWritten++
+    }
+    filled += paperFilled
+    replaced += paperReplaced
+  }
+  clearPendingMarkLink(s)
+  s.dirty = true
+  return { filled, replaced, papersWritten }
+}
+
+/** Check destination annotations folder collision for `saveAs`, picking a per-file
+ *  folder name if needed or returning an error message when both are taken. */
+async function resolveSaveAsAnnotationsDir(
+  project: Project,
+  location: { path?: string; name: string },
+  platform: ReturnType<typeof getPlatform>,
+): Promise<{ ok: true; target: Project } | { ok: false; error: string }> {
+  if (!location.path) return { ok: true, target: project }
+  const folder = project.annotationsDir ?? DEFAULT_ANNOTATIONS_DIR
+  const ids = project.papers.map((p) => p.id)
+  const kind = project.screening !== null
+  const users = await platform.annotationsDirUsers(location.path, folder, ids, kind)
+  if (users.length === 0) return { ok: true, target: project }
+  const own = defaultSplitDirName(location.name)
+  if ((await platform.annotationsDirUsers(location.path, own, ids, kind)).length > 0) {
+    return { ok: false, error: t('store.save.cannotHere', { user: users[0], folder, own }) }
+  }
+  return { ok: true, target: { ...project, annotationsDir: own } }
+}
+
+/** Rebase relative PDF paths when saving a project to a new location. */
+async function rebaseProjectPdfs(
+  project: Project,
+  target: Project,
+  saveHandle: SaveHandle | null,
+  destHandle: SaveHandle,
+  platform: ReturnType<typeof getPlatform>,
+): Promise<Project> {
+  if (!saveHandle) return target
+  const rebased = await platform.rebasePdfPaths(
+    project.papers.map((p) => p.pdf),
+    saveHandle,
+    destHandle,
+  )
+  return {
+    ...target,
+    papers: project.papers.map((p, i) => ({ ...p, pdf: rebased[i] ?? p.pdf })),
+  }
+}
+
 // [impl->req~dat-300~1]
 export const useStore = create<AppState>()(
-  immer((set, get) => ({
+  immer((set, get) => {
+    /** Shared post-open flow for `openProject` and `openRecent`. */
+    const finishOpening = async (opened: OpenedProject, platform: ReturnType<typeof getPlatform>): Promise<void> => {
+      const generation = projectGeneration
+      get().loadFromText(opened.text, opened.handle, opened.name, opened.project)
+      const corrupt = [...(opened.corruptFiles ?? [])]
+      if (opened.readPapers && generation !== projectGeneration) {
+        const more = await streamPapers(opened.readPapers)
+        if (!more) return
+        corrupt.push(...more)
+      }
+      set((s) => {
+        s.recents = platform.getRecents()
+        // After `loadFromText`, which resets both on success.
+        s.corruptFiles = corrupt
+        if (!s.loadError && s.corruptFiles.length > 0) {
+          s.loadError = corruptFilesWarning(s.corruptFiles)
+        }
+        if (!s.loadError && s.project?.refusedAnnotationsDir !== undefined) {
+          s.loadError = {
+            message: t('store.refusedDir.message', { dir: s.project.refusedAnnotationsDir }),
+            details: [t('store.refusedDir.hint', { dir: DEFAULT_ANNOTATIONS_DIR })],
+          }
+        }
+      })
+      void get().checkSharedAnnotations()
+      void get().loadScreeningMarks()
+    }
+
+    // [impl->req~plt-457~1]
+    const saveOnce = async (): Promise<boolean> => {
+      const { project, saveHandle } = get()
+      // Queued behind another write: by now another project may be loading.
+      if (!project || !saveHandle || stillLoading()) return false
+      const generation = projectGeneration
+      // Undecided from an earlier attempt: writing now would skip the question.
+      if (get().staleSave) {
+        set((s) => {
+          if (s.staleSave) s.staleSave.dismissed = false
+        })
+        return false
+      }
+      const platform = getPlatform()
+      set((s) => {
+        s.busy = true
+      })
+      // [impl->req~con-540~1]
+      const toSave = finishRequest === project ? lockFinished(project, activePerson(get())) : project
+      try {
+        const text = serializeProject(toSave)
+        const handle = await platform.saveProject(text, saveHandle)
+        // Kept until the write succeeds, so a failed save is retried with the finish lock.
+        if (finishRequest === project) finishRequest = null
+        // Another project was opened during the write: its handle and disk
+        // state must not be replaced by the file just written.
+        if (generation !== projectGeneration) {
+          set((s) => {
+            s.busy = false
+          })
+          return true
+        }
+        diskProject = toSave
+        const stillCurrent = get().project === project
+        set((s) => {
+          if (toSave !== project) {
+            if (stillCurrent) s.project = toSave
+            else
+              for (const p of toSave.papers) {
+                const draft = s.project?.papers.find((d) => d.id === p.id)
+                if (draft && p.reviewsLock) draft.reviewsLock = p.reviewsLock
+              }
+            s.past = []
+            s.future = []
+          }
+          s.saveHandle = handle
+          if (stillCurrent) s.dirty = false
+          s.busy = false
+          s.lastSavedAt = Date.now()
+        })
+        return true
+      } catch (err) {
+        set((s) => {
+          s.busy = false
+          if (err instanceof StaleSaveError && generation === projectGeneration) {
+            s.staleSave = { paths: err.paths, refusal: null, merge: null, error: null, dismissed: false }
+          } else {
+            s.loadError = saveFailure(err)
+          }
+        })
+        return false
+      }
+    }
+
+    /**
+     * Stop a batch adopt-unanimous run, if one is in flight. Called from undo
+     * and redo: the run writes one paper per macrotask, coalesced into one
+     * history entry, so a history move mid-run leaves no coherent state.
+     */
+    const stopUnanimousRun = (): void => {
+      set((s) => {
+        if (s.unanimousRun?.running) {
+          s.unanimousRun.running = false
+          s.unanimousRun.interrupted = true
+        }
+      })
+    }
+
+    const applyHistoryStep = (direction: 'undo' | 'redo'): void => {
+      if (get().readOnly) return
+      stopUnanimousRun()
+      const st = get()
+      const entry = direction === 'undo' ? st.past[st.past.length - 1] : st.future[0]
+      if (!entry || !st.project) return
+      lastFieldKey = null
+      // Landing on another paper takes that paper's seat, as selecting it would.
+      const arrivalSeat =
+        entry.paperId && entry.paperId !== st.currentPaperId
+          ? seatOnArrival(st.saveHandle, st.project, entry.paperId, st.currentReviewer)
+          : null
+      if (arrivalSeat) rememberSeat(st.saveHandle, st.project, entry.paperId, arrivalSeat)
+      const current: HistoryEntry = { project: st.project, paperId: st.currentPaperId }
+      set((s) => {
+        const next = stepHistory(s, direction, current)
+        if (!next) return
+        s.project = next.project
+        s.currentPaperId = next.paperId ?? s.currentPaperId
+        if (arrivalSeat) s.currentReviewer = arrivalSeat
+        s.dirty = true
+        // History restores values, not AI marks — drop them on undo/redo.
+        s.aiMarks = {}
+        clearPendingMarkLink(s)
+      })
+    }
+
+    return {
     project: null,
     currentPaperId: null,
     saveHandle: null,
@@ -1622,30 +2056,7 @@ export const useStore = create<AppState>()(
           })
           return
         }
-        const generation = projectGeneration
-        get().loadFromText(opened.text, opened.handle, opened.name, opened.project)
-        const corrupt = [...(opened.corruptFiles ?? [])]
-        if (opened.readPapers && generation !== projectGeneration) {
-          const more = await streamPapers(opened.readPapers)
-          if (!more) return
-          corrupt.push(...more)
-        }
-        set((s) => {
-          s.recents = platform.getRecents()
-          // After `loadFromText`, which resets both on success.
-          s.corruptFiles = corrupt
-          if (!s.loadError && s.corruptFiles.length > 0) {
-            s.loadError = corruptFilesWarning(s.corruptFiles)
-          }
-          if (!s.loadError && s.project?.refusedAnnotationsDir !== undefined) {
-            s.loadError = {
-              message: t('store.refusedDir.message', { dir: s.project.refusedAnnotationsDir }),
-              details: [t('store.refusedDir.hint', { dir: DEFAULT_ANNOTATIONS_DIR })],
-            }
-          }
-        })
-        void get().checkSharedAnnotations()
-        void get().loadScreeningMarks()
+        await finishOpening(opened, platform)
       } catch (err) {
         set((s) => {
           s.busy = false
@@ -1658,6 +2069,17 @@ export const useStore = create<AppState>()(
       const recents = getPlatform().forgetRecent(id)
       set((s) => {
         s.recents = recents
+      })
+    },
+
+    markRecentMissing: (id, error) => {
+      set((s) => {
+        s.busy = false
+        s.recents = s.recents.map((r) => (r.id === id ? { ...r, available: false } : r))
+        s.loadError = error ?? {
+          message: t('store.loadError.recentMissing'),
+          details: [t('store.loadError.recentMissingHint')],
+        }
       })
     },
 
@@ -1750,35 +2172,15 @@ export const useStore = create<AppState>()(
       projectGeneration++
       resumeLoad()
       set((s) => {
-        s.projectGeneration = projectGeneration
+        resetProjectState(s)
         s.loadState = 'idle'
-        s.loadProgress = null
-        s.loadFailed = null
         s.project = null
-        s.staleSave = null
-        s.annotationsSplit = null
-        s.screeningMarks = null
         s.currentPaperId = null
         s.saveHandle = null
         s.projectName = ''
         s.projectTitle = ''
-        s.dirty = false
         s.corruptFiles = []
-        s.pdfSelection = ''
-        s.past = []
-        s.future = []
-        s.aiMarks = {}
-        s.deferredConsolidations = {}
-        s.validation = null
-        s.validationUnannotated = null
-        s.validationOpen = false
-        s.agreementOpen = false
         s.exportPdfOpen = false
-        s.pdfProposals = []
-        s.missingPdfs = []
-        s.pdfDialogOpen = false
-        s.pdfScanning = false
-        s.pdfScanError = null
         s.schemaInfoOpen = false
         s.pendingMarkJump = null
         s.openLinkPopoverField = null
@@ -1787,30 +2189,10 @@ export const useStore = create<AppState>()(
         s.pendingFieldJump = null
         s.flashFieldPath = null
         s.pdfFindRequest = null
-        s.agreementReturnToOverview = false
-        s.consolidationOverviewOpen = false
-        s.disagreementsOpen = false
-        s.disagreementsReturnToOverview = false
-        s.returnToDisagreements = false
-        // Also the run's bail-out: a step of `adoptAllUnanimousAnnotations`
-        // checks this between papers and stops once it is no longer set.
-        s.unanimousRun = null
         s.closePromptOpen = false
         s.pendingAfterPrompt = null
         s.currentReviewer = null
         s.strictPerson = null
-        s.consolidationOverrides = {}
-        s.consolidationTarget = null
-        s.consolidationUpdatePrompt = null
-        s.consolidationUpdateApproved = null
-        s.screeningFilter = 'all'
-        s.annotationFilter = 'all'
-        s.screeningShowPdf = false
-        s.screeningSummaryOpen = false
-        s.screeningAbstractReads = {}
-        // Refilled by whichever open path called this, once it knows (see
-        // `corruptFiles`); a project loaded from text alone has none.
-        s.corruptFiles = []
       })
       void get().refreshRecents()
     },
@@ -1827,39 +2209,10 @@ export const useStore = create<AppState>()(
         if (!opened) {
           // The file is gone. Keep the entry — the drive may come back — but
           // mark it unavailable so it greys out instead of vanishing.
-          set((s) => {
-            s.busy = false
-            s.recents = s.recents.map((r) => (r.id === id ? { ...r, available: false } : r))
-            s.loadError = {
-              message: t('store.loadError.recentMissing'),
-              details: [t('store.loadError.recentMissingHint')],
-            }
-          })
+          get().markRecentMissing(id)
           return
         }
-        const generation = projectGeneration
-        get().loadFromText(opened.text, opened.handle, opened.name, opened.project)
-        const corrupt = [...(opened.corruptFiles ?? [])]
-        if (opened.readPapers && generation !== projectGeneration) {
-          const more = await streamPapers(opened.readPapers)
-          if (!more) return
-          corrupt.push(...more)
-        }
-        set((s) => {
-          s.recents = platform.getRecents()
-          s.corruptFiles = corrupt
-          if (!s.loadError && s.corruptFiles.length > 0) {
-            s.loadError = corruptFilesWarning(s.corruptFiles)
-          }
-          if (!s.loadError && s.project?.refusedAnnotationsDir !== undefined) {
-            s.loadError = {
-              message: t('store.refusedDir.message', { dir: s.project.refusedAnnotationsDir }),
-              details: [t('store.refusedDir.hint', { dir: DEFAULT_ANNOTATIONS_DIR })],
-            }
-          }
-        })
-        void get().checkSharedAnnotations()
-        void get().loadScreeningMarks()
+        await finishOpening(opened, platform)
       } catch (err) {
         set((s) => {
           s.busy = false
@@ -1916,10 +2269,8 @@ export const useStore = create<AppState>()(
         resumeLoad()
         diskProject = project
         set((s) => {
-          s.projectGeneration = projectGeneration
+          resetProjectState(s)
           s.loadState = 'ready'
-          s.loadProgress = null
-          s.loadFailed = null
           s.project = project
           s.saveHandle = handle
           s.projectName = name
@@ -1930,54 +2281,14 @@ export const useStore = create<AppState>()(
             savedPaperStillExists && landingPaperId === savedPosition!.paperId
               ? { paperId: landingPaperId, page: savedPosition!.page, offsetFraction: savedPosition!.offsetFraction }
               : null
-          s.dirty = false
           s.loadError = null
-          s.staleSave = null
-          s.annotationsSplit = null
-          s.screeningMarks = null
           s.busy = false
-          s.pdfSelection = ''
-          s.past = []
-          s.future = []
-          // Marks belong to the papers of the project that is going away.
-          s.aiMarks = {}
-          s.deferredConsolidations = {}
-          s.validation = null
-          s.validationUnannotated = null
-          s.validationOpen = false
-          s.agreementOpen = false
-          s.pdfProposals = []
-          s.missingPdfs = []
-          s.pdfDialogOpen = false
-          s.pdfScanning = false
-          s.pdfScanError = null
           // Opened once per project load so a reviewer sees it before annotating.
           // Reset here (unlike `exportPdfOpen`) so switching projects never
           // leaves a stale dialog open or skips a schema comment the new file has.
           s.schemaInfoOpen = !!project.schemaInfo
-          s.agreementReturnToOverview = false
-          s.consolidationOverviewOpen = false
-          s.disagreementsOpen = false
-          s.disagreementsReturnToOverview = false
-          s.returnToDisagreements = false
-          // Also the run's bail-out — see `closeProject`.
-          s.unanimousRun = null
-          s.consolidationTarget = null
-          s.consolidationUpdatePrompt = null
-          s.consolidationUpdateApproved = null
-          s.screeningFilter = 'all'
-          s.annotationFilter = 'all'
-          s.screeningShowPdf = false
-          s.screeningSummaryOpen = false
-          // Re-derive rather than carry over: a single-reviewer project never
-          // has one, and a multi-reviewer project restores whatever was
-          // persisted for *this* file (or null — unselected — if there is
-          // none, so the reviewer picks explicitly rather than inheriting
-          // whoever the previously open project happened to be showing).
           s.currentReviewer = reviewer
           s.strictPerson = strictPerson
-          s.consolidationOverrides = {}
-          s.screeningAbstractReads = {}
         })
         lastFieldKey = null
         // The paper the project opens on gets the same treatment `selectPaper`
@@ -2038,85 +2349,12 @@ export const useStore = create<AppState>()(
     save: async () => {
       if (!get().project || stillLoading()) return false
       if (!get().saveHandle) return get().saveAs()
-      const run = saveQueue.then(() => get().saveOnce())
+      const run = saveQueue.then(() => saveOnce())
       saveQueue = run.then(
         () => {},
         () => {},
       )
       return run
-    },
-
-    // [impl->req~plt-457~1]
-    saveOnce: async () => {
-      const { project, saveHandle } = get()
-      // Queued behind another write: by now another project may be loading.
-      if (!project || !saveHandle || stillLoading()) return false
-      const generation = projectGeneration
-      // Undecided from an earlier attempt: writing now would skip the question.
-      if (get().staleSave) {
-        set((s) => {
-          if (s.staleSave) s.staleSave.dismissed = false
-        })
-        return false
-      }
-      const platform = getPlatform()
-      set((s) => {
-        s.busy = true
-      })
-      // [impl->req~con-540~1]
-      const toSave = finishRequest === project ? lockFinished(project, activePerson(get())) : project
-      try {
-        const text = serializeProject(toSave)
-        const handle = await platform.saveProject(text, saveHandle)
-        // Kept until the write succeeds, so a failed save is retried with the finish lock.
-        if (finishRequest === project) finishRequest = null
-        // Another project was opened during the write: its handle and disk
-        // state must not be replaced by the file just written.
-        if (generation !== projectGeneration) {
-          set((s) => {
-            s.busy = false
-          })
-          return true
-        }
-        diskProject = toSave
-        // Nothing blocks input while the write above is in flight (Field.tsx
-        // writes every keystroke straight to the store, and screening's I/E/U
-        // keys aren't gated on `busy` either), so a reviewer can type a new
-        // answer before this promise resolves. That edit already set `dirty`
-        // back to `true` for itself; only the snapshot that was actually
-        // serialized (`project`, captured above) may clear it, or the toolbar
-        // would say "Saved" — and Cmd+Q would not prompt — for an edit that
-        // never reached disk. Same guard as the migration write in
-        // `loadFromText` above.
-        const stillCurrent = get().project === project
-        set((s) => {
-          if (toSave !== project) {
-            if (stillCurrent) s.project = toSave
-            else
-              for (const p of toSave.papers) {
-                const draft = s.project?.papers.find((d) => d.id === p.id)
-                if (draft && p.reviewsLock) draft.reviewsLock = p.reviewsLock
-              }
-            s.past = []
-            s.future = []
-          }
-          s.saveHandle = handle
-          if (stillCurrent) s.dirty = false
-          s.busy = false
-          s.lastSavedAt = Date.now()
-        })
-        return true
-      } catch (err) {
-        set((s) => {
-          s.busy = false
-          if (err instanceof StaleSaveError && generation === projectGeneration) {
-            s.staleSave = { paths: err.paths, refusal: null, merge: null, error: null, dismissed: false }
-          } else {
-            s.loadError = saveFailure(err)
-          }
-        })
-        return false
-      }
     },
 
     resolveStaleSave: async (choice) => {
@@ -2346,10 +2584,7 @@ export const useStore = create<AppState>()(
           if (s.annotationsSplit) {
             s.annotationsSplit.working = false
             // Electron prefixes errors thrown by a handler with the channel name.
-            s.annotationsSplit.error = (err instanceof Error ? err.message : String(err)).replace(
-              /^Error invoking remote method '[^']+': (Error: )?/,
-              '',
-            )
+            s.annotationsSplit.error = stripIpcError(err)
           }
         })
       }
@@ -2377,45 +2612,15 @@ export const useStore = create<AppState>()(
           return false
         }
 
-        // A folder of annotations belongs to one project. If another project
-        // file in the destination directory already uses this project's
-        // folder name, take one named after this file instead; refuse only if
-        // that is taken too. `location.path` is desktop-only; no path means
-        // nothing to check against.
-        let target = project
-        if (location.path) {
-          const folder = project.annotationsDir ?? DEFAULT_ANNOTATIONS_DIR
-          const ids = project.papers.map((p) => p.id)
-          const kind = project.screening !== null
-          const users = await platform.annotationsDirUsers(location.path, folder, ids, kind)
-          if (users.length > 0) {
-            const own = defaultSplitDirName(location.name)
-            if ((await platform.annotationsDirUsers(location.path, own, ids, kind)).length > 0) {
-              set((s) => {
-                s.busy = false
-                s.loadError = {
-                  message: t('store.save.cannotHere', { user: users[0], folder, own }),
-                  details: [],
-                }
-              })
-              return false
-            }
-            target = { ...project, annotationsDir: own }
-          }
+        const dirCheck = await resolveSaveAsAnnotationsDir(project, location, platform)
+        if (!dirCheck.ok) {
+          set((s) => {
+            s.busy = false
+            s.loadError = { message: dirCheck.error, details: [] }
+          })
+          return false
         }
-
-        let toWrite = target
-        if (saveHandle) {
-          const rebased = await platform.rebasePdfPaths(
-            project.papers.map((p) => p.pdf),
-            saveHandle,
-            location.handle,
-          )
-          toWrite = {
-            ...target,
-            papers: project.papers.map((p, i) => ({ ...p, pdf: rebased[i] ?? p.pdf })),
-          }
-        }
+        const toWrite = await rebaseProjectPdfs(project, dirCheck.target, saveHandle, location.handle, platform)
 
         const text = serializeProject(toWrite)
         const handle = await platform.saveProject(text, location.handle)
@@ -2816,12 +3021,9 @@ export const useStore = create<AppState>()(
 
     // [impl->req~dat-410~1]
     setFieldValue: (path, name, index, value) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return null
       // [impl->req~con-255~1]
       const prev = get()
-      if (!prev.project) return null
-      // Multi-reviewer, nobody picked yet: nothing to attribute this edit to.
-      if (prev.project.reviewers > 1 && prev.currentReviewer === null) return null
+      if (!canEditCurrentSeat(prev)) return null
       const hint = duplicateHint(prev, path, name, index, value)
       if (hint) return hint
       // Collapse consecutive edits of the same field into one undo step.
@@ -2830,7 +3032,7 @@ export const useStore = create<AppState>()(
       lastFieldKey = key
       const canonical = fieldPath(path, name, index)
       // [impl->req~con-255~1]
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper) return
@@ -2846,22 +3048,11 @@ export const useStore = create<AppState>()(
         if (s.currentReviewer === 'consolidation') {
           if (isDeferredValueEmpty(value)) {
             // A consolidation-seat write that leaves the field empty must not
-            // leave it flagged "the reviewers' answers mean the same thing" —
-            // see `closingWouldStrand`'s own comment for the failure this
-            // avoids: the field would read as resolved everywhere while
-            // holding no answer, and nothing would ever surface it again.
-            // `closingWouldStrand` only guards the compare popup's own close
-            // path; this covers every other way a consolidation write can
-            // empty a field afterward (an ordinary in-panel edit, say).
+            // leave it flagged "the reviewers' answers mean the same thing".
             // [impl->req~con-257~1]
             const i = paper.equal.indexOf(canonical)
             if (i >= 0) paper.equal.splice(i, 1)
           } else {
-            // Picking a value for a field that was deferred settles it, but
-            // does not by itself mean the reviewers agreed — only the
-            // explicit "these answers mean the same thing" checkbox
-            // (`toggleFieldEquality`) may set `equal`. This just clears the
-            // now-satisfied deferral.
             const deferredKey = deferredConsolidationKey(paper.id, canonical)
             if (s.deferredConsolidations[deferredKey]) delete s.deferredConsolidations[deferredKey]
           }
@@ -2872,12 +3063,10 @@ export const useStore = create<AppState>()(
     },
 
     addInstance: (path, def) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
-      if (prev.project.reviewers > 1 && prev.currentReviewer === null) return
+      if (!canEditCurrentSeat(prev)) return
       lastFieldKey = null
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper) return
@@ -2895,12 +3084,10 @@ export const useStore = create<AppState>()(
     },
 
     removeInstance: (path, name, index) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
-      if (prev.project.reviewers > 1 && prev.currentReviewer === null) return
+      if (!canEditCurrentSeat(prev)) return
       lastFieldKey = null
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper) return
@@ -2908,122 +3095,33 @@ export const useStore = create<AppState>()(
         if (!tree) return
         const container = containerAt(tree, path)
         const list = container[name]
-        if (list && index >= 0 && index < list.length) {
-          pushPast(s, snap)
-          list.splice(index, 1)
-          clearPendingMarkLink(s)
-          s.dirty = true
+        if (!list || index < 0 || index >= list.length) return
+        pushPast(s, snap)
+        list.splice(index, 1)
+        clearPendingMarkLink(s)
+        s.dirty = true
 
-          // Every other structure addresses a field instance by canonical
-          // path with an embedded index, so removing anything but the last
-          // entry has to shift the survivors' indices too — otherwise a
-          // mark linked to entry #3 keeps pointing at whatever now sits in
-          // slot #3 instead of following the entry it was actually about.
-          const marks = currentMarks(s.project!, s.currentReviewer, paper, false) ?? EMPTY_MARKS
-          for (const mark of marks) {
-            if (!mark.linkedFields) continue
-            let changed = false
-            const next: typeof mark.linkedFields = []
-            for (const link of mark.linkedFields) {
-              const shifted = shiftCanonicalPath(link.path, path, name, index)
-              if (shifted === null) {
-                changed = true
-                continue
-              }
-              if (shifted !== link.path) {
-                const segs = parsePath(shifted)
-                next.push({ path: shifted, label: segs ? displayPath(segs) : link.label })
-                changed = true
-              } else {
-                next.push(link)
-              }
-            }
-            if (changed) {
-              if (next.length === 0) delete mark.linkedFields
-              else mark.linkedFields = next
-              mark.updatedAt = new Date().toISOString()
-            }
-          }
-
-          const scope = markReviewerScope(s.project!, s.currentReviewer)
-          const prefix = aiMarkKey(paper.id, '', scope)
-          for (const key of Object.keys(s.aiMarks)) {
-            if (!key.startsWith(prefix)) continue
-            const canonical = key.slice(prefix.length)
-            const shifted = shiftCanonicalPath(canonical, path, name, index)
-            if (shifted === canonical) continue
-            delete s.aiMarks[key]
-            if (shifted !== null) s.aiMarks[aiMarkKey(paper.id, shifted, scope)] = true
-          }
-
-          if (s.project!.reviewers <= 1 || s.currentReviewer === 'consolidation') {
-            for (let i = 0; i < paper.equal.length; i++) {
-              const shifted = shiftCanonicalPath(paper.equal[i], path, name, index)
-              if (shifted !== paper.equal[i]) {
-                if (shifted === null) paper.equal.splice(i, 1), i--
-                else paper.equal[i] = shifted
-              }
-            }
-            // `deferredConsolidations` is session state kept outside the undo
-            // snapshot, so an undo of this removal leaves its keys shifted —
-            // pre-existing behavior, out of scope here.
-            const dcPrefix = `${paper.id}::`
-            for (const key of Object.keys(s.deferredConsolidations)) {
-              if (!key.startsWith(dcPrefix)) continue
-              const canonical = key.slice(dcPrefix.length)
-              const shifted = shiftCanonicalPath(canonical, path, name, index)
-              if (shifted === canonical) continue
-              delete s.deferredConsolidations[key]
-              if (shifted !== null) s.deferredConsolidations[`${dcPrefix}${shifted}`] = true
-            }
-          }
-
-          // `paper.alignment` also records array indices per slot; the splice
-          // above shifted survivors' indices, so left unfixed every slot at or
-          // above the removed one still points at the old entry — misattributing
-          // a later edit, or (for consolidation) letting "adopt this answer"
-          // overwrite the wrong finding. Single-reviewer projects never
-          // populate `alignment` (see its own doc comment), so nothing to fix.
-          if (s.project!.reviewers > 1 && s.currentReviewer !== null) {
-            if (s.currentReviewer === 'consolidation') {
-              // Consolidated array is only ever grown in slot order
-              // (`growConsolidated`), never reordered, so the removed index
-              // *is* the slot position — drop it to track the shrunk array.
-              const slots = alignmentSlotsAt(paper.alignment, path, name, (_slots, seg) => seg.index)
-              if (slots && index >= 0 && index < slots.length) slots.splice(index, 1)
-            } else {
-              // `members[reviewer]` is this reviewer's own array index: drop the
-              // entry naming the removed index, decrement every one above it.
-              const reviewer = s.currentReviewer
-              const slots = alignmentSlotsAt(paper.alignment, path, name, (levelSlots, seg) =>
-                levelSlots.findIndex((slot) => slot.members[reviewer] === seg.index),
-              )
-              if (slots) {
-                for (const slot of slots) {
-                  const at = slot.members[reviewer]
-                  if (at === undefined) continue
-                  if (at === index) delete slot.members[reviewer]
-                  else if (at > index) slot.members[reviewer] = at - 1
-                }
-              }
-            }
-          }
+        // Every other structure addresses a field instance by canonical path
+        // with an embedded index, so shift survivors down by one.
+        shiftMarkLinks(paper, s.project!, s.currentReviewer, path, name, index)
+        shiftAiMarks(s.aiMarks, paper.id, markReviewerScope(s.project!, s.currentReviewer), path, name, index)
+        if (s.project!.reviewers <= 1 || s.currentReviewer === 'consolidation') {
+          shiftConsolidationState(paper, s.deferredConsolidations, path, name, index)
+        }
+        if (s.project!.reviewers > 1 && s.currentReviewer !== null) {
+          shiftAlignmentIndices(paper, s.currentReviewer, path, name, index)
         }
       })
     },
 
     // [impl->req~con-490~1]
     setAnnotationFinished: (finished) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
+      if (!canEditCurrentSeat(prev)) return
       // No declaration to make when the project derives "done" from the data
       // (`config.finishCheckbox: false`) — guards the action itself against a
       // stale click, not just the panel hiding the checkbox.
-      if (!prev.project.finishCheckbox) return
-      // Multi-reviewer, nobody picked yet: nothing to attribute the
-      // declaration to — the same guard every editing action uses.
-      if (prev.project.reviewers > 1 && prev.currentReviewer === null) return
+      if (!prev.project!.finishCheckbox) return
       if (!finished && activePerson(prev)) {
         const onDisk = diskProject?.papers.find((p) => p.id === prev.currentPaperId)
         if (onDisk?.reviewsFinished[prev.currentReviewer!] === true) return
@@ -3057,15 +3155,13 @@ export const useStore = create<AppState>()(
     },
 
     addHighlight: (page, rects, color, kind, text, groupId) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return null
       const prev = get()
-      if (!prev.project || rects.length === 0) return null
-      if (prev.project.reviewers > 1 && prev.currentReviewer === null) return null
+      if (!canEditCurrentSeat(prev) || rects.length === 0) return null
       const id = crypto.randomUUID()
       const now = new Date().toISOString()
       // Its own undo step, like every mark mutation below — without it, Ctrl+Z
       // right after drawing a highlight would undo an earlier edit instead.
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       lastFieldKey = null
       set((s) => {
         const paper = currentPaper(s)
@@ -3092,9 +3188,8 @@ export const useStore = create<AppState>()(
     },
 
     setMarkComment: (id, comment) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
+      if (!canEditCurrentSeat(prev)) return
       // Typed character by character, like a field value — collapse a run of
       // keystrokes into one undo step. Keying `lastFieldKey` distinctly
       // (`mark-comment:id`) means any other coalescable edit already breaks
@@ -3102,7 +3197,7 @@ export const useStore = create<AppState>()(
       const key = `mark-comment:${id}`
       const coalesce = key === lastFieldKey
       lastFieldKey = key
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper || !s.project) return
@@ -3127,10 +3222,9 @@ export const useStore = create<AppState>()(
     },
 
     setMarkColor: (id, color) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      if (!canEditCurrentSeat(prev)) return
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper || !s.project) return
@@ -3156,10 +3250,9 @@ export const useStore = create<AppState>()(
     },
 
     removeMark: (id) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      if (!canEditCurrentSeat(prev)) return
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper || !s.project) return
@@ -3182,10 +3275,9 @@ export const useStore = create<AppState>()(
     // is fulfilled — `clearPendingMarkLink` below consuming it is the "offered
     // once" behavior.
     linkMarkToField: (markId, path, name, index) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      if (!canEditCurrentSeat(prev)) return
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper || !s.project) return
@@ -3210,10 +3302,9 @@ export const useStore = create<AppState>()(
     },
 
     unlinkMarkFromField: (markId, canonicalPath) => {
-      if (get().readOnly || isLocked(get().currentPaperId, get().currentReviewer)) return
       const prev = get()
-      if (!prev.project) return
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      if (!canEditCurrentSeat(prev)) return
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       set((s) => {
         const paper = currentPaper(s)
         if (!paper || !s.project) return
@@ -3270,137 +3361,23 @@ export const useStore = create<AppState>()(
     // [impl->req~llm-470~1]
     // [impl->req~llm-660~1]
     applyAiSuggestionsBatch: (items) => {
-      if (get().readOnly) return { filled: 0, skipped: items.reduce((n, it) => n + it.suggestions.length + (it.replacements?.length ?? 0), 0), papers: 0 }
       const prev = get()
-      const totalSuggestions = items.reduce((n, it) => n + it.suggestions.length + (it.replacements?.length ?? 0), 0)
-      if (!prev.project) return { filled: 0, skipped: totalSuggestions, papers: 0 }
-      // The AI's own seat (REQ-LLM-470) may be written from any seat, including
-      // Consolidation or nobody selected — a run targeting only that seat skips
-      // the two seat-selection refusals below, which exist to protect whichever
-      // seat is *currently selected*, not the AI's own.
-      const aiSeat = aiSeatId(prev.project)
-      const targetsAiSeatOnly = aiSeat !== null && items.every((it) => it.reviewer === aiSeat)
-      if (!targetsAiSeatOnly && prev.project.reviewers > 1 && prev.currentReviewer === null) {
-        return { filled: 0, skipped: totalSuggestions, papers: 0 }
-      }
-      // Consolidation reconciles what the reviewers said; a model's answer isn't
-      // one of the things being reconciled, and this tree is the one that ships.
-      // No AI button here, but the dialog could be opened as a reviewer and the
-      // seat switched after — refuse rather than trust the UI as the only guard.
-      if (!targetsAiSeatOnly && prev.currentReviewer === 'consolidation') {
-        return { filled: 0, skipped: totalSuggestions, papers: 0 }
-      }
-      // Screening proposals go through `applyAiScreeningBatch`; a field-filling
-      // pass has nothing to write into a screening project's fixed schema.
-      if (prev.project.screening !== null) {
-        return { filled: 0, skipped: totalSuggestions, papers: 0 }
-      }
-      const schema = prev.project.schema
-
-      // Decide what to write before touching anything, so a no-op run leaves no
-      // empty undo entry. Per item: refuse a seat mismatch or an unknown paper
-      // outright, then drop any suggestion whose path no longer resolves, or
-      // whose field has since been answered — never overwrites the reviewer.
-      interface Planned {
-        paperId: string
-        reviewer: string | null
-        usage: Omit<AiUsageRecord, 'appliedAt' | 'reviewer'>
-        accepted: { at: ResolvedPath; value: FieldValue; replace?: boolean }[]
-      }
-      const planned: Planned[] = []
-      let skipped = 0
-      for (const item of items) {
-        const itemCount = item.suggestions.length + (item.replacements?.length ?? 0)
-        if (item.reviewer !== prev.currentReviewer && (aiSeat === null || item.reviewer !== aiSeat)) {
-          skipped += itemCount
-          continue
-        }
-        const paperNow = prev.project.papers.find((p) => p.id === item.paperId)
-        if (!paperNow || isLocked(item.paperId, item.reviewer)) {
-          skipped += itemCount
-          continue
-        }
-        // Read-only: the seat the run was made for is who "answered already" is
-        // checked against — see `currentTree`.
-        const readTree = currentTree(prev.project, item.reviewer, paperNow)
-        if (!readTree) {
-          skipped += itemCount
-          continue
-        }
-        const accepted: Planned['accepted'] = item.suggestions.flatMap((sug) => {
-          const at = resolvePath(schema, sug.path, { maxUnboundedIndex: MAX_UNBOUNDED_INDEX })
-          if (!at) return []
-          const current = peekValue(readTree, at.path, at.name, at.index)
-          if (!isUnanswered(at.def, current)) return []
-          return [{ at, value: sug.value }]
-        })
-        // Overwrites a human answer, so only when it is still exactly what the
-        // AI checked (FieldValue is a primitive, `===` is deep equality).
-        for (const { suggestion, expectedCurrent } of item.replacements ?? []) {
-          const at = resolvePath(schema, suggestion.path, { maxUnboundedIndex: MAX_UNBOUNDED_INDEX })
-          if (!at || peekValue(readTree, at.path, at.name, at.index) !== expectedCurrent) continue
-          accepted.push({ at, value: suggestion.value, replace: true })
-        }
-        const kept = dropDuplicateSuggestions(
-          schema,
-          readTree,
-          accepted.map((a) => ({ path: a.at.canonical, value: a.value, a })),
-        ).kept.map((k) => k.a)
-        skipped += itemCount - kept.length
-        if (kept.length > 0) {
-          planned.push({ paperId: item.paperId, reviewer: item.reviewer, usage: item.usage, accepted: kept })
-        }
-      }
+      const { planned, skipped } = planAiBatch(prev, items)
       if (planned.length === 0) return { filled: 0, skipped, papers: 0 }
 
-      // The whole fill is one undo step: snapshot once, then mutate. Reset the
-      // coalescing key, or the reviewer's next keystroke would be folded into it.
+      // The whole fill is one undo step: snapshot once, then mutate.
       lastFieldKey = null
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
-      let filled = 0
-      let replaced = 0
-      let papersWritten = 0
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
+      let result = { filled: 0, replaced: 0, papersWritten: 0 }
       set((s) => {
-        pushPast(s, snap)
-        for (const p of planned) {
-          // Resolved by id, against the run's seat — re-deriving from "what is
-          // current" here would reopen the gap the per-item checks above close.
-          const paper = s.project?.papers.find((pp) => pp.id === p.paperId)
-          if (!paper) continue
-          const writeTree = currentTree(s.project!, p.reviewer, paper, true)
-          if (!writeTree) continue
-          const reviewerScope = markReviewerScope(s.project!, p.reviewer)
-          let paperFilled = 0
-          let paperReplaced = 0
-          for (const { at, value, replace } of p.accepted) {
-            if (!writeValue(s.project!.schema, writeTree, at, value)) continue
-            // Mark only what was actually written: a skipped suggestion left the
-            // field as the reviewer had it, and must not be flagged as the AI's.
-            s.aiMarks[aiMarkKey(p.paperId, at.canonical, reviewerScope)] = true
-            paperFilled++
-            if (replace) paperReplaced++
-          }
-          // A disclosure record, not a UI hint — added only when something actually
-          // changed on this paper, and meant to reach the saved file, unlike the mark above.
-          if (paperFilled > 0) {
-            paper.aiUsage.push({
-              ...p.usage,
-              ...(paperReplaced > 0 ? { rechecked: paperReplaced } : {}),
-              appliedAt: new Date().toISOString(),
-              // The seat actually written; single-reviewer projects have none to name.
-              ...(s.project!.reviewers > 1 && p.reviewer ? { reviewer: p.reviewer } : {}),
-            })
-            papersWritten++
-          }
-          filled += paperFilled
-          replaced += paperReplaced
-        }
-        // A bulk write across however many fields the model addressed, not the
-        // one-field edit `lastCreatedMarkId` stays alive through.
-        clearPendingMarkLink(s)
-        s.dirty = true
+        result = commitAiBatch(s, snap, planned)
       })
-      return { filled, skipped, papers: papersWritten, ...(replaced > 0 ? { replaced } : {}) }
+      return {
+        filled: result.filled,
+        skipped,
+        papers: result.papersWritten,
+        ...(result.replaced > 0 ? { replaced: result.replaced } : {}),
+      }
     },
 
     // [impl->req~llm-630~1]
@@ -3883,19 +3860,17 @@ export const useStore = create<AppState>()(
     },
 
     setScreeningDecision: (decision, reason) => {
-      if (get().readOnly) return
       const prev = get()
-      if (!prev.project) return
-      if (prev.project.reviewers > 1 && prev.currentReviewer === null) return
+      if (!canEditCurrentSeat(prev)) return
       const paper = currentPaper(prev)
       if (!paper) return
       // Read before mutating: whether to auto-advance below depends on the state
       // the reviewer actually saw, not the one this call is about to write.
-      const readTree = currentTree(prev.project, prev.currentReviewer, paper)
+      const readTree = currentTree(prev.project!, prev.currentReviewer, paper)
       const wasUndecided = screeningStatus(readTree) === 'undecided'
 
       lastFieldKey = null
-      const snap: HistoryEntry = { project: prev.project, paperId: prev.currentPaperId }
+      const snap: HistoryEntry = { project: prev.project!, paperId: prev.currentPaperId }
       const paperId = paper.id
       set((s) => {
         const draft = currentPaper(s)
@@ -3978,15 +3953,8 @@ export const useStore = create<AppState>()(
         s.screeningAbstractReads[paperId] = 'reading'
       })
       try {
-        // Same source the viewer itself renders — works unchanged in both
-        // runtimes. See aiStore.ts's `run()` for the identical pattern.
-        const src = await getPlatform().getPdfSource(paper.pdf, get().saveHandle ?? { kind: 'download' })
-        let bytes: ArrayBuffer
-        try {
-          bytes = await (await fetch(src.url)).arrayBuffer()
-        } finally {
-          src.revoke?.()
-        }
+        // Same source the viewer itself renders — works unchanged in both runtimes.
+        const bytes = await readPdfBytes(paper.pdf, get().saveHandle)
         const meta = await extractPdfMeta(bytes)
         if (!meta.abstract) return
 
@@ -4072,13 +4040,7 @@ export const useStore = create<AppState>()(
         const seatKey = metadataSeatKey(project, metadataSeat(get(), paper.id))
         if (!seatKey) continue
         try {
-          const src = await getPlatform().getPdfSource(paper.pdf, get().saveHandle ?? { kind: 'download' })
-          let bytes: ArrayBuffer
-          try {
-            bytes = await (await fetch(src.url)).arrayBuffer()
-          } finally {
-            src.revoke?.()
-          }
+          const bytes = await readPdfBytes(paper.pdf, get().saveHandle)
           const meta = await extractPdfMeta(bytes)
           if (projectGeneration !== generation) return []
           const current = get().project?.papers.find((p) => p.id === paper.id) ?? paper
@@ -4132,12 +4094,7 @@ export const useStore = create<AppState>()(
           }
           let meta: PdfMeta = {}
           try {
-            const src = await getPlatform().getPdfSource(file.path, handle)
-            try {
-              meta = await extractPdfMeta(await (await fetch(src.url)).arrayBuffer())
-            } finally {
-              src.revoke?.()
-            }
+            meta = await extractPdfMeta(await readPdfBytes(file.path, handle))
           } catch {
             meta = {}
           }
@@ -4326,81 +4283,11 @@ export const useStore = create<AppState>()(
       })
     },
 
-    /**
-     * Stop a batch adopt-unanimous run, if one is in flight. Called from undo
-     * and redo: the run writes one paper per macrotask, coalesced into one
-     * history entry, so a history move mid-run leaves no coherent state — the
-     * run would keep writing past the undo without pushing a new snapshot,
-     * and a redo would restore pre-undo papers while discarding later writes.
-     * Stopping makes undo mean what it says; the loop's `running` check does the rest.
-     */
-    stopUnanimousRun: () => {
-      set((s) => {
-        if (s.unanimousRun?.running) {
-          s.unanimousRun.running = false
-          s.unanimousRun.interrupted = true
-        }
-      })
-    },
+    undo: () => applyHistoryStep('undo'),
 
-    undo: () => {
-      if (get().readOnly) return
-      get().stopUnanimousRun()
-      const st = get()
-      if (st.past.length === 0 || !st.project) return
-      lastFieldKey = null
-      const entry = st.past[st.past.length - 1]
-      // Landing on another paper takes that paper's seat, as selecting it would.
-      const arrivalSeat =
-        entry.paperId && entry.paperId !== st.currentPaperId
-          ? seatOnArrival(st.saveHandle, st.project, entry.paperId, st.currentReviewer)
-          : null
-      if (arrivalSeat) rememberSeat(st.saveHandle, st.project, entry.paperId, arrivalSeat)
-      const current: HistoryEntry = { project: st.project, paperId: st.currentPaperId }
-      set((s) => {
-        s.past.pop()
-        s.future.unshift(current)
-        if (s.future.length > HISTORY_LIMIT) s.future.pop()
-        s.project = entry.project
-        s.currentPaperId = entry.paperId ?? s.currentPaperId
-        if (arrivalSeat) s.currentReviewer = arrivalSeat
-        s.dirty = true
-        // Undoing an AI run may empty exactly the fields a mark points at, and
-        // marks aren't part of history — simplest honest answer is to drop them all.
-        s.aiMarks = {}
-        clearPendingMarkLink(s)
-      })
-    },
-
-    redo: () => {
-      if (get().readOnly) return
-      get().stopUnanimousRun()
-      const st = get()
-      if (st.future.length === 0 || !st.project) return
-      lastFieldKey = null
-      const entry = st.future[0]
-      // Landing on another paper takes that paper's seat, as selecting it would.
-      const arrivalSeat =
-        entry.paperId && entry.paperId !== st.currentPaperId
-          ? seatOnArrival(st.saveHandle, st.project, entry.paperId, st.currentReviewer)
-          : null
-      if (arrivalSeat) rememberSeat(st.saveHandle, st.project, entry.paperId, arrivalSeat)
-      const current: HistoryEntry = { project: st.project, paperId: st.currentPaperId }
-      set((s) => {
-        s.future.shift()
-        s.past.push(current)
-        if (s.past.length > HISTORY_LIMIT) s.past.shift()
-        s.project = entry.project
-        s.currentPaperId = entry.paperId ?? s.currentPaperId
-        if (arrivalSeat) s.currentReviewer = arrivalSeat
-        s.dirty = true
-        // Symmetric with undo: the history restores values, not marks, and a redo
-        // cannot know which of the restored values came from the model.
-        s.aiMarks = {}
-        clearPendingMarkLink(s)
-      })
-    },
-  })),
+    redo: () => applyHistoryStep('redo'),
+    }
+  }),
 )
 
 /**

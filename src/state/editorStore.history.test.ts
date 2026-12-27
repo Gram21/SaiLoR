@@ -133,6 +133,18 @@ describe('editor undo/redo', () => {
     useEditorStore.getState().redo()
     expect(useEditorStore.getState().nodes).toHaveLength(0)
   })
+
+  it('resets edit coalescing across close() so a new session records its own undo step', () => {
+    useEditorStore.getState().setTitle('First session')
+    useEditorStore.getState().close()
+
+    reset()
+    useEditorStore.setState({ title: 'Initial' })
+    useEditorStore.getState().setTitle('Second session')
+    expect(useEditorStore.getState().past).toHaveLength(1)
+    useEditorStore.getState().undo()
+    expect(useEditorStore.getState().title).toBe('Initial')
+  })
 })
 
 describe('save vs. save-and-annotate', () => {

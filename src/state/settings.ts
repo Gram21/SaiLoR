@@ -30,29 +30,21 @@ export const PANE_LEFT_MAX = 520
 export const PANE_RIGHT_MIN = 260
 export const PANE_RIGHT_MAX = 680
 
-export interface PaneWidths {
+interface PaneWidths {
   left: number
   right: number
 }
 
 export function loadPaneWidths(): PaneWidths {
   return {
-    left: readNum(LEFT_KEY, PANE_LEFT_DEFAULT, PANE_LEFT_MIN, PANE_LEFT_MAX),
-    right: readNum(RIGHT_KEY, PANE_RIGHT_DEFAULT, PANE_RIGHT_MIN, PANE_RIGHT_MAX),
+    left: readBoundedNum(LEFT_KEY, PANE_LEFT_DEFAULT, PANE_LEFT_MIN, PANE_LEFT_MAX, { clamp: true }),
+    right: readBoundedNum(RIGHT_KEY, PANE_RIGHT_DEFAULT, PANE_RIGHT_MIN, PANE_RIGHT_MAX, { clamp: true }),
   }
 }
 
 export function savePaneWidths(w: PaneWidths): void {
   safeSet(LEFT_KEY, String(Math.round(w.left)))
   safeSet(RIGHT_KEY, String(Math.round(w.right)))
-}
-
-function readNum(key: string, dflt: number, min: number, max: number): number {
-  const raw = safeGet(key)
-  if (raw === null || raw.trim() === '') return dflt
-  const n = Number(raw)
-  if (!Number.isFinite(n)) return dflt
-  return Math.min(max, Math.max(min, n))
 }
 
 /** Resolve the initial theme: stored choice, else the OS preference, else light. */
@@ -155,4 +147,38 @@ export function safeRemove(key: string): void {
   } catch {
     /* ignore (private mode / disabled storage) */
   }
+}
+
+/** Parse JSON safely, returning null on empty or malformed input. */
+export function safeJson(raw: string | null | undefined): unknown {
+  if (!raw) return null
+  try {
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
+/** Read a finite numeric setting in [min, max]; optionally clamps out-of-range
+ *  values or rejects non-integers instead of falling back. */
+export function readBoundedNum(
+  key: string,
+  fallback: number,
+  min: number,
+  max: number,
+  opts?: { clamp?: boolean; integer?: boolean },
+): number {
+  const raw = safeGet(key)
+  if (raw === null || raw.trim() === '') return fallback
+  const n = Number(raw)
+  if (!Number.isFinite(n)) return fallback
+  if (opts?.clamp) return Math.min(max, Math.max(min, n))
+  if (opts?.integer && !Number.isInteger(n)) return fallback
+  return n >= min && n <= max ? n : fallback
+}
+
+/** Store a non-empty string or clear the key when null/empty. */
+export function writeOptionalString(key: string, value: string | null): void {
+  if (value) safeSet(key, value)
+  else safeRemove(key)
 }

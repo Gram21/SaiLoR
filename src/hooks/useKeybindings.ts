@@ -41,19 +41,7 @@ export function useKeybindings() {
       const mod = e.ctrlKey || e.metaKey
       const editing = useEditorStore.getState().open
 
-      if (mod && (e.key === 's' || e.key === 'S')) {
-        e.preventDefault()
-        // A keyboard save never blurs the field, but the unsaved-edit confirm
-        // guard hangs on `blur` — so `editorStore.save`/`saveAs` commit the
-        // focused edit themselves first (see `commitFocusedEdit`).
-        const editor = useEditorStore.getState()
-        if (editing) {
-          if (e.shiftKey) void editor.saveAs()
-          else void editor.save()
-        } else if (e.shiftKey) void useStore.getState().saveAs()
-        else void useStore.getState().save()
-        return
-      }
+      if (handleSave(e, mod, editing)) return
 
       // Opening a project mid-edit would strand the draft, so ignore it there.
       if (mod && (e.key === 'o' || e.key === 'O')) {
@@ -62,20 +50,7 @@ export function useKeybindings() {
         return
       }
 
-      // Undo/redo.
-      if (mod && (e.key === 'z' || e.key === 'Z')) {
-        e.preventDefault()
-        const target = editing ? useEditorStore.getState() : useStore.getState()
-        if (e.shiftKey) target.redo()
-        else target.undo()
-        return
-      }
-      if (mod && !e.shiftKey && (e.key === 'y' || e.key === 'Y')) {
-        e.preventDefault()
-        if (editing) useEditorStore.getState().redo()
-        else useStore.getState().redo()
-        return
-      }
+      if (handleUndoRedo(e, mod, editing)) return
 
       // The WebView would reload at once and skip the unsaved-changes guard.
       if (e.key === 'F5' || (mod && (e.key === 'r' || e.key === 'R'))) {
@@ -103,29 +78,7 @@ export function useKeybindings() {
         return
       }
 
-      // +/-/0 vary by Shift and keyboard layout, so match char or numpad code;
-      // reset uses the digit-0 code (avoids e.g. German Shift+0 → '=').
-      if (mod) {
-        const reset = e.code === 'Digit0' || e.code === 'Numpad0'
-        const inc =
-          !reset && (e.key === '+' || e.key === '=' || e.key === '*' || e.code === 'NumpadAdd')
-        const dec = !reset && (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract')
-        if (inc || dec || reset) {
-          e.preventDefault()
-          const st = useStore.getState()
-          if (e.shiftKey) {
-            if (inc) st.increaseFont()
-            else if (dec) st.decreaseFont()
-            else st.resetFont()
-          } else if (!editing) {
-            // No PDF on screen while editing.
-            if (inc) st.zoomInPdf()
-            else if (dec) st.zoomOutPdf()
-            else st.resetPdfZoom()
-          }
-          return
-        }
-      }
+      if (handleZoomFont(e, mod, editing)) return
 
       if (editing) return
       // Skip bare-key bindings below while a modal is open — they'd otherwise
@@ -134,36 +87,7 @@ export function useKeybindings() {
       if (aModalIsOpen()) return
       const inField = isEditable(e.target)
 
-      // Screening hundreds of papers is faster as a keystroke than a click;
-      // never while typing, same rule as `[`/`]` below.
-      const st = useStore.getState()
-      if (st.project?.screening && !inField && !mod && !e.altKey) {
-        if (e.key === 'i' || e.key === 'I') {
-          e.preventDefault()
-          st.setScreeningDecision(DECISION_INCLUDE)
-          return
-        }
-        if (e.key === 'e' || e.key === 'E') {
-          e.preventDefault()
-          st.setScreeningDecision(DECISION_EXCLUDE)
-          return
-        }
-        if (e.key === 'u' || e.key === 'U') {
-          e.preventDefault()
-          st.setScreeningDecision(null)
-          return
-        }
-        // Exclusion + reason is one decision, so one keystroke and one undo step.
-        const n = Number(e.key)
-        if (Number.isInteger(n) && n >= 1 && n <= 9) {
-          const reason = st.project.screening.reasons[n - 1]
-          if (reason) {
-            e.preventDefault()
-            st.setScreeningDecision(DECISION_EXCLUDE, reason)
-          }
-          return
-        }
-      }
+      if (handleScreeningShortcut(e, mod, inField)) return
 
       const nav = (dir: 1 | -1) => {
         e.preventDefault()
@@ -182,6 +106,86 @@ export function useKeybindings() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
+}
+
+function handleSave(e: KeyboardEvent, mod: boolean, editing: boolean): boolean {
+  if (!mod || (e.key !== 's' && e.key !== 'S')) return false
+  e.preventDefault()
+  // A keyboard save never blurs the field, but the unsaved-edit confirm
+  // guard hangs on `blur` — so `editorStore.save`/`saveAs` commit the
+  // focused edit themselves first (see `commitFocusedEdit`).
+  const target = editing ? useEditorStore.getState() : useStore.getState()
+  if (e.shiftKey) void target.saveAs()
+  else void target.save()
+  return true
+}
+
+function handleUndoRedo(e: KeyboardEvent, mod: boolean, editing: boolean): boolean {
+  if (!mod) return false
+  const isZ = e.key === 'z' || e.key === 'Z'
+  const isY = !e.shiftKey && (e.key === 'y' || e.key === 'Y')
+  if (!isZ && !isY) return false
+  e.preventDefault()
+  const target = editing ? useEditorStore.getState() : useStore.getState()
+  if (isY || e.shiftKey) target.redo()
+  else target.undo()
+  return true
+}
+
+function handleZoomFont(e: KeyboardEvent, mod: boolean, editing: boolean): boolean {
+  // +/-/0 vary by Shift and keyboard layout, so match char or numpad code;
+  // reset uses the digit-0 code (avoids e.g. German Shift+0 → '=').
+  if (!mod) return false
+  const reset = e.code === 'Digit0' || e.code === 'Numpad0'
+  const inc = !reset && (e.key === '+' || e.key === '=' || e.key === '*' || e.code === 'NumpadAdd')
+  const dec = !reset && (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract')
+  if (!inc && !dec && !reset) return false
+  e.preventDefault()
+  const st = useStore.getState()
+  if (e.shiftKey) {
+    if (inc) st.increaseFont()
+    else if (dec) st.decreaseFont()
+    else st.resetFont()
+  } else if (!editing) {
+    // No PDF on screen while editing.
+    if (inc) st.zoomInPdf()
+    else if (dec) st.zoomOutPdf()
+    else st.resetPdfZoom()
+  }
+  return true
+}
+
+function handleScreeningShortcut(e: KeyboardEvent, mod: boolean, inField: boolean): boolean {
+  // Screening hundreds of papers is faster as a keystroke than a click;
+  // never while typing, same rule as `[`/`]` below.
+  const st = useStore.getState()
+  if (!st.project?.screening || inField || mod || e.altKey) return false
+  if (e.key === 'i' || e.key === 'I') {
+    e.preventDefault()
+    st.setScreeningDecision(DECISION_INCLUDE)
+    return true
+  }
+  if (e.key === 'e' || e.key === 'E') {
+    e.preventDefault()
+    st.setScreeningDecision(DECISION_EXCLUDE)
+    return true
+  }
+  if (e.key === 'u' || e.key === 'U') {
+    e.preventDefault()
+    st.setScreeningDecision(null)
+    return true
+  }
+  // Exclusion + reason is one decision, so one keystroke and one undo step.
+  const n = Number(e.key)
+  if (Number.isInteger(n) && n >= 1 && n <= 9) {
+    const reason = st.project.screening.reasons[n - 1]
+    if (reason) {
+      e.preventDefault()
+      st.setScreeningDecision(DECISION_EXCLUDE, reason)
+    }
+    return true
+  }
+  return false
 }
 
 // [impl->req~lst-50~1]

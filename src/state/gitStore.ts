@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
 import { getPlatform } from '../platform'
 import type { SaveHandle } from '../platform'
-import { loadProject, splitProjectFiles, ProjectLoadError, type Project } from '../model/project'
+import { deepEqualJson, loadProject, splitProjectFiles, ProjectLoadError, type Project } from '../model/project'
 import type { SplitProject } from '../git/types'
 import type { FieldValue } from '../model/annotations'
 import {
@@ -222,9 +222,6 @@ interface GitState {
   branches: GitBranch[]
 
   probeGit: () => Promise<void>
-  /** Refetch `branches` — called on panel open/refresh and after any
-   *  successful branch switch. */
-  refreshBranches: () => Promise<void>
   /** Called from App.tsx whenever the open project's save handle changes. */
   refreshRepo: (handle: SaveHandle | null) => Promise<void>
   /** Re-read `annotationAuthors` for the open project. Called by
@@ -238,18 +235,10 @@ interface GitState {
    * running, and never runs twice at once. See `src/git/fetchPolicy.ts`.
    */
   refreshUpstream: () => Promise<void>
-  /**
-   * Bring the project's `.gitattributes`/`.gitignore` up to what SaiLoR needs.
-   * Applies silently when there is nothing of the user's to overwrite, and
-   * otherwise raises `repoSetupPrompt` and waits. Called once per repository
-   * on open; safe to call again, since an up-to-date repository is a no-op.
-   */
-  ensureRepoSetup: () => Promise<void>
   /** Answer `repoSetupPrompt`. */
   resolveRepoSetup: (accept: boolean) => Promise<void>
   dismissRepoSetupNotice: () => void
 
-  refreshStashes: () => Promise<void>
   /** Stash this project's uncommitted changes. */
   runStashPush: (message: string) => Promise<void>
   /** Put a stash back — all or nothing; see `restoreStash`. */
@@ -333,7 +322,6 @@ interface GitState {
   dismissPanelMessage: () => void
 
   resolveConflict: (id: string, value: FieldValue) => void
-  takeSide: (id: string, side: 'ours' | 'theirs') => void
   /** `ids`, when given, scopes the bulk action to those conflicts only.
    *  Omitted means every conflict. */
   takeAll: (side: 'ours' | 'theirs', ids?: string[]) => void
@@ -458,9 +446,15 @@ export const useGitStore = create<GitState>()(
       })
       if (source.kind === 'branch-switch') {
         await get().refreshRepo(useStore.getState().saveHandle)
-        await get().refreshBranches()
+        await refreshBranches()
       }
       await get().refreshStatus()
+    }
+
+    /** Check that `repo` is still the active repository (exact identity, or same root). */
+    function isCurrentRepo(repo: GitRepoInfo, byRoot = false): boolean {
+      const cur = get().repo
+      return byRoot ? cur?.root === repo.root : cur === repo
     }
 
     /**
@@ -498,15 +492,171 @@ export const useGitStore = create<GitState>()(
       })
     }
 
+    /** Run an async panel operation with `phase = 'working'`, guaranteeing that
+     *  a thrown rejection or early return never leaves the panel wedged. */
+    async function withPanelWork<T>(fn: () => Promise<T>): Promise<T | undefined> {
+      setPanelWorking()
+      let failed = false
+      try {
+        return await fn()
+      } catch (err) {
+        failed = true
+        finishPanelWork(null, err instanceof Error ? err.message : String(err))
+        return undefined
+      } finally {
+        if (!failed) {
+          set((s) => {
+            if (s.panel && s.panel.phase === 'working') s.panel.phase = 'idle'
+          })
+        }
+      }
+    }
+
     /** A stash operation that rewrites the working tree: run it, then reload
      *  the open project from disk, since what it holds in memory no longer
      *  matches the files. */
     async function runStashOperation(op: () => Promise<GitRun>, successNotice: string): Promise<void> {
-      setPanelWorking()
-      const r = await op()
-      if (r.ok) await useStore.getState().resyncProjectFromDisk()
-      finishPanelWork(r.ok ? successNotice : null, r.ok ? null : gitErrorText(r))
-      await get().refreshStatus()
+      await withPanelWork(async () => {
+        const r = await op()
+        if (r.ok) await useStore.getState().resyncProjectFromDisk()
+        finishPanelWork(r.ok ? successNotice : null, r.ok ? null : gitErrorText(r))
+        await get().refreshStatus()
+      })
+    }
+
+    /** Refetch `branches` — called on panel open/refresh and after any
+     *  successful branch switch. */
+    async function refreshBranches(): Promise<void> {
+      const git = getPlatform().getGit()
+      const repo = get().repo
+      if (!git || !repo) {
+        set((s) => {
+          s.branches = []
+        })
+        return
+      }
+      const branches = await git.branches(repo.root)
+      set((s) => {
+        s.branches = branches
+      })
+    }
+
+    /**
+     * Bring the project's `.gitattributes`/`.gitignore` up to what SaiLoR needs.
+     * Applies silently when there is nothing of the user's to overwrite, and
+     * otherwise raises `repoSetupPrompt` and waits. Called once per repository
+     * on open; safe to call again, since an up-to-date repository is a no-op.
+     */
+    async function ensureRepoSetup(): Promise<void> {
+      const git = getPlatform().getGit()
+      const repo = get().repo
+      if (!git || !repo) return
+      try {
+        // [impl->req~git-440~1]
+        const status = await git.repoSetupStatus(repo.root, repo.relPath)
+        if (status.upToDate) return
+        if (status.needsConsent) {
+          set((s) => {
+            s.repoSetupPrompt = { paths: status.paths }
+          })
+          return
+        }
+        await get().resolveRepoSetup(true)
+      } catch {
+        // Configuring the repository is a convenience, never the reason a
+        // reviewer opened the project. A repository that cannot be read
+        // just goes unconfigured.
+      }
+    }
+
+    async function refreshStashes(): Promise<void> {
+      const git = getPlatform().getGit()
+      const repo = get().repo
+      if (!git || !repo) return
+      try {
+        const stashes = await git.stashList(repo.root)
+        if (isCurrentRepo(repo)) set((s) => {
+          s.stashes = stashes
+        })
+      } catch {
+        // A list that cannot be read is shown as empty rather than as an
+        // error: nothing else in the panel depends on it.
+      }
+    }
+
+    /**
+     * Parse three project revisions (`base`, `ours`, `theirs`), run the
+     * field-level three-way merge, and either abort with a descriptive error,
+     * auto-finish when conflict-free, or populate `panel.merge` for review.
+     * Shared by `applyMergeStart` and `runBranchSwitchCarryOver`.
+     */
+    async function resolveThreeWayMerge(opts: {
+      base: string | null
+      ours: string
+      theirs: string
+      labels: { base: string; ours: string; theirs: string }
+      source: MergeSource
+      ref: string
+      abort: () => Promise<string>
+    }): Promise<void> {
+      const parseRev = (raw: string, label: string): { ok: true; project: Project } | { ok: false; err: unknown; label: string } => {
+        try {
+          return { ok: true, project: loadProject(raw) }
+        } catch (err) {
+          return { ok: false, err, label }
+        }
+      }
+      let base: Project | null = null
+      if (opts.base !== null) {
+        const r = parseRev(opts.base, opts.labels.base)
+        if (!r.ok) {
+          const stranded = await opts.abort()
+          finishPanelWork(null, mergeParseError(r.label, r.err) + stranded)
+          return
+        }
+        base = r.project
+      }
+      const oursR = parseRev(opts.ours, opts.labels.ours)
+      if (!oursR.ok) {
+        const stranded = await opts.abort()
+        finishPanelWork(null, mergeParseError(oursR.label, oursR.err) + stranded)
+        return
+      }
+      const theirsR = parseRev(opts.theirs, opts.labels.theirs)
+      if (!theirsR.ok) {
+        const stranded = await opts.abort()
+        finishPanelWork(null, mergeParseError(theirsR.label, theirsR.err) + stranded)
+        return
+      }
+
+      // [impl->req~git-200~1]
+      const outcome = mergeProjects(base, oursR.project, theirsR.project)
+      if (outcome.kind === 'refused') {
+        const stranded = await opts.abort()
+        finishPanelWork(null, [outcome.reason, ...outcome.details].join('\n') + stranded)
+        return
+      }
+
+      if (outcome.conflicts.length === 0) {
+        finishPanelWork(null, null)
+        await doFinish(opts.source, opts.ref, outcome.merged, outcome.conflicts, {}, outcome.notes)
+        return
+      }
+
+      set((s) => {
+        if (s.panel) {
+          s.panel.phase = 'idle'
+          s.panel.merge = {
+            source: opts.source,
+            ref: opts.ref,
+            merged: outcome.merged,
+            conflicts: outcome.conflicts,
+            resolutions: {},
+            decided: {},
+            notes: outcome.notes,
+          }
+        }
+      })
     }
 
     function guardDirtyForMerge(verb: string): boolean {
@@ -555,31 +705,15 @@ export const useGitStore = create<GitState>()(
       if (!git || !repo) return
 
       // [impl->req~git-130~1]
-      const fail = (error: string) =>
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = error
-          }
-        })
+      const fail = (error: string) => finishPanelWork(null, error)
 
       if (start.kind === 'up-to-date') {
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.notice = t('git.notice.upToDate')
-          }
-        })
+        finishPanelWork(t('git.notice.upToDate'), null)
         return
       }
       if (start.kind === 'fast-forwarded') {
         await reloadOpenProject()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.notice = t('git.notice.updatedTo', { label: ffLabel })
-          }
-        })
+        finishPanelWork(t('git.notice.updatedTo', { label: ffLabel }), null)
         await get().refreshStatus()
         return
       }
@@ -600,62 +734,17 @@ export const useGitStore = create<GitState>()(
         return
       }
 
-      // start.kind === 'merge': parse each revision independently, so a
-      // parse failure names exactly which one is unreadable.
-      let base: Project | null
-      try {
-        base = start.base === null ? null : loadProject(start.base)
-      } catch (err) {
-        await git.abortPull(repo.root)
-        fail(mergeParseError(t('git.error.mergeBase'), err))
-        return
-      }
-      let ours: Project
-      try {
-        ours = loadProject(start.ours)
-      } catch (err) {
-        await git.abortPull(repo.root)
-        fail(mergeParseError(t('git.error.headCopy'), err))
-        return
-      }
-      let theirs: Project
-      try {
-        theirs = loadProject(start.theirs)
-      } catch (err) {
-        await git.abortPull(repo.root)
-        fail(mergeParseError(start.ref, err))
-        return
-      }
-
-      // [impl->req~git-200~1]
-      const outcome = mergeProjects(base, ours, theirs)
-      if (outcome.kind === 'refused') {
-        await git.abortPull(repo.root)
-        fail([outcome.reason, ...outcome.details].join('\n'))
-        return
-      }
-
-      if (outcome.conflicts.length === 0) {
-        set((s) => {
-          if (s.panel) s.panel.phase = 'idle'
-        })
-        await doFinish(source, start.ref, outcome.merged, outcome.conflicts, {}, outcome.notes)
-        return
-      }
-
-      set((s) => {
-        if (s.panel) {
-          s.panel.phase = 'idle'
-          s.panel.merge = {
-            source,
-            ref: start.ref,
-            merged: outcome.merged,
-            conflicts: outcome.conflicts,
-            resolutions: {},
-            decided: {},
-            notes: outcome.notes,
-          }
-        }
+      await resolveThreeWayMerge({
+        base: start.base,
+        ours: start.ours,
+        theirs: start.theirs,
+        labels: { base: t('git.error.mergeBase'), ours: t('git.error.headCopy'), theirs: start.ref },
+        source,
+        ref: start.ref,
+        abort: async () => {
+          await git.abortPull(repo.root)
+          return ''
+        },
       })
     }
 
@@ -754,7 +843,7 @@ export const useGitStore = create<GitState>()(
       } catch {
         current = null
       }
-      if (current && JSON.stringify(current) === JSON.stringify(review.working)) return true
+      if (current && deepEqualJson(current, review.working)) return true
 
       await get().refreshStatus()
       set((s) => {
@@ -812,30 +901,8 @@ export const useGitStore = create<GitState>()(
         // project should wait on that.
         void get().refreshUpstream()
         await get().refreshSeatOwners()
-        await get().ensureRepoSetup()
-        await get().refreshStashes()
-      },
-
-      ensureRepoSetup: async () => {
-        const git = getPlatform().getGit()
-        const repo = get().repo
-        if (!git || !repo) return
-        try {
-          // [impl->req~git-440~1]
-          const status = await git.repoSetupStatus(repo.root, repo.relPath)
-          if (status.upToDate) return
-          if (status.needsConsent) {
-            set((s) => {
-              s.repoSetupPrompt = { paths: status.paths }
-            })
-            return
-          }
-          await get().resolveRepoSetup(true)
-        } catch {
-          // Configuring the repository is a convenience, never the reason a
-          // reviewer opened the project. A repository that cannot be read
-          // just goes unconfigured.
-        }
+        await ensureRepoSetup()
+        await refreshStashes()
       },
 
       resolveRepoSetup: async (accept) => {
@@ -865,21 +932,6 @@ export const useGitStore = create<GitState>()(
         })
       },
 
-      refreshStashes: async () => {
-        const git = getPlatform().getGit()
-        const repo = get().repo
-        if (!git || !repo) return
-        try {
-          const stashes = await git.stashList(repo.root)
-          if (get().repo === repo) set((s) => {
-            s.stashes = stashes
-          })
-        } catch {
-          // A list that cannot be read is shown as empty rather than as an
-          // error: nothing else in the panel depends on it.
-        }
-      },
-
       runStashPush: async (message) => {
         const git = getPlatform().getGit()
         // [impl->req~git-460~1]
@@ -900,24 +952,25 @@ export const useGitStore = create<GitState>()(
         const repo = get().repo
         if (!git || !repo || !get().panel) return
         if (!guardDirtyForMerge(t('git.verb.restoringStash'))) return
-        setPanelWorking()
-        const r = await git.stashRestore(repo.root, repo.relPath, sha)
-        if (r.kind === 'restored' || r.kind === 'restored-kept') {
-          await useStore.getState().resyncProjectFromDisk()
-          finishPanelWork(
-            r.kind === 'restored' ? t('git.notice.restored') : t('git.notice.restoredKept', { message: r.message }),
-            null,
-          )
-        } else if (r.kind === 'dirty') {
-          finishPanelWork(null, t('git.error.restoreDirty', { paths: r.paths.join(', ') }))
-        } else if (r.kind === 'conflict') {
-          finishPanelWork(null, t('git.error.restoreConflict'))
-        } else if (r.kind === 'gone') {
-          finishPanelWork(null, t('git.error.stashGone'))
-        } else {
-          finishPanelWork(null, r.message)
-        }
-        await get().refreshStatus()
+        await withPanelWork(async () => {
+          const r = await git.stashRestore(repo.root, repo.relPath, sha)
+          if (r.kind === 'restored' || r.kind === 'restored-kept') {
+            await useStore.getState().resyncProjectFromDisk()
+            finishPanelWork(
+              r.kind === 'restored' ? t('git.notice.restored') : t('git.notice.restoredKept', { message: r.message }),
+              null,
+            )
+          } else if (r.kind === 'dirty') {
+            finishPanelWork(null, t('git.error.restoreDirty', { paths: r.paths.join(', ') }))
+          } else if (r.kind === 'conflict') {
+            finishPanelWork(null, t('git.error.restoreConflict'))
+          } else if (r.kind === 'gone') {
+            finishPanelWork(null, t('git.error.stashGone'))
+          } else {
+            finishPanelWork(null, r.message)
+          }
+          await get().refreshStatus()
+        })
       },
 
       runStashBranch: async (sha) => {
@@ -934,17 +987,18 @@ export const useGitStore = create<GitState>()(
         )
         // A new branch, and HEAD moved onto it.
         await get().refreshRepo(useStore.getState().saveHandle)
-        await get().refreshBranches()
+        await refreshBranches()
       },
 
       runStashDrop: async (sha) => {
         const git = getPlatform().getGit()
         const repo = get().repo
         if (!git || !repo || !get().panel) return
-        setPanelWorking()
-        const r = await git.stashDrop(repo.root, sha)
-        finishPanelWork(r.ok ? t('git.notice.stashDeleted') : null, r.ok ? null : gitErrorText(r))
-        await get().refreshStashes()
+        await withPanelWork(async () => {
+          const r = await git.stashDrop(repo.root, sha)
+          finishPanelWork(r.ok ? t('git.notice.stashDeleted') : null, r.ok ? null : gitErrorText(r))
+          await refreshStashes()
+        })
       },
 
       refreshUpstream: async () => {
@@ -962,7 +1016,7 @@ export const useGitStore = create<GitState>()(
             // against, so the recount below runs either way.
             await git.backgroundFetch(repo.root)
             const info = await git.info(path)
-            if (get().repo?.root === repo.root) set((s) => {
+            if (isCurrentRepo(repo, true)) set((s) => {
               s.behind = info?.behind ?? null
             })
           } catch {
@@ -990,7 +1044,7 @@ export const useGitStore = create<GitState>()(
         // reviewer over.
         try {
           const authors = await git.annotationAuthors(repo.root, repo.relPath)
-          if (get().repo === repo) set((s) => {
+          if (isCurrentRepo(repo)) set((s) => {
             s.annotationAuthors = authors
           })
         } catch {
@@ -1102,7 +1156,7 @@ export const useGitStore = create<GitState>()(
         // "↓ N to pull" should be true the moment somebody looks at git.
         void get().refreshUpstream()
         await get().refreshStatus()
-        await get().refreshBranches()
+        await refreshBranches()
         // Default tick: only the open project's own file (when not already
         // handled by field review) — clicking Git means "my annotations".
         const repo = get().repo
@@ -1139,7 +1193,7 @@ export const useGitStore = create<GitState>()(
             }
           })
           await refreshFieldReview(repo, status)
-          await get().refreshStashes()
+          await refreshStashes()
         } catch (err) {
           set((s) => {
             if (!s.panel) return
@@ -1216,61 +1270,50 @@ export const useGitStore = create<GitState>()(
           if (change?.from) otherPaths.push(change.from)
         }
 
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'working'
-            s.panel.error = null
-            s.panel.notice = null
+        await withPanelWork(async () => {
+          let r: GitRun
+          let usedFieldReview = false
+          if (review) {
+            const { committed, workingOut } = composeContents(review.head, review.working, review.changes, review.decisions)
+            r = await git.commitPartial(
+              repo.root,
+              repo.relPath,
+              toSplitProject(committed),
+              toSplitProject(workingOut),
+              otherPaths,
+              panel.message,
+              panel.amend,
+            )
+            usedFieldReview = true
+          } else {
+            r = await git.commit(repo.root, otherPaths, panel.message, panel.amend)
           }
-        })
 
-        let r: GitRun
-        let usedFieldReview = false
-        if (review) {
-          const { committed, workingOut } = composeContents(review.head, review.working, review.changes, review.decisions)
-          r = await git.commitPartial(
-            repo.root,
-            repo.relPath,
-            toSplitProject(committed),
-            toSplitProject(workingOut),
-            otherPaths,
-            panel.message,
-            panel.amend,
-          )
-          usedFieldReview = true
-        } else {
-          r = await git.commit(repo.root, otherPaths, panel.message, panel.amend)
-        }
+          if (!r.ok) {
+            finishPanelWork(null, gitErrorText(r))
+            return
+          }
 
-        if (!r.ok) {
+          // A "discard" decision rewrites the working file, so re-read it from
+          // disk — via the lightweight resync, not `reloadOpenProject` (which
+          // would reset the whole view), since this is the reviewer's own
+          // rewrite, not a different project loading. `dirty` is guaranteed
+          // false here (Commit is disabled otherwise), so nothing unsaved is lost.
+          if (usedFieldReview) await useStore.getState().resyncProjectFromDisk()
+
           set((s) => {
             if (s.panel) {
               s.panel.phase = 'idle'
-              s.panel.error = gitErrorText(r)
+              s.panel.message = ''
+              s.panel.amend = false
+              s.panel.notice = panel.amend ? t('git.notice.amended') : t('git.notice.committed')
             }
           })
-          return
-        }
-
-        // A "discard" decision rewrites the working file, so re-read it from
-        // disk — via the lightweight resync, not `reloadOpenProject` (which
-        // would reset the whole view), since this is the reviewer's own
-        // rewrite, not a different project loading. `dirty` is guaranteed
-        // false here (Commit is disabled otherwise), so nothing unsaved is lost.
-        if (usedFieldReview) await useStore.getState().resyncProjectFromDisk()
-
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.message = ''
-            s.panel.amend = false
-            s.panel.notice = panel.amend ? t('git.notice.amended') : t('git.notice.committed')
-          }
+          await get().refreshStatus()
+          // A commit can change who last wrote a seat — most obviously the first
+          // one, which turns an unclaimed seat into yours.
+          await get().refreshSeatOwners()
         })
-        await get().refreshStatus()
-        // A commit can change who last wrote a seat — most obviously the first
-        // one, which turns an unclaimed seat into yours.
-        await get().refreshSeatOwners()
       },
 
       runDiscard: async () => {
@@ -1290,40 +1333,24 @@ export const useGitStore = create<GitState>()(
         // would silently overwrite whatever changed on disk since it was taken.
         if (!(await guardFieldReviewFresh(repo, review))) return
 
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'working'
-            s.panel.error = null
-            s.panel.notice = null
+        await withPanelWork(async () => {
+          // Exactly the `workingOut` a commit-with-these-decisions would have
+          // left behind — the same compose path, so the two can never drift.
+          const { workingOut } = composeContents(review.head, review.working, review.changes, review.decisions)
+          // [impl->req~git-300~1]
+          const r = await git.writeWorking(repo.root, repo.relPath, toSplitProject(workingOut))
+          if (!r.ok) {
+            finishPanelWork(null, gitErrorText(r))
+            return
           }
-        })
 
-        // Exactly the `workingOut` a commit-with-these-decisions would have
-        // left behind — the same compose path, so the two can never drift.
-        const { workingOut } = composeContents(review.head, review.working, review.changes, review.decisions)
-        // [impl->req~git-300~1]
-        const r = await git.writeWorking(repo.root, repo.relPath, toSplitProject(workingOut))
-        if (!r.ok) {
-          set((s) => {
-            if (s.panel) {
-              s.panel.phase = 'idle'
-              s.panel.error = gitErrorText(r)
-            }
-          })
-          return
-        }
-
-        // Same resync as `runCommit`'s field path, for the same reason: this
-        // is the reviewer's own rewrite, not a different project loading, so
-        // the view must stay put. `dirty` is guaranteed false here.
-        await useStore.getState().resyncProjectFromDisk()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.notice = t('git.notice.discarded')
-          }
+          // Same resync as `runCommit`'s field path, for the same reason: this
+          // is the reviewer's own rewrite, not a different project loading, so
+          // the view must stay put. `dirty` is guaranteed false here.
+          await useStore.getState().resyncProjectFromDisk()
+          finishPanelWork(t('git.notice.discarded'), null)
+          await get().refreshStatus()
         })
-        await get().refreshStatus()
       },
 
       runPush: async () => {
@@ -1331,19 +1358,9 @@ export const useGitStore = create<GitState>()(
         const repo = get().repo
         if (!git || !repo) return
         await afterBackgroundFetch()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'working'
-            s.panel.error = null
-            s.panel.notice = null
-          }
-        })
-        const r = await git.push(repo.root)
-        set((s) => {
-          if (!s.panel) return
-          s.panel.phase = 'idle'
-          if (r.ok) s.panel.notice = t('git.notice.pushed')
-          else s.panel.error = gitErrorText(r)
+        await withPanelWork(async () => {
+          const r = await git.push(repo.root)
+          finishPanelWork(r.ok ? t('git.notice.pushed') : null, r.ok ? null : gitErrorText(r))
         })
       },
 
@@ -1355,18 +1372,12 @@ export const useGitStore = create<GitState>()(
 
         if (!guardDirtyForMerge(t('git.verb.pulling'))) return
 
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'working'
-            s.panel.error = null
-            s.panel.notice = null
-          }
+        await withPanelWork(async () => {
+          const label = repo.upstream ?? 'the remote'
+          if (!(await previewApproved(null, { kind: 'pull' }, label, t('git.action.pullFrom', { label }), confirm))) return
+          const start = await git.beginPull(repo.root, repo.relPath)
+          await applyMergeStart(start, { kind: 'pull' }, label)
         })
-
-        const label = repo.upstream ?? 'the remote'
-        if (!(await previewApproved(null, { kind: 'pull' }, label, t('git.action.pullFrom', { label }), confirm))) return
-        const start = await git.beginPull(repo.root, repo.relPath)
-        await applyMergeStart(start, { kind: 'pull' }, label)
       },
 
       // [impl->req~git-540~1]
@@ -1389,20 +1400,14 @@ export const useGitStore = create<GitState>()(
 
         if (!guardDirtyForMerge(t('git.verb.merging'))) return
 
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'working'
-            s.panel.error = null
-            s.panel.notice = null
+        await withPanelWork(async () => {
+          const action = t('git.action.mergeInto', { ref, branch: repo.branch ?? t('git.common.detachedHead') })
+          if (!(await previewApproved(ref, { kind: 'merge-branch' }, ref, action, confirm))) {
+            return
           }
+          const start = await git.beginMerge(repo.root, repo.relPath, ref)
+          await applyMergeStart(start, { kind: 'merge-branch' }, ref)
         })
-
-        const action = t('git.action.mergeInto', { ref, branch: repo.branch ?? t('git.common.detachedHead') })
-        if (!(await previewApproved(ref, { kind: 'merge-branch' }, ref, action, confirm))) {
-          return
-        }
-        const start = await git.beginMerge(repo.root, repo.relPath, ref)
-        await applyMergeStart(start, { kind: 'merge-branch' }, ref)
       },
 
       openMergeBranchPrompt: () => {
@@ -1474,7 +1479,7 @@ export const useGitStore = create<GitState>()(
           })
           return
         }
-        await get().refreshBranches()
+        await refreshBranches()
         set((s) => {
           if (s.panel) s.panel.notice = t('git.notice.branchDeleted', { branch })
         })
@@ -1535,31 +1540,16 @@ export const useGitStore = create<GitState>()(
         const git = getPlatform().getGit()
         const repo = get().repo
         if (!git || !repo) return
-        set((s) => {
-          if (s.panel) s.panel.phase = 'working'
-        })
-        // `discardFile` itself never throws, but this `try` guards against an
-        // uncaught rejection leaving `phase` stuck at 'working' (how the
-        // untracked-directory bug once wedged the whole panel).
-        let r: GitRun
-        try {
-          r = await git.discardFile(repo.root, path, repo.relPath)
-        } catch (err) {
+        await withPanelWork(async () => {
+          const r = await git.discardFile(repo.root, path, repo.relPath)
           set((s) => {
-            if (s.panel) {
-              s.panel.phase = 'idle'
-              s.panel.error = err instanceof Error ? err.message : String(err)
-            }
+            if (!s.panel) return
+            s.panel.phase = 'idle'
+            if (r.ok) delete s.panel.selected[path]
+            else s.panel.error = gitErrorText(r)
           })
-          return
-        }
-        set((s) => {
-          if (!s.panel) return
-          s.panel.phase = 'idle'
-          if (r.ok) delete s.panel.selected[path]
-          else s.panel.error = gitErrorText(r)
+          if (r.ok) await get().refreshStatus()
         })
-        if (r.ok) await get().refreshStatus()
       },
 
       dismissPanelMessage: () => {
@@ -1577,13 +1567,6 @@ export const useGitStore = create<GitState>()(
           s.panel.merge.resolutions[id] = value
           s.panel.merge.decided[id] = true
         })
-      },
-
-      takeSide: (id, side) => {
-        const merge = get().panel?.merge
-        const conflict = merge?.conflicts.find((c) => c.id === id)
-        if (!conflict) return
-        get().resolveConflict(id, side === 'ours' ? conflict.ours : conflict.theirs)
       },
 
       takeAll: (side, ids) => {
@@ -1628,24 +1611,9 @@ export const useGitStore = create<GitState>()(
         })
         if (merge.source.kind === 'branch-switch') {
           await get().refreshRepo(useStore.getState().saveHandle)
-          await get().refreshBranches()
+          await refreshBranches()
           await get().refreshStatus()
         }
-      },
-
-      refreshBranches: async () => {
-        const git = getPlatform().getGit()
-        const repo = get().repo
-        if (!git || !repo) {
-          set((s) => {
-            s.branches = []
-          })
-          return
-        }
-        const branches = await git.branches(repo.root)
-        set((s) => {
-          s.branches = branches
-        })
       },
 
       requestSwitchBranch: (branch) => {
@@ -1716,7 +1684,7 @@ export const useGitStore = create<GitState>()(
         set((s) => {
           if (s.panel) s.panel.newBranchPrompt = null
         })
-        await get().refreshBranches()
+        await refreshBranches()
         get().requestSwitchBranch(name)
       },
     }
@@ -1727,33 +1695,18 @@ export const useGitStore = create<GitState>()(
       const git = getPlatform().getGit()
       const repo = get().repo
       if (!git || !repo) return
-      set((s) => {
-        if (s.panel) {
-          s.panel.phase = 'working'
-          s.panel.error = null
-          s.panel.notice = null
+      await withPanelWork(async () => {
+        const r = await git.checkoutBranch(repo.root, branch)
+        if (!r.ok) {
+          finishPanelWork(null, gitErrorText(r))
+          return
         }
+        await reloadOpenProject()
+        finishPanelWork(t('git.notice.switchedTo', { branch }), null)
+        await get().refreshRepo(useStore.getState().saveHandle)
+        await refreshBranches()
+        await get().refreshStatus()
       })
-      const r = await git.checkoutBranch(repo.root, branch)
-      if (!r.ok) {
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = gitErrorText(r)
-          }
-        })
-        return
-      }
-      await reloadOpenProject()
-      set((s) => {
-        if (s.panel) {
-          s.panel.phase = 'idle'
-          s.panel.notice = t('git.notice.switchedTo', { branch })
-        }
-      })
-      await get().refreshRepo(useStore.getState().saveHandle)
-      await get().refreshBranches()
-      await get().refreshStatus()
     }
 
     // [impl->req~git-350~1]
@@ -1767,133 +1720,48 @@ export const useGitStore = create<GitState>()(
       const repo = get().repo
       if (!git || !repo) return
 
-      set((s) => {
-        if (s.panel) {
-          s.panel.phase = 'working'
-          s.panel.error = null
-          s.panel.notice = null
+      await withPanelWork(async () => {
+        // [impl->req~git-350~1]
+        const start = await git.beginBranchSwitch(repo.root, repo.relPath, branch)
+
+        if (start.kind === 'no-changes') {
+          finishPanelWork(null, null)
+          await runCleanCheckout(branch)
+          return
         }
-      })
-
-      // [impl->req~git-350~1]
-      const start = await git.beginBranchSwitch(repo.root, repo.relPath, branch)
-
-      if (start.kind === 'no-changes') {
-        set((s) => {
-          if (s.panel) s.panel.phase = 'idle'
-        })
-        await runCleanCheckout(branch)
-        return
-      }
-      if (start.kind === 'other-files-dirty') {
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = t('git.error.otherFilesDirty', { paths: start.paths.join(', ') })
-          }
-        })
-        return
-      }
-      if (start.kind === 'error') {
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = start.message
-          }
-        })
-        return
-      }
-
-      // start.kind === 'merge': stash + checkout already happened — parse each
-      // revision independently so a failure names which one, aborting back
-      // to `start.sourceBranch` like `runPull` aborts its in-progress merge.
-      // Returns what to append to the caller's own error: nothing when the
-      // changes came back, and otherwise git's reason plus where they went.
-      // Each caller then writes its error, so a failure reported any other way
-      // would be overwritten — which is exactly how a stranded carry-over used
-      // to go unmentioned while the panel looked clean.
-      const abort = async (): Promise<string> => {
-        const r = await git.abortBranchSwitch(repo.root, start.sourceBranch)
-        await get().refreshRepo(useStore.getState().saveHandle)
-        await get().refreshBranches()
-        await get().refreshStatus()
-        return r.ok ? '' : `\n\n${gitErrorText(r)}`
-      }
-      let base: Project | null
-      try {
-        base = start.base === null ? null : loadProject(start.base)
-      } catch (err) {
-        const stranded = await abort()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = mergeParseError(t('git.error.beforeSwitch', { branch: start.sourceBranch }), err) + stranded
-          }
-        })
-        return
-      }
-      let ours: Project
-      try {
-        ours = loadProject(start.ours)
-      } catch (err) {
-        const stranded = await abort()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = mergeParseError(t('git.error.yourChanges'), err) + stranded
-          }
-        })
-        return
-      }
-      let theirs: Project
-      try {
-        theirs = loadProject(start.theirs)
-      } catch (err) {
-        const stranded = await abort()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = mergeParseError(branch, err) + stranded
-          }
-        })
-        return
-      }
-
-      const outcome = mergeProjects(base, ours, theirs)
-      if (outcome.kind === 'refused') {
-        const stranded = await abort()
-        set((s) => {
-          if (s.panel) {
-            s.panel.phase = 'idle'
-            s.panel.error = [outcome.reason, ...outcome.details].join('\n') + stranded
-          }
-        })
-        return
-      }
-
-      const source: MergeSource = { kind: 'branch-switch', sourceBranch: start.sourceBranch }
-
-      if (outcome.conflicts.length === 0) {
-        set((s) => {
-          if (s.panel) s.panel.phase = 'idle'
-        })
-        await doFinish(source, branch, outcome.merged, outcome.conflicts, {}, outcome.notes)
-        return
-      }
-
-      set((s) => {
-        if (s.panel) {
-          s.panel.phase = 'idle'
-          s.panel.merge = {
-            source,
-            ref: branch,
-            merged: outcome.merged,
-            conflicts: outcome.conflicts,
-            resolutions: {},
-            decided: {},
-            notes: outcome.notes,
-          }
+        if (start.kind === 'other-files-dirty') {
+          finishPanelWork(null, t('git.error.otherFilesDirty', { paths: start.paths.join(', ') }))
+          return
         }
+        if (start.kind === 'error') {
+          finishPanelWork(null, start.message)
+          return
+        }
+
+        // start.kind === 'merge': stash + checkout already happened — parse each
+        // revision independently so a failure names which one, aborting back
+        // to `start.sourceBranch` like `runPull` aborts its in-progress merge.
+        // Returns what to append to the caller's own error: nothing when the
+        // changes came back, and otherwise git's reason plus where they went.
+        await resolveThreeWayMerge({
+          base: start.base,
+          ours: start.ours,
+          theirs: start.theirs,
+          labels: {
+            base: t('git.error.beforeSwitch', { branch: start.sourceBranch }),
+            ours: t('git.error.yourChanges'),
+            theirs: branch,
+          },
+          source: { kind: 'branch-switch', sourceBranch: start.sourceBranch },
+          ref: branch,
+          abort: async () => {
+            const r = await git.abortBranchSwitch(repo.root, start.sourceBranch)
+            await get().refreshRepo(useStore.getState().saveHandle)
+            await refreshBranches()
+            await get().refreshStatus()
+            return r.ok ? '' : `\n\n${gitErrorText(r)}`
+          },
+        })
       })
     }
 
