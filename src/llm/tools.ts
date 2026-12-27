@@ -1,6 +1,10 @@
 // [impl->req~llm-330~1]
 import type { SchemaRemark, WebFetchResult } from './types'
+import type { JsonSchema, ToolDef } from './chat'
 import { isRecord } from '../model/json'
+import { errorMessage } from '../platform/errors'
+
+export type { JsonSchema, ToolDef }
 
 /**
  * Agent-mode tools: what the model can call, and what running one actually
@@ -9,12 +13,8 @@ import { isRecord } from '../model/json'
  * *string* rather than throwing, so one bad call costs a turn, not the run.
  */
 
-export type JsonSchema = Record<string, unknown>
-
-export interface ToolDef {
-  name: string
-  description: string
-  parameters: JsonSchema
+export function looksLikeUrl(s: string | undefined): s is string {
+  return typeof s === 'string' && /^https?:\/\//i.test(s)
 }
 
 const MAX_READ_CHARS = 12_000
@@ -147,7 +147,7 @@ export interface SubmitField {
   confidence?: number
 }
 
-export interface SubmitSkip {
+interface SubmitSkip {
   path: string
   reason: string
 }
@@ -292,6 +292,21 @@ function reconstructAbstract(index: unknown): string {
   return text.length > MAX_ABSTRACT_CHARS ? `${text.slice(0, MAX_ABSTRACT_CHARS)}…` : text
 }
 
+async function fetchJson(
+  url: string,
+  label: string,
+  fetchWeb: (url: string, signal?: AbortSignal) => Promise<WebFetchResult>,
+  signal?: AbortSignal,
+): Promise<{ ok: true; json: unknown } | { ok: false; error: string }> {
+  const res = await fetchWeb(url, signal)
+  if (!res.ok) return { ok: false, error: `Error: ${label} request failed (${res.error ?? res.status}).` }
+  try {
+    return { ok: true, json: JSON.parse(res.body) }
+  } catch {
+    return { ok: false, error: `Error: ${label} returned an unparseable response.` }
+  }
+}
+
 async function scholarlySearch(
   args: unknown,
   fetchWeb: (url: string, signal?: AbortSignal) => Promise<WebFetchResult>,
@@ -302,15 +317,9 @@ async function scholarlySearch(
   if (!query) return 'Error: "query" is required.'
 
   const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=5`
-  const res = await fetchWeb(url, signal)
-  if (!res.ok) return `Error: OpenAlex request failed (${res.error ?? res.status}).`
-
-  let json: unknown
-  try {
-    json = JSON.parse(res.body)
-  } catch {
-    return 'Error: OpenAlex returned an unparseable response.'
-  }
+  const fetched = await fetchJson(url, 'OpenAlex', fetchWeb, signal)
+  if (!fetched.ok) return fetched.error
+  const json = fetched.json
   const results = isRecord(json) && Array.isArray(json.results) ? json.results : []
   if (results.length === 0) return `No results for "${query}".`
 
@@ -351,15 +360,9 @@ async function lookupDoi(
   if (!doi) return 'Error: "doi" is required.'
 
   const url = `https://api.crossref.org/works/${encodeURIComponent(doi)}`
-  const res = await fetchWeb(url, signal)
-  if (!res.ok) return `Error: Crossref lookup failed (${res.error ?? res.status}).`
-
-  let json: unknown
-  try {
-    json = JSON.parse(res.body)
-  } catch {
-    return 'Error: Crossref returned an unparseable response.'
-  }
+  const fetched = await fetchJson(url, 'Crossref', fetchWeb, signal)
+  if (!fetched.ok) return fetched.error
+  const json = fetched.json
   const msg = isRecord(json) && isRecord(json.message) ? json.message : null
   if (!msg) return `No metadata found for DOI "${doi}".`
 
@@ -431,7 +434,7 @@ async function fetchUrl(
 ): Promise<string> {
   const a = isRecord(args) ? args : {}
   const raw = typeof a.url === 'string' ? a.url.trim() : ''
-  if (!/^https?:\/\//i.test(raw)) return 'Error: "url" must be an http(s) URL.'
+  if (!looksLikeUrl(raw)) return 'Error: "url" must be an http(s) URL.'
   if (raw.length > MAX_URL_CHARS) return `Error: "url" must have at most ${MAX_URL_CHARS} characters.`
   let parsed: URL
   try {
@@ -490,6 +493,6 @@ export async function executeTool(
         return `Error: unknown tool "${name}".`
     }
   } catch (err) {
-    return `Error: ${err instanceof Error ? err.message : String(err)}`
+    return `Error: ${errorMessage(err)}`
   }
 }

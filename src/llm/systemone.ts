@@ -2,7 +2,7 @@ import type { FieldValue } from '../model/annotations'
 import type { FieldTarget } from './fields'
 import { oneLine } from './prompt'
 import { join, baseOf } from './providers'
-import { estimateTokens, fitPaperText } from './budget'
+import { estimateTokens, fitPaperText, maxCharsForTokens } from './budget'
 import { optionsBudgetOf, systemOneProfileFor } from './modelProfiles'
 import type { LlmConfig, LlmHttpRequest, Suggestion } from './types'
 import { API_KEY_SENTINEL } from './types'
@@ -32,12 +32,12 @@ export function systemOneEligible(target: FieldTarget): 'noul' | 'choice' | null
 
 const MAX_INSTRUCTION_CHARS = 500
 
-export interface NoulQuestion {
+interface NoulQuestion {
   type: 'noul'
   instructions: string
 }
 
-export interface ChoiceQuestion {
+interface ChoiceQuestion {
   type: 'choice'
   instructions: string
   criteria: Record<string, string>
@@ -71,6 +71,7 @@ export interface SystemOneAsked {
 // ---------------------------------------------------------------------------
 
 const CF_ACCOUNT_ID = /^[a-f0-9]{32}$/
+export const isCloudflareAccountId = (s: string): boolean => CF_ACCOUNT_ID.test(s.trim())
 const SAFETY_TOKENS = 16
 /** Per-question markers the server adds around instruction and options. */
 const QUESTION_MARKER_TOKENS = 4
@@ -79,12 +80,12 @@ const MIN_BODY_STATE_TOKENS = 2000
 
 // [impl->req~llm-713~1]
 /** URL + model for a System One target; `error` when the config cannot form one. */
-export function systemOneEndpoint(cfg: LlmConfig): { url: string; model: string } | { error: string } {
+function systemOneEndpoint(cfg: LlmConfig): { url: string; model: string } | { error: string } {
   if (cfg.systemOneFlavor !== 'cloudflare') {
     return { url: join(baseOf(cfg), '/v1/systemone'), model: cfg.model || 'jev-latest' }
   }
   const account = cfg.accountId?.trim() ?? ''
-  if (!CF_ACCOUNT_ID.test(account)) {
+  if (!isCloudflareAccountId(account)) {
     return { error: 'Cloudflare account id must be 32 lowercase hex characters (see the Cloudflare dashboard).' }
   }
   const model = (cfg.model || 'clef-flash').replace(/^@cf\/cloudflare\//, '')
@@ -131,11 +132,7 @@ function composeState(input: SystemOneStateInput, budget: number): { text: strin
   const whole = [input.head, input.body].filter(Boolean).join('\n\n')
   if (estimateTokens(whole) <= budget) return { text: whole, truncated: false, mode: 'full' }
 
-  const cut = (t: string) => {
-    let out = t.slice(0, Math.max(0, Math.floor(budget * 3.2)))
-    while (estimateTokens(out) > budget) out = out.slice(0, -1)
-    return out
-  }
+  const cut = (t: string) => t.slice(0, maxCharsForTokens(budget))
   if (budget < MIN_BODY_STATE_TOKENS) {
     // Body text would be sliced to garbage; with no abstract, take what fits of the body.
     if (input.hasAbstract || !input.body) return { text: cut(input.head), truncated: true, mode: 'abstract-only' }

@@ -2,19 +2,19 @@
 import type { LlmConfig, LlmHttpRequest, Provider } from './types'
 import {
   PROVIDERS,
-  chatEndpoint,
+  buildWireRequest,
+  wireFormatOf,
   anthropicContent,
   openaiContent,
   googleParts,
-  anthropicThinkingFields,
-  googleThinkingConfig,
-  openaiReasoningFields,
   DEFAULT_MAX_TOKENS,
   extractText,
   wasTruncated,
   type PaperPart,
+  type WireBodyOptions,
+  type WireFormat,
 } from './providers'
-import { inputWasTruncated, numCtxOfBody, ollamaChatBody } from './ollama'
+import { inputWasTruncated, numCtxOfBody } from './ollama'
 import { isRecord } from '../model/json'
 
 /**
@@ -263,6 +263,198 @@ const WEB_SEARCH_MAX_USES = 5
 // Anthropic's basic version needs no code-execution sidecar (unlike 20260209+).
 const ANTHROPIC_WEB_SEARCH = { type: 'web_search_20250305', name: 'web_search', max_uses: WEB_SEARCH_MAX_USES }
 
+interface ChatFormatAdapter {
+  formatMessages(messages: ChatMessage[], paper?: PaperPart): unknown[]
+  bodyExtras(tools: ToolDef[], webSearch: boolean): Omit<WireBodyOptions, 'maxTokens'>
+  parseResponse(
+    json: Record<string, unknown>,
+    base: { text: string; truncated: boolean },
+    req?: { body?: string },
+  ): ChatResponse
+}
+
+const openaiTools = (tools: ToolDef[]) =>
+  tools.map((t) => ({
+    type: 'function',
+    function: { name: t.name, description: t.description, parameters: t.parameters },
+  }))
+
+const CHAT_FORMATS: Record<WireFormat, ChatFormatAdapter> = {
+  anthropic: {
+    formatMessages: anthropicMessages,
+    // Caching the (typically long, static) system prompt too — it repeats
+    // unchanged on every round of the loop, same as the paper.
+    bodyExtras: (tools, webSearch) => ({
+      cacheSystem: true,
+      ...(tools.length || webSearch
+        ? {
+            tools: [
+              ...tools.map((t) => ({
+                name: t.name,
+                description: t.description,
+                input_schema: t.parameters,
+              })),
+              ...(webSearch ? [ANTHROPIC_WEB_SEARCH] : []),
+            ],
+          }
+        : {}),
+    }),
+    parseResponse: (json, base) => {
+      const content = Array.isArray(json.content) ? json.content : []
+      const toolCalls: ToolCall[] = content
+        .filter((b): b is Record<string, unknown> => isRecord(b) && b.type === 'tool_use')
+        .map((b) => ({
+          id: String(b.id ?? ''),
+          name: String(b.name ?? ''),
+          args: b.input,
+        }))
+      const usage = isRecord(json.usage) ? json.usage : {}
+      // Server-tool blocks are not ours to execute; we only read result/citation URLs.
+      const citations = uniqueCitations(
+        content.flatMap((b) => {
+          if (!isRecord(b)) return []
+          if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) return b.content
+          if (b.type === 'text' && Array.isArray(b.citations)) return b.citations
+          return []
+        }),
+      )
+      const stu = isRecord(usage.server_tool_use) ? usage.server_tool_use : {}
+      const searchBlocks = content.filter(
+        (b) => isRecord(b) && b.type === 'server_tool_use' && b.name === 'web_search',
+      ).length
+      return {
+        ...base,
+        toolCalls,
+        usage: {
+          // Anthropic reports cache reads and writes apart from `input_tokens`; they are still billed input.
+          inputTokens: tokens(usage.input_tokens) + tokens(usage.cache_read_input_tokens) + tokens(usage.cache_creation_input_tokens),
+          outputTokens: tokens(usage.output_tokens),
+        },
+        raw: content,
+        webSearches: typeof stu.web_search_requests === 'number' ? stu.web_search_requests : searchBlocks,
+        citations,
+        paused: json.stop_reason === 'pause_turn',
+      }
+    },
+  },
+  google: {
+    formatMessages: googleContents,
+    bodyExtras: (tools) =>
+      tools.length
+        ? {
+            tools: [
+              {
+                functionDeclarations: tools.map((t) => ({
+                  name: t.name,
+                  description: t.description,
+                  parameters: t.parameters,
+                })),
+              },
+            ],
+          }
+        : {},
+    parseResponse: (json, base) => {
+      const candidates = Array.isArray(json.candidates) ? json.candidates : []
+      const first = candidates[0]
+      const parts =
+        isRecord(first) && isRecord(first.content) && Array.isArray(first.content.parts)
+          ? first.content.parts
+          : []
+      const toolCalls: ToolCall[] = parts
+        .filter((p): p is Record<string, unknown> => isRecord(p) && isRecord(p.functionCall))
+        .map((p, i) => {
+          const fc = p.functionCall as Record<string, unknown>
+          return { id: `call_${i}`, name: String(fc.name ?? ''), args: fc.args }
+        })
+      const usage = isRecord(json.usageMetadata) ? json.usageMetadata : {}
+      return {
+        ...base,
+        toolCalls,
+        usage: {
+          inputTokens: tokens(usage.promptTokenCount),
+          // Gemini bills thinking tokens as output but counts them apart from `candidatesTokenCount`.
+          outputTokens: tokens(usage.candidatesTokenCount) + tokens(usage.thoughtsTokenCount),
+        },
+        raw: parts,
+        webSearches: 0,
+        citations: [],
+        paused: false,
+      }
+    },
+  },
+  ollama: {
+    formatMessages: ollamaMessages,
+    bodyExtras: (tools) => ({ tools: openaiTools(tools) }),
+    parseResponse: (json, base, req) => {
+      const message = isRecord(json.message) ? json.message : {}
+      const toolCalls: ToolCall[] = Array.isArray(message.tool_calls)
+        ? message.tool_calls.filter(isRecord).map((tc, i) => {
+            const fn = isRecord(tc.function) ? tc.function : {}
+            return { id: String(tc.id ?? `call_${i}`), name: String(fn.name ?? ''), args: safeParseArgs(fn.arguments) }
+          })
+        : []
+      return {
+        ...base,
+        toolCalls,
+        usage: {
+          inputTokens: tokens(json.prompt_eval_count),
+          outputTokens: tokens(json.eval_count),
+        },
+        raw: message, // replayed verbatim next turn (keeps `thinking` for tool loops)
+        webSearches: 0,
+        citations: [],
+        paused: false,
+        inputTruncated: inputWasTruncated(json, numCtxOfBody(req?.body)),
+      }
+    },
+  },
+  openai: {
+    formatMessages: openaiMessages,
+    bodyExtras: (tools, webSearch) => ({
+      ...(tools.length ? { tools: openaiTools(tools) } : {}),
+      ...(webSearch ? { plugins: [{ id: 'web', max_results: WEB_SEARCH_MAX_USES }] } : {}),
+    }),
+    parseResponse: (json, base) => {
+      // OpenAI-shaped (openai/openrouter/groq/mistral/deepseek/xai/openai-compatible).
+      const choices = Array.isArray(json.choices) ? json.choices : []
+      const first = choices[0]
+      const message = isRecord(first) && isRecord(first.message) ? first.message : {}
+      const toolCalls: ToolCall[] = Array.isArray(message.tool_calls)
+        ? message.tool_calls
+            .filter(isRecord)
+            .map((tc, i) => {
+              const fn = isRecord(tc.function) ? tc.function : {}
+              return {
+                id: tc.id ? String(tc.id) : `call_${i}`,
+                name: String(fn.name ?? ''),
+                args: safeParseArgs(fn.arguments),
+              }
+            })
+        : []
+      const usage = isRecord(json.usage) ? json.usage : {}
+      // OpenRouter web plugin: url_citation annotations on the message.
+      const citations = uniqueCitations(
+        (Array.isArray(message.annotations) ? message.annotations : [])
+          .filter((a) => isRecord(a) && a.type === 'url_citation')
+          .map((a) => (a as Record<string, unknown>).url_citation),
+      )
+      return {
+        ...base,
+        toolCalls,
+        usage: {
+          inputTokens: tokens(usage.prompt_tokens),
+          outputTokens: tokens(usage.completion_tokens),
+        },
+        raw: message,
+        // OpenRouter's plugin reports no search count; one search per annotated reply.
+        webSearches: citations.length > 0 ? 1 : 0,
+        citations,
+        paused: false,
+      }
+    },
+  },
+}
+
 // [impl->req~llm-620~1]
 // [impl->req~llm-720~1]
 export function buildChatRequest(
@@ -273,99 +465,13 @@ export function buildChatRequest(
   opts?: { maxTokens?: number; paper?: PaperPart; webSearch?: boolean },
 ): LlmHttpRequest & { body: string } {
   const maxTokens = opts?.maxTokens ?? DEFAULT_MAX_TOKENS
-  const effort = cfg.reasoningEffort
   // [impl->req~llm-620~1]
   const webSearch = Boolean(opts?.webSearch) && PROVIDERS[cfg.provider].supportsWebSearch
-
-  if (cfg.provider === 'anthropic') {
-    return {
-      ...chatEndpoint(cfg),
-      body: JSON.stringify({
-        model: cfg.model,
-        max_tokens: maxTokens,
-        // Caching the (typically long, static) system prompt too — it repeats
-        // unchanged on every round of the loop, same as the paper.
-        system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
-        messages: anthropicMessages(messages, opts?.paper),
-        ...(tools.length || webSearch
-          ? {
-              tools: [
-                ...tools.map((t) => ({
-                  name: t.name,
-                  description: t.description,
-                  input_schema: t.parameters,
-                })),
-                ...(webSearch ? [ANTHROPIC_WEB_SEARCH] : []),
-              ],
-            }
-          : {}),
-        ...anthropicThinkingFields(effort),
-      }),
-    }
-  }
-
-  if (cfg.provider === 'google') {
-    const thinkingConfig = googleThinkingConfig(cfg.model, effort)
-    return {
-      ...chatEndpoint(cfg),
-      body: JSON.stringify({
-        contents: googleContents(messages, opts?.paper),
-        systemInstruction: { parts: [{ text: system }] },
-        ...(tools.length
-          ? {
-              tools: [
-                {
-                  functionDeclarations: tools.map((t) => ({
-                    name: t.name,
-                    description: t.description,
-                    parameters: t.parameters,
-                  })),
-                },
-              ],
-            }
-          : {}),
-        generationConfig: {
-          maxOutputTokens: maxTokens,
-          ...(thinkingConfig ? { thinkingConfig } : {}),
-        },
-      }),
-    }
-  }
-
-  if (cfg.provider === 'ollama') {
-    return {
-      ...chatEndpoint(cfg),
-      body: ollamaChatBody(
-        cfg,
-        [{ role: 'system', content: system }, ...ollamaMessages(messages, opts?.paper)],
-        tools.map((t) => ({
-          type: 'function',
-          function: { name: t.name, description: t.description, parameters: t.parameters },
-        })),
-        maxTokens,
-      ),
-    }
-  }
-
-  const { tokenParam } = PROVIDERS[cfg.provider]
-  return {
-    ...chatEndpoint(cfg),
-    body: JSON.stringify({
-      model: cfg.model,
-      [tokenParam]: maxTokens,
-      messages: [{ role: 'system', content: system }, ...openaiMessages(messages, opts?.paper)],
-      ...(tools.length
-        ? {
-            tools: tools.map((t) => ({
-              type: 'function',
-              function: { name: t.name, description: t.description, parameters: t.parameters },
-            })),
-          }
-        : {}),
-      ...(webSearch ? { plugins: [{ id: 'web', max_results: WEB_SEARCH_MAX_USES }] } : {}),
-      ...openaiReasoningFields(cfg.provider, effort),
-    }),
-  }
+  const adapter = CHAT_FORMATS[wireFormatOf(cfg.provider)]
+  return buildWireRequest(cfg, system, adapter.formatMessages(messages, opts?.paper), {
+    maxTokens,
+    ...adapter.bodyExtras(tools, webSearch),
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -388,150 +494,20 @@ function safeParseArgs(raw: unknown): unknown {
 // [impl->req~llm-720~1]
 /** `req` is the request that produced `json`; Ollama needs its `num_ctx` to detect input truncation. */
 export function parseChatResponse(provider: Provider, json: unknown, req?: { body?: string }): ChatResponse {
-  const empty: ChatResponse = {
-    text: '',
-    toolCalls: [],
-    truncated: false,
-    usage: { inputTokens: 0, outputTokens: 0 },
-    raw: undefined,
-    webSearches: 0,
-    citations: [],
-    paused: false,
-  }
-  if (!isRecord(json)) return empty
-  const text = extractText(provider, json)
-  const truncated = wasTruncated(provider, json)
-
-  if (provider === 'anthropic') {
-    const content = Array.isArray(json.content) ? json.content : []
-    const toolCalls: ToolCall[] = content
-      .filter((b): b is Record<string, unknown> => isRecord(b) && b.type === 'tool_use')
-      .map((b) => ({
-        id: String(b.id ?? ''),
-        name: String(b.name ?? ''),
-        args: b.input,
-      }))
-    const usage = isRecord(json.usage) ? json.usage : {}
-    // Server-tool blocks are not ours to execute; we only read result/citation URLs.
-    const citations = uniqueCitations(
-      content.flatMap((b) => {
-        if (!isRecord(b)) return []
-        if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) return b.content
-        if (b.type === 'text' && Array.isArray(b.citations)) return b.citations
-        return []
-      }),
-    )
-    const stu = isRecord(usage.server_tool_use) ? usage.server_tool_use : {}
-    const searchBlocks = content.filter(
-      (b) => isRecord(b) && b.type === 'server_tool_use' && b.name === 'web_search',
-    ).length
+  if (!isRecord(json)) {
     return {
-      text,
-      toolCalls,
-      truncated,
-      usage: {
-        // Anthropic reports cache reads and writes apart from `input_tokens`; they are still billed input.
-        inputTokens: tokens(usage.input_tokens) + tokens(usage.cache_read_input_tokens) + tokens(usage.cache_creation_input_tokens),
-        outputTokens: typeof usage.output_tokens === 'number' ? usage.output_tokens : 0,
-      },
-      raw: content,
-      webSearches: typeof stu.web_search_requests === 'number' ? stu.web_search_requests : searchBlocks,
-      citations,
-      paused: json.stop_reason === 'pause_turn',
-    }
-  }
-
-  if (provider === 'google') {
-    const candidates = Array.isArray(json.candidates) ? json.candidates : []
-    const first = candidates[0]
-    const parts =
-      isRecord(first) && isRecord(first.content) && Array.isArray(first.content.parts)
-        ? first.content.parts
-        : []
-    const toolCalls: ToolCall[] = parts
-      .filter((p): p is Record<string, unknown> => isRecord(p) && isRecord(p.functionCall))
-      .map((p, i) => {
-        const fc = p.functionCall as Record<string, unknown>
-        return { id: `call_${i}`, name: String(fc.name ?? ''), args: fc.args }
-      })
-    const usage = isRecord(json.usageMetadata) ? json.usageMetadata : {}
-    return {
-      text,
-      toolCalls,
-      truncated,
-      usage: {
-        inputTokens: typeof usage.promptTokenCount === 'number' ? usage.promptTokenCount : 0,
-        // Gemini bills thinking tokens as output but counts them apart from `candidatesTokenCount`.
-        outputTokens: tokens(usage.candidatesTokenCount) + tokens(usage.thoughtsTokenCount),
-      },
-      raw: parts,
+      text: '',
+      toolCalls: [],
+      truncated: false,
+      usage: { inputTokens: 0, outputTokens: 0 },
+      raw: undefined,
       webSearches: 0,
       citations: [],
       paused: false,
     }
   }
-
-  if (provider === 'ollama') {
-    const message = isRecord(json.message) ? json.message : {}
-    const toolCalls: ToolCall[] = Array.isArray(message.tool_calls)
-      ? message.tool_calls.filter(isRecord).map((tc, i) => {
-          const fn = isRecord(tc.function) ? tc.function : {}
-          return { id: String(tc.id ?? `call_${i}`), name: String(fn.name ?? ''), args: safeParseArgs(fn.arguments) }
-        })
-      : []
-    return {
-      text,
-      toolCalls,
-      truncated,
-      usage: {
-        inputTokens: typeof json.prompt_eval_count === 'number' ? json.prompt_eval_count : 0,
-        outputTokens: typeof json.eval_count === 'number' ? json.eval_count : 0,
-      },
-      raw: message, // replayed verbatim next turn (keeps `thinking` for tool loops)
-      webSearches: 0,
-      citations: [],
-      paused: false,
-      inputTruncated: inputWasTruncated(json, numCtxOfBody(req?.body)),
-    }
-  }
-
-  // OpenAI-shaped (openai/openrouter/groq/mistral/deepseek/xai/openai-compatible).
-  const choices = Array.isArray(json.choices) ? json.choices : []
-  const first = choices[0]
-  const message = isRecord(first) && isRecord(first.message) ? first.message : {}
-  const toolCalls: ToolCall[] = Array.isArray(message.tool_calls)
-    ? message.tool_calls
-        .filter(isRecord)
-        .map((tc, i) => {
-          const fn = isRecord(tc.function) ? tc.function : {}
-          return {
-            id: tc.id ? String(tc.id) : `call_${i}`,
-            name: String(fn.name ?? ''),
-            args: safeParseArgs(fn.arguments),
-          }
-        })
-    : []
-  const usage = isRecord(json.usage) ? json.usage : {}
-  // OpenRouter web plugin: url_citation annotations on the message.
-  const citations = uniqueCitations(
-    (Array.isArray(message.annotations) ? message.annotations : [])
-      .filter((a) => isRecord(a) && a.type === 'url_citation')
-      .map((a) => (a as Record<string, unknown>).url_citation),
-  )
-  return {
-    text,
-    toolCalls,
-    truncated,
-    usage: {
-      inputTokens: typeof usage.prompt_tokens === 'number' ? usage.prompt_tokens : 0,
-      outputTokens: typeof usage.completion_tokens === 'number' ? usage.completion_tokens : 0,
-    },
-    raw: message,
-    // OpenRouter's plugin reports no search count; one search per annotated reply.
-    webSearches: citations.length > 0 ? 1 : 0,
-    citations,
-    paused: false,
-  }
+  const base = { text: extractText(provider, json), truncated: wasTruncated(provider, json) }
+  return CHAT_FORMATS[wireFormatOf(provider)].parseResponse(json, base, req)
 }
 
 /** `{url,title}` from web_search_result / web_search_result_location entries, deduped by URL. */

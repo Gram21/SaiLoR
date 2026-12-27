@@ -3,7 +3,7 @@ import type { ResolvedDef } from '../model/schema'
 import type { EvidenceCheck, LlmAnswer, Suggestion } from './types'
 import { validateAnswerObject } from './parse'
 import { resolvePath, MAX_UNBOUNDED_INDEX } from './paths'
-import { splitPages, type SubmitField, type SubmitPayload } from './tools'
+import { looksLikeUrl, splitPages, type SubmitField, type SubmitPayload } from './tools'
 
 /**
  * The cheap checks that run before the judge ever sees a submission: does
@@ -102,10 +102,6 @@ export function markEvidence(fields: Suggestion[], paperText: string): void {
     const check = checkEvidence(f.evidence, paperText, f.page)
     if (check) f.evidenceCheck = check
   }
-}
-
-function looksLikeUrl(s: string | undefined): s is string {
-  return typeof s === 'string' && /^https?:\/\//i.test(s)
 }
 
 // [impl->req~llm-620~1]

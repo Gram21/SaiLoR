@@ -36,7 +36,7 @@ export async function listStashes(run: RunGit): Promise<StashEntry[]> {
 
 // [impl->req~git-440~1]
 /** The stash's *current* `stash@{n}`, or null once it no longer exists. */
-export async function resolveStashRef(run: RunGit, sha: string): Promise<string | null> {
+async function resolveStashRef(run: RunGit, sha: string): Promise<string | null> {
   return (await listStashes(run)).find((e) => e.sha === sha)?.ref ?? null
 }
 

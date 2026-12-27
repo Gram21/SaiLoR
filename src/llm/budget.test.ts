@@ -42,6 +42,15 @@ describe('fitPaperText', () => {
     expect(estimateTokens(r.text)).toBeLessThanOrEqual(100)
   })
 
+  it('preserves the omission notice intact when page 1 of a multi-page paper must be clamped', () => {
+    const text = [page(1, filler(2000)), page(2, filler(500)), page(3, filler(500))].join('\n')
+    const r = fitPaperText(text, 80)
+    expect(r.pagesKept).toBe(1)
+    expect(r.pagesTotal).toBe(3)
+    expect(r.text).toContain("[... 2 pages omitted to fit the model's context ...]")
+    expect(estimateTokens(r.text)).toBeLessThanOrEqual(80)
+  })
+
   it('handles unmarked text and a zero budget', () => {
     expect(estimateTokens(fitPaperText(filler(500), 50).text)).toBeLessThanOrEqual(50)
     expect(fitPaperText(filler(50), 0).text).toBe('')

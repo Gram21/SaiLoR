@@ -211,7 +211,7 @@ export function dropHiddenSuggestions<T extends { path: string; value: FieldValu
 }
 
 /** At most this many follow-up rounds for fields revealed by earlier answers. */
-export const MAX_CONDITION_PASSES = 5
+const MAX_CONDITION_PASSES = 5
 
 // [impl->req~llm-760~1]
 /**

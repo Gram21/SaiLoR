@@ -4,6 +4,7 @@ import type { FieldValue } from '../model/annotations'
 import type { LlmAnswer, RejectedSuggestion, SchemaRemark, SkippedField, Suggestion } from './types'
 import { parsePath, resolvePath, MAX_UNBOUNDED_INDEX } from './paths'
 import { isPlausibleYear } from '../model/year'
+import { isRecord } from '../model/json'
 import { oneLine } from './prompt'
 
 /**
@@ -41,8 +42,8 @@ const MAX_BRACE_CANDIDATES = 8
 // language tag and the closing fence are frequently missing or misspelled.
 const FENCE = /```[a-zA-Z]*[ \t]*\r?\n([\s\S]*?)(?:```|$)/
 
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
+export function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return isRecord(v) && !Array.isArray(v)
 }
 
 function tryParseObject(text: string): Record<string, unknown> | null {

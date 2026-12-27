@@ -18,7 +18,7 @@ type Fn = (...args: any[]) => any
  * parse counts as absent and its path goes to `corrupt`.
  */
 export function assembleProject(p: RawProject, corrupt: string[] = []): string {
-  return assembler(p, corrupt)?.(p.files, corrupt) ?? p.text
+  return assembler(p, corrupt)?.assemble(p.files, corrupt) ?? p.text
 }
 
 // [impl->req~plt-440~1]
@@ -230,7 +230,6 @@ export const tauriBridge: SlrBridge = {
   checkForNativeUpdate: call('update:check'),
   downloadNativeUpdate: call('update:download'),
   installNativeUpdate: call('update:install'),
-  onNativeUpdateAvailable: replace('update:available'),
   onNativeUpdateProgress: replace('update:progress'),
   onNativeUpdateDownloaded: replace('update:downloaded'),
   onNativeUpdateError: replace('update:error'),

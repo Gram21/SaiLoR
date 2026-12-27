@@ -22,48 +22,7 @@ import type { PdfMark } from '../model/pdfMarks'
 
 const RECENTS_KEY = 'slr.recents.electron'
 
-/**
- * How the open project's files last stood on disk — `project.json`'s text plus
- * every `annotations/…` entry, keyed by relative path. A save writes only what
- * differs from this.
- *
- * Without it, every save rewrites every paper's file for every reviewer, so
- * adding a field to the schema (which `pruneTree` materializes as an empty
- * entry in every tree) turns one reviewer's edit into a diff across the whole
- * `annotations/` folder — files nobody touched, in a repository several people
- * share. Comparing against the serialization the project was *loaded* with
- * isolates exactly the papers edited since, without the store having to track
- * that per paper: `splitProjectFiles` is pure, so an untouched paper serializes
- * identically both times.
- *
- * Refreshed by every open (including the reloads git flows do after they
- * rewrite the working tree) and every save; a project at a different path
- * doesn't match, and writes everything.
- */
-let lastWritten: { path: string; meta: string; files: Map<string, string | null> } | null = null
-
-// [impl->req~plt-41~1]
-function noteWritten(path: string, meta: string, files: ProjectFileEntry[]): void {
-  lastWritten = { path, meta, files: new Map(files.map((f) => [f.relPath, f.text])) }
-}
-
-// [impl->req~plt-41~1]
-/**
- * Run a call that may rewrite the working tree, forgetting the baseline first
- * so the next save writes every file rather than only what differs from it.
- *
- * The baseline describes what is on disk, and every git flow that rewrites the
- * working tree makes it a claim about a past that no longer exists. Those
- * flows do all reload the project afterwards, which sets a fresh one — but
- * that is an invariant a future flow can quietly break, and the failure would
- * be a save that skips a file it should have written. Dropping it at the seam
- * the writes actually pass through makes the safe outcome the automatic one:
- * a lost baseline costs one whole-tree write, a stale one costs data.
- */
-function withBaselineDropped<T>(call: () => Promise<T>): Promise<T> {
-  lastWritten = null
-  return call()
-}
+type SaveBaseline = { path: string; meta: string; files: Map<string, string | null> }
 
 // [impl->req~plt-43~1]
 /**
@@ -74,7 +33,7 @@ function withBaselineDropped<T>(call: () => Promise<T>): Promise<T> {
  * the baseline under the new version makes a file differ only when its
  * content really changed — it is written under the new version then.
  */
-function rebaselined(base: typeof lastWritten, meta: unknown): typeof lastWritten {
+function rebaselined(base: SaveBaseline | null, meta: unknown): SaveBaseline | null {
   if (!base) return base
   const versionOf = (m: unknown) => (m as { schemaVersion?: unknown } | null)?.schemaVersion
   try {
@@ -87,28 +46,90 @@ function rebaselined(base: typeof lastWritten, meta: unknown): typeof lastWritte
   }
 }
 
-// [impl->req~plt-41~1]
-/** Record how `text` — a project just read from `path` — serializes, so the
- *  next save can tell edits apart from normalization. Unparseable text leaves
- *  no baseline, so that save writes everything, exactly as before. */
-function noteOpened(path: string, text: string): void {
+/**
+ * An AbortSignal cannot cross IPC, so the call is given a fresh request id and
+ * aborting sends a matching cancel message to the backend.
+ */
+async function withAbortId<T>(
+  signal: AbortSignal | undefined,
+  onAbort: (requestId: string) => void,
+  run: (requestId: string) => Promise<T>,
+): Promise<T> {
+  const requestId = crypto.randomUUID()
+  const handleAbort = () => onAbort(requestId)
+  signal?.addEventListener('abort', handleAbort, { once: true })
   try {
-    const { meta, files } = splitProjectFiles(loadProject(text))
-    noteWritten(path, JSON.stringify(meta, null, 2), files)
-  } catch {
-    lastWritten = null
+    return await run(requestId)
+  } finally {
+    signal?.removeEventListener('abort', handleAbort)
   }
 }
-
-// [impl->req~plt-442~1]
-/** The project whose papers are still being read, and which are left: saving it would drop them. */
-let streaming: { path: string; left: Set<string> } | null = null
 
 const bridge = getBridge
 
 /** Desktop adapter: native dialogs + fs via the bridge, PDFs via the slr-file:// protocol. */
 export class DesktopAdapter implements PlatformAdapter {
   readonly kind = 'tauri' as const
+
+  /**
+   * How the open project's files last stood on disk — `project.json`'s text plus
+   * every `annotations/…` entry, keyed by relative path. A save writes only what
+   * differs from this.
+   *
+   * Without it, every save rewrites every paper's file for every reviewer, so
+   * adding a field to the schema (which `pruneTree` materializes as an empty
+   * entry in every tree) turns one reviewer's edit into a diff across the whole
+   * `annotations/` folder — files nobody touched, in a repository several people
+   * share. Comparing against the serialization the project was *loaded* with
+   * isolates exactly the papers edited since, without the store having to track
+   * that per paper: `splitProjectFiles` is pure, so an untouched paper serializes
+   * identically both times.
+   *
+   * Refreshed by every open (including the reloads git flows do after they
+   * rewrite the working tree) and every save; a project at a different path
+   * doesn't match, and writes everything.
+   */
+  private lastWritten: SaveBaseline | null = null
+
+  // [impl->req~plt-442~1]
+  /** The project whose papers are still being read, and which are left: saving it would drop them. */
+  private streaming: { path: string; left: Set<string> } | null = null
+
+  // [impl->req~plt-41~1]
+  private noteWritten(path: string, meta: string, files: ProjectFileEntry[]): void {
+    this.lastWritten = { path, meta, files: new Map(files.map((f) => [f.relPath, f.text])) }
+  }
+
+  // [impl->req~plt-41~1]
+  /**
+   * Run a call that may rewrite the working tree, forgetting the baseline first
+   * so the next save writes every file rather than only what differs from it.
+   *
+   * The baseline describes what is on disk, and every git flow that rewrites the
+   * working tree makes it a claim about a past that no longer exists. Those
+   * flows do all reload the project afterwards, which sets a fresh one — but
+   * that is an invariant a future flow can quietly break, and the failure would
+   * be a save that skips a file it should have written. Dropping it at the seam
+   * the writes actually pass through makes the safe outcome the automatic one:
+   * a lost baseline costs one whole-tree write, a stale one costs data.
+   */
+  private withBaselineDropped<T>(call: () => Promise<T>): Promise<T> {
+    this.lastWritten = null
+    return call()
+  }
+
+  // [impl->req~plt-41~1]
+  /** Record how `text` — a project just read from `path` — serializes, so the
+   *  next save can tell edits apart from normalization. Unparseable text leaves
+   *  no baseline, so that save writes everything, exactly as before. */
+  private noteOpened(path: string, text: string): void {
+    try {
+      const { meta, files } = splitProjectFiles(loadProject(text))
+      this.noteWritten(path, JSON.stringify(meta, null, 2), files)
+    } catch {
+      this.lastWritten = null
+    }
+  }
 
   getOsInfo(): OsInfo | null {
     return bridge().os ?? null
@@ -172,28 +193,28 @@ export class DesktopAdapter implements PlatformAdapter {
     await bridge().setProjectDir(res.path)
     pushRecent(RECENTS_KEY, { id: res.path, name: baseName(res.path), path: res.path })
     const at = { handle: { kind: 'electron' as const, path: res.path }, name: baseName(res.path) }
-    streaming = null
+    this.streaming = null
     if (!res.readPapers || !streamed) {
       const all = res.readPapers ? await res.readPapers() : { text: res.text, corrupt: [] }
-      noteOpened(res.path, all.text)
+      this.noteOpened(res.path, all.text)
       return { ...at, text: all.text, corruptFiles: [...res.corrupt, ...all.corrupt] }
     }
     const left = new Set<string>()
     const parsed = await offMain<'head'>({ kind: 'head', text: res.text })
     if (parsed) {
       for (const p of parsed.project.papers) left.add(p.id)
-      noteWritten(res.path, parsed.meta, [])
-    } else lastWritten = null
-    const mine = left.size > 0 ? (streaming = { path: res.path, left }) : null
-    const base = lastWritten
+      this.noteWritten(res.path, parsed.meta, [])
+    } else this.lastWritten = null
+    const mine = left.size > 0 ? (this.streaming = { path: res.path, left }) : null
+    const base = this.lastWritten
     const read = res.readPapers
     const readPapers = async (ids: string[]) => {
       const batch = await read(ids)
       const { papers, files } = await offMain<'parse'>({ kind: 'parse', text: batch.text })
-      if (base && lastWritten === base) for (const f of files) base.files.set(f.relPath, f.text)
-      if (mine && streaming === mine) {
+      if (base && this.lastWritten === base) for (const f of files) base.files.set(f.relPath, f.text)
+      if (mine && this.streaming === mine) {
         for (const id of ids) mine.left.delete(id)
-        if (mine.left.size === 0) streaming = null
+        if (mine.left.size === 0) this.streaming = null
       }
       return { papers, corruptFiles: batch.corrupt }
     }
@@ -205,13 +226,13 @@ export class DesktopAdapter implements PlatformAdapter {
   // [impl->req~plt-135~1]
   async saveProject(text: string, handle: SaveHandle): Promise<SaveHandle> {
     if (!handle.path) throw new Error('No file path; use "Save as".')
-    if (streaming?.path === handle.path) throw new Error('The project is still loading; save once every paper has loaded.')
+    if (this.streaming?.path === handle.path) throw new Error('The project is still loading; save once every paper has loaded.')
     // `text` is the shared whole-project JSON contract; on disk this build splits it into
     // `project.json` (meta) plus per-tree `annotations/<paperId>/…` files — see `splitProjectFiles`.
     const { meta, files } = splitProjectFiles(loadProject(text))
     const metaText = JSON.stringify(meta, null, 2)
     // Only what actually changed — see `lastWritten`.
-    const base = rebaselined(lastWritten?.path === handle.path ? lastWritten : null, meta)
+    const base = rebaselined(this.lastWritten?.path === handle.path ? this.lastWritten : null, meta)
     const changed = base
       ? files.filter((f) => !base.files.has(f.relPath) || base.files.get(f.relPath) !== f.text)
       : files
@@ -232,12 +253,12 @@ export class DesktopAdapter implements PlatformAdapter {
     const removed = base
       ? [...base.files.keys()].filter((p) => !present.has(p)).map((relPath) => ({ relPath, text: null }))
       : []
-    const before = lastWritten
+    const before = this.lastWritten
     const { stale } = await bridge().saveProject(handle.path, base?.meta === metaText ? null : metaText, [...changed, ...removed])
     if (stale.length > 0) throw new StaleSaveError(stale)
     // [impl->req~plt-457~1]
     // An open during the write set the baseline of the project now open; keep it.
-    if (lastWritten === before) noteWritten(handle.path, metaText, files)
+    if (this.lastWritten === before) this.noteWritten(handle.path, metaText, files)
     return handle
   }
 
@@ -339,7 +360,7 @@ export class DesktopAdapter implements PlatformAdapter {
     projectPath: string,
     plan: { folders: Record<string, string>; rows: { relPath: string; targets: string[] }[] },
   ): Promise<void> {
-    return withBaselineDropped(() => bridge().splitAnnotations(projectPath, plan))
+    return this.withBaselineDropped(() => bridge().splitAnnotations(projectPath, plan))
   }
 
   async pickPdfs(): Promise<PickedPdf[]> {
@@ -415,17 +436,8 @@ export class DesktopAdapter implements PlatformAdapter {
     return bridge().deleteLlmConfig(id)
   }
 
-  async callLlm(request: LlmHttpRequest, signal?: AbortSignal): Promise<LlmHttpResponse> {
-    // An AbortSignal cannot cross IPC, so the call is given an id and Cancel
-    // sends a separate abort message that main matches against it.
-    const requestId = crypto.randomUUID()
-    const onAbort = () => bridge().abortLlm(requestId)
-    signal?.addEventListener('abort', onAbort, { once: true })
-    try {
-      return await bridge().callLlm(requestId, request)
-    } finally {
-      signal?.removeEventListener('abort', onAbort)
-    }
+  callLlm(request: LlmHttpRequest, signal?: AbortSignal): Promise<LlmHttpResponse> {
+    return withAbortId(signal, (id) => bridge().abortLlm(id), (id) => bridge().callLlm(id, request))
   }
 
   get localRuntime(): LocalRuntimeApi {
@@ -439,19 +451,21 @@ export class DesktopAdapter implements PlatformAdapter {
     ps: (baseUrl) => bridge().ollama.ps(baseUrl),
     delete: (baseUrl, model) => bridge().ollama.delete(baseUrl, model),
     manifestSize: (model) => bridge().ollama.manifestSize(model),
-    async pull(baseUrl, model, onProgress, signal) {
-      const requestId = crypto.randomUUID()
-      const off = bridge().ollama.onPullProgress((p) => {
-        if (p.requestId === requestId) onProgress(p)
-      })
-      const onAbort = () => bridge().ollama.cancelPull(requestId)
-      signal?.addEventListener('abort', onAbort, { once: true })
-      try {
-        return await bridge().ollama.pull(requestId, baseUrl, model)
-      } finally {
-        off()
-        signal?.removeEventListener('abort', onAbort)
-      }
+    pull(baseUrl, model, onProgress, signal) {
+      return withAbortId(
+        signal,
+        (id) => bridge().ollama.cancelPull(id),
+        async (id) => {
+          const off = bridge().ollama.onPullProgress((p) => {
+            if (p.requestId === id) onProgress(p)
+          })
+          try {
+            return await bridge().ollama.pull(id, baseUrl, model)
+          } finally {
+            off()
+          }
+        },
+      )
     },
   }
 
@@ -459,15 +473,8 @@ export class DesktopAdapter implements PlatformAdapter {
     return bridge().discoverLocalServer(baseUrl)
   }
 
-  async fetchWeb(url: string, signal?: AbortSignal): Promise<WebFetchResult> {
-    const requestId = crypto.randomUUID()
-    const onAbort = () => bridge().abortWeb(requestId)
-    signal?.addEventListener('abort', onAbort, { once: true })
-    try {
-      return await bridge().fetchWeb(requestId, url)
-    } finally {
-      signal?.removeEventListener('abort', onAbort)
-    }
+  fetchWeb(url: string, signal?: AbortSignal): Promise<WebFetchResult> {
+    return withAbortId(signal, (id) => bridge().abortWeb(id), (id) => bridge().fetchWeb(id, url))
   }
 
   // Git: thin pass-throughs, except `status`, where raw porcelain/diff text crosses IPC so the
@@ -490,45 +497,45 @@ export class DesktopAdapter implements PlatformAdapter {
     // Every call below this comment can rewrite the working tree — a merge
     // that stops mid-way still wrote files, an abort restores them, a stash
     // takes them away. See `withBaselineDropped`.
-    beginPull: (root, relPath) => withBaselineDropped(() => bridge().gitPullBegin(root, relPath)),
-    finishPull: (root, relPath, working) => withBaselineDropped(() => bridge().gitPullFinish(root, relPath, working)),
-    abortPull: (root) => withBaselineDropped(() => bridge().gitPullAbort(root)),
-    beginMerge: (root, relPath, ref) => withBaselineDropped(() => bridge().gitMergeBegin(root, relPath, ref)),
-    undoMerge: (root, relPath) => withBaselineDropped(() => bridge().gitUndoMerge(root, relPath)),
+    beginPull: (root, relPath) => this.withBaselineDropped(() => bridge().gitPullBegin(root, relPath)),
+    finishPull: (root, relPath, working) => this.withBaselineDropped(() => bridge().gitPullFinish(root, relPath, working)),
+    abortPull: (root) => this.withBaselineDropped(() => bridge().gitPullAbort(root)),
+    beginMerge: (root, relPath, ref) => this.withBaselineDropped(() => bridge().gitMergeBegin(root, relPath, ref)),
+    undoMerge: (root, relPath) => this.withBaselineDropped(() => bridge().gitUndoMerge(root, relPath)),
     previewMerge: (root, relPath, ref) => bridge().gitMergePreview(root, relPath, ref),
     logBegin: (root, relPath) => bridge().gitLogBegin(root, relPath),
     logDiff: (root, relPath, rev) => bridge().gitLogDiff(root, relPath, rev),
     headContent: (root, relPath) => bridge().gitHeadContent(root, relPath),
     workingContent: (root, relPath) => bridge().gitWorkingContent(root, relPath),
     commitPartial: (root, relPath, committed, working, otherPaths, message, amend) =>
-      withBaselineDropped(() => bridge().gitCommitPartial(root, relPath, committed, working, otherPaths, message, amend)),
-    writeWorking: (root, relPath, working) => withBaselineDropped(() => bridge().gitWriteWorking(root, relPath, working)),
+      this.withBaselineDropped(() => bridge().gitCommitPartial(root, relPath, committed, working, otherPaths, message, amend)),
+    writeWorking: (root, relPath, working) => this.withBaselineDropped(() => bridge().gitWriteWorking(root, relPath, working)),
     discardFile: (root, relPath, projectRelPath) =>
-      withBaselineDropped(() => bridge().gitDiscardFile(root, relPath, projectRelPath)),
+      this.withBaselineDropped(() => bridge().gitDiscardFile(root, relPath, projectRelPath)),
     annotationAuthors: (root, relPath) => bridge().gitAnnotationAuthors(root, relPath),
     repoSetupStatus: (root, relPath) => bridge().gitRepoSetupStatus(root, relPath),
-    applyRepoSetup: (root, relPath) => withBaselineDropped(() => bridge().gitApplyRepoSetup(root, relPath)),
+    applyRepoSetup: (root, relPath) => this.withBaselineDropped(() => bridge().gitApplyRepoSetup(root, relPath)),
     // Rewrites remote-tracking refs only, never the working tree, so the save
     // baseline stays valid.
     backgroundFetch: (root) => bridge().gitBackgroundFetch(root),
     stashList: (root) => bridge().gitStashList(root),
     // Push, restore and branch all rewrite the working tree; dropping only
     // forgets a stash and leaves the tree alone.
-    stashPush: (root, relPath, message) => withBaselineDropped(() => bridge().gitStashPush(root, relPath, message)),
-    stashRestore: (root, relPath, sha) => withBaselineDropped(() => bridge().gitStashRestore(root, relPath, sha)),
+    stashPush: (root, relPath, message) => this.withBaselineDropped(() => bridge().gitStashPush(root, relPath, message)),
+    stashRestore: (root, relPath, sha) => this.withBaselineDropped(() => bridge().gitStashRestore(root, relPath, sha)),
     stashDrop: (root, sha) => bridge().gitStashDrop(root, sha),
     stashBranch: (root, relPath, sha, branch) =>
-      withBaselineDropped(() => bridge().gitStashBranch(root, relPath, sha, branch)),
+      this.withBaselineDropped(() => bridge().gitStashBranch(root, relPath, sha, branch)),
     branches: (root) => bridge().gitBranches(root),
     createBranch: (root, name) => bridge().gitBranchCreate(root, name),
     deleteBranch: (root, branch) => bridge().gitBranchDelete(root, branch),
-    checkoutBranch: (root, branch) => withBaselineDropped(() => bridge().gitCheckout(root, branch)),
+    checkoutBranch: (root, branch) => this.withBaselineDropped(() => bridge().gitCheckout(root, branch)),
     beginBranchSwitch: (root, relPath, branch) =>
-      withBaselineDropped(() => bridge().gitBranchSwitchBegin(root, relPath, branch)),
+      this.withBaselineDropped(() => bridge().gitBranchSwitchBegin(root, relPath, branch)),
     finishBranchSwitch: (root, relPath, resolved) =>
-      withBaselineDropped(() => bridge().gitBranchSwitchFinish(root, relPath, resolved)),
+      this.withBaselineDropped(() => bridge().gitBranchSwitchFinish(root, relPath, resolved)),
     abortBranchSwitch: (root, sourceBranch) =>
-      withBaselineDropped(() => bridge().gitBranchSwitchAbort(root, sourceBranch)),
+      this.withBaselineDropped(() => bridge().gitBranchSwitchAbort(root, sourceBranch)),
   }
 
   getGit(): GitPlatform {
@@ -581,10 +588,6 @@ export class DesktopAdapter implements PlatformAdapter {
 
   installNativeUpdate(): Promise<void> {
     return bridge().installNativeUpdate()
-  }
-
-  onNativeUpdateAvailable(cb: (info: { version: string }) => void): void {
-    bridge().onNativeUpdateAvailable(cb)
   }
 
   onNativeUpdateProgress(cb: (p: { percent: number }) => void): void {

@@ -218,4 +218,20 @@ describe('DesktopAdapter.saveProject', () => {
     const adapter = new DesktopAdapter()
     await expect(adapter.saveProject(makeProjectText(), { kind: 'electron' })).rejects.toThrow('Save as')
   })
+
+  it('isolates save baselines across DesktopAdapter instances', async () => {
+    const text = makeProjectText()
+    const openPath = vi.fn().mockResolvedValue({ path: '/iso/project.json', text, corrupt: [] })
+    const setProjectDir = vi.fn().mockResolvedValue(undefined)
+    setBridge({ saveProject, openPath, setProjectDir } as never)
+
+    const a = new DesktopAdapter()
+    const b = new DesktopAdapter()
+    await a.openRecent('/iso/project.json')
+
+    // b never opened the project, so it writes everything instead of reusing a's baseline.
+    await b.saveProject(text, { kind: 'electron', path: '/iso/project.json' })
+    expect(saveProject.mock.calls[0][1]).not.toBeNull()
+    expect((saveProject.mock.calls[0][2] as unknown[]).length).toBeGreaterThan(0)
+  })
 })

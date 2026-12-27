@@ -198,7 +198,6 @@ export interface SlrBridge {
   checkForNativeUpdate(): Promise<{ supported: boolean }>
   downloadNativeUpdate(): Promise<void>
   installNativeUpdate(): Promise<void>
-  onNativeUpdateAvailable(cb: (info: { version: string }) => void): void
   onNativeUpdateProgress(cb: (p: { percent: number }) => void): void
   onNativeUpdateDownloaded(cb: () => void): void
   onNativeUpdateError(cb: (message: string) => void): void

@@ -1,11 +1,22 @@
 import { splitPages } from './tools'
 import type { LlmConfig } from './types'
 
+const DEFAULT_CHARS_PER_TOKEN = 3.2
+
 // [impl->req~llm-710~1]
 // [impl->req~llm-712~1]
 /** Conservative for scientific text (symbols, numbers, citations); the one place for this heuristic. */
-export function estimateTokens(text: string, charsPerToken = 3.2): number {
+export function estimateTokens(text: string, charsPerToken = DEFAULT_CHARS_PER_TOKEN): number {
   return Math.ceil(text.length / charsPerToken)
+}
+
+/** Largest string length whose `estimateTokens` stays at or below `budgetTokens`. */
+export function maxCharsForTokens(budgetTokens: number, charsPerToken = DEFAULT_CHARS_PER_TOKEN): number {
+  const budget = Math.floor(budgetTokens)
+  if (budget <= 0) return 0
+  let max = Math.floor(budget * charsPerToken)
+  if (Math.ceil(max / charsPerToken) > budget) max--
+  return Math.max(0, max)
 }
 
 export interface FittedText {
@@ -56,9 +67,12 @@ export function fitPaperText(paperText: string, budgetTokens: number): FittedTex
   }
   if (kept.length === 0) kept = pages.slice(0, 1) // heading on page 1: keep going, the cut below fits it
 
-  const render = (ps: typeof pages) => {
+  const noteFor = (ps: typeof pages) => {
     const omitted = total - ps.length
-    const note = omitted > 0 ? `[... ${omitted} pages omitted to fit the model's context ...]` : droppedReferences ? '[... reference list omitted ...]' : ''
+    return omitted > 0 ? `[... ${omitted} pages omitted to fit the model's context ...]` : droppedReferences ? '[... reference list omitted ...]' : ''
+  }
+  const render = (ps: typeof pages) => {
+    const note = noteFor(ps)
     return [...ps.map((p) => (marked ? `[page ${p.page}]\n${p.text}` : p.text)), note].filter(Boolean).join('\n\n')
   }
 
@@ -67,11 +81,20 @@ export function fitPaperText(paperText: string, budgetTokens: number): FittedTex
     kept = kept.slice(0, -1)
     out = render(kept)
   }
-  // A single page still too long: cut inside it (the note stays), then clamp.
+  // A single page still too long: clamp the kept text directly before appending the omission note.
   if (estimateTokens(out) > budgetTokens) {
-    const room = Math.max(0, Math.floor(budgetTokens * 3.2) - 100)
-    out = render([{ ...kept[0], text: kept[0].text.slice(0, room) }])
-    while (estimateTokens(out) > budgetTokens) out = out.slice(0, -1)
+    const maxChars = maxCharsForTokens(budgetTokens)
+    const p = kept[0]
+    const prefix = marked ? `[page ${p.page}]\n` : ''
+    const note = noteFor(kept)
+    if (maxChars === 0) {
+      out = ''
+    } else if (note && note.length <= maxChars) {
+      const room = maxChars - prefix.length - 2 - note.length
+      out = room > 0 ? `${prefix}${p.text.slice(0, room)}\n\n${note}` : note
+    } else {
+      out = `${prefix}${p.text}`.slice(0, maxChars)
+    }
   }
   return whole(kept.length, total, out, true, droppedReferences)
 }

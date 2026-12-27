@@ -262,4 +262,12 @@ describe('runAgent', () => {
     expect(result.rounds).toBe(1)
     expect(result.answer.fields).toHaveLength(2)
   })
+
+  it('throws an explicit error on malformed HTTP 200 JSON instead of burning nudge iterations', async () => {
+    const deps = scriptedDeps([{ ok: true, status: 200, body: '<html><body>Proxy Error</body></html>' }])
+    await expect(
+      runAgent({ config: config(), schema, targets, paper, paperText: PAPER_TEXT, delivery: 'text' }, deps),
+    ).rejects.toThrow(/invalid JSON in HTTP 200 response/i)
+    expect(deps.callLlm).toHaveBeenCalledTimes(1)
+  })
 })

@@ -189,19 +189,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
   },
 }
 
-export const PROVIDER_LIST: ProviderInfo[] = [
-  PROVIDERS.anthropic,
-  PROVIDERS.openai,
-  PROVIDERS.google,
-  PROVIDERS.openrouter,
-  PROVIDERS.groq,
-  PROVIDERS.mistral,
-  PROVIDERS.deepseek,
-  PROVIDERS.xai,
-  PROVIDERS['openai-compatible'],
-  PROVIDERS.systemone,
-  PROVIDERS.ollama,
-]
+export const PROVIDER_LIST: ProviderInfo[] = Object.values(PROVIDERS)
 
 /** The paper, as handed to the model. */
 export type PaperPart =
@@ -221,8 +209,8 @@ export const DEFAULT_MAX_TOKENS = 8192
  * text, and an attachment-only turn is undefined behaviour on some servers. */
 const PDF_USER_TEXT = 'The paper is attached as a PDF. Annotate it as instructed.'
 
-export const CHAT_PATH = '/v1/chat/completions'
-export const OLLAMA_CHAT_PATH = '/api/chat'
+const CHAT_PATH = '/v1/chat/completions'
+const OLLAMA_CHAT_PATH = '/api/chat'
 
 /**
  * Append `path` to `base` without duplicating what the user already typed —
@@ -301,13 +289,13 @@ export const GOOGLE_BUDGET_BY_LEVEL: Record<string, number> = { low: 2000, mediu
 
 /** Anthropic's reasoning-effort fields: adaptive thinking must be turned on for
  *  `output_config.effort` to have anything to apply to. `{}` when no effort is set. */
-export function anthropicThinkingFields(effort?: string): Record<string, unknown> {
+function anthropicThinkingFields(effort?: string): Record<string, unknown> {
   return effort ? { thinking: { type: 'adaptive' }, output_config: { effort } } : {}
 }
 
 /** Gemini's `thinkingConfig`, or null when no effort is set — the two shapes
  *  (`thinkingLevel` vs `thinkingBudget`) are mutually exclusive on one request. */
-export function googleThinkingConfig(model: string, effort?: string): Record<string, unknown> | null {
+function googleThinkingConfig(model: string, effort?: string): Record<string, unknown> | null {
   if (!effort) return null
   return googleThinkingMechanism(model) === 'level'
     ? { thinkingLevel: effort }
@@ -316,57 +304,188 @@ export function googleThinkingConfig(model: string, effort?: string): Record<str
 
 /** The OpenAI-family reasoning-effort field: OpenRouter nests its own dial,
  *  every other provider in this family takes a flat field. `{}` when unset. */
-export function openaiReasoningFields(provider: Provider, effort?: string): Record<string, unknown> {
+function openaiReasoningFields(provider: Provider, effort?: string): Record<string, unknown> {
   if (!effort) return {}
   return provider === 'openrouter' ? { reasoning: { effort } } : { reasoning_effort: effort }
 }
 
-/** Where and how to POST one chat turn: shared by `buildRequest` and chat.ts `buildChatRequest`. */
-export function chatEndpoint(cfg: LlmConfig): LlmHttpRequest {
-  const base = baseOf(cfg)
+export type WireFormat = 'anthropic' | 'google' | 'ollama' | 'openai'
 
-  if (cfg.provider === 'anthropic') {
-    return {
-      configId: cfg.id,
+export function wireFormatOf(provider: Provider): WireFormat {
+  if (provider === 'anthropic' || provider === 'google' || provider === 'ollama') return provider
+  return 'openai'
+}
+
+export interface WireBodyOptions {
+  maxTokens: number
+  cacheSystem?: boolean
+  tools?: unknown[]
+  plugins?: unknown[]
+}
+
+interface WireFormatAdapter {
+  endpoint(cfg: LlmConfig, base: string): { url: string; headers: Record<string, string> }
+  singleTurnMessages(user: PaperPart): unknown[]
+  buildBody(cfg: LlmConfig, system: string, messages: unknown[], opts: WireBodyOptions): string
+  extractText(json: Record<string, unknown>): string
+  wasTruncated(json: Record<string, unknown>): boolean
+}
+
+function textOfParts(parts: unknown[]): string {
+  return parts
+    .map((p) => (isRecord(p) && typeof p.text === 'string' ? p.text : ''))
+    .join('')
+}
+
+const WIRE_FORMATS: Record<WireFormat, WireFormatAdapter> = {
+  anthropic: {
+    endpoint: (_cfg, base) => ({
       url: join(base, '/v1/messages'),
       headers: {
         'content-type': 'application/json',
         'x-api-key': API_KEY_SENTINEL,
         'anthropic-version': '2023-06-01',
       },
-    }
-  }
-
-  if (cfg.provider === 'google') {
+    }),
+    singleTurnMessages: (user) => [{ role: 'user', content: anthropicContent(user) }],
+    buildBody: (cfg, system, messages, opts) =>
+      JSON.stringify({
+        model: cfg.model,
+        max_tokens: opts.maxTokens,
+        system: opts.cacheSystem
+          ? [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }]
+          : system,
+        messages,
+        ...(opts.tools?.length ? { tools: opts.tools } : {}),
+        ...anthropicThinkingFields(cfg.reasoningEffort),
+      }),
+    extractText: (json) => {
+      const content = json.content
+      if (!Array.isArray(content)) return ''
+      // Anthropic returns a list of blocks; only the text ones carry the answer,
+      // anything else (thinking, tool_use…) is not ours to read.
+      return content
+        .map((b) => (isRecord(b) && b.type === 'text' && typeof b.text === 'string' ? b.text : ''))
+        .join('')
+    },
+    wasTruncated: (json) => json.stop_reason === 'max_tokens',
+  },
+  google: {
     // Model lives in the URL path, not the body — a genuinely different shape
     // than the OpenAI family. Auth uses the `x-goog-api-key` header (Google's
     // documented alternative to `?key=`) so the key never sits in a URL, matching
     // this app's header-only sentinel-substitution.
-    return {
-      configId: cfg.id,
+    endpoint: (cfg, base) => ({
       url: join(base, `/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`),
       headers: {
         'content-type': 'application/json',
         'x-goog-api-key': API_KEY_SENTINEL,
       },
-    }
-  }
-
-  if (cfg.provider === 'ollama') {
-    return {
-      configId: cfg.id,
+    }),
+    singleTurnMessages: (user) => [{ role: 'user', parts: googleParts(user) }],
+    buildBody: (cfg, system, contents, opts) => {
+      const thinkingConfig = googleThinkingConfig(cfg.model, cfg.reasoningEffort)
+      return JSON.stringify({
+        contents,
+        systemInstruction: { parts: [{ text: system }] },
+        ...(opts.tools?.length ? { tools: opts.tools } : {}),
+        generationConfig: {
+          maxOutputTokens: opts.maxTokens,
+          ...(thinkingConfig ? { thinkingConfig } : {}),
+        },
+      })
+    },
+    extractText: (json) => {
+      const candidates = json.candidates
+      if (!Array.isArray(candidates) || candidates.length === 0) return ''
+      const content = candidates[0]
+      if (!isRecord(content) || !isRecord(content.content)) return ''
+      const parts = content.content.parts
+      // A part can carry only a thoughtSignature and no text (thinking models),
+      // so filter rather than assume every part has one.
+      if (!Array.isArray(parts)) return ''
+      return textOfParts(parts)
+    },
+    wasTruncated: (json) => {
+      const candidates = json.candidates
+      if (!Array.isArray(candidates) || candidates.length === 0) return false
+      const first = candidates[0]
+      return isRecord(first) && first.finishReason === 'MAX_TOKENS'
+    },
+  },
+  ollama: {
+    endpoint: (_cfg, base) => ({
       url: join(base, OLLAMA_CHAT_PATH),
       headers: { 'content-type': 'application/json', Authorization: `Bearer ${API_KEY_SENTINEL}` },
-    }
-  }
+    }),
+    singleTurnMessages: (user) => {
+      if (user.kind === 'pdf') throw new Error('Ollama cannot take a PDF; attach the paper as text.')
+      return [{ role: 'user', content: user.text }]
+    },
+    buildBody: (cfg, system, messages, opts) =>
+      ollamaChatBody(
+        cfg,
+        [{ role: 'system', content: system }, ...messages],
+        opts.tools,
+        opts.maxTokens,
+      ),
+    extractText: (json) =>
+      isRecord(json.message) && typeof json.message.content === 'string' ? json.message.content : '',
+    wasTruncated: (json) => json.done_reason === 'length',
+  },
+  openai: {
+    endpoint: (_cfg, base) => ({
+      url: join(base, CHAT_PATH),
+      headers: {
+        'content-type': 'application/json',
+        Authorization: `Bearer ${API_KEY_SENTINEL}`,
+      },
+    }),
+    singleTurnMessages: (user) => [{ role: 'user', content: openaiContent(user) }],
+    buildBody: (cfg, system, messages, opts) => {
+      const { tokenParam } = PROVIDERS[cfg.provider]
+      return JSON.stringify({
+        model: cfg.model,
+        [tokenParam]: opts.maxTokens,
+        messages: [{ role: 'system', content: system }, ...messages],
+        ...(opts.tools?.length ? { tools: opts.tools } : {}),
+        ...(opts.plugins?.length ? { plugins: opts.plugins } : {}),
+        ...openaiReasoningFields(cfg.provider, cfg.reasoningEffort),
+      })
+    },
+    extractText: (json) => {
+      const choices = json.choices
+      if (!Array.isArray(choices) || choices.length === 0) return ''
+      const first = choices[0]
+      if (!isRecord(first)) return ''
+      const message = first.message
+      if (!isRecord(message)) return ''
+      const content = message.content
+      if (typeof content === 'string') return content
+      if (Array.isArray(content)) return textOfParts(content)
+      return ''
+    },
+    wasTruncated: (json) => {
+      const choices = json.choices
+      if (!Array.isArray(choices) || choices.length === 0) return false
+      const first = choices[0]
+      return isRecord(first) && first.finish_reason === 'length'
+    },
+  },
+}
 
+/** Shared wire-request assembly for both single-shot (`buildRequest`) and multi-turn (`buildChatRequest`). */
+export function buildWireRequest(
+  cfg: LlmConfig,
+  system: string,
+  messages: unknown[],
+  opts: WireBodyOptions,
+): LlmHttpRequest & { body: string } {
+  const adapter = WIRE_FORMATS[wireFormatOf(cfg.provider)]
   return {
     configId: cfg.id,
-    url: join(base, CHAT_PATH),
-    headers: {
-      'content-type': 'application/json',
-      Authorization: `Bearer ${API_KEY_SENTINEL}`,
-    },
+    ...adapter.endpoint(cfg, baseOf(cfg)),
+    body: adapter.buildBody(cfg, system, messages, opts),
   }
 }
 
@@ -377,116 +496,17 @@ export function buildRequest(
   user: PaperPart,
   opts?: { maxTokens?: number },
 ): LlmHttpRequest & { body: string } {
-  const maxTokens = opts?.maxTokens ?? DEFAULT_MAX_TOKENS
-  const effort = cfg.reasoningEffort
-
-  if (cfg.provider === 'anthropic') {
-    return {
-      ...chatEndpoint(cfg),
-      body: JSON.stringify({
-        model: cfg.model,
-        max_tokens: maxTokens,
-        system,
-        messages: [{ role: 'user', content: anthropicContent(user) }],
-        ...anthropicThinkingFields(effort),
-      }),
-    }
-  }
-
-  if (cfg.provider === 'google') {
-    const thinkingConfig = googleThinkingConfig(cfg.model, effort)
-    return {
-      ...chatEndpoint(cfg),
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: googleParts(user) }],
-        systemInstruction: { parts: [{ text: system }] },
-        generationConfig: {
-          maxOutputTokens: maxTokens,
-          ...(thinkingConfig ? { thinkingConfig } : {}),
-        },
-      }),
-    }
-  }
-
-  if (cfg.provider === 'ollama') {
-    if (user.kind === 'pdf') throw new Error('Ollama cannot take a PDF; attach the paper as text.')
-    return {
-      ...chatEndpoint(cfg),
-      body: ollamaChatBody(
-        cfg,
-        [
-          { role: 'system', content: system },
-          { role: 'user', content: user.text },
-        ],
-        undefined,
-        maxTokens,
-      ),
-    }
-  }
-
-  const { tokenParam } = PROVIDERS[cfg.provider]
-  return {
-    ...chatEndpoint(cfg),
-    body: JSON.stringify({
-      model: cfg.model,
-      [tokenParam]: maxTokens,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: openaiContent(user) },
-      ],
-      ...openaiReasoningFields(cfg.provider, effort),
-    }),
-  }
-}
-
-export function textOfParts(parts: unknown[]): string {
-  return parts
-    .map((p) => (isRecord(p) && typeof p.text === 'string' ? p.text : ''))
-    .join('')
+  const adapter = WIRE_FORMATS[wireFormatOf(cfg.provider)]
+  return buildWireRequest(cfg, system, adapter.singleTurnMessages(user), {
+    maxTokens: opts?.maxTokens ?? DEFAULT_MAX_TOKENS,
+  })
 }
 
 // [impl->req~llm-310~1]
 /** Pull the assistant's text out of a provider's JSON response. Returns '' if absent. */
 export function extractText(provider: Provider, json: unknown): string {
   if (!isRecord(json)) return ''
-
-  if (provider === 'anthropic') {
-    const content = json.content
-    if (!Array.isArray(content)) return ''
-    // Anthropic returns a list of blocks; only the text ones carry the answer,
-    // anything else (thinking, tool_use…) is not ours to read.
-    return content
-      .map((b) => (isRecord(b) && b.type === 'text' && typeof b.text === 'string' ? b.text : ''))
-      .join('')
-  }
-
-  if (provider === 'google') {
-    const candidates = json.candidates
-    if (!Array.isArray(candidates) || candidates.length === 0) return ''
-    const content = candidates[0]
-    if (!isRecord(content) || !isRecord(content.content)) return ''
-    const parts = content.content.parts
-    // A part can carry only a thoughtSignature and no text (thinking models),
-    // so filter rather than assume every part has one.
-    if (!Array.isArray(parts)) return ''
-    return textOfParts(parts)
-  }
-
-  if (provider === 'ollama') {
-    return isRecord(json.message) && typeof json.message.content === 'string' ? json.message.content : ''
-  }
-
-  const choices = json.choices
-  if (!Array.isArray(choices) || choices.length === 0) return ''
-  const first = choices[0]
-  if (!isRecord(first)) return ''
-  const message = first.message
-  if (!isRecord(message)) return ''
-
-  const content = message.content
-  if (typeof content === 'string') return content
-  if (Array.isArray(content)) return textOfParts(content)
-  return ''
+  return WIRE_FORMATS[wireFormatOf(provider)].extractText(json)
 }
 
 /**
@@ -496,22 +516,7 @@ export function extractText(provider: Provider, json: unknown): string {
  */
 export function wasTruncated(provider: Provider, json: unknown): boolean {
   if (!isRecord(json)) return false
-
-  if (provider === 'anthropic') return json.stop_reason === 'max_tokens'
-
-  if (provider === 'google') {
-    const candidates = json.candidates
-    if (!Array.isArray(candidates) || candidates.length === 0) return false
-    const first = candidates[0]
-    return isRecord(first) && first.finishReason === 'MAX_TOKENS'
-  }
-
-  if (provider === 'ollama') return json.done_reason === 'length'
-
-  const choices = json.choices
-  if (!Array.isArray(choices) || choices.length === 0) return false
-  const first = choices[0]
-  return isRecord(first) && first.finish_reason === 'length'
+  return WIRE_FORMATS[wireFormatOf(provider)].wasTruncated(json)
 }
 
 /** Keep an error readable in the UI: an HTML error page or a huge body helps nobody. */

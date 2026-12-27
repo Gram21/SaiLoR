@@ -1,6 +1,8 @@
 // [impl->req~git-120~1]
 import { t } from '../i18n'
-import type { GitFileChange, GitRun, MergePreview } from './types'
+import type { CommitRecord, GitFileChange, GitRun, MergePreview } from './types'
+
+export type { CommitRecord }
 
 /**
  * Turning what git printed into data the UI can render — kept separate from
@@ -98,14 +100,6 @@ export function parsePorcelain(raw: string): GitFileChange[] {
     out.push({ path, code, unmerged: isUnmergedCode(code[0], code[1]), from })
   }
   return out
-}
-
-/** One entry from `git log`, for the history panel. */
-export interface CommitRecord {
-  hash: string
-  /** ISO 8601 (`--date=iso-strict`) — the caller formats it for display. */
-  date: string
-  subject: string
 }
 
 /**

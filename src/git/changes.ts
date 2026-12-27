@@ -1,11 +1,11 @@
 // [impl->req~llm-470~1]
 import { produce } from 'immer'
 import { isField, type FieldType, type ResolvedDef } from '../model/schema'
-import { emptyValue, makeInstance, type AnnotationValueTree, type FieldValue, type InstanceNode } from '../model/annotations'
+import { makeInstance, type AnnotationValueTree, type FieldValue } from '../model/annotations'
 import { deepEqualJson, type Paper, type Project } from '../model/project'
-import { formatPath, displayPath, resolvePath, type RawSeg } from '../llm/paths'
+import { formatPath, displayPath, type RawSeg } from '../llm/paths'
 import { conflictId, type MergeTree } from './merge'
-import { parseYear } from '../model/year'
+import { arrOf, joinAuthors, valueAt, writeAnnotationValue, writePaperMeta } from './treeHelpers'
 import { t, type MessageKey } from '../i18n'
 
 /**
@@ -131,7 +131,7 @@ const PAPER_META_FIELDS: {
   get: (p: Paper) => FieldValue
 }[] = [
   { canonical: 'title', label: 'git.field.title', type: 'string', get: (p) => p.title },
-  { canonical: 'authors', label: 'git.field.authors', type: 'string', get: (p) => p.authors.join(', ') },
+  { canonical: 'authors', label: 'git.field.authors', type: 'string', get: (p) => joinAuthors(p.authors) },
   { canonical: 'year', label: 'git.field.year', type: 'year', get: (p) => p.year ?? null },
   { canonical: 'venue', label: 'git.field.venue', type: 'string', get: (p) => p.venue ?? null },
   { canonical: 'doi', label: 'git.field.doi', type: 'string', get: (p) => p.doi ?? null },
@@ -144,19 +144,6 @@ const PAPER_META_FIELDS: {
   },
   { canonical: 'pdf', label: 'git.field.pdfPath', type: 'string', get: (p) => p.pdf },
 ]
-
-/** One rendered value at one revision, `emptyValue`-normalized (same rule as
- *  `merge.ts`'s `valueAt`): a missing instance must compare equal to one
- *  holding the schema's empty value, or an untouched field would look changed
- *  against HEAD's explicit empty write. */
-function valueAt(def: ResolvedDef, inst: InstanceNode | undefined): FieldValue {
-  return inst && 'value' in inst ? (inst.value ?? emptyValue(def.type)) : emptyValue(def.type)
-}
-
-function arrOf(tree: AnnotationValueTree | undefined, name: string): InstanceNode[] {
-  const raw = tree?.[name]
-  return Array.isArray(raw) ? raw : []
-}
 
 /** Walks one annotation tree in parallel across HEAD and the working copy,
  *  pushing a `FieldChange` for every leaf whose value differs. */
@@ -342,16 +329,6 @@ export function detectFieldChanges(head: Project, working: Project): DetectedCha
 // Composing the two outputs
 // ---------------------------------------------------------------------------
 
-function containerAt(root: AnnotationValueTree, path: RawSeg[]): AnnotationValueTree | null {
-  let tree: AnnotationValueTree | undefined = root
-  for (const seg of path) {
-    const inst: InstanceNode | undefined = tree?.[seg.name]?.[seg.index]
-    if (!inst?.children) return null
-    tree = inst.children
-  }
-  return tree ?? null
-}
-
 /**
  * Grow `target` so every repeatable node has at least as many instances as
  * `source`, padding with empty `makeInstance` skeletons. `committed` starts
@@ -387,73 +364,19 @@ function growTreeToSource(
   }
 }
 
-function writeAnnotationValue(draft: Project, fc: FieldChange, value: FieldValue): void {
-  const paper = draft.papers.find((p) => p.id === fc.paperId)
-  if (!paper) return
-  const root = fc.tree.kind === 'review' ? paper.reviews[fc.tree.reviewer] : paper.annotations
-  if (!root) return
-  const resolved = resolvePath(draft.schema, fc.canonical)
-  if (!resolved) return // the schema no longer has this field — nothing safe to write
-  const container = containerAt(root, resolved.path)
-  if (!container) return
-  const inst = container[resolved.name]?.[resolved.index]
-  if (!inst) return
-  inst.value = value
-}
-
-function writePaperMeta(draft: Project, paperId: string, canonical: string, value: FieldValue): void {
-  const paper = draft.papers.find((p) => p.id === paperId)
-  if (!paper) return
-  switch (canonical) {
-    case 'title':
-      paper.title = value === null ? '' : String(value)
-      break
-    case 'authors':
-      paper.authors = (value === null ? '' : String(value))
-        .split(',')
-        .map((a) => a.trim())
-        .filter(Boolean)
-      break
-    case 'year':
-      // `parseYear` handles a value already shaped as a number (the ordinary
-      // case) and a stringified one (a hand-built decision) identically.
-      paper.year = parseYear(value)
-      break
-    case 'venue': {
-      const s = (value === null ? '' : String(value)).trim()
-      paper.venue = s || undefined
-      break
-    }
-    case 'doi': {
-      const s = (value === null ? '' : String(value)).trim()
-      paper.doi = s || undefined
-      break
-    }
-    case 'abstract': {
-      const s = (value === null ? '' : String(value)).trim()
-      paper.abstract = s || undefined
-      break
-    }
-    case 'abstractFromPdf':
-      // Never written directly — rides along with `abstract`'s disposition
-      // (PAPER_META_BUNDLES); the row's display string isn't round-tripped.
-      break
-    case 'pdf':
-      paper.pdf = value === null ? '' : String(value)
-      break
-  }
-}
-
 /** Writes `fc`'s own value from `source` into `draft` — not its bundled
  *  fields, which need the source `Project` itself and are handled by the
  *  caller, `applyFieldWithBundle`. */
 function applyField(draft: Project, fc: FieldChange, source: 'head' | 'working'): void {
   const value = source === 'head' ? fc.headValue : fc.workingValue
   if (fc.tree.kind === 'paper') {
-    writePaperMeta(draft, fc.paperId, fc.canonical, value)
+    const paper = draft.papers.find((p) => p.id === fc.paperId)
+    if (paper) writePaperMeta(paper, fc.canonical, value)
     return
   }
-  writeAnnotationValue(draft, fc, value)
+  if (fc.tree.kind === 'annotations' || fc.tree.kind === 'review') {
+    writeAnnotationValue(draft, fc.paperId, fc.tree, fc.canonical, value)
+  }
 }
 
 /**

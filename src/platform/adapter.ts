@@ -340,7 +340,6 @@ export interface PlatformAdapter {
   /** Quit and install the update already downloaded. */
   installNativeUpdate(): Promise<void>
 
-  onNativeUpdateAvailable(cb: (info: { version: string }) => void): void
   onNativeUpdateProgress(cb: (p: { percent: number }) => void): void
   onNativeUpdateDownloaded(cb: () => void): void
   onNativeUpdateError(cb: (message: string) => void): void

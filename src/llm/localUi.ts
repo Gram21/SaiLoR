@@ -55,7 +55,7 @@ export function memoryCheck(
   return { needBytes, tooBig: needBytes > (vram > 0 ? vram : hw.freeRamBytes) }
 }
 
-export const isCloudflareAccountId = (s: string): boolean => /^[a-f0-9]{32}$/.test(s.trim())
+export { isCloudflareAccountId } from './systemone'
 
 /** Plain-words input limits of a System One model. */
 export function windowSentence(contextTokens: number, optionsBudgetTokens?: number): string {

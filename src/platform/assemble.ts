@@ -24,6 +24,8 @@ export function assembler(p: Omit<RawProject, 'files'>, siblingsCorrupt: string[
   const screening = isScreening(raw)
   const consolidatedName = screening ? 'screening-consolidated.json' : 'consolidated.json'
   const reviewerRe = screening ? /^screening-(\d+)\.json$/ : /^reviewer-(\d+)\.json$/
+  const rawPapers = (raw as { papers?: { id?: unknown }[] }).papers
+  const ids = Array.isArray(rawPapers) ? rawPapers.flatMap((x) => (typeof x?.id === 'string' ? [x.id] : [])) : []
   const annotationSiblings = (p.siblings ?? [])
     .flatMap((s) => {
       try {
@@ -34,7 +36,7 @@ export function assembler(p: Omit<RawProject, 'files'>, siblingsCorrupt: string[
       }
     })
     .filter((s) => !isScreening(s))
-  return (rawFiles: RawProject['files'], corrupt: string[], only?: Set<string>): string => {
+  const assemble = (rawFiles: RawProject['files'], corrupt: string[], only?: Set<string>): string => {
     const files = rawFiles.map((f) => {
       const slash = f.relPath.lastIndexOf('/')
       const name = f.relPath.slice(slash + 1)
@@ -65,5 +67,6 @@ export function assembler(p: Omit<RawProject, 'files'>, siblingsCorrupt: string[
       : raw
     return JSON.stringify(assembleLegacyProjectJson(meta, papers))
   }
+  return { assemble, ids }
 }
 

@@ -35,4 +35,17 @@ describe('copyText', () => {
 
     await expect(copyText('nope')).resolves.toBe(false)
   })
+
+  it('removes the throwaway textarea even if execCommand throws', async () => {
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    })
+    document.execCommand = vi.fn().mockImplementation(() => {
+      throw new Error('boom')
+    })
+    const before = document.querySelectorAll('textarea').length
+
+    await expect(copyText('boom')).resolves.toBe(false)
+    expect(document.querySelectorAll('textarea').length).toBe(before)
+  })
 })

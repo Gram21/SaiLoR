@@ -1,11 +1,10 @@
 // [impl->req~llm-610~1]
 import type { ResolvedDef } from '../model/schema'
-import { dehydrateSchema } from '../model/project'
 import type { AnnotationValueTree, FieldValue } from '../model/annotations'
 import { fieldTargets, isUnanswered, type FieldTarget } from './fields'
-import { PATHS_DOC, SCHEMA_FORMAT_DOC, SCHEMA_REMARKS_RULE, applyPromptOverrides, fieldLines, oneLine, type Delivery } from './prompt'
+import { SCHEMA_REMARKS_RULE, applyPromptOverrides, fieldLines, formatSchemaSection, numberedRules, oneLine, type Delivery } from './prompt'
 import type { PromptOverrides } from '../model/promptOverrides'
-import { coerce, extractObject, parseSchemaRemarks } from './parse'
+import { coerce, extractObject, isPlainObject, parseSchemaRemarks } from './parse'
 import { resolvePath, MAX_UNBOUNDED_INDEX } from './paths'
 import type { RejectedSuggestion, SchemaRemark } from './types'
 
@@ -52,27 +51,24 @@ export function buildRecheckSystemPrompt(
   overrides?: PromptOverrides,
 ): string {
   const { schema: helped, targets, examples, role } = applyPromptOverrides(schema, baseTargets, baseExamples, overrides)
-  const schemaJson = JSON.stringify(dehydrateSchema(helped), null, 2)
   const list = targets
     .map((t) => `${fieldLines([t])}\n    current value: ${oneLine(JSON.stringify(t.current))}`)
     .join('\n')
-  const textNote =
-    delivery === 'text'
-      ? '\n4. The paper is given to you as text extracted automatically from a PDF; tables, figures and\n   formulas may be garbled or missing. If the relevant content is illegible, answer "unsure".'
-      : ''
+  const rules = numberedRules([
+    'Judge only by what the paper itself states. Never disagree from outside knowledge.',
+    'No verbatim quote, no disagree.',
+    'Be conservative: a false alarm wastes a human\'s time, and a wrong "fix" corrupts data.',
+    delivery === 'text' &&
+      'The paper is given to you as text extracted automatically from a PDF; tables, figures and\n   formulas may be garbled or missing. If the relevant content is illegible, answer "unsure".',
+    SCHEMA_REMARKS_RULE,
+    'Output only the JSON object described below. No commentary, no markdown code fences.',
+  ])
 
   return `${role} A reviewer has
 already entered a value for each field listed below while reading one scientific paper. Your task
 is to check each of those values against the paper.
 
-${SCHEMA_FORMAT_DOC}
-
-## The schema for this review
-\`\`\`json
-${schemaJson}
-\`\`\`
-
-${PATHS_DOC}
+${formatSchemaSection(helped)}
 
 ## Fields to check
 ${list}
@@ -87,11 +83,7 @@ For every listed field give exactly one verdict:
 - "unsure": the paper does not settle it, or you cannot tell. This is the safe default.
 
 ## Rules
-1. Judge only by what the paper itself states. Never disagree from outside knowledge.
-2. No verbatim quote, no disagree.
-3. Be conservative: a false alarm wastes a human's time, and a wrong "fix" corrupts data.${textNote}
-${delivery === 'text' ? 5 : 4}. ${SCHEMA_REMARKS_RULE}
-${delivery === 'text' ? 6 : 5}. Output only the JSON object described below. No commentary, no markdown code fences.
+${rules}
 
 ## Output format
 Return exactly this JSON object:
@@ -134,12 +126,11 @@ export function parseRecheckReply(
   const seen = new Set<string>()
   const entries: unknown[] = Array.isArray(root.checks) ? root.checks : []
 
-  for (const e of entries) {
-    if (typeof e !== 'object' || e === null || Array.isArray(e)) {
-      rejected.push({ path: '', raw: e, reason: 'malformed entry' })
+  for (const entry of entries) {
+    if (!isPlainObject(entry)) {
+      rejected.push({ path: '', raw: entry, reason: 'malformed entry' })
       continue
     }
-    const entry = e as Record<string, unknown>
     const rawPath = typeof entry.path === 'string' ? entry.path.trim() : ''
     const resolved = rawPath ? resolvePath(schema, rawPath, { maxUnboundedIndex: MAX_UNBOUNDED_INDEX }) : null
     const target = resolved ? asked.get(resolved.canonical) : undefined

@@ -1,8 +1,8 @@
 import { loadProject, splitProjectFiles, type Paper, type Project } from '../model/project'
 import { assembler } from './assemble'
 
-type Assemble = NonNullable<ReturnType<typeof assembler>>
-const sessions = new Map<number, { assemble: Assemble; ids: string[] }>()
+type PreparedProject = NonNullable<ReturnType<typeof assembler>>
+const sessions = new Map<number, PreparedProject>()
 
 type Files = { relPath: string; text: string }[]
 
@@ -26,13 +26,11 @@ export function runJob(job: Job): Results[Job['kind']] {
   switch (job.kind) {
     case 'open': {
       const corrupt: string[] = []
-      const assemble = assembler({ text: job.text, siblings: job.siblings }, corrupt)
-      if (!assemble) return { legacy: true, text: job.text, corrupt, ids: [] }
-      const raw = JSON.parse(job.text) as { papers: { id?: unknown }[] }
-      const ids = raw.papers.flatMap((x) => (typeof x?.id === 'string' ? [x.id] : []))
+      const prepared = assembler({ text: job.text, siblings: job.siblings }, corrupt)
+      if (!prepared) return { legacy: true, text: job.text, corrupt, ids: [] }
       for (const old of sessions.keys()) if (old < job.session - 2) sessions.delete(old)
-      sessions.set(job.session, { assemble, ids })
-      return { legacy: false, text: assemble([], []), corrupt, ids }
+      sessions.set(job.session, prepared)
+      return { legacy: false, text: prepared.assemble([], []), corrupt, ids: prepared.ids }
     }
     case 'read': {
       const s = sessions.get(job.session)

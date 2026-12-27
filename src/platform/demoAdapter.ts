@@ -102,7 +102,6 @@ export function createDemoAdapter(): PlatformAdapter {
     checkForNativeUpdate: async () => ({ supported: false }),
     downloadNativeUpdate: async () => {},
     installNativeUpdate: async () => {},
-    onNativeUpdateAvailable: () => {},
     onNativeUpdateProgress: () => {},
     onNativeUpdateDownloaded: () => {},
     onNativeUpdateError: () => {},

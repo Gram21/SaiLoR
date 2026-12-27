@@ -1,10 +1,10 @@
 import type { ResolvedDef } from '../model/schema'
-import { dehydrateSchema } from '../model/project'
 import type { FieldTarget } from './fields'
 import type { Delivery } from './prompt'
-import { SCHEMA_FORMAT_DOC, PATHS_DOC, applyPromptOverrides, fieldLines, oneLine } from './prompt'
+import { applyPromptOverrides, fieldLines, formatSchemaSection, oneLine } from './prompt'
 import type { PromptOverrides } from '../model/promptOverrides'
 import type { JudgeVerdict } from './types'
+import { extractObject, isPlainObject } from './parse'
 
 /**
  * The judge: a second, separate LLM call that critiques the agent's proposed
@@ -67,7 +67,6 @@ export function buildJudgeSystemPrompt(
   overrides?: PromptOverrides,
 ): string {
   const { schema: helped, targets } = applyPromptOverrides(schema, baseTargets, undefined, { fieldHelp: overrides?.fieldHelp })
-  const schemaJson = JSON.stringify(dehydrateSchema(helped), null, 2)
   const extractionNote =
     delivery === 'text'
       ? '\nThe paper is given to you as extracted text; tables, figures and layout may be garbled.'
@@ -75,14 +74,7 @@ export function buildJudgeSystemPrompt(
   return `You are reviewing another AI's proposed annotations for a Systematic Literature Review,
 checking each one against the paper before a human reviewer sees it.
 
-${SCHEMA_FORMAT_DOC}
-
-## The schema for this review
-\`\`\`json
-${schemaJson}
-\`\`\`
-
-${PATHS_DOC}
+${formatSchemaSection(helped)}
 
 ## Target fields for this run
 ${fieldLines(targets)}
@@ -117,72 +109,8 @@ export function buildJudgeUserMessage(proposals: JudgeProposal[]): string {
 }
 
 // ---------------------------------------------------------------------------
-// Reply parsing — tolerant JSON extraction, mirroring parse.ts's approach.
+// Reply parsing — reuses parse.ts's tolerant JSON extraction.
 // ---------------------------------------------------------------------------
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === 'object' && v !== null && !Array.isArray(v)
-}
-
-const FENCE = /```[a-zA-Z]*[ \t]*\r?\n([\s\S]*?)(?:```|$)/
-const MAX_BRACE_CANDIDATES = 8
-
-function tryParseObject(text: string): Record<string, unknown> | null {
-  try {
-    const parsed: unknown = JSON.parse(text)
-    return isPlainObject(parsed) ? parsed : null
-  } catch {
-    return null
-  }
-}
-
-function matchBraces(text: string, from: number): string | null {
-  let depth = 0
-  let inString = false
-  let escaped = false
-  for (let i = from; i < text.length; i++) {
-    const ch = text[i]
-    if (inString) {
-      if (escaped) escaped = false
-      else if (ch === '\\') escaped = true
-      else if (ch === '"') inString = false
-      continue
-    }
-    if (ch === '"') inString = true
-    else if (ch === '{') depth++
-    else if (ch === '}') {
-      depth--
-      if (depth === 0) return text.slice(from, i + 1)
-    }
-  }
-  return null
-}
-
-function scanForObject(text: string): Record<string, unknown> | null {
-  let tried = 0
-  for (let i = 0; i < text.length && tried < MAX_BRACE_CANDIDATES; i++) {
-    if (text[i] !== '{') continue
-    const span = matchBraces(text, i)
-    if (!span) continue
-    tried++
-    const obj = tryParseObject(span)
-    if (obj) return obj
-  }
-  return null
-}
-
-function extractObject(raw: string): Record<string, unknown> | null {
-  const text = raw.trim()
-  if (!text) return null
-  const direct = tryParseObject(text)
-  if (direct) return direct
-  const fenced = FENCE.exec(text)?.[1]?.trim()
-  if (fenced) {
-    const obj = tryParseObject(fenced) ?? scanForObject(fenced)
-    if (obj) return obj
-  }
-  return scanForObject(text)
-}
 
 const VALID_VERDICTS = new Set(['accept', 'revise', 'reject'])
 

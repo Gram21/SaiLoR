@@ -7,20 +7,19 @@ import meta from './data/project.json'
  * samples/pdfs/, and vite.config.ts writes the paper PDFs there to `papers/` in the
  * demo build. The licence of each file is in src/demo/PDF-LICENSES.md.
  */
-const DEMO_PDF_FILES = new Map<string, string>([
-  ['pdfs/2505.16697.pdf', '2505.16697.pdf'],
-  ['pdfs/2510.24819.pdf', '2510.24819.pdf'],
-  ['pdfs/2510.26275.pdf', '2510.26275.pdf'],
-  ['pdfs/2511.02434.pdf', '2511.02434.pdf'],
-  ['pdfs/2606.23197.pdf', '2606.23197.pdf'],
-  ['pdfs/2606.28064.pdf', '2606.28064.pdf'],
-  ['pdfs/KeimKaplan_FromScatteredToStructured.pdf', 'KeimKaplan_FromScatteredToStructured.pdf'],
+const DEMO_PDF_FILES: ReadonlySet<string> = new Set([
+  'pdfs/2505.16697.pdf',
+  'pdfs/2510.24819.pdf',
+  'pdfs/2510.26275.pdf',
+  'pdfs/2511.02434.pdf',
+  'pdfs/2606.23197.pdf',
+  'pdfs/2606.28064.pdf',
+  'pdfs/KeimKaplan_FromScatteredToStructured.pdf',
 ])
 
 /** The URL of a bundled demo PDF, or null when the demo bundles no PDF for that path. */
 export function demoPdfUrl(pdfPath: string): string | null {
-  const file = DEMO_PDF_FILES.get(pdfPath)
-  return file === undefined ? null : `${import.meta.env.BASE_URL}papers/${file}`
+  return DEMO_PDF_FILES.has(pdfPath) ? `${import.meta.env.BASE_URL}papers/${pdfPath.slice('pdfs/'.length)}` : null
 }
 
 export const DEMO_FILE_NAME = 'demo-project.json'
