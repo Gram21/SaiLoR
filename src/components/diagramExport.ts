@@ -1,6 +1,7 @@
 // [impl->req~ui-320~1]
 import { svgToVectorPdf, type PdfFont } from '../model/vectorPdf'
 import { parseTrueType, subsetTrueType } from '../model/ttf'
+import { canvasToPng } from './imageUtils'
 
 export type DiagramFormat = 'svg' | 'png' | 'pdf'
 
@@ -24,10 +25,7 @@ async function raster(svg: string, width: number, height: number, scale: number)
 
 /** The diagram as PNG bytes, at `scale` times its size. */
 export async function svgToPng(svg: string, width: number, height: number, scale = 2): Promise<Uint8Array> {
-  const canvas = await raster(svg, width, height, scale)
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) throw new Error('No image')
-  return new Uint8Array(await blob.arrayBuffer())
+  return canvasToPng(await raster(svg, width, height, scale))
 }
 
 /** Text width in pixels in the font the preview uses; a rough estimate where there is no canvas. */

@@ -105,22 +105,6 @@ export function ConsolidationDialog() {
     setConfirmingClose(false)
   }, [target])
 
-  useEffect(() => {
-    if (!target) return
-    // [impl->req~con-340~1]
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      // Escape backs out of the warning rather than through it: discarding the
-      // mark is destructive, so it should take a deliberate click, not the key
-      // people hit to dismiss things.
-      if (confirmingClose) setConfirmingClose(false)
-      else if (stranded) setConfirmingClose(true)
-      else closeConsolidation()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [target, confirmingClose, stranded, closeConsolidation])
-
   if (!target || !project || !paper || !def || !canonical) return null
 
   const label = displayPath([...target.path, { name: target.name, index: target.index }])
@@ -193,6 +177,15 @@ export function ConsolidationDialog() {
     else closeConsolidation()
   }
 
+  // [impl->req~con-340~1]
+  // Escape backs out of the warning rather than through it: discarding the
+  // mark is destructive, so it should take a deliberate click, not the key
+  // people hit to dismiss things.
+  const handleEscape = () => {
+    if (confirmingClose) setConfirmingClose(false)
+    else requestClose()
+  }
+
   const take = (value: FieldValue | undefined) => {
     const taken = value === undefined ? emptyValue(def.type) : value
     if (isEmptyValue(def.type, taken)) {
@@ -220,7 +213,7 @@ export function ConsolidationDialog() {
   }
 
   return (
-    <Modal onClose={requestClose} className="consolidation-dialog">
+    <Modal onClose={requestClose} onEscape={handleEscape} className="consolidation-dialog">
       <div className="modal-head">
         <strong>
           {t('consolidation.dialog.title')} <span className="consolidation-field-path">{label}</span>

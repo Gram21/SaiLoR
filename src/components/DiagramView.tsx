@@ -21,6 +21,7 @@ import { seriesColor } from '../model/diagramSvg'
 import { useT } from '../i18n'
 import { GraphSeatSelect } from './GraphSeatSelect'
 import { findPdfFont, svgToPdf, svgToPng, type DiagramFormat, type FontSearch } from './diagramExport'
+import { saveExportFile } from './exportHelpers'
 import { nonWinAnsiChars } from '../model/vectorPdf'
 import { PdfFontDialog, type FontChoice } from './PdfFontDialog'
 
@@ -98,12 +99,13 @@ export function DiagramView({ config, setConfig, onClose }: { config: DiagramCon
   }, [effectiveKey, project, seat])
 
   useEffect(() => {
+    if (fontAsk) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !e.defaultPrevented) onClose()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose, fontAsk])
 
   if (!project) return null
   const set = <K extends keyof DiagramConfig>(key: K, value: DiagramConfig[K]) => setConfig((c) => ({ ...c, [key]: value }))
@@ -143,13 +145,17 @@ export function DiagramView({ config, setConfig, onClose }: { config: DiagramCon
         if (choice === 'svg') kind = 'svg'
         else if ('found' in search) font = search.found.font
       }
-      const path = await platform.pickTextExportPath(`diagram.${kind}`, kind)
-      if (!path) return
-      const res =
-        kind === 'svg' || kind === 'csv'
-          ? await platform.writeTextFile(path, kind === 'csv' ? diagramCsv(shown.data, effective.xLabel, t('diagram.papers')) : svg)
-          : await platform.writeBinaryFile(path, kind === 'png' ? await svgToPng(svg, width, height) : await svgToPdf(svg, font))
-      setMessage(res.ok ? { ok: true, text: t('app.export.saved', { path: res.path }) } : { ok: false, text: t('app.export.saveFailed', { error: res.error }) })
+      const res = await saveExportFile(
+        `diagram.${kind}`,
+        kind,
+        async () => {
+          if (kind === 'csv') return diagramCsv(shown.data, effective.xLabel, t('diagram.papers'))
+          if (kind === 'svg') return svg
+          return kind === 'png' ? svgToPng(svg, width, height) : svgToPdf(svg, font)
+        },
+        t,
+      )
+      if (res) setMessage(res)
     } catch (err) {
       setMessage({ ok: false, text: t('app.export.saveFailed', { error: String(err) }) })
     } finally {

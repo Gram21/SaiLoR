@@ -1,13 +1,13 @@
 // [impl->req~llm-830~1]
 // [impl->req~llm-831~1]
 // [impl->req~llm-832~1]
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../state/store'
-import { getPlatform } from '../platform'
 import { agreePercent, evaluateAi, evaluationCsv } from '../llm/evaluation'
 import { useT } from '../i18n'
 import '../styles/ai.css'
 import { Modal } from './Modal'
+import { saveExportFile } from './exportHelpers'
 
 export function AiEvaluationDialog({ onClose }: { onClose: () => void }) {
   const project = useStore((s) => s.project)
@@ -15,30 +15,11 @@ export function AiEvaluationDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const evaluation = useMemo(() => (project ? evaluateAi(project) : null), [project])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   if (!project || !evaluation) return null
 
   const runExport = async () => {
-    const platform = getPlatform()
-    try {
-      const path = await platform.pickTextExportPath('ai-evaluation.csv', 'csv')
-      if (!path) return
-      const res = await platform.writeTextFile(path, evaluationCsv(evaluation.fields))
-      setMessage(
-        res.ok
-          ? { ok: true, text: t('app.export.saved', { path: res.path }) }
-          : { ok: false, text: t('app.export.saveFailed', { error: res.error }) },
-      )
-    } catch (err) {
-      setMessage({ ok: false, text: t('app.export.saveFailed', { error: String(err) }) })
-    }
+    const res = await saveExportFile('ai-evaluation.csv', 'csv', evaluationCsv(evaluation.fields), t)
+    if (res) setMessage(res)
   }
 
   const empty = evaluation.seat === null ? t('aiEval.noSeat') : evaluation.papers === 0 ? t('aiEval.empty') : null

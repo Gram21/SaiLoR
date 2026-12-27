@@ -15,12 +15,12 @@ import type {
   RuntimeStatus,
 } from '../platform/localRuntime'
 import { useT, type MessageKey } from '../i18n'
+import { errorMessage } from '../platform/errors'
 import { Bar, ConsentBox, Unavailable } from './LocalBits'
 
-export const NO_RELEASE_YET: MessageKey = 'llm.s1.noRelease'
+const NO_RELEASE_YET: MessageKey = 'llm.s1.noRelease'
 
 const MODELS = LOCAL_MODEL_CATALOG.filter((e) => e.kind === 'systemone')
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 type Consent = { kind: 'runtime'; plan: RuntimePlan } | { kind: 'model'; plan: ModelPlan; entry: LocalModelEntry }
 
@@ -52,7 +52,7 @@ function Panel({ rt, draft, patch }: { rt: LocalRuntimeApi; draft: LlmConfig; pa
     try {
       await fn()
     } catch (e) {
-      setError(msg(e))
+      setError(errorMessage(e))
     }
   }
 

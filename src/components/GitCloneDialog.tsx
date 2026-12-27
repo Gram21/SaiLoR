@@ -38,15 +38,6 @@ export function GitCloneDialog() {
     return () => clearInterval(id)
   }, [clone?.phase, clone?.startedAt])
 
-  useEffect(() => {
-    if (!clone || clone.phase === 'cloning') return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeClone()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [clone, closeClone])
-
   if (!clone) return null
 
   const name = repoNameFromUrl(clone.url)
@@ -58,7 +49,12 @@ export function GitCloneDialog() {
   }
 
   return (
-    <Modal onClose={requestClose} className="git-clone-dialog" aria-label={t('git.clone.title')}>
+    <Modal
+      onClose={requestClose}
+      closeOnEscape={clone.phase !== 'cloning'}
+      className="git-clone-dialog"
+      aria-label={t('git.clone.title')}
+    >
       <div className="modal-head">
         <strong>{t('git.clone.title')}</strong>
         {clone.phase !== 'cloning' && (

@@ -1,9 +1,9 @@
 // [impl->req~con-430~1]
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useStore } from '../state/store'
-import { projectVerdicts, formatValue, type FieldVerdict } from '../consolidate/disagreements'
+import { formatValue, type FieldVerdict } from '../consolidate/disagreements'
 import { paperDisagreementsText } from '../consolidate/exportDisagreements'
-import { consolidationFieldStatus } from './ConsolidationVerdicts'
+import { projectDisagreements } from './ConsolidationVerdicts'
 import { displayPath } from '../llm/paths'
 import { Dropdown } from './Dropdown'
 import { useExportTextMenu } from '../hooks/useExportTextMenu'
@@ -29,22 +29,7 @@ export function DisagreementOverview() {
   const selectPaper = useStore((s) => s.selectPaper)
   const openConsolidation = useStore((s) => s.openConsolidation)
 
-  useEffect(() => {
-    if (!open) return
-    // [impl->req~con-230~1]
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeDisagreements()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, closeDisagreements])
-
-  // Exactly the fields the annotation panel paints red, by calling the same
-  // function rather than restating its rule — this list and the border beside
-  // the field are two views of one verdict, and a second copy of the
-  // condition is how they start disagreeing about what counts. `verdict.agree`
-  // already folds in `markedEqual` (see `disagreements.ts`), so a field the
-  // consolidator has declared equivalent drops out without any extra check.
+  // Exactly the fields the annotation panel paints red, via `projectDisagreements`.
   // Gated on `open` for the same reason as AgreementDialog's `built`: this
   // component stays mounted for the whole session, so an ungated memo would
   // re-walk (and re-align) every paper on every project change — every
@@ -52,17 +37,7 @@ export function DisagreementOverview() {
   // [impl->req~con-230~1]
   const verdicts: FieldVerdict[] = useMemo(() => {
     if (!open || !project) return []
-    return projectVerdicts(project).filter(
-      (verdict) =>
-        verdict.paperId === currentPaperId &&
-        consolidationFieldStatus(
-          verdict.answeredBy.length,
-          project.reviewers,
-          verdict.agree,
-          verdict.oneSided,
-          verdict.participantCount,
-        ) === 'disagree',
-    )
+    return projectDisagreements(project).filter((verdict) => verdict.paperId === currentPaperId)
   }, [open, project, currentPaperId])
 
   // Computed unconditionally (before the early return below) so it is always

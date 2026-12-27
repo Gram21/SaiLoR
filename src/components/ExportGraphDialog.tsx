@@ -1,12 +1,18 @@
 // [impl->req~dat-520~1]
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '../state/store'
 import { defaultGraphSeat } from '../model/graph'
 import { useT } from '../i18n'
 import '../styles/ai.css'
 import { Modal } from './Modal'
 import { GraphSeatSelect } from './GraphSeatSelect'
+import { GraphFormatPicker } from './GraphFormatPicker'
 import { GRAPH_FORMATS, TABLE_FORMATS, exportGraphFormat, type ExportFormat, type ExportMessage } from './graphExport'
+
+const GROUPS = [
+  ['exportGraph.group.graph', GRAPH_FORMATS],
+  ['exportGraph.group.table', TABLE_FORMATS],
+] as const
 
 const hints: Partial<Record<ExportFormat, ('exportGraph.csvHint' | 'exportGraph.tableHint' | 'exportGraph.xlsxHint')[]>> = {
   csv: ['exportGraph.csvHint'],
@@ -21,14 +27,6 @@ export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
   const [seat, setSeat] = useState(() => (project ? defaultGraphSeat(project) : '1'))
   const [busy, setBusy] = useState(false)
   const [messages, setMessages] = useState<ExportMessage[]>([])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
 
   if (!project) return null
 
@@ -49,23 +47,17 @@ export function ExportGraphDialog({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <div className="modal-body">
-        {(
-          [
-            ['exportGraph.group.graph', GRAPH_FORMATS],
-            ['exportGraph.group.table', TABLE_FORMATS],
-          ] as const
-        ).map(([legend, formats]) => (
-          <fieldset key={legend}>
-            <legend>{t(legend)}</legend>
-            {formats.map((f) => (
-              <label key={f}>
-                <input type="radio" name="export-graph-format" checked={format === f} onChange={() => setFormat(f)} disabled={busy} />
-                <span>{t(`exportGraph.${f}` as const)}</span>
-              </label>
-            ))}
-            {formats.some((f) => f === format) && hints[format]?.map((h) => <p key={h}>{t(h)}</p>)}
-          </fieldset>
-        ))}
+        <GraphFormatPicker
+          groups={GROUPS}
+          name="export-graph-format"
+          value={format}
+          disabled={busy}
+          labelFor={(f) => t(`exportGraph.${f}` as const)}
+          onChange={setFormat}
+          renderGroupFooter={(formats) =>
+            formats.some((f) => f === format) ? hints[format]?.map((h) => <p key={h}>{t(h)}</p>) : null
+          }
+        />
         <GraphSeatSelect project={project} value={seat} onChange={setSeat} disabled={busy} />
         {messages.map((m, i) => (
           <p key={i} className={m.ok ? undefined : 'ai-error'}>

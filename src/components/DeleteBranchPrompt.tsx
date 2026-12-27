@@ -1,7 +1,6 @@
-import { useEffect } from 'react'
 import { useT, rich } from '../i18n'
 import { useGitStore } from '../state/gitStore'
-import { Modal } from './Modal'
+import { BranchPromptModal } from './BranchPromptModal'
 
 /**
  * The "- Delete branch…" entry's own dialog — mirrors `NewBranchPrompt`'s
@@ -20,15 +19,6 @@ export function DeleteBranchPrompt() {
   const close = useGitStore((s) => s.closeDeleteBranchPrompt)
   const confirm = useGitStore((s) => s.confirmDeleteBranchPrompt)
 
-  useEffect(() => {
-    if (!prompt) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [prompt, close])
-
   if (!prompt) return null
 
   // Local branches only, current one excluded — deleting a remote-tracking
@@ -37,40 +27,42 @@ export function DeleteBranchPrompt() {
   const options = branches.filter((b) => !b.current && !b.remote)
 
   return (
-    <Modal onClose={close} className="close-prompt" aria-label={t('git.deleteBranch.title')}>
-      <div className="modal-body">
-        <h3>{t('git.deleteBranch.title')}</h3>
-        <select
-          className="git-merge-select"
-          aria-label={t('git.deleteBranch.selectLabel')}
-          value={prompt.branch}
-          disabled={busy}
-          onChange={(e) => setBranch(e.target.value)}
-          autoFocus
-        >
-          {options.map((b) => (
-            <option key={b.name} value={b.name}>
-              {b.name}
-            </option>
-          ))}
-        </select>
-        <p>{rich('git.deleteBranch.confirm', { branch: prompt.branch })}</p>
-      </div>
-      <div className="close-prompt-actions">
-        <button type="button" onClick={close} disabled={busy} title={t('git.deleteBranch.cancelTitle')}>
-          {t('common.cancel')}
-        </button>
-        <button
-          type="button"
-          className="primary danger"
-          onClick={() => void confirm()}
-          disabled={busy}
-          title={t('git.deleteBranch.deleteTitle')}
-        >
-          {busy ? t('git.deleteBranch.deleting') : t('common.delete')}
-        </button>
-      </div>
-      
-    </Modal>
+    <BranchPromptModal
+      title={t('git.deleteBranch.title')}
+      onClose={close}
+      ariaLabel={t('git.deleteBranch.title')}
+      actions={
+        <>
+          <button type="button" onClick={close} disabled={busy} title={t('git.deleteBranch.cancelTitle')}>
+            {t('common.cancel')}
+          </button>
+          <button
+            type="button"
+            className="primary danger"
+            onClick={() => void confirm()}
+            disabled={busy}
+            title={t('git.deleteBranch.deleteTitle')}
+          >
+            {busy ? t('git.deleteBranch.deleting') : t('common.delete')}
+          </button>
+        </>
+      }
+    >
+      <select
+        className="git-merge-select"
+        aria-label={t('git.deleteBranch.selectLabel')}
+        value={prompt.branch}
+        disabled={busy}
+        onChange={(e) => setBranch(e.target.value)}
+        autoFocus
+      >
+        {options.map((b) => (
+          <option key={b.name} value={b.name}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+      <p>{rich('git.deleteBranch.confirm', { branch: prompt.branch })}</p>
+    </BranchPromptModal>
   )
 }

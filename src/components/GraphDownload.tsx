@@ -7,6 +7,7 @@ import { defaultGraphSeat } from '../model/graph'
 import type { ImageArea, ImageFormat } from './graphImage'
 import { GRAPH_FORMATS, TABLE_FORMATS, exportGraphFormat, type ExportFormat } from './graphExport'
 import { GraphSeatSelect } from './GraphSeatSelect'
+import { GraphFormatPicker } from './GraphFormatPicker'
 
 export type SaveResult = { ok: boolean; text: string } | null
 
@@ -69,17 +70,14 @@ export function GraphDownload({ disabled, onSave }: { disabled: boolean; onSave:
       </button>
       {open && (
         <div id="graph-download-panel" className="graph-download-panel" role="group" aria-label={t('graphView.download.title')}>
-          {GROUPS.map(([legend, formats]) => (
-            <fieldset key={legend}>
-              <legend>{t(legend)}</legend>
-              {formats.map((f) => (
-                <label key={f}>
-                  <input type="radio" name="graph-download-format" checked={format === f} disabled={busy} onChange={() => setFormat(f)} />
-                  {t(isImage(f) ? (`graphView.download.${f}` as const) : (`exportGraph.${f}` as const))}
-                </label>
-              ))}
-            </fieldset>
-          ))}
+          <GraphFormatPicker
+            groups={GROUPS}
+            name="graph-download-format"
+            value={format}
+            disabled={busy}
+            labelFor={(f) => t(isImage(f) ? (`graphView.download.${f}` as const) : (`exportGraph.${f}` as const))}
+            onChange={setFormat}
+          />
           {isImage(format) ? (
             <>
               <fieldset>

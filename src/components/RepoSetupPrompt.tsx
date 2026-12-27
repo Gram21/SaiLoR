@@ -25,7 +25,7 @@ export function RepoSetupPrompt() {
   if (!prompt) return null
 
   return (
-    <Modal className="repo-setup-prompt">
+    <Modal closeOnEscape={false} className="repo-setup-prompt">
       <div className="modal-head">
         <strong>{t('git.repoSetup.title')}</strong>
       </div>

@@ -1,8 +1,7 @@
-import { useEffect } from 'react'
 import { useT, rich } from '../i18n'
 import { useGitStore } from '../state/gitStore'
 import type { GitBranch } from '../git/types'
-import { Modal } from './Modal'
+import { BranchPromptModal } from './BranchPromptModal'
 
 /**
  * The "Merge branch…" button's dialog — pick a branch, see plainly which
@@ -26,15 +25,6 @@ export function MergeBranchPrompt() {
   const close = useGitStore((s) => s.closeMergeBranchPrompt)
   const confirm = useGitStore((s) => s.confirmMergeBranchPrompt)
 
-  useEffect(() => {
-    if (!prompt) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [prompt, close])
-
   if (!prompt || !repo) return null
 
   // Every branch but the one already checked out — merging a branch into
@@ -42,43 +32,43 @@ export function MergeBranchPrompt() {
   const mergeable = branches.filter((b) => !b.current)
 
   return (
-    <Modal onClose={close} className="close-prompt" aria-label={t('git.mergeBranch.title')}>
-      <div className="modal-body">
-        <h3>{t('git.mergeBranch.title')}</h3>
-        <label className="git-field-label" htmlFor="merge-branch-select">
-          {t('git.mergeBranch.branchLabel')}
-        </label>
-        <select
-          id="merge-branch-select"
-          className="git-merge-select"
-          value={prompt.branch}
-          disabled={busy}
-          onChange={(e) => setBranch(e.target.value)}
-          autoFocus
-        >
-          <MergeBranchOptions branches={mergeable} remote={false} label={t('git.mergeBranch.local')} />
-          <MergeBranchOptions branches={mergeable} remote={true} label={t('git.mergeBranch.remote')} />
-        </select>
-        <p>
-          {rich('git.mergeBranch.confirm', { branch: prompt.branch, current: repo.branch ?? '' })}
-        </p>
-      </div>
-      <div className="close-prompt-actions">
-        <button type="button" onClick={close} disabled={busy} title={t('git.mergeBranch.cancelTitle')}>
-          {t('common.cancel')}
-        </button>
-        <button
-          type="button"
-          className="primary"
-          onClick={() => void confirm((summary) => window.confirm(summary))}
-          disabled={busy}
-          title={t('git.mergeBranch.okTitle')}
-        >
-          {busy ? t('git.mergeBranch.merging') : t('common.ok')}
-        </button>
-      </div>
-      
-    </Modal>
+    <BranchPromptModal
+      title={t('git.mergeBranch.title')}
+      onClose={close}
+      ariaLabel={t('git.mergeBranch.title')}
+      actions={
+        <>
+          <button type="button" onClick={close} disabled={busy} title={t('git.mergeBranch.cancelTitle')}>
+            {t('common.cancel')}
+          </button>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => void confirm((summary) => window.confirm(summary))}
+            disabled={busy}
+            title={t('git.mergeBranch.okTitle')}
+          >
+            {busy ? t('git.mergeBranch.merging') : t('common.ok')}
+          </button>
+        </>
+      }
+    >
+      <label className="git-field-label" htmlFor="merge-branch-select">
+        {t('git.mergeBranch.branchLabel')}
+      </label>
+      <select
+        id="merge-branch-select"
+        className="git-merge-select"
+        value={prompt.branch}
+        disabled={busy}
+        onChange={(e) => setBranch(e.target.value)}
+        autoFocus
+      >
+        <MergeBranchOptions branches={mergeable} remote={false} label={t('git.mergeBranch.local')} />
+        <MergeBranchOptions branches={mergeable} remote={true} label={t('git.mergeBranch.remote')} />
+      </select>
+      <p>{rich('git.mergeBranch.confirm', { branch: prompt.branch, current: repo.branch ?? '' })}</p>
+    </BranchPromptModal>
   )
 }
 

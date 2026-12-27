@@ -1,13 +1,11 @@
 // [impl->req~ui-170~1]
-import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useState, type ComponentType } from 'react'
 import { useStore } from '../state/store'
 import { useAiStore } from '../state/aiStore'
 import { useGitStore } from '../state/gitStore'
 import { LANGUAGES, type Language, type Theme } from '../state/settings'
 import { LANGUAGE_NAMES, getLanguage, setLanguage, useLanguage, useT, type MessageKey } from '../i18n'
-
-const FOCUSABLE =
-  'button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+import { Modal } from './Modal'
 
 function GeneralSection() {
   const t = useT()
@@ -134,7 +132,7 @@ function UpdatesSection() {
 
 // [impl->req~ui-110~1]
 // [impl->req~ui-90~1]
-export const SETTINGS_SECTIONS: Array<{ id: string; title: MessageKey; Body: ComponentType }> = [
+const SETTINGS_SECTIONS: Array<{ id: string; title: MessageKey; Body: ComponentType }> = [
   { id: 'general', title: 'settings.section.general', Body: GeneralSection },
   { id: 'language', title: 'settings.section.language', Body: LanguageSection },
   { id: 'ai', title: 'settings.section.ai', Body: AiSection },
@@ -148,64 +146,33 @@ export function SettingsDialog() {
   const aiEnabled = useStore((s) => s.project?.aiEnabled === true)
   const open = useStore((s) => s.userSettingsOpen)
   const setOpen = useStore((s) => s.setUserSettingsOpen)
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const back = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    ref.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !useAiStore.getState().settingsOpen) setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      back?.focus()
-    }
-  }, [open, setOpen])
 
   if (!open) return null
 
-  const trapTab = (e: ReactKeyboardEvent) => {
-    if (e.key !== 'Tab' || !ref.current) return
-    const items = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE))
-    const first = items[0]
-    const last = items[items.length - 1]
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      last?.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      first?.focus()
-    }
-  }
-
   return (
-    <div className="modal-overlay" onClick={() => setOpen(false)}>
-      <div
-        ref={ref}
-        className="modal settings-dialog"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={trapTab}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-title"
-      >
-        <div className="modal-head">
-          <strong id="settings-title">{t('settings.title')}</strong>
-          <button type="button" className="icon-btn" title={t('settings.closeTitle')} aria-label={t('common.close')} onClick={() => setOpen(false)}>
-            ×
-          </button>
-        </div>
-        <div className="modal-body">
-          {SETTINGS_SECTIONS.filter(({ id }) => id !== 'ai' || aiEnabled).map(({ id, title, Body }) => (
-            <section key={id} className="settings-card" aria-labelledby={`settings-${id}`}>
-              <h3 id={`settings-${id}`}>{t(title)}</h3>
-              <Body />
-            </section>
-          ))}
-        </div>
+    <Modal
+      onClose={() => setOpen(false)}
+      onEscape={() => {
+        if (!useAiStore.getState().settingsOpen) setOpen(false)
+      }}
+      restoreFocus
+      className="settings-dialog"
+      aria-labelledby="settings-title"
+    >
+      <div className="modal-head">
+        <strong id="settings-title">{t('settings.title')}</strong>
+        <button type="button" className="icon-btn" title={t('settings.closeTitle')} aria-label={t('common.close')} onClick={() => setOpen(false)}>
+          ×
+        </button>
       </div>
-    </div>
+      <div className="modal-body">
+        {SETTINGS_SECTIONS.filter(({ id }) => id !== 'ai' || aiEnabled).map(({ id, title, Body }) => (
+          <section key={id} className="settings-card" aria-labelledby={`settings-${id}`}>
+            <h3 id={`settings-${id}`}>{t(title)}</h3>
+            <Body />
+          </section>
+        ))}
+      </div>
+    </Modal>
   )
 }

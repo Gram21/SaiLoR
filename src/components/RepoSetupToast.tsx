@@ -22,8 +22,8 @@ export function RepoSetupToast() {
 
   useEffect(() => {
     if (notice?.kind !== 'ok') return
-    const t = window.setTimeout(dismiss, AUTO_DISMISS_MS)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(dismiss, AUTO_DISMISS_MS)
+    return () => window.clearTimeout(timer)
   }, [notice, dismiss])
 
   if (!notice) return null

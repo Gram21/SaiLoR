@@ -81,10 +81,18 @@ describe('ResultView diagrams', () => {
     expect(String(saved.writes.at(-1)?.[1])).toContain('中文')
   })
 
-  it('closes on Escape', async () => {
+  it('closes on Escape, and closes only PdfFontDialog when the font prompt is open', async () => {
     open()
     const onClose = vi.fn()
     render(<ResultView initial="diagram" onClose={onClose} />)
+    await userEvent.type(screen.getByRole('textbox', { name: /^Title/ }), '中文')
+    await waitFor(() => expect(decodeURIComponent(String(document.querySelector('img.diagram-image')!.getAttribute('src')))).toContain('中文'))
+    await userEvent.click(screen.getByRole('button', { name: /PDF/ }))
+    await screen.findByRole('dialog', { name: 'Fonts for the PDF' })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Fonts for the PDF' })).not.toBeInTheDocument())
+    expect(onClose).not.toHaveBeenCalled()
+
     await userEvent.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalled()
   })

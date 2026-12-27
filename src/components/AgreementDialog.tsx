@@ -1,7 +1,6 @@
 // [impl->req~con-440~1]
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../state/store'
-import { copyText } from '../clipboard'
 import { rich, tp, useT } from '../i18n'
 import { agreementInput, pooledInput, type AgreementInput, type FieldAgreement } from '../consolidate/agreement'
 import { needsAlignmentCount } from '../consolidate/readiness'
@@ -17,8 +16,9 @@ import {
   type MetricResult,
 } from '../consolidate/metrics'
 import { Modal } from './Modal'
+import { useCopyFeedback } from './useCopyFeedback'
 
-export interface MetricSpec {
+interface MetricSpec {
   key: string
   label: string
   applicable: (input: MetricInput) => Applicability
@@ -101,8 +101,8 @@ export function AgreementDialog() {
 
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set())
-  const [copied, setCopied] = useState(false)
-  const [copiedEntry, setCopiedEntry] = useState(false)
+  const perFieldCopy = useCopyFeedback()
+  const perEntryCopy = useCopyFeedback()
 
   // Default to whichever metrics this project's data can actually support,
   // rather than nothing: a reviewer opening this dialog came to see agreement,
@@ -115,15 +115,6 @@ export function AgreementDialog() {
     setSelected(usable)
     setExcluded(new Set())
   }, [open, built])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeAgreement()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, closeAgreement])
 
   if (!open || !project || !built) return null
 
@@ -234,18 +225,15 @@ export function AgreementDialog() {
                 onToggle={toggleField}
                 title={t('consolidation.agreement.perField')}
                 metrics={METRICS.filter((m) => selected.has(m.key))}
-                copied={copied}
-                onCopy={() => {
-                  const tsv = perFieldTsv(
-                    built.perField,
-                    METRICS.filter((m) => selected.has(m.key)),
+                copied={perFieldCopy.copied}
+                onCopy={() =>
+                  perFieldCopy.copy(
+                    perFieldTsv(
+                      built.perField,
+                      METRICS.filter((m) => selected.has(m.key)),
+                    ),
                   )
-                  void copyText(tsv).then((ok) => {
-                    if (!ok) return
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 2000)
-                  })
-                }}
+                }
               />
             )}
             {built.perEntry.length > 0 && (
@@ -253,18 +241,15 @@ export function AgreementDialog() {
                 title={t('consolidation.agreement.perEntry')}
                 perField={built.perEntry}
                 metrics={METRICS.filter((m) => selected.has(m.key))}
-                copied={copiedEntry}
-                onCopy={() => {
-                  const tsv = perFieldTsv(
-                    built.perEntry,
-                    METRICS.filter((m) => selected.has(m.key)),
+                copied={perEntryCopy.copied}
+                onCopy={() =>
+                  perEntryCopy.copy(
+                    perFieldTsv(
+                      built.perEntry,
+                      METRICS.filter((m) => selected.has(m.key)),
+                    ),
                   )
-                  void copyText(tsv).then((ok) => {
-                    if (!ok) return
-                    setCopiedEntry(true)
-                    setTimeout(() => setCopiedEntry(false), 2000)
-                  })
-                }}
+                }
               />
             )}
           </>

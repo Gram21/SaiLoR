@@ -1,5 +1,4 @@
 // [impl->req~ui-400~1]
-import { useEffect } from 'react'
 import { useT } from '../i18n'
 import { Modal } from './Modal'
 
@@ -19,13 +18,6 @@ const CYPHER_EXAMPLES = [
 /** Explains the two query languages of the graph view with examples. */
 export function GraphQueryHelp({ onClose }: { onClose: () => void }) {
   const t = useT()
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
 
   const list = (rows: readonly (readonly [string, Parameters<typeof t>[0]])[]) => (
     <dl className="graph-help-examples">

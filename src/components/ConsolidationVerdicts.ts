@@ -1,4 +1,6 @@
 import { createContext, useContext } from 'react'
+import { projectVerdicts, type FieldVerdict } from '../consolidate/disagreements'
+import type { Project } from '../model/project'
 
 export type ConsolidationFieldStatus = 'agree' | 'disagree'
 
@@ -50,4 +52,22 @@ export const ConsolidationVerdictsContext = createContext<ReadonlyMap<string, Co
 
 export function useConsolidationFieldStatus(canonical: string): ConsolidationFieldStatus | undefined {
   return useContext(ConsolidationVerdictsContext).get(canonical)
+}
+
+/**
+ * Every unresolved disagreement verdict in `project`, filtered by the same
+ * `consolidationFieldStatus(...) === 'disagree'` rule that paints field borders
+ * red so overviews and field highlights can never drift apart.
+ */
+export function projectDisagreements(project: Project): FieldVerdict[] {
+  return projectVerdicts(project).filter(
+    (verdict) =>
+      consolidationFieldStatus(
+        verdict.answeredBy.length,
+        project.reviewers,
+        verdict.agree,
+        verdict.oneSided,
+        verdict.participantCount,
+      ) === 'disagree',
+  )
 }

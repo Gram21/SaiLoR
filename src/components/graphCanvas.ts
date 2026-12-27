@@ -46,7 +46,7 @@ export interface Palette {
 
 export const MIN_ZOOM = 0.02
 export const MAX_ZOOM = 4
-export const LABEL_ZOOM = 0.6
+const LABEL_ZOOM = 0.6
 export const LABEL_MAX = 2000
 export const ARROW_ZOOM = 0.8
 export const DASH_ZOOM = 0.3
@@ -351,8 +351,8 @@ export function zoomAt(view: View, px: number, py: number, factor: number) {
   view.k = k
 }
 
-/** Fits all placed nodes into a w×h viewport, never zooming in past 1. Without placed nodes, centres the origin. */
-export function fitView(view: View, scene: Scene | null, w: number, h: number) {
+/** Bounding box of all placed nodes in `scene`, or a zero-sized box at the origin when none are placed. */
+export function sceneBounds(scene: Scene | null): { minX: number; minY: number; maxX: number; maxY: number } {
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity
@@ -367,9 +367,13 @@ export function fitView(view: View, scene: Scene | null, w: number, h: number) {
     minY = Math.min(minY, y)
     maxY = Math.max(maxY, y)
   }
-  if (minX > maxX) {
-    minX = maxX = minY = maxY = 0
-  }
+  if (minX > maxX) return { minX: 0, minY: 0, maxX: 0, maxY: 0 }
+  return { minX, minY, maxX, maxY }
+}
+
+/** Fits all placed nodes into a w×h viewport, never zooming in past 1. Without placed nodes, centres the origin. */
+export function fitView(view: View, scene: Scene | null, w: number, h: number) {
+  const { minX, minY, maxX, maxY } = sceneBounds(scene)
   const pad = 40
   const fit = Math.min(w / (maxX - minX + 2 * pad), h / (maxY - minY + 2 * pad))
   view.k = w > 0 && h > 0 ? Math.max(MIN_ZOOM, Math.min(1, fit)) : 1

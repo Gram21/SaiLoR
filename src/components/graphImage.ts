@@ -9,17 +9,19 @@ import {
   EDGE_DASH,
   EDGE_TYPES,
   RADIUS,
+  sceneBounds,
   showLabels,
   type Palette,
   type Scene,
   type View,
 } from './graphCanvas'
+import { canvasToPng } from './imageUtils'
 
 export type ImageArea = 'visible' | 'all'
 export type ImageFormat = 'svg' | 'png'
 
 /** A view and the size of the image it fills, in CSS pixels. */
-export interface Frame {
+interface Frame {
   view: View
   w: number
   h: number
@@ -33,20 +35,7 @@ const MAX_PIXELS = 64_000_000
 /** The frame of the visible area, or a frame that fits every placed node, scaled down to at most `MAX_SIDE`. */
 export function imageFrame(scene: Scene, view: View, w: number, h: number, area: ImageArea): Frame {
   if (area === 'visible') return { view: { ...view }, w, h }
-  let minX = Infinity
-  let minY = Infinity
-  let maxX = -Infinity
-  let maxY = -Infinity
-  for (let i = 0; i < scene.xs.length; i++) {
-    const x = scene.xs[i]
-    const y = scene.ys[i]
-    if (Number.isNaN(x)) continue
-    minX = Math.min(minX, x)
-    maxX = Math.max(maxX, x)
-    minY = Math.min(minY, y)
-    maxY = Math.max(maxY, y)
-  }
-  if (minX > maxX) minX = maxX = minY = maxY = 0
+  const { minX, minY, maxX, maxY } = sceneBounds(scene)
   const bw = maxX - minX + 2 * PAD
   const bh = maxY - minY + 2 * PAD
   const k = Math.min(1, MAX_SIDE / Math.max(bw, bh))
@@ -148,7 +137,5 @@ export async function sceneToPng(source: Scene, frame: Frame, palette: Palette, 
   ctx.globalCompositeOperation = 'destination-over'
   ctx.fillStyle = background
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) throw new Error('No image')
-  return new Uint8Array(await blob.arrayBuffer())
+  return canvasToPng(canvas)
 }

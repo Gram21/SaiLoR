@@ -1,9 +1,9 @@
 // [impl->req~ui-170~1]
 // [impl->req~llm-830~1]
 import { useEffect, useMemo, useState } from 'react'
-import { projectVerdicts, type FieldVerdict } from '../consolidate/disagreements'
+import type { FieldVerdict } from '../consolidate/disagreements'
 import { projectDisagreementsText } from '../consolidate/exportDisagreements'
-import { consolidationFieldStatus } from './ConsolidationVerdicts'
+import { projectDisagreements } from './ConsolidationVerdicts'
 import { paperMetadataHaystack } from './PaperList'
 import { useStore } from '../state/store'
 import { Dropdown } from './Dropdown'
@@ -39,37 +39,16 @@ export function ConsolidationOverview() {
     setQuery('')
   }, [generation])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !aiEvalOpen) setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open, setOpen, aiEvalOpen])
-
   // Every disagreement verdict, grouped by paper — the export's own input, and
   // what `papers` below derives its per-paper counts from, so the two can
   // never disagree about which paper has how many.
   const verdictsByPaper = useMemo<Map<string, FieldVerdict[]>>(() => {
     const map = new Map<string, FieldVerdict[]>()
     if (!open || !project) return map
-    for (const verdict of projectVerdicts(project)) {
-      // The same verdict the field's own red border comes from — see
-      // `DisagreementOverview`'s note on why this calls rather than restates.
-      if (
-        consolidationFieldStatus(
-          verdict.answeredBy.length,
-          project.reviewers,
-          verdict.agree,
-          verdict.oneSided,
-          verdict.participantCount,
-        ) === 'disagree'
-      ) {
-        const list = map.get(verdict.paperId)
-        if (list) list.push(verdict)
-        else map.set(verdict.paperId, [verdict])
-      }
+    for (const verdict of projectDisagreements(project)) {
+      const list = map.get(verdict.paperId)
+      if (list) list.push(verdict)
+      else map.set(verdict.paperId, [verdict])
     }
     return map
   }, [open, project])

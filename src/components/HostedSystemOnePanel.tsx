@@ -4,7 +4,7 @@ import { useT } from '../i18n'
 import { systemOneProfileFor } from '../llm/modelProfiles'
 import { isCloudflareAccountId } from '../llm/localUi'
 
-export const JEV_URL = 'https://api.typesafe.ai'
+const JEV_URL = 'https://api.typesafe.ai'
 
 /** Config changes that switch a draft between Jev and Clef on Cloudflare; contextTokens follows the profile. */
 export function hostedPreset(base: LlmConfig, flavor: 'jev' | 'cloudflare', model?: string): LlmConfig {

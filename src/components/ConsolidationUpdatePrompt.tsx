@@ -1,8 +1,7 @@
 // [impl->req~con-257~1]
-import { useEffect } from 'react'
 import { useStore } from '../state/store'
 import { useT } from '../i18n'
-import { Modal } from './Modal'
+import { BranchPromptModal } from './BranchPromptModal'
 
 /**
  * Asked when a reviewer has changed their answers on a paper the consolidator
@@ -21,42 +20,35 @@ export function ConsolidationUpdatePrompt() {
   const resolve = useStore((s) => s.resolveConsolidationUpdate)
   const title = useStore((s) => s.project?.papers.find((p) => p.id === s.consolidationUpdatePrompt)?.title)
 
-  useEffect(() => {
-    if (!paperId) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') resolve(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [paperId, resolve])
-
   if (!paperId) return null
 
   return (
-    <Modal onClose={() => resolve(false)} className="close-prompt" role="alertdialog">
-      <div className="modal-body">
-        <h3>{t('consolidation.updatePrompt.title', { title: title ?? '' })}</h3>
-        <p>{t('consolidation.updatePrompt.body')}</p>
-      </div>
-      <div className="close-prompt-actions">
-        <button
-          type="button"
-          className="primary"
-          onClick={() => resolve(false)}
-          autoFocus
-          title={t('consolidation.updatePrompt.keepTitle')}
-        >
-          {t('consolidation.updatePrompt.keep')}
-        </button>
-        <button
-          type="button"
-          onClick={() => resolve(true)}
-          title={t('consolidation.updatePrompt.updateTitle')}
-        >
-          {t('consolidation.updatePrompt.update')}
-        </button>
-      </div>
-      
-    </Modal>
+    <BranchPromptModal
+      title={t('consolidation.updatePrompt.title', { title: title ?? '' })}
+      onClose={() => resolve(false)}
+      role="alertdialog"
+      actions={
+        <>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => resolve(false)}
+            autoFocus
+            title={t('consolidation.updatePrompt.keepTitle')}
+          >
+            {t('consolidation.updatePrompt.keep')}
+          </button>
+          <button
+            type="button"
+            onClick={() => resolve(true)}
+            title={t('consolidation.updatePrompt.updateTitle')}
+          >
+            {t('consolidation.updatePrompt.update')}
+          </button>
+        </>
+      }
+    >
+      <p>{t('consolidation.updatePrompt.body')}</p>
+    </BranchPromptModal>
   )
 }

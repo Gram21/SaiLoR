@@ -1,5 +1,6 @@
 // [impl->req~dat-620~1]
 import type { ChartRenderer } from '../model/graphWorkbook'
+import { canvasToPng } from './imageUtils'
 
 const W = 960
 const ROW = 36
@@ -51,6 +52,9 @@ export const renderBarChart: ChartRenderer = async ({ title, labels, values }) =
     ctx.fillText(String(v), Math.max(zero, x) + 8, y + 22)
   })
   ctx.textAlign = 'left'
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  return blob ? { png: new Uint8Array(await blob.arrayBuffer()), width: W, height: h } : null
+  try {
+    return { png: await canvasToPng(canvas), width: W, height: h }
+  } catch {
+    return null
+  }
 }

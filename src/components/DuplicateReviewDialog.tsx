@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+// [impl->req~dat-340~1]
 import { useEditorStore, type DuplicateDecision, type DuplicateReviewDraft, type EditorPaper } from '../state/editorStore'
 import type { DupReason, DupVerdict } from '../model/duplicates'
 import { rich, t, tp, useT } from '../i18n'
@@ -26,16 +26,6 @@ export function DuplicateReviewDialog() {
   const setDuplicateDecision = useEditorStore((s) => s.setDuplicateDecision)
   const setAllDuplicateDecisions = useEditorStore((s) => s.setAllDuplicateDecisions)
   const resolveDuplicateReview = useEditorStore((s) => s.resolveDuplicateReview)
-
-  useEffect(() => {
-    if (!draft) return
-    // [impl->req~dat-340~1]
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') resolveDuplicateReview('cancel')
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [draft, resolveDuplicateReview])
 
   if (!draft) return null
 

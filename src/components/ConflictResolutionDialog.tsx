@@ -4,11 +4,10 @@ import { useStore } from '../state/store'
 import { treeLabel, type FieldConflict, type MergeNote, type MergeTree, type Resolutions } from '../git/merge'
 import { seatLabel, type Project } from '../model/project'
 import type { FieldValue } from '../model/annotations'
-import { YEAR_MIN, YEAR_MAX } from '../model/year'
-import { ComboBox } from './ComboBox'
 import { t, tp, useT } from '../i18n'
 import '../styles/git.css'
 import { Modal } from './Modal'
+import { FieldValueInput } from './FieldValueInput'
 
 /** The wording that differs between a git merge and a save that met changes on disk. */
 export interface ConflictDialogLabels {
@@ -23,7 +22,7 @@ export interface ConflictDialogLabels {
   finishTitle: string
 }
 
-export interface ConflictResolutionState {
+interface ConflictResolutionState {
   conflicts: FieldConflict[]
   resolutions: Resolutions
   /** Rows the reviewer actually decided — a row starts pre-filled with our
@@ -104,7 +103,13 @@ export function ConflictResolutionDialog({
   // (not-decided → decided) ever forces `collapsed` closed; anything after
   // that is the reviewer's own click.
   const wasFullyDecided = useRef<Set<string>>(new Set())
+  const prevConflicts = useRef(conflicts)
   useEffect(() => {
+    if (prevConflicts.current !== conflicts) {
+      prevConflicts.current = conflicts
+      wasFullyDecided.current = new Set()
+      setCollapsed({})
+    }
     const nowFullyDecided = new Set(
       groups.filter((g) => g.conflicts.every((c) => merge.decided[c.id])).map((g) => g.paperId),
     )
@@ -117,7 +122,7 @@ export function ConflictResolutionDialog({
         return next
       })
     }
-  })
+  }, [conflicts, groups, merge.decided])
 
   const decidedCount = Object.keys(merge.decided).length
   const allDecided = decidedCount >= merge.conflicts.length
@@ -130,7 +135,7 @@ export function ConflictResolutionDialog({
   const bulkEligibleIds = merge.conflicts.filter((c) => !foreignIds.has(c.id)).map((c) => c.id)
 
   return (
-    <Modal className="git-merge-dialog" aria-label={labels.title}>
+    <Modal closeOnEscape={false} className="git-merge-dialog" aria-label={labels.title}>
       <div className="modal-head">
         <strong>
           {labels.title}{' '}
@@ -276,10 +281,8 @@ export function isForeignReview(tree: MergeTree, currentReviewer: string | null)
   return tree.kind === 'review' && tree.reviewer !== currentReviewer
 }
 
-/** Type-aware, matching `ConsolidationDialog.tsx`'s local `formatValue` wording
- *  (not exported from there — this module writes its own so it stays free to
- *  diverge if the two dialogs' needs ever do, without one file quietly
- *  depending on the other's private helper). */
+/** Type-aware formatter for conflict side values (supports `choice` conflicts
+ *  and conflict-specific empty/boolean labels). */
 function formatValue(type: FieldConflict['type'], value: FieldValue): string {
   if (type === 'choice') return value === 'theirs' ? t('consolidation.conflict.theirs') : t('consolidation.conflict.mine')
   if (value === undefined || value === null) return t('consolidation.conflict.empty')
@@ -376,73 +379,14 @@ function MiddleControl({
   if (conflict.type === 'choice') {
     return <span className="git-merge-choice">{value === 'theirs' ? conflict.theirsText : conflict.oursText}</span>
   }
-  if (conflict.type === 'boolean') {
-    return (
-      <input
-        type="checkbox"
-        checked={value === true}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-    )
-  }
-  if (conflict.type === 'number' || conflict.type === 'year') {
-    return (
-      <input
-        className="field-input"
-        type="number"
-        value={typeof value === 'number' ? value : ''}
-        // A bounded control for `year`: without this a resolved conflict
-        // could write a free-text string into a year field (the `type ===
-        // 'number'` branch above was the only numeric one before this type
-        // existed, so a `'year'` conflict would otherwise fall through to
-        // the plain-text branch at the bottom of this function).
-        {...(conflict.type === 'year' ? { min: YEAR_MIN, max: YEAR_MAX, step: 1 } : {})}
-        onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
-      />
-    )
-  }
-  // A free-text middle on an enum could write a value validateProject would
-  // then flag — the same reason the ordinary annotation form uses ComboBox
-  // for an enum field rather than a plain text input.
-  if (conflict.options && conflict.options.length > 0) {
-    return (
-      <ComboBox
-        value={typeof value === 'string' ? value : null}
-        options={conflict.options}
-        onChange={(v) => onChange(v)}
-      />
-    )
-  }
-  return <AutoGrowText value={typeof value === 'string' ? value : ''} onChange={onChange} />
-}
-
-/** The same auto-growing textarea `.field-textarea` is elsewhere (`Field.tsx`'s
- *  `StringField`, `GitDialog.tsx`'s commit message) — but permanently
- *  expanded, not focus-gated. Those collapse when idle because they sit among
- *  a lot of other compact controls; this one sits between two read-only
- *  values that are *also* always fully shown (`.git-merge-side` — no more
- *  clipped-to-one-line text), so collapsing the one column a reviewer can
- *  actually edit back to a single line the moment they click away would
- *  contradict the two columns either side of it. */
-const MAX_FINAL_HEIGHT = 240
-
-function AutoGrowText({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const ref = useRef<HTMLTextAreaElement>(null)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    el.style.height = ''
-    el.style.height = `${Math.min(el.scrollHeight, MAX_FINAL_HEIGHT)}px`
-  }, [value])
-
   return (
-    <textarea
-      ref={ref}
-      className="field-input field-textarea expanded"
-      rows={1}
+    <FieldValueInput
+      type={conflict.type}
+      options={conflict.options}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
+      inputClassName="field-input"
+      multiline
     />
   )
 }

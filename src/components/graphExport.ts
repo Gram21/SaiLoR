@@ -1,16 +1,16 @@
 // [impl->req~dat-520~1]
-import { getPlatform } from '../platform'
 import type { t as Translator } from '../i18n'
 import type { Project } from '../model/project'
 import { buildGraph, graphTrees, toCsvEdges, toCsvNodes, toGraphMl, toJsonLd, toTurtle } from '../model/graph'
 import { toTable, toTableCsv } from '../model/graphTable'
 import { toXlsx } from '../model/graphWorkbook'
 import { renderBarChart } from './chartImage'
+import { saveExportFile, type ExportResult } from './exportHelpers'
 
-export type GraphFormat = 'jsonld' | 'ttl' | 'graphml' | 'csv'
-export type TableFormat = 'tablecsv' | 'xlsx'
+type GraphFormat = 'jsonld' | 'ttl' | 'graphml' | 'csv'
+type TableFormat = 'tablecsv' | 'xlsx'
 export type ExportFormat = GraphFormat | TableFormat
-export type ExportMessage = { ok: boolean; text: string }
+export type ExportMessage = ExportResult
 
 export const GRAPH_FORMATS: GraphFormat[] = ['jsonld', 'ttl', 'graphml', 'csv']
 export const TABLE_FORMATS: TableFormat[] = ['tablecsv', 'xlsx']
@@ -32,15 +32,13 @@ async function files(project: Project, seat: string, format: ExportFormat): Prom
 export async function exportGraphFormat(project: Project, seat: string, format: ExportFormat, t: Translate): Promise<ExportMessage[]> {
   const done: ExportMessage[] = []
   try {
-    const platform = getPlatform()
     for (const [name, content] of await files(project, seat, format)) {
-      const path = await platform.pickTextExportPath(name, EXTENSION[format])
-      if (!path) {
+      const res = await saveExportFile(name, EXTENSION[format], content, t)
+      if (!res) {
         if (done.length) done.push({ ok: false, text: t('exportGraph.notSaved', { name }) })
         break
       }
-      const res = typeof content === 'string' ? await platform.writeTextFile(path, content) : await platform.writeBinaryFile(path, content)
-      done.push(res.ok ? { ok: true, text: t('app.export.saved', { path: res.path }) } : { ok: false, text: t('app.export.saveFailed', { error: res.error }) })
+      done.push(res)
       if (!res.ok) break
     }
   } catch (err) {

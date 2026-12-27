@@ -15,6 +15,7 @@ import { formatBytes, gpuText, hostOf, memoryCheck, suggestContext } from '../ll
 import type { LlmConfig } from '../llm/types'
 import type { HardwareInfo } from '../platform/localRuntime'
 import { getLanguage, useT } from '../i18n'
+import { errorMessage } from '../platform/errors'
 import { Bar, ConsentBox, Unavailable } from './LocalBits'
 
 const SERVER_TYPES: { id: string; label: string; url: string }[] = [
@@ -48,7 +49,7 @@ interface Pull {
   error?: string
 }
 
-const typeOfUrl = (url: string) => SERVER_TYPES.find((t) => t.url && t.url === url.replace(/\/+$/, ''))?.id ?? 'other'
+const typeOfUrl = (url: string) => SERVER_TYPES.find((s) => s.url && s.url === url.replace(/\/+$/, ''))?.id ?? 'other'
 
 /** Chat models on a server the user runs: Ollama (native API) and OpenAI-compatible servers. */
 export function LocalChatPanel(props: { draft: LlmConfig; patch: (c: Partial<LlmConfig>) => void }) {
@@ -93,7 +94,7 @@ function Panel({ draft, patch }: { draft: LlmConfig; patch: (c: Partial<LlmConfi
     setType(id)
     setChecked(null)
     setPicked(null)
-    const url = SERVER_TYPES.find((t) => t.id === id)?.url
+    const url = SERVER_TYPES.find((s) => s.id === id)?.url
     if (url) patch({ baseUrl: url })
   }
 
@@ -114,7 +115,7 @@ function Panel({ draft, patch }: { draft: LlmConfig; patch: (c: Partial<LlmConfi
       }
       setChecked(next)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(errorMessage(e))
     } finally {
       setChecking(false)
     }
@@ -179,9 +180,9 @@ function Panel({ draft, patch }: { draft: LlmConfig; patch: (c: Partial<LlmConfi
           {t('llm.chat.serverType')}
         </label>
         <select id="llm-chat-type" value={type} onChange={(e) => changeType(e.target.value)}>
-          {SERVER_TYPES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {serverLabel(t)}
+          {SERVER_TYPES.map((s) => (
+            <option key={s.id} value={s.id}>
+              {serverLabel(s)}
             </option>
           ))}
         </select>

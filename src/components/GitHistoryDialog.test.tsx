@@ -129,12 +129,18 @@ describe('GitHistoryDialog', () => {
     }
   })
 
-  it('closes the history panel on the close button', async () => {
+  it('closes the history panel on the close button and on Escape', async () => {
     const user = userEvent.setup()
-    render(<GitHistoryDialog />)
+    const { unmount } = render(<GitHistoryDialog />)
 
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
+    expect(git().panel?.history).toBeNull()
+    unmount()
+
+    seed(history())
+    render(<GitHistoryDialog />)
+    await user.keyboard('{Escape}')
     expect(git().panel?.history).toBeNull()
   })
 

@@ -1,7 +1,6 @@
-import { useEffect } from 'react'
 import { useT } from '../i18n'
 import { useGitStore } from '../state/gitStore'
-import { Modal } from './Modal'
+import { BranchPromptModal } from './BranchPromptModal'
 
 /**
  * Asked whenever the reviewer picks a different branch from the switcher
@@ -18,52 +17,45 @@ export function BranchSwitchPrompt() {
   const busy = useGitStore((s) => s.panel?.phase === 'working')
   const resolve = useGitStore((s) => s.resolveBranchSwitchPrompt)
 
-  useEffect(() => {
-    if (!prompt) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') void resolve('cancel')
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [prompt, resolve])
-
   if (!prompt) return null
 
   return (
-    <Modal onClose={() => void resolve('cancel')} className="close-prompt" role="alertdialog">
-      <div className="modal-body">
-        <h3>{t('git.branchSwitch.title', { branch: prompt.branch })}</h3>
-        <p>{t('git.branchSwitch.body', { branch: prompt.branch })}</p>
-      </div>
-      <div className="close-prompt-actions">
-        <button
-          type="button"
-          title={t('git.branchSwitch.cancelTitle')}
-          onClick={() => void resolve('cancel')}
-          disabled={busy}
-        >
-          {t('common.cancel')}
-        </button>
-        <button
-          type="button"
-          title={t('git.branchSwitch.commitFirstTitle')}
-          onClick={() => void resolve('commitFirst')}
-          disabled={busy}
-        >
-          {t('git.branchSwitch.commitFirst')}
-        </button>
-        <button
-          type="button"
-          className="primary"
-          title={t('git.branchSwitch.carryOverTitle', { branch: prompt.branch })}
-          onClick={() => void resolve('carryOver')}
-          disabled={busy}
-          autoFocus
-        >
-          {busy ? t('git.branchSwitch.switching') : t('git.branchSwitch.carryOver')}
-        </button>
-      </div>
-      
-    </Modal>
+    <BranchPromptModal
+      title={t('git.branchSwitch.title', { branch: prompt.branch })}
+      onClose={() => void resolve('cancel')}
+      role="alertdialog"
+      actions={
+        <>
+          <button
+            type="button"
+            title={t('git.branchSwitch.cancelTitle')}
+            onClick={() => void resolve('cancel')}
+            disabled={busy}
+          >
+            {t('common.cancel')}
+          </button>
+          <button
+            type="button"
+            title={t('git.branchSwitch.commitFirstTitle')}
+            onClick={() => void resolve('commitFirst')}
+            disabled={busy}
+          >
+            {t('git.branchSwitch.commitFirst')}
+          </button>
+          <button
+            type="button"
+            className="primary"
+            title={t('git.branchSwitch.carryOverTitle', { branch: prompt.branch })}
+            onClick={() => void resolve('carryOver')}
+            disabled={busy}
+            autoFocus
+          >
+            {busy ? t('git.branchSwitch.switching') : t('git.branchSwitch.carryOver')}
+          </button>
+        </>
+      }
+    >
+      <p>{t('git.branchSwitch.body', { branch: prompt.branch })}</p>
+    </BranchPromptModal>
   )
 }
