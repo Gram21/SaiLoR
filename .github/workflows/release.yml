@@ -9,6 +9,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      zenodo_tag:
+        description: 'Archive an already-published tag on Zenodo (e.g. v2.2.0); leave empty to build a draft release'
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -25,7 +30,7 @@ env:
 
 jobs:
   release:
-    if: github.event_name != 'release'
+    if: github.event_name != 'release' && (github.event_name != 'workflow_dispatch' || inputs.zenodo_tag == '')
     runs-on: ubuntu-latest
     environment: release
     outputs:
@@ -305,18 +310,19 @@ jobs:
   # asset, with the GitHub release notes as description. Runs when the draft
   # from the jobs above is published. Publishing on Zenodo is permanent.
   zenodo:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.zenodo_tag != '')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
       CONCEPT_RECID: "23804729"
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.event.release.tag_name }}
-      RELEASE_NAME: ${{ github.event.release.name }}
-      RELEASE_BODY: ${{ github.event.release.body }}
+      TAG: ${{ github.event.release.tag_name || inputs.zenodo_tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.zenodo_tag }}
 
       - name: Collect source zip and release assets
         run: |
@@ -328,6 +334,50 @@ jobs:
         run: |
           API=https://zenodo.org/api/deposit/depositions
           AUTH="Authorization: Bearer ${ZENODO_TOKEN}"
+          TMP_BODY=$(mktemp)
+          trap 'rm -f "$TMP_BODY"' EXIT
+
+          # Retry transient 408/429/5xx/network errors; fail fast on permanent 4xx.
+          # Set ACCEPT_404=1 to treat 404 as success (idempotent DELETE).
+          zenodo_curl() {
+            local label="$1" out="$2"
+            shift 2
+            local attempt code err
+            err=$(mktemp)
+            for attempt in 1 2 3 4 5 6; do
+              code=$(curl -sS -o "$out" -w '%{http_code}' --connect-timeout 30 "$@" 2>"$err") || true
+              if [[ "$code" =~ ^2[0-9][0-9]$ ]] || { [ "${ACCEPT_404:-0}" = 1 ] && [ "$code" = 404 ]; }; then
+                rm -f "$err"
+                return 0
+              fi
+              if [[ "$code" =~ ^4[0-9][0-9]$ ]] && [ "$code" != 408 ] && [ "$code" != 429 ]; then
+                echo "::error::${label}: HTTP ${code}: $(head -c 300 "$out" 2>/dev/null || true)" >&2
+                rm -f "$err"
+                return 1
+              fi
+              echo "${label}: attempt ${attempt}/6 failed (HTTP ${code}, $(tr '\n' ' ' <"$err")); retrying..." >&2
+              [ "$attempt" -lt 6 ] || { echo "::error::${label}: exhausted retries (last HTTP ${code})" >&2; rm -f "$err"; return 1; }
+              sleep $((attempt * 15))
+            done
+          }
+
+          # Concept record: all SaiLoR versions share this DOI. Its API URL
+          # redirects to the latest published version.
+          zenodo_curl "concept record" "$TMP_BODY" -L -m 120 "https://zenodo.org/api/records/${CONCEPT_RECID}"
+          LATEST=$(jq -r .id "$TMP_BODY")
+          LATEST_VER=$(jq -r '.metadata.version // empty' "$TMP_BODY")
+          if [ "$LATEST_VER" = "$TAG" ]; then
+            jq -r '"Already published: " + .links.self_html + " DOI " + .doi' "$TMP_BODY"
+            exit 0
+          fi
+
+          RELEASE_JSON=$(gh release view "$TAG" --json name,body,url,isDraft)
+          if [ "$(jq -r .isDraft <<<"$RELEASE_JSON")" = true ]; then
+            echo "::error::Release $TAG is still a draft; publish it before archiving on Zenodo"; exit 1
+          fi
+          RELEASE_NAME=$(jq -r '.name // empty' <<<"$RELEASE_JSON")
+          RELEASE_BODY=$(jq -r '.body // empty' <<<"$RELEASE_JSON")
+          RELEASE_URL=$(jq -r '.url' <<<"$RELEASE_JSON")
 
           DESCRIPTION=$(printf '%s' "${RELEASE_BODY:-Release ${TAG}}" \
             | gh api markdown -F text=@- -f mode=gfm 2>/dev/null \
@@ -337,7 +387,7 @@ jobs:
             --arg title "${RELEASE_NAME:-SaiLoR $TAG}" \
             --arg version "$TAG" \
             --arg description "$DESCRIPTION" \
-            --arg url "${{ github.event.release.html_url }}" \
+            --arg url "$RELEASE_URL" \
             '{metadata: {
               title: $title,
               upload_type: "software",
@@ -348,15 +398,9 @@ jobs:
               related_identifiers: [{identifier: $url, relation: "isIdenticalTo", scheme: "url"}]
             }}')
 
-          RETRY=(--retry 4 --retry-delay 15 --retry-all-errors --connect-timeout 30)
-
-          # Concept record: all SaiLoR versions share this DOI. Its API URL
-          # redirects to the latest published version.
-          LATEST=$(curl -fsSL "${RETRY[@]}" "https://zenodo.org/api/records/${CONCEPT_RECID}" | jq -r .id)
-
           find_draft() {
-            curl -fsS "${RETRY[@]}" "$API?status=draft&size=100" -H "$AUTH" \
-              | jq -r --arg c "$CONCEPT_RECID" '[.[] | select(.conceptrecid == $c)] | sort_by(.id) | last | .links.self // empty'
+            zenodo_curl "list drafts" "$TMP_BODY" -m 120 "$API?status=draft&size=25" -H "$AUTH"
+            jq -r --arg c "$CONCEPT_RECID" '[.[] | select(.conceptrecid == $c)] | sort_by(.id) | last | .links.self // empty' "$TMP_BODY"
           }
 
           # Reuse an existing unpublished draft (e.g. on rerun after a Zenodo 504);
@@ -365,50 +409,73 @@ jobs:
           DRAFT_URL=$(find_draft)
           if [ -z "$DRAFT_URL" ]; then
             for _ in 1 2 3; do
-              DRAFT_URL=$(curl -fsS -X POST "$API/$LATEST/actions/newversion" -H "$AUTH" | jq -r '.links.latest_draft // empty') || true
-              [ -n "$DRAFT_URL" ] && break
+              code=$(curl -sS -o "$TMP_BODY" -w '%{http_code}' --connect-timeout 30 -m 120 -X POST "$API/$LATEST/actions/newversion" -H "$AUTH") || code=000
+              if [[ "$code" =~ ^2[0-9][0-9]$ ]]; then
+                DRAFT_URL=$(jq -r '.links.latest_draft // empty' "$TMP_BODY")
+                [ -n "$DRAFT_URL" ] && break
+              fi
+              echo "newversion returned HTTP ${code}; checking drafts..."
               sleep 20
               DRAFT_URL=$(find_draft)
               [ -n "$DRAFT_URL" ] && break
             done
           fi
           [ -n "$DRAFT_URL" ] || { echo "::error::No Zenodo draft for concept $CONCEPT_RECID"; exit 1; }
-          DEPOSITION=$(curl -fsS "${RETRY[@]}" "$DRAFT_URL" -H "$AUTH")
+
+          zenodo_curl "get draft" "$TMP_BODY" -m 120 "$DRAFT_URL" -H "$AUTH"
+          DEPOSITION=$(cat "$TMP_BODY")
           ID=$(jq -r .id <<<"$DEPOSITION")
           BUCKET=$(jq -r .links.bucket <<<"$DEPOSITION")
           echo "Using Zenodo draft $ID"
 
-          # A new version starts with the previous version's files.
-          # Tolerate 404 on retry in case a 504 hid an already-completed delete.
-          for fid in $(jq -r '.files[].id' <<<"$DEPOSITION"); do
-            for attempt in 1 2 3 4; do
-              code=$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 30 -m 120 -X DELETE "$API/$ID/files/$fid" -H "$AUTH") || code=000
-              if [ "$code" = 204 ] || [ "$code" = 200 ] || [ "$code" = 404 ]; then
-                break
-              fi
-              echo "Delete $fid attempt $attempt returned HTTP $code; retrying..."
-              [ "$attempt" -lt 4 ] || { echo "::error::Failed to delete Zenodo file $fid (HTTP $code)"; exit 1; }
-              sleep $((attempt * 15))
-            done
+          # Compute local MD5s so reruns keep matching files instead of deleting
+          # and re-uploading everything from scratch.
+          declare -A LOCAL_MD5=()
+          for f in upload/*; do
+            name=$(basename "$f")
+            LOCAL_MD5["$name"]=$(md5sum "$f" | awk '{print $1}')
           done
 
-          curl -fsS "${RETRY[@]}" -m 120 -X PUT "$API/$ID" -H "$AUTH" -H "Content-Type: application/json" -d "$METADATA" >/dev/null
+          declare -A KEEP_FILES=()
+          while IFS=$'\t' read -r fid fname fsum; do
+            [ -n "$fid" ] || continue
+            fsum="${fsum#md5:}"
+            if [ -n "${LOCAL_MD5[$fname]+x}" ] && [ "${LOCAL_MD5[$fname]}" = "$fsum" ]; then
+              echo "Keeping existing $fname (MD5 match)"
+              KEEP_FILES["$fname"]=1
+            else
+              echo "Deleting stale/mismatched $fname ($fid)..."
+              ACCEPT_404=1 zenodo_curl "delete $fname" "$TMP_BODY" -m 120 -X DELETE "$API/$ID/files/$fid" -H "$AUTH"
+            fi
+          done < <(jq -r '(.files // [])[] | [.id, .filename, (.checksum // "")] | @tsv' <<<"$DEPOSITION")
+
+          zenodo_curl "update metadata" "$TMP_BODY" -m 120 -X PUT "$API/$ID" -H "$AUTH" -H "Content-Type: application/json" -d "$METADATA"
 
           for f in upload/*; do
             name=$(basename "$f")
+            if [ -n "${KEEP_FILES[$name]+x}" ]; then
+              continue
+            fi
             echo "Uploading $name..."
-            curl -fsS "${RETRY[@]}" -m 600 --upload-file "$f" -H "$AUTH" "$BUCKET/$name" >/dev/null
+            zenodo_curl "upload $name" "$TMP_BODY" -m 600 --upload-file "$f" -H "$AUTH" "$BUCKET/$name"
           done
 
           # A 504 can hide a publish that went through. After each failure,
           # read the draft state before the next attempt.
-          for _ in 1 2 3; do
-            curl -fsS -m 600 -X POST "$API/$ID/actions/publish" -H "$AUTH" >/dev/null || true
+          for attempt in 1 2 3 4; do
+            echo "Publishing Zenodo draft $ID (attempt $attempt/4)..."
+            code=$(curl -sS -o "$TMP_BODY" -w '%{http_code}' --connect-timeout 30 -m 600 -X POST "$API/$ID/actions/publish" -H "$AUTH") || code=000
+            echo "Publish returned HTTP $code"
+            if [[ "$code" =~ ^4[0-9][0-9]$ ]] && [ "$code" != 408 ] && [ "$code" != 429 ]; then
+              echo "::error::Publish failed with HTTP ${code}: $(head -c 300 "$TMP_BODY" 2>/dev/null || true)"
+              exit 1
+            fi
             sleep 30
-            RESULT=$(curl -fsS "${RETRY[@]}" "$API/$ID" -H "$AUTH") || continue
-            if [ "$(jq -r .state <<<"$RESULT")" = "done" ]; then
-              jq -r '"Published: " + .links.html + " DOI " + .doi' <<<"$RESULT"
-              exit 0
+            if zenodo_curl "check state $ID" "$TMP_BODY" -m 120 "$API/$ID" -H "$AUTH"; then
+              if [ "$(jq -r .state "$TMP_BODY")" = "done" ]; then
+                jq -r '"Published: " + .links.html + " DOI " + .doi' "$TMP_BODY"
+                exit 0
+              fi
             fi
           done
           echo "::error::Zenodo record $ID is not published"; exit 1
