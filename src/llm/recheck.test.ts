@@ -31,10 +31,23 @@ describe('answeredFields', () => {
 })
 
 describe('buildRecheckSystemPrompt', () => {
-  it('shows current values and the schema remarks rule', () => {
-    const p = buildRecheckSystemPrompt(schema, targets, 'text')
-    expect(p).toContain('current value: 2021')
-    expect(p).toContain('schema_remarks')
+  it('embeds valid schema JSON, current values, output contract, schema_remarks, and delivery difference', () => {
+    const textPrompt = buildRecheckSystemPrompt(schema, targets, 'text')
+    const pdfPrompt = buildRecheckSystemPrompt(schema, targets, 'pdf')
+    const block = /```json\n([\s\S]*?)\n```/.exec(textPrompt)
+    expect(block).not.toBeNull()
+    expect((JSON.parse(block![1]) as Array<{ name: string }>).map((n) => n.name)).toEqual([
+      'Year',
+      'Relevant',
+      'Type',
+      'Findings',
+    ])
+    expect(textPrompt).toMatch(/Year[\s\S]*2021/)
+    expect(textPrompt).toContain('"RCT"')
+    expect(textPrompt).toContain('"checks"')
+    expect(textPrompt).toContain('schema_remarks')
+    expect(textPrompt).not.toBe(pdfPrompt)
+    expect(textPrompt.length).toBeGreaterThan(pdfPrompt.length)
   })
 })
 

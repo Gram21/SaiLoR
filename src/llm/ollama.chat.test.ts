@@ -6,18 +6,18 @@ import { PROVIDERS, buildRequest, extractError, extractText, wasTruncated } from
 import { buildModelsRequest, parseModelsResponse } from './models'
 import { API_KEY_SENTINEL } from './types'
 import type { LlmConfig } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
-const cfg = (over: Partial<LlmConfig> = {}): LlmConfig => ({
-  id: 'o1',
-  name: 'local',
-  provider: 'ollama',
-  baseUrl: PROVIDERS.ollama.defaultBaseUrl,
-  model: 'qwen3.5:9b',
-  attach: 'text',
-  hasKey: false,
-  noKey: true,
-  ...over,
-})
+const cfg = (over: Partial<LlmConfig> = {}): LlmConfig =>
+  makeLlmConfig({
+    provider: 'ollama',
+    baseUrl: PROVIDERS.ollama.defaultBaseUrl,
+    model: 'qwen3.5:9b',
+    attach: 'text',
+    hasKey: false,
+    noKey: true,
+    ...over,
+  })
 const bodyOf = (r: { body: string }) => JSON.parse(r.body) as Record<string, any>
 const TOOLS: ToolDef[] = [{ name: 'search_paper', description: 'search', parameters: { type: 'object' } }]
 

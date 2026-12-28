@@ -214,6 +214,23 @@ describe('toLines', () => {
       { y: 100, size: 10, text: 'Title', segments: [{ x: 0, text: 'Title' }] },
     ])
   })
+
+  it('buckets baselines within ±2pt into the earliest matching baseline and orders top-to-bottom, left-to-right', () => {
+    // 100 registers [98..102] -> 100; 104 registers [103..106] -> 104 (leaving 102 mapped to 100);
+    // 102 then joins 100 ("earliest matching baseline wins"), while 103 joins 104.
+    const lines = toLines([
+      at('B', 20, 5, 10, 100),
+      at('Top', 10, 5, 14, 104),
+      at('A', 10, 5, 12, 102),
+      at('Right', 20, 5, 10, 103),
+      at('Low', 0, 5, 9, 97.4),
+    ])
+    expect(lines).toStrictEqual([
+      { y: 104, size: 14, text: 'TopRight', segments: [{ x: 10, text: 'TopRight' }] },
+      { y: 100, size: 12, text: 'AB', segments: [{ x: 10, text: 'AB' }] },
+      { y: 97, size: 9, text: 'Low', segments: [{ x: 0, text: 'Low' }] },
+    ])
+  })
 })
 
 // Realistic left/right column x positions for a two-column letter page — the

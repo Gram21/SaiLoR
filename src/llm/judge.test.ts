@@ -10,11 +10,18 @@ const schema = resolveSchema([
 const targets = unansweredFields(schema, undefined)
 
 describe('buildJudgeSystemPrompt / buildJudgeUserMessage', () => {
-  it('includes the schema, path syntax and target fields', () => {
-    const sys = buildJudgeSystemPrompt(schema, targets, 'text')
-    expect(sys).toContain('Study Type')
-    expect(sys).toContain('## Paths')
-    expect(sys).toContain('verdicts')
+  it('embeds valid schema JSON, target fields, and verdict contract, with delivery-specific caution', () => {
+    const textSys = buildJudgeSystemPrompt(schema, targets, 'text')
+    const pdfSys = buildJudgeSystemPrompt(schema, targets, 'pdf')
+    const block = /```json\n([\s\S]*?)\n```/.exec(textSys)
+    expect(block).not.toBeNull()
+    expect((JSON.parse(block![1]) as Array<{ name: string }>).map((n) => n.name)).toEqual(['Study Type', 'Year'])
+    expect(textSys).toContain('- Study Type (')
+    expect(textSys).toContain('- Year (')
+    expect(textSys).toContain('"verdicts"')
+    expect(textSys).toContain('"missed"')
+    expect(textSys).not.toBe(pdfSys)
+    expect(textSys.length).toBeGreaterThan(pdfSys.length)
   })
 
   it('lists each proposal with its value, source and evidence', () => {
@@ -28,8 +35,11 @@ describe('buildJudgeSystemPrompt / buildJudgeUserMessage', () => {
     expect(msg).toContain('the fetched page said RCT')
   })
 
-  it('says there is nothing to judge when there are no proposals', () => {
-    expect(buildJudgeUserMessage([])).toContain('No new or changed proposals')
+  it('directs the judge to missed fields without a proposals list when there are no proposals', () => {
+    const msg = buildJudgeUserMessage([])
+    expect(msg.length).toBeGreaterThan(0)
+    expect(msg).not.toContain('## Proposals')
+    expect(msg).toContain('missed')
   })
 })
 

@@ -2,20 +2,9 @@
 // [utest->req~llm-710~1]
 import { describe, it, expect } from 'vitest'
 import { costOf, estimateRun, estimateCost, estimateCostSplit } from './cost'
-import type { LlmConfig } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
-function cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider: 'openai',
-    baseUrl: 'https://api.openai.com',
-    model: 'gpt-5',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = makeLlmConfig
 
 describe('costOf', () => {
   it('is null when either price is unset', () => {

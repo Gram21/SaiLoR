@@ -2,19 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { buildChatRequest, parseChatResponse, type ChatMessage, type ToolDef } from './chat'
 import { PROVIDERS, type PaperPart } from './providers'
 import type { LlmConfig, Provider } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
-function cfg(provider: Provider, over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider,
-    baseUrl: PROVIDERS[provider].defaultBaseUrl,
-    model: 'the-model',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (provider: Provider, over: Partial<LlmConfig> = {}): LlmConfig =>
+  makeLlmConfig({ provider, baseUrl: PROVIDERS[provider].defaultBaseUrl, model: 'the-model', attach: 'text', ...over })
 
 const bodyOf = (r: { body: string }) => JSON.parse(r.body) as Record<string, any>
 const PAPER: PaperPart = { kind: 'text', text: 'the paper text' }

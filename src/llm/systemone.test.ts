@@ -7,6 +7,7 @@ import { resolveSchema, type ResolvedDef } from '../model/schema'
 import type { FieldTarget } from './fields'
 import type { LlmConfig } from './types'
 import { API_KEY_SENTINEL } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 import { estimateTokens } from './budget'
 import { extractError } from './providers'
 import {
@@ -33,15 +34,12 @@ function target(name: string, value?: unknown): FieldTarget {
   return { path: name, def, value: value as never }
 }
 
-const cfg: LlmConfig = {
-  id: 'cfg1',
-  name: 'Test',
+const cfg: LlmConfig = makeLlmConfig({
   provider: 'openai-compatible',
   baseUrl: 'http://localhost:8080',
   model: 'jev-latest',
   attach: 'text',
-  hasKey: true,
-}
+})
 
 describe('systemOneEligible', () => {
   it('maps a boolean field to noul', () => {

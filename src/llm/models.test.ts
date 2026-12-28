@@ -3,19 +3,10 @@ import { buildModelsRequest, parseModelsResponse } from './models'
 import { PROVIDERS, PROVIDER_LIST } from './providers'
 import { API_KEY_SENTINEL } from './types'
 import type { LlmConfig, Provider } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
-function cfg(provider: Provider, over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider,
-    baseUrl: PROVIDERS[provider].defaultBaseUrl,
-    model: 'the-model',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (provider: Provider, over: Partial<LlmConfig> = {}): LlmConfig =>
+  makeLlmConfig({ provider, baseUrl: PROVIDERS[provider].defaultBaseUrl, model: 'the-model', attach: 'text', ...over })
 
 describe('buildModelsRequest', () => {
   it('is a bare, sentinel-authenticated GET for every provider — never a real key', () => {

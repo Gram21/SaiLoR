@@ -4,6 +4,7 @@ import { resolveSchema } from '../model/schema'
 import { unansweredFields } from './fields'
 import { runAgent, type AgentDeps } from './agent'
 import type { LlmConfig, LlmHttpResponse } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 import type { Paper } from '../model/project'
 
 const schema = resolveSchema([
@@ -32,18 +33,8 @@ const paper: Paper = {
   extra: {},
 }
 
-function config(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'agent',
-    name: 'agent',
-    provider: 'openai',
-    baseUrl: 'https://api.openai.com',
-    model: 'agent-model',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const config = (over: Partial<LlmConfig> = {}): LlmConfig =>
+  makeLlmConfig({ id: 'agent', name: 'agent', provider: 'openai', baseUrl: 'https://api.openai.com', model: 'agent-model', attach: 'text', ...over })
 
 /** A minimal OpenAI-shaped tool-call response, ready to hand to `deps.callLlm`. */
 function toolCallResponse(name: string, args: unknown): LlmHttpResponse {

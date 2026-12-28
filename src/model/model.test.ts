@@ -2547,6 +2547,42 @@ describe('hand-edited value tree with primitive instances does not crash the loa
   })
 })
 
+describe('Project.title', () => {
+  const withTitle = (extra: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      version: 1,
+      ...extra,
+      config: { schema: [{ name: 'Relevant', type: 'boolean' }] },
+      papers: [{ id: 'p1', title: 'A Paper', authors: [], pdf: 'a.pdf', annotations: {} }],
+    })
+
+  it('is read when set and undefined when omitted', () => {
+    expect(loadProject(withTitle({ title: 'My Review' })).title).toBe('My Review')
+    expect(loadProject(withTitle()).title).toBeUndefined()
+  })
+
+  it('round-trips through serialize, and is not written when absent', () => {
+    const serialized = serializeProject(loadProject(withTitle({ title: 'My Review' })))
+    expect(JSON.parse(serialized).title).toBe('My Review')
+    expect(loadProject(serialized).title).toBe('My Review')
+
+    const without = JSON.parse(serializeProject(loadProject(withTitle())))
+    expect('title' in without).toBe(false)
+  })
+
+  it('is not swallowed into extra (which would duplicate it on save)', () => {
+    const project = loadProject(withTitle({ title: 'My Review', custom: 1 }))
+    expect(project.extra).toEqual({ custom: 1 })
+    const out = JSON.parse(serializeProject(project)) as Record<string, unknown>
+    expect(out.title).toBe('My Review')
+    expect(out.custom).toBe(1)
+  })
+
+  it('rejects a non-string title', () => {
+    expect(() => loadProject(withTitle({ title: 42 }))).toThrow()
+  })
+})
+
 describe('deepEqualJson', () => {
   it('never equates an array with a plain object', () => {
     expect(deepEqualJson([], {})).toBe(false)

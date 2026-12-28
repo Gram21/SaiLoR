@@ -8,7 +8,7 @@ import {
   parseScreeningAnswer,
   parseScreeningSystemOne,
 } from './screeningAi'
-import type { LlmConfig } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 const REASONS = ['Wrong topic', 'Not in English']
 const PAPER = { title: 'A Study', authors: ['A. Author'], year: 2020, venue: 'ICSE' }
@@ -73,7 +73,7 @@ describe('parseScreeningAnswer', () => {
 })
 
 describe('System One', () => {
-  const cfg = { id: 'c1', provider: 'systemone', baseUrl: 'https://s1.example', model: 'jev' } as LlmConfig
+  const cfg = makeLlmConfig({ provider: 'systemone', baseUrl: 'https://s1.example', model: 'jev', attach: 'text' })
 
   it('builds one request with a decision and a reason choice question', () => {
     const { request, asked } = buildScreeningSystemOneRequest(cfg, PAPER, { kind: 'abstract', text: 'abs' }, REASONS, {
@@ -89,7 +89,7 @@ describe('System One', () => {
   })
 
   it('drops the reason question when the reasons exceed a small model\'s window', () => {
-    const laya = { ...cfg, model: 'laya' } as LlmConfig
+    const laya = { ...cfg, model: 'laya' }
     const many = Array.from({ length: 30 }, (_, i) => `Reason ${i}`)
     const r = buildScreeningSystemOneRequest(laya, PAPER, { kind: 'abstract', text: 'abs' }, many, null)
     expect(r.asked.map((a) => a.id)).toEqual(['q0'])

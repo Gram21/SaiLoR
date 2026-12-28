@@ -10,6 +10,7 @@ import { buildAgentSystemPrompt } from './prompt'
 import { buildJudgeUserMessage } from './judge'
 import { estimateRun, WEB_SEARCH_NOTE } from './cost'
 import type { LlmConfig, LlmHttpResponse, Provider } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 import type { Paper } from '../model/project'
 
 const schema = resolveSchema([
@@ -20,9 +21,8 @@ const targets = unansweredFields(schema, undefined)
 const PAPER_TEXT = '[page 1]\nThis study is a randomized controlled trial conducted in 2021.'
 const TOOLS: ToolDef[] = [{ name: 't', description: 'd', parameters: { type: 'object' } }]
 
-function cfg(provider: Provider): LlmConfig {
-  return { id: 'c', name: 'c', provider, baseUrl: PROVIDERS[provider].defaultBaseUrl, model: 'm', attach: 'text', hasKey: true }
-}
+const cfg = (provider: Provider): LlmConfig =>
+  makeLlmConfig({ provider, baseUrl: PROVIDERS[provider].defaultBaseUrl, model: 'm', attach: 'text' })
 const bodyOf = (r: { body: string }) => JSON.parse(r.body) as Record<string, any>
 const build = (p: Provider, webSearch?: boolean) =>
   bodyOf(buildChatRequest(cfg(p), 's', [{ role: 'user', content: 'go' }], TOOLS, { webSearch }))

@@ -3,10 +3,10 @@
 import { describe, it, expect } from 'vitest'
 import { optionsBudgetOf, systemOneProfileFor } from './modelProfiles'
 import type { LlmConfig } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
-const cfg = (over: Partial<LlmConfig>): LlmConfig => ({
-  id: 'c', name: 'c', provider: 'systemone', baseUrl: 'http://localhost:8080', model: '', attach: 'text', hasKey: true, ...over,
-})
+const cfg = (over: Partial<LlmConfig>): LlmConfig =>
+  makeLlmConfig({ provider: 'systemone', baseUrl: 'http://localhost:8080', model: '', attach: 'text', ...over })
 
 describe('systemOneProfileFor', () => {
   it('knows the Laya, Jev and Clef families', () => {

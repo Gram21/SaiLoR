@@ -14,21 +14,12 @@ import {
 import type { PaperPart } from './providers'
 import { API_KEY_SENTINEL } from './types'
 import type { LlmConfig, Provider } from './types'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 const REAL_KEY = 'sk-do-not-leak-me'
 
-function cfg(provider: Provider, over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider,
-    baseUrl: PROVIDERS[provider].defaultBaseUrl,
-    model: 'the-model',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (provider: Provider, over: Partial<LlmConfig> = {}): LlmConfig =>
+  makeLlmConfig({ provider, baseUrl: PROVIDERS[provider].defaultBaseUrl, model: 'the-model', attach: 'text', ...over })
 
 const TEXT: PaperPart = { kind: 'text', text: 'the paper' }
 const PDF: PaperPart = { kind: 'pdf', base64: 'QkFTRTY0', filename: 'paper.pdf' }
