@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -348,35 +348,56 @@ jobs:
               related_identifiers: [{identifier: $url, relation: "isIdenticalTo", scheme: "url"}]
             }}')
 
+          RETRY=(--retry 4 --retry-delay 15 --retry-all-errors --connect-timeout 30)
+
           # Concept record: all SaiLoR versions share this DOI. Its API URL
           # redirects to the latest published version.
-          LATEST=$(curl -fsSL "https://zenodo.org/api/records/${CONCEPT_RECID}" | jq -r .id)
-          # Zenodo may answer 504 although it created the draft. Retry, then
-          # look for an unpublished draft of this concept record.
-          DRAFT_URL=""
-          for _ in 1 2 3; do
-            DRAFT_URL=$(curl -fsS -X POST "$API/$LATEST/actions/newversion" -H "$AUTH" | jq -r '.links.latest_draft // empty') || true
-            [ -n "$DRAFT_URL" ] && break
-            sleep 20
-          done
+          LATEST=$(curl -fsSL "${RETRY[@]}" "https://zenodo.org/api/records/${CONCEPT_RECID}" | jq -r .id)
+
+          find_draft() {
+            curl -fsS "${RETRY[@]}" "$API?status=draft&size=100" -H "$AUTH" \
+              | jq -r --arg c "$CONCEPT_RECID" '[.[] | select(.conceptrecid == $c)] | sort_by(.id) | last | .links.self // empty'
+          }
+
+          # Reuse an existing unpublished draft (e.g. on rerun after a Zenodo 504);
+          # otherwise create a new version draft. Zenodo may answer 504 although
+          # it created the draft, so retry and fall back to listing drafts.
+          DRAFT_URL=$(find_draft)
           if [ -z "$DRAFT_URL" ]; then
-            DRAFT_URL=$(curl -fsS "$API?status=draft&size=100" -H "$AUTH" \
-              | jq -r --arg c "$CONCEPT_RECID" '[.[] | select(.conceptrecid == $c)] | sort_by(.id) | last | .links.self // empty')
+            for _ in 1 2 3; do
+              DRAFT_URL=$(curl -fsS -X POST "$API/$LATEST/actions/newversion" -H "$AUTH" | jq -r '.links.latest_draft // empty') || true
+              [ -n "$DRAFT_URL" ] && break
+              sleep 20
+              DRAFT_URL=$(find_draft)
+              [ -n "$DRAFT_URL" ] && break
+            done
           fi
           [ -n "$DRAFT_URL" ] || { echo "::error::No Zenodo draft for concept $CONCEPT_RECID"; exit 1; }
-          DEPOSITION=$(curl -fsS "$DRAFT_URL" -H "$AUTH")
+          DEPOSITION=$(curl -fsS "${RETRY[@]}" "$DRAFT_URL" -H "$AUTH")
           ID=$(jq -r .id <<<"$DEPOSITION")
           BUCKET=$(jq -r .links.bucket <<<"$DEPOSITION")
+          echo "Using Zenodo draft $ID"
 
           # A new version starts with the previous version's files.
+          # Tolerate 404 on retry in case a 504 hid an already-completed delete.
           for fid in $(jq -r '.files[].id' <<<"$DEPOSITION"); do
-            curl -fsS -X DELETE "$API/$ID/files/$fid" -H "$AUTH"
+            for attempt in 1 2 3 4; do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 30 -m 120 -X DELETE "$API/$ID/files/$fid" -H "$AUTH") || code=000
+              if [ "$code" = 204 ] || [ "$code" = 200 ] || [ "$code" = 404 ]; then
+                break
+              fi
+              echo "Delete $fid attempt $attempt returned HTTP $code; retrying..."
+              [ "$attempt" -lt 4 ] || { echo "::error::Failed to delete Zenodo file $fid (HTTP $code)"; exit 1; }
+              sleep $((attempt * 15))
+            done
           done
 
-          curl -fsS -X PUT "$API/$ID" -H "$AUTH" -H "Content-Type: application/json" -d "$METADATA" >/dev/null
+          curl -fsS "${RETRY[@]}" -m 120 -X PUT "$API/$ID" -H "$AUTH" -H "Content-Type: application/json" -d "$METADATA" >/dev/null
 
           for f in upload/*; do
-            curl -fsS --upload-file "$f" -H "$AUTH" "$BUCKET/$(basename "$f")" >/dev/null
+            name=$(basename "$f")
+            echo "Uploading $name..."
+            curl -fsS "${RETRY[@]}" -m 600 --upload-file "$f" -H "$AUTH" "$BUCKET/$name" >/dev/null
           done
 
           # A 504 can hide a publish that went through. After each failure,
@@ -384,7 +405,7 @@ jobs:
           for _ in 1 2 3; do
             curl -fsS -m 600 -X POST "$API/$ID/actions/publish" -H "$AUTH" >/dev/null || true
             sleep 30
-            RESULT=$(curl -fsS "$API/$ID" -H "$AUTH") || continue
+            RESULT=$(curl -fsS "${RETRY[@]}" "$API/$ID" -H "$AUTH") || continue
             if [ "$(jq -r .state <<<"$RESULT")" = "done" ]; then
               jq -r '"Published: " + .links.html + " DOI " + .doi' <<<"$RESULT"
               exit 0
