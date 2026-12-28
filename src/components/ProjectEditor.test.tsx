@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * REQ-EDT-10: a draft is validated (editorStore's `validateDraft`) before it
@@ -14,19 +15,13 @@ import type { SaveHandle } from '../platform/adapter'
  */
 let saved = 0
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  pickProjectLocation: async () => null,
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   saveProject: async (_text: string, handle: SaveHandle) => {
     saved++
     return handle
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

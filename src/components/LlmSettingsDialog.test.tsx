@@ -5,8 +5,9 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, ModelInfo } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Focused coverage for the per-target price fields: typing/clearing a price,
@@ -17,29 +18,14 @@ import type { LlmConfig, ModelInfo } from '../llm/types'
 
 const saveLlmConfig = vi.fn(async (config: LlmConfig) => [config])
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   // Echoes back whatever the store already holds — a real listLlmConfigs would
   // return what was last saved, not silently forget the test's fixture.
   listLlmConfigs: async () => useAiStore.getState().configs,
   saveLlmConfig: (config: LlmConfig, _apiKey?: string) => saveLlmConfig(config),
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+  callLlm: async () => ({ ok: true, status: 200, headers: {}, body: '{}' }),
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
@@ -47,15 +33,14 @@ const { useAiStore } = await import('../state/aiStore')
 const { LlmSettingsDialog } = await import('./LlmSettingsDialog')
 
 function cfg(): LlmConfig {
-  return {
+  return makeLlmConfig({
     id: 'c1',
     name: 'Test target',
     provider: 'openrouter',
     baseUrl: 'https://openrouter.ai/api',
     model: 'model-a',
     attach: 'text',
-    hasKey: true,
-  }
+  })
 }
 
 function modelWithPricing(id: string): ModelInfo {

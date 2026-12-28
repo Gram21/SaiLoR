@@ -3,22 +3,17 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 const saved = vi.hoisted(() => ({ picks: [] as unknown[][], writes: [] as unknown[][] }))
 
-vi.mock('../platform', () => ({
-  getPlatform: () => ({
-    readSystemFont: async () => null,
-    pickTextExportPath: async (...a: unknown[]) => (saved.picks.push(a), '/out/diagram.svg'),
-    writeTextFile: async (...a: unknown[]) => (saved.writes.push(a), { ok: true, path: '/out/diagram.svg' }),
-    kind: 'electron',
-    getRecents: () => [],
-    rememberProject: () => {},
-    forgetRecent: () => [],
-    checkRecents: async (e: unknown[]) => e,
-    getOsInfo: () => null,
-  }),
-}))
+const mockPlatform = createMockPlatform({
+  readSystemFont: async () => null,
+  pickTextExportPath: async (...a: unknown[]) => (saved.picks.push(a), '/out/diagram.svg'),
+  writeTextFile: async (...a: unknown[]) => (saved.writes.push(a), { ok: true, path: '/out/diagram.svg' }),
+})
+
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')
 const { ResultView } = await import('./ResultView')

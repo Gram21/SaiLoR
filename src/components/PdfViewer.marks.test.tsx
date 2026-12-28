@@ -1,77 +1,24 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { fireEvent } from '@testing-library/react'
-import { useEffect, type ReactNode } from 'react'
+import { createMockPlatform } from '../test/factories/platform'
+import { MockResizeObserver, type ReactPdfMockState } from '../test/factories/reactPdf'
 
-/**
- * Copied verbatim from `PdfViewer.chrome.test.tsx` (mocks are per-file in
- * vitest, so this can't just import that file's setup). See that file's own
- * doc comment for why each piece exists.
- */
-let mockNumPages = 3
+const pdfState = vi.hoisted((): ReactPdfMockState => ({ numPages: 3, pageRenders: 0 }))
 
-vi.mock('react-pdf', () => ({
-  Document: ({
-    children,
-    onLoadSuccess,
-    onLoadError,
-    file,
-  }: {
-    children: ReactNode
-    onLoadSuccess?: (doc: { numPages: number }) => void
-    onLoadError?: (err: Error) => void
-    file: string | null
-  }) => {
-    useEffect(() => {
-      if (file === 'error.pdf') onLoadError?.(new Error('broken pdf'))
-      else onLoadSuccess?.({ numPages: mockNumPages })
-    }, [file])
-    if (file === 'error.pdf') return null
-    return <div data-testid="pdf-document">{children}</div>
-  },
-  Page: ({
-    pageNumber,
-    children,
-    inputRef,
-    onRenderTextLayerSuccess,
-  }: {
-    pageNumber: number
-    children?: ReactNode
-    inputRef?: (el: HTMLDivElement | null) => void
-    onRenderTextLayerSuccess?: () => void
-  }) => {
-    useEffect(() => onRenderTextLayerSuccess?.(), [])
-    return (
-      <div data-testid={`pdf-page-${pageNumber}`} ref={inputRef} className="react-pdf__Page">
-        <div className="react-pdf__Page__textContent">
-          <span>Page {pageNumber} sample text</span>
-        </div>
-        {children}
-      </div>
-    )
-  },
-}))
+vi.mock('react-pdf', async () => {
+  const { createReactPdfMock } = await import('../test/factories/reactPdf')
+  return createReactPdfMock(pdfState)
+})
 
 vi.mock('../platform/pdfjs', () => ({}))
-
-class MockResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 vi.stubGlobal('ResizeObserver', MockResizeObserver)
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   getPdfSource: async () => ({ url: 'blob:fake-pdf-url' }),
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 // jsdom has no caretRangeFromPoint (used by `handleMarkMouseDown` to anchor a
@@ -97,7 +44,7 @@ function projectJson() {
 }
 
 beforeEach(() => {
-  mockNumPages = 3
+  pdfState.numPages = 3
   st().loadFromText(projectJson(), null, 'test.json')
   st().selectPaper('p1')
 })

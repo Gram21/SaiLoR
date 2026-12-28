@@ -2,21 +2,16 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
-let mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  absolutePdfPaths: async (_pdfPaths: string[], _from: unknown) => ['/fake/paper.pdf'] as (string | undefined)[],
-  pickPdfExportPath: async (_name: string) => '/fake/paper-annotated.pdf' as string | null,
-  embedPdfAnnotations: async (_path: string, _marks: unknown[], _target: unknown) =>
-    ({ ok: true, path: '/fake/paper-annotated.pdf' }) as
-      | { ok: true; path: string }
-      | { ok: false; error: string },
-}
+const makeExportPlatform = () =>
+  createMockPlatform({
+    absolutePdfPaths: async () => ['/fake/paper.pdf'],
+    pickPdfExportPath: async () => '/fake/paper-annotated.pdf',
+    embedPdfAnnotations: async () => ({ ok: true, path: '/fake/paper-annotated.pdf' }),
+  })
+
+let mockPlatform = makeExportPlatform()
 
 vi.mock('../platform', () => ({
   getPlatform: () => mockPlatform,
@@ -37,17 +32,7 @@ function projectJson() {
 }
 
 beforeEach(() => {
-  mockPlatform = {
-    kind: 'electron',
-    getRecents: () => [],
-    rememberProject: () => {},
-    forgetRecent: () => [],
-    checkRecents: async (e: unknown[]) => e,
-    getOsInfo: () => null,
-    absolutePdfPaths: async () => ['/fake/paper.pdf'],
-    pickPdfExportPath: async () => '/fake/paper-annotated.pdf',
-    embedPdfAnnotations: async () => ({ ok: true, path: '/fake/paper-annotated.pdf' }),
-  }
+  mockPlatform = makeExportPlatform()
   st().loadFromText(projectJson(), null, 'test.json')
   st().selectPaper('p1')
 })

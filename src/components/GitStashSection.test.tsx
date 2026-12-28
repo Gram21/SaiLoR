@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * The stash list exists so parked work cannot go unnoticed — above all a
@@ -11,15 +12,7 @@ import userEvent from '@testing-library/user-event'
  * trace in the UI at all. And deleting one destroys changes that are in no
  * file and no commit, so it must never happen on a single click.
  */
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  getGit: () => null,
-}
+const mockPlatform = createMockPlatform({ kind: 'browser' })
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useGitStore } = await import('../state/gitStore')

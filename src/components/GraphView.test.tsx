@@ -1,23 +1,18 @@
 // [utest->req~ui-190~1]
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { act, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 const saved = vi.hoisted(() => ({ picks: [] as unknown[][], writes: [] as unknown[][] }))
 
-vi.mock('../platform', () => ({
-  getPlatform: () => ({
-    pickTextExportPath: async (...a: unknown[]) => (saved.picks.push(a), '/out/graph'),
-    writeTextFile: async (...a: unknown[]) => (saved.writes.push(a), { ok: true, path: '/out/graph' }),
-    kind: 'electron',
-    getRecents: () => [],
-    rememberProject: () => {},
-    forgetRecent: () => [],
-    checkRecents: async (e: unknown[]) => e,
-    getOsInfo: () => null,
-  }),
-}))
+const mockPlatform = createMockPlatform({
+  pickTextExportPath: async (...a: unknown[]) => (saved.picks.push(a), '/out/graph'),
+  writeTextFile: async (...a: unknown[]) => (saved.writes.push(a), { ok: true, path: '/out/graph' }),
+})
+
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 if (typeof window.PointerEvent === 'undefined') {
   class PointerEventPolyfill extends MouseEvent {}
@@ -115,9 +110,8 @@ function drawn(label: string) {
   const call = ctx.fillText.mock.calls.filter((c) => c[0] === label).at(-1)!
   return { clientX: (call[1] as number) * k + x, clientY: ((call[2] as number) + 12) * k + y }
 }
-configure({ asyncUtilTimeout: 5000 })
-
-const waitForLabel = (label: string) => waitFor(() => expect(ctx.fillText.mock.calls.some((c) => c[0] === label)).toBe(true))
+const waitForLabel = (label: string) =>
+  waitFor(() => expect(ctx.fillText.mock.calls.some((c) => c[0] === label)).toBe(true), { timeout: 5000 })
 
 /** Submits a query without userEvent, which treats `{` and `[` as key names. */
 function submit(text: string) {

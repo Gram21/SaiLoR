@@ -2,12 +2,13 @@ import '@testing-library/jest-dom/vitest'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync, unlinkSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
-import type { GitPlatform, GitRun, GitStatus, PullStart, GitBranch } from '../../git/types'
+import type { GitRun, PullStart, GitBranch } from '../../git/types'
 import type { SaveHandle } from '../../platform/adapter'
+import { createRealGitPlatform, runGit } from '../factories/gitRepo'
+import { createMockPlatform } from '../factories/platform'
 
 /**
  * A fifth integration test in the same real-components-real-git style,
@@ -28,205 +29,115 @@ let projectJsonPath: string
 // version/config), so this must never be hardcoded.
 let mainBranch: string
 
-function git(args: string[], cwd = repoDir) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8' })
-}
+const git = (args: string[], cwd = repoDir) => runGit(cwd, args)
 
-const fakeGit: GitPlatform = {
-  probe: async () => ({ available: true, version: git(['--version']).trim(), error: '' }),
-  pickCloneDir: async () => null,
-  clone: async () => ({ ok: false, error: 'not supported in this test' }),
-  pickProjectIn: async () => null,
-  info: async () => {
-    const upstream = (() => {
+const fakeGit = createRealGitPlatform(() => repoDir, {
+  overrides: {
+    // Mirrors src-tauri/src/git.rs's real `git_pull_begin` command: resolve `@{u}`,
+    // refuse with `no-upstream` if there is none, else a real `git fetch`
+    // followed by base/ours/theirs read + `merge --no-commit --no-ff`.
+    beginPull: async (root, relPath): Promise<PullStart> => {
+      let ref: string
       try {
-        return git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']).trim() || null
+        ref = runGit(root, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']).trim()
       } catch {
-        return null
+        const branch = (() => {
+          try {
+            return runGit(root, ['symbolic-ref', '--short', '-q', 'HEAD']).trim() || null
+          } catch {
+            return null
+          }
+        })()
+        return { kind: 'no-upstream', branch }
       }
-    })()
-    return {
-      root: repoDir,
-      relPath: 'project.json',
-      branch: git(['branch', '--show-current']).trim() || null,
-      upstream,
-      hasHead: true, behind: null, annotationsDir: 'annotations',
-    }
-  },
-  status: async (root): Promise<GitStatus> => {
-    const { parsePorcelain, capDiff } = await import('../../git/output')
-    const porcelain = execFileSync('git', ['status', '--porcelain=v1', '-z'], { cwd: root, encoding: 'utf8' })
-    const diffRaw = execFileSync('git', ['diff', 'HEAD', '--'], { cwd: root, encoding: 'utf8' })
-    const { text, truncated } = capDiff(diffRaw)
-    return { changes: parsePorcelain(porcelain), diff: text, diffTruncated: truncated }
-  },
-  commit: async (root, paths, message, amend): Promise<GitRun> => {
-    try {
-      execFileSync('git', ['add', ...(paths.length > 0 ? paths : ['-A'])], { cwd: root })
-      const stdout = execFileSync('git', ['commit', ...(amend ? ['--amend'] : []), '-m', message], {
-        cwd: root,
-        encoding: 'utf8',
-      })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; stdout?: Buffer; stderr?: Buffer; message: string }
-      return { ok: false, code: e.status ?? null, stdout: e.stdout?.toString() ?? '', stderr: e.stderr?.toString() ?? e.message }
-    }
-  },
-  lastCommitMessage: async () => null,
-  push: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  // Mirrors src-tauri/src/git.rs's real `git_pull_begin` command: resolve `@{u}`,
-  // refuse with `no-upstream` if there is none, else a real `git fetch`
-  // followed by the same base/ours/theirs read + `merge --no-commit --no-ff`
-  // `beginMerge` in the other tests already uses (against `ref` instead of
-  // an explicit branch name).
-  beginPull: async (root, relPath): Promise<PullStart> => {
-    let ref: string
-    try {
-      ref = execFileSync('git', ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'], { cwd: root, encoding: 'utf8' }).trim()
-    } catch {
-      const branch = (() => {
+      runGit(root, ['fetch'])
+      try {
+        runGit(root, ['merge-base', '--is-ancestor', ref, 'HEAD'])
+        return { kind: 'up-to-date' }
+      } catch {
+        // Divergent — proceed.
+      }
+      const base = runGit(root, ['merge-base', 'HEAD', ref]).trim()
+      const show = (rev: string) => {
         try {
-          return execFileSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() || null
+          return runGit(root, ['show', `${rev}:${relPath}`])
         } catch {
           return null
         }
-      })()
-      return { kind: 'no-upstream', branch }
-    }
-    execFileSync('git', ['fetch'], { cwd: root })
-    try {
-      execFileSync('git', ['merge-base', '--is-ancestor', ref, 'HEAD'], { cwd: root })
-      return { kind: 'up-to-date' }
-    } catch {
-      // Divergent — proceed.
-    }
-    const base = execFileSync('git', ['merge-base', 'HEAD', ref], { cwd: root, encoding: 'utf8' }).trim()
-    const show = (rev: string) => {
+      }
+      const baseText = show(base)
+      const oursText = show('HEAD')
+      const theirsText = show(ref)
       try {
-        return execFileSync('git', ['show', `${rev}:${relPath}`], { cwd: root, encoding: 'utf8' })
+        runGit(root, ['merge', '--no-commit', '--no-ff', ref])
       } catch {
-        return null
+        // A real conflict makes `git merge` exit non-zero — expected here.
       }
-    }
-    const baseText = show(base)
-    const oursText = show('HEAD')
-    const theirsText = show(ref)
-    try {
-      execFileSync('git', ['merge', '--no-commit', '--no-ff', ref], { cwd: root })
-    } catch {
-      // A real conflict makes `git merge` exit non-zero — expected here.
-    }
-    if (!existsSync(join(root, '.git', 'MERGE_HEAD'))) return { kind: 'error', message: 'merge did not start' }
-    return { kind: 'merge', ref, base: baseText, ours: oursText!, theirs: theirsText! }
-  },
-  beginMerge: async () => ({ kind: 'up-to-date' }),
-  previewMerge: async (_root, relPath) => ({
-    kind: 'preview',
-    ref: 'origin/main',
-    fastForward: false,
-    files: [relPath],
-    papers: [],
-    conflicts: [relPath],
-    conflictsElsewhere: [],
-  }),
-  undoMerge: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  logBegin: async () => ({ commits: [], truncated: false, error: null }),
-  logDiff: async () => ({ kind: 'initial' }),
-  finishPull: async (root, relPath, working): Promise<GitRun> => {
-    writeFileSync(join(root, relPath), working.metaText)
-    for (const f of working.files) {
-      const target = join(root, 'annotations', f.relPath)
-      if (f.text === null) {
-        try {
-          unlinkSync(target)
-        } catch {
-          // Nothing to delete — fine.
+      if (!existsSync(join(root, '.git', 'MERGE_HEAD'))) return { kind: 'error', message: 'merge did not start' }
+      return { kind: 'merge', ref, base: baseText, ours: oursText!, theirs: theirsText! }
+    },
+    previewMerge: async (_root, relPath) => ({
+      kind: 'preview',
+      ref: 'origin/main',
+      fastForward: false,
+      files: [relPath],
+      papers: [],
+      conflicts: [relPath],
+      conflictsElsewhere: [],
+    }),
+    finishPull: async (root, relPath, working): Promise<GitRun> => {
+      writeFileSync(join(root, relPath), working.metaText)
+      for (const f of working.files) {
+        const target = join(root, 'annotations', f.relPath)
+        if (f.text === null) {
+          try {
+            unlinkSync(target)
+          } catch {
+            // Nothing to delete — fine.
+          }
+          continue
         }
-        continue
+        mkdirSync(dirname(target), { recursive: true })
+        writeFileSync(target, f.text)
       }
-      mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, f.text)
-    }
-    try {
-      execFileSync('git', ['add', '-A'], { cwd: root })
-      const stdout = execFileSync('git', ['commit', '--no-edit'], { cwd: root, encoding: 'utf8' })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; stdout?: Buffer; stderr?: Buffer; message: string }
-      return { ok: false, code: e.status ?? null, stdout: e.stdout?.toString() ?? '', stderr: e.stderr?.toString() ?? e.message }
-    }
+      try {
+        runGit(root, ['add', '-A'])
+        const stdout = runGit(root, ['commit', '--no-edit'])
+        return { ok: true, code: 0, stdout, stderr: '' }
+      } catch (err) {
+        const e = err as { status?: number; stdout?: Buffer; stderr?: Buffer; message: string }
+        return { ok: false, code: e.status ?? null, stdout: e.stdout?.toString() ?? '', stderr: e.stderr?.toString() ?? e.message }
+      }
+    },
+    abortPull: async (root): Promise<GitRun> => {
+      try {
+        const stdout = runGit(root, ['merge', '--abort'])
+        return { ok: true, code: 0, stdout, stderr: '' }
+      } catch (err) {
+        const e = err as { status?: number; message: string }
+        return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
+      }
+    },
+    branches: async (root): Promise<GitBranch[]> => {
+      const out = runGit(root, ['for-each-ref', '--format=%(refname:short)|%(HEAD)', 'refs/heads', 'refs/remotes'])
+      return out
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => {
+          const [name, head] = line.split('|')
+          return { name, current: head === '*', remote: name.startsWith('origin/') }
+        })
+    },
   },
-  abortPull: async (root): Promise<GitRun> => {
-    try {
-      const stdout = execFileSync('git', ['merge', '--abort'], { cwd: root, encoding: 'utf8' })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; message: string }
-      return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
-    }
-  },
-  headContent: async () => null,
-  workingContent: async () => null,
-  commitPartial: async () => ({ ok: false, code: null, stdout: '', stderr: 'not exercised — see headContent' }),
-  writeWorking: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  annotationAuthors: async () => ({ me: null, files: {} }),
-  repoSetupStatus: async () => ({ upToDate: true, needsConsent: false, paths: [] }),
-  applyRepoSetup: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  backgroundFetch: async () => ({ fetched: false, refused: false }),
-  stashList: async () => [],
-  stashPush: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashRestore: async () => ({ kind: 'restored' as const }),
-  stashDrop: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashBranch: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  branches: async (root): Promise<GitBranch[]> => {
-    const out = execFileSync('git', ['for-each-ref', '--format=%(refname:short)|%(HEAD)', 'refs/heads', 'refs/remotes'], {
-      cwd: root,
-      encoding: 'utf8',
-    })
-    return out
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => {
-        const [name, head] = line.split('|')
-        return { name, current: head === '*', remote: name.startsWith('origin/') }
-      })
-  },
-  createBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  deleteBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  checkoutBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  beginBranchSwitch: async () => ({ kind: 'error', message: 'not supported in this test' }),
-  finishBranchSwitch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  abortBranchSwitch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  discardFile: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-}
+})
 
-const fakePlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (entries: unknown) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
+const fakePlatform = createMockPlatform({
   saveProject: async (text: string, handle: SaveHandle) => {
     writeFileSync(handle.path!, text)
     return handle
   },
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob:fake-pdf-source' }),
-  needsPdfFolderGrant: () => false,
-  grantPdfFolderAccess: async () => {},
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
   getGit: () => fakeGit,
-}
+})
 
 vi.mock('../../platform', () => ({ getPlatform: () => fakePlatform }))
 
@@ -253,7 +164,7 @@ function loadFromDisk() {
 
 beforeAll(() => {
   originDir = mkdtempSync(join(tmpdir(), 'sailor-integration-pull-origin-'))
-  execFileSync('git', ['init', '--bare'], { cwd: originDir })
+  runGit(originDir, ['init', '--bare'])
 
   repoDir = mkdtempSync(join(tmpdir(), 'sailor-integration-pull-local-'))
   projectJsonPath = join(repoDir, 'project.json')
@@ -270,9 +181,9 @@ beforeAll(() => {
   // A second clone that pushes a diverging answer to the same field — the
   // "theirs" side of the pull's conflict.
   peerDir = mkdtempSync(join(tmpdir(), 'sailor-integration-pull-peer-'))
-  execFileSync('git', ['clone', originDir, peerDir])
-  execFileSync('git', ['config', 'user.email', 'peer@example.com'], { cwd: peerDir })
-  execFileSync('git', ['config', 'user.name', 'Peer Reviewer'], { cwd: peerDir })
+  runGit(peerDir, ['clone', originDir, peerDir])
+  runGit(peerDir, ['config', 'user.email', 'peer@example.com'])
+  runGit(peerDir, ['config', 'user.name', 'Peer Reviewer'])
   const peerProjectPath = join(peerDir, 'project.json')
   writeFileSync(
     peerProjectPath,
@@ -282,9 +193,9 @@ beforeAll(() => {
       papers: [{ id: 'p1', title: 'Fixture Paper', authors: [], pdf: 'p1.pdf', annotations: { 'Study Type': [{ value: 'Cohort (pushed by peer)' }] } }],
     }),
   )
-  execFileSync('git', ['add', '-A'], { cwd: peerDir })
-  execFileSync('git', ['commit', '-m', 'Peer: Cohort'], { cwd: peerDir })
-  execFileSync('git', ['push', 'origin', mainBranch], { cwd: peerDir })
+  runGit(peerDir, ['add', '-A'])
+  runGit(peerDir, ['commit', '-m', 'Peer: Cohort'])
+  runGit(peerDir, ['push', 'origin', mainBranch])
 
   // Back in the local repo (never fetched since cloning/pushing the base
   // commit), commit a different answer to the same field — real divergence

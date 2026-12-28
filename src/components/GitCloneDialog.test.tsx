@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { GitPlatform } from '../git/types'
+import { createMockGit } from '../test/factories/platform'
 import { useGitStore } from '../state/gitStore'
 import { GitCloneDialog } from './GitCloneDialog'
 
@@ -13,47 +14,7 @@ import { GitCloneDialog } from './GitCloneDialog'
 
 const clone = vi.fn<GitPlatform['clone']>()
 const pickCloneDir = vi.fn<GitPlatform['pickCloneDir']>()
-
-const fakeGit: GitPlatform = {
-  probe: async () => ({ available: true, version: '', error: '' }),
-  pickCloneDir,
-  clone,
-  pickProjectIn: async () => null,
-  info: async () => null,
-  status: async () => ({ changes: [], diff: '', diffTruncated: false }),
-  commit: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  lastCommitMessage: async () => null,
-  push: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  beginPull: async () => ({ kind: 'no-upstream', branch: null }),
-  beginMerge: async () => ({ kind: 'up-to-date' }),
-  previewMerge: async () => ({ kind: 'up-to-date' }),
-  undoMerge: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  logBegin: async () => ({ commits: [], truncated: false, error: null }),
-  logDiff: async () => ({ kind: 'initial' }),
-  finishPull: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  abortPull: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  headContent: async () => null,
-  workingContent: async () => null,
-  commitPartial: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  writeWorking: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  annotationAuthors: async () => ({ me: null, files: {} }),
-  repoSetupStatus: async () => ({ upToDate: true, needsConsent: false, paths: [] }),
-  applyRepoSetup: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  backgroundFetch: async () => ({ fetched: false, refused: false }),
-  stashList: async () => [],
-  stashPush: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashRestore: async () => ({ kind: 'restored' as const }),
-  stashDrop: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashBranch: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  branches: async () => [],
-  createBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  deleteBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  checkoutBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  beginBranchSwitch: async () => ({ kind: 'error', message: 'unused' }),
-  finishBranchSwitch: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  abortBranchSwitch: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-  discardFile: async () => ({ ok: false, code: null, stdout: '', stderr: 'unused' }),
-}
+const fakeGit = createMockGit({ clone, pickCloneDir })
 
 vi.mock('../platform', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../platform')>()

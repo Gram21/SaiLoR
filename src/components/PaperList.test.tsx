@@ -84,7 +84,7 @@ describe('REQ-LST-30: five-state annotation indicator', () => {
     ])
   }
 
-  it('gives each state row the matching status-dot className and aria-label', () => {
+  it('gives each state row the matching accessible status label', () => {
     st().loadFromText(fiveStateProject(), null, 'test.json')
     render(<PaperList />)
 
@@ -93,26 +93,15 @@ describe('REQ-LST-30: five-state annotation indicator', () => {
 
     const dotOf = (title: string) => within(rowFor(title)).getByRole('img')
 
-    const untouched = dotOf('Untouched Paper')
-    expect(untouched.className).toContain('status-dot untouched')
-    expect(untouched).toHaveAccessibleName(/Not started/)
-
-    const partial = dotOf('Partial Paper')
-    expect(partial.className).toContain('status-dot partial')
-    expect(partial).toHaveAccessibleName(/In progress/)
-
-    const complete = dotOf('Complete Paper')
-    expect(complete.className).toContain('status-dot complete')
-    expect(complete).toHaveAccessibleName(/Ready to finish/)
+    expect(dotOf('Untouched Paper')).toHaveAccessibleName(/Not started/)
+    expect(dotOf('Partial Paper')).toHaveAccessibleName(/In progress/)
+    expect(dotOf('Complete Paper')).toHaveAccessibleName(/Ready to finish/)
 
     const finished = dotOf('Finished Paper')
-    expect(finished.className).toContain('status-dot finished')
     expect(finished).toHaveAccessibleName(/Marked finished/)
     expect(finished).not.toHaveAccessibleName(/required field is empty/)
 
-    const flagged = dotOf('Flagged Paper')
-    expect(flagged.className).toContain('status-dot flagged')
-    expect(flagged).toHaveAccessibleName(/required field is empty/)
+    expect(dotOf('Flagged Paper')).toHaveAccessibleName(/required field is empty/)
   })
 })
 

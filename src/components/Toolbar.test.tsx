@@ -1,40 +1,20 @@
+// [utest->req~llm-320~1]
+// [utest->req~llm-470~1]
+// [utest->req~llm-630~1]
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, within, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { RecentEntry } from '../platform/recents'
+import type { GitProbe, GitRepoInfo } from '../git/types'
+import { createMockPlatform } from '../test/factories/platform'
 
-// Toolbar calls `getPlatform().getGit()` directly during render. In jsdom
-// (non-Tauri) `getPlatform()` returns the "unsupported" adapter, whose
-// methods other than `kind`/`getRecents()` throw on call — so every method
-// Toolbar (or the store actions it triggers) reaches for has to be mocked
-// here, the same pattern `store.screening.test.ts` uses for `store.ts`.
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: unknown) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-  getGit: () => null,
-}
+const mockPlatform = createMockPlatform({ kind: 'browser' })
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')
-const { Toolbar } = await import('./Toolbar')
+const { Toolbar, gitButtonState, aiButtonState } = await import('./Toolbar')
 const { useGitStore } = await import('../state/gitStore')
 const { useEditorStore } = await import('../state/editorStore')
 
@@ -244,7 +224,7 @@ describe('REQ-UI-20: toolbar project controls', () => {
 
   it('clicking Save in the Save menu calls the store\'s save action', async () => {
     st().loadFromText(projectJson(), null, 'test.json')
-    const saveSpy = vi.spyOn(useStore.getState(), 'save').mockResolvedValue(true)
+    const saveSpy = vi.fn(async () => true)
     useStore.setState({ save: saveSpy })
     render(<Toolbar />)
     await userEvent.click(screen.getByRole('button', { name: /Save/ }))
@@ -330,6 +310,7 @@ describe('unpulled work and repository setup are visible in the toolbar', () => 
     upstream: 'origin/main',
     hasHead: true,
     behind,
+    annotationsDir: 'annotations',
   })
 
   it('offers to pull when the repository already knows work is waiting', async () => {
@@ -419,5 +400,100 @@ describe('the undo and redo buttons while the project editor is open', () => {
     expect(useEditorStore.getState().finishCheckbox).toBe(true)
     expect(screen.getByRole('button', { name: 'Redo' })).not.toBeDisabled()
     useEditorStore.setState({ open: false })
+  })
+})
+
+const GIT_REPO: GitRepoInfo = {
+  root: '/r',
+  relPath: 'p.slr.json',
+  branch: 'main',
+  upstream: 'origin/main',
+  hasHead: true,
+  behind: null,
+  annotationsDir: 'annotations',
+}
+const GIT_AVAILABLE: GitProbe = { available: true, version: 'git version 2.43.0', error: '' }
+const BROWSER_HINT = 'BROWSER_HINT'
+
+describe('gitButtonState', () => {
+  it('is disabled with a reason when there is no git, probe failed, no project, or project is outside a repo', () => {
+    const noGit = gitButtonState(false, null, false, null, false, false, BROWSER_HINT)
+    expect(noGit.disabled).toBe(true)
+    expect(noGit.title).toBe(BROWSER_HINT)
+
+    const probeFailed = gitButtonState(true, { available: false, version: '', error: 'git not found' }, false, null, false, false, BROWSER_HINT)
+    expect(probeFailed.disabled).toBe(true)
+    expect(probeFailed.title).toBe('git not found')
+
+    const noProject = gitButtonState(true, GIT_AVAILABLE, false, null, false, false, BROWSER_HINT)
+    expect(noProject.disabled).toBe(true)
+    expect(noProject.title).toMatch(/git repository/i)
+
+    const outsideRepo = gitButtonState(true, GIT_AVAILABLE, true, null, false, false, BROWSER_HINT)
+    expect(outsideRepo.disabled).toBe(true)
+    expect(outsideRepo.title).toMatch(/git repository/i)
+  })
+
+  it('is enabled with the current branch (or detached HEAD) when everything lines up', () => {
+    const onBranch = gitButtonState(true, GIT_AVAILABLE, true, GIT_REPO, false, false, BROWSER_HINT)
+    expect(onBranch.disabled).toBe(false)
+    expect(onBranch.title).toContain('main')
+
+    const detached = gitButtonState(true, GIT_AVAILABLE, true, { ...GIT_REPO, branch: null }, false, false, BROWSER_HINT)
+    expect(detached.disabled).toBe(false)
+    expect(detached.title).toContain('detached HEAD')
+  })
+
+  it('busy or an open editor disables without dropping the repo tooltip', () => {
+    const busy = gitButtonState(true, GIT_AVAILABLE, true, GIT_REPO, true, false, BROWSER_HINT)
+    expect(busy.disabled).toBe(true)
+    expect(busy.title).toContain('main')
+
+    const editorOpen = gitButtonState(true, GIT_AVAILABLE, true, GIT_REPO, false, true, BROWSER_HINT)
+    expect(editorOpen.disabled).toBe(true)
+    expect(editorOpen.title).toContain('main')
+  })
+})
+
+describe('aiButtonState', () => {
+  it('is enabled for annotation and screening projects, with distinct tooltips', () => {
+    const annotation = aiButtonState(true, false, false, false, true, false, false, false)
+    expect(annotation.disabled).toBe(false)
+    expect(annotation.title).toMatch(/AI/i)
+
+    const screening = aiButtonState(true, true, false, false, true, false, false, false)
+    expect(screening.disabled).toBe(false)
+    expect(screening.title).toMatch(/include\/exclude/i)
+  })
+
+  it('disables on Consolidation, missing reviewer, project opt-out, busy, or open editor', () => {
+    const consolidation = aiButtonState(true, false, true, false, true, false, false, false)
+    expect(consolidation.disabled).toBe(true)
+    expect(consolidation.title).toContain('Consolidation')
+
+    const noReviewer = aiButtonState(true, false, false, true, true, false, false, false)
+    expect(noReviewer.disabled).toBe(true)
+    expect(noReviewer.title).toMatch(/reviewer/i)
+
+    const optedOut = aiButtonState(true, false, false, false, false, false, false, false)
+    expect(optedOut.disabled).toBe(true)
+    expect(optedOut.title).toMatch(/turned off/i)
+
+    // Same blocks apply to screening projects.
+    expect(aiButtonState(true, true, true, false, true, false, false, false).disabled).toBe(true)
+    expect(aiButtonState(true, true, false, true, true, false, false, false).disabled).toBe(true)
+    expect(aiButtonState(true, true, false, false, false, false, false, false).disabled).toBe(true)
+
+    // Busy / open editor disable without rewriting the usable tooltip.
+    const normalTitle = aiButtonState(true, false, false, false, true, false, false, false).title
+    expect(aiButtonState(true, false, false, false, true, true, false, false)).toEqual({ disabled: true, title: normalTitle })
+    expect(aiButtonState(true, false, false, false, true, false, true, false)).toEqual({ disabled: true, title: normalTitle })
+  })
+
+  it('with an AI seat (REQ-LLM-470), enables on Consolidation and no-reviewer, while respecting project opt-out', () => {
+    expect(aiButtonState(true, false, true, false, true, false, false, true).disabled).toBe(false)
+    expect(aiButtonState(true, false, false, true, true, false, false, true).disabled).toBe(false)
+    expect(aiButtonState(true, true, true, false, true, false, false, true).disabled).toBe(false)
+    expect(aiButtonState(true, false, false, false, false, false, false, true).disabled).toBe(true)
   })
 })

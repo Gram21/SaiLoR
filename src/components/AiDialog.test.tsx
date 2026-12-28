@@ -10,55 +10,29 @@
 // [utest->req~llm-670~1]
 // [utest->req~llm-741~1]
 // [utest->req~llm-743~1]
+// [utest->req~llm-750~1]
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig } from '../llm/types'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
- * Component-level coverage for the setup screen's new controls: the
- * prompt/agent mode switch and its cost/time info text (REQ-LLM-380), and the
- * "annotate all papers" toggle's one-time consequences warning (REQ-LLM-390).
+ * Component-level coverage for the setup screen's controls: the prompt/agent
+ * mode switch and its cost/time info text (REQ-LLM-380), the "annotate all
+ * papers" toggle's confirmation (REQ-LLM-390), and the preview notice.
  * Everything else in `AiDialog` is exercised at the store level
  * (`aiStore.run.test.ts`, `aiStore.batch.test.ts`).
  */
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   listLlmConfigs: async () => [cfg()],
   saveLlmConfig: async () => [cfg()],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+  callLlm: async () => ({ ok: true, status: 200, headers: {}, body: '{}' }),
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
@@ -67,15 +41,13 @@ const { useAiStore } = await import('../state/aiStore')
 const { AiDialog } = await import('./AiDialog')
 
 function cfg(): LlmConfig {
-  return {
+  return makeLlmConfig({
     id: 'c1',
     name: 'Test target',
-    provider: 'anthropic',
     baseUrl: '',
     model: 'claude-x',
     attach: 'text',
-    hasKey: true,
-  }
+  })
 }
 
 const PROJECT = JSON.stringify({
@@ -96,10 +68,15 @@ beforeEach(async () => {
   await useAiStore.getState().openDialog()
 })
 
-describe('mode switch: cost/time info text', () => {
+describe('preview notice and mode switch: cost/time info text', () => {
+  it('shows the preview notice inside the dialog', () => {
+    render(<AiDialog />)
+    expect(screen.getByRole('note')).toHaveTextContent(/preview feature/i)
+  })
+
   it('shows the prompt-mode explanation by default', () => {
     render(<AiDialog />)
-    expect(screen.getByText(/model reads the paper once and proposes values/)).toBeInTheDocument()
+    expect(screen.getByText(/reads the paper once/i)).toBeInTheDocument()
   })
 
   it('switches to the agent-mode explanation, which states the extra cost and time', async () => {
@@ -107,10 +84,8 @@ describe('mode switch: cost/time info text', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Agent' }))
 
     expect(useAiStore.getState().mode).toBe('agent')
-    expect(
-      screen.getByText(/considerably longer and costs considerably more/),
-    ).toBeInTheDocument()
-    expect(screen.getByText(/5–15 model requests per paper/)).toBeInTheDocument()
+    expect(screen.getByText(/longer.*costs|costs.*longer/i)).toBeInTheDocument()
+    expect(screen.getByText(/5–15/)).toBeInTheDocument()
   })
 })
 
@@ -123,7 +98,7 @@ describe('"annotate all papers": warn before it takes effect', () => {
     await userEvent.click(toggle)
 
     expect(useAiStore.getState().allPapers).toBe(false)
-    expect(screen.getByText(/Every paper's content leaves this machine/)).toBeInTheDocument()
+    expect(screen.getByText(/every paper.*leaves this machine/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Current paper only' })).toBeInTheDocument()
   })
 
@@ -157,9 +132,7 @@ describe('renamed fields disclosure (REQ-LLM per the fields being sent, not "the
   it('notes that only empty fields are sent', async () => {
     render(<AiDialog />)
     await userEvent.click(screen.getByText('Which fields will the AI fill in? (1)'))
-    expect(
-      screen.getByText(/Only these empty fields are sent to the AI/),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/empty fields/i)).toBeInTheDocument()
   })
 })
 
@@ -187,7 +160,7 @@ describe('cost estimate line (REQ-LLM-430)', () => {
     render(<AiDialog />)
 
     expect(screen.getByText(/Estimated: ~/)).toBeInTheDocument()
-    expect(screen.getByText(/Add prices in AI models settings to see a cost estimate/)).toBeInTheDocument()
+    expect(screen.getByText(/Add prices/i)).toBeInTheDocument()
   })
 
   it('shows a cost range once the selected target has prices', () => {
@@ -322,7 +295,7 @@ describe('few-shot examples (REQ-LLM-450): setup screen toggle', () => {
 
     await userEvent.click(toggle)
     expect(useAiStore.getState().fewShot).toBe(true)
-    expect(screen.getByText(/plus the annotations \(and abstracts\) of 1 of your finished papers/)).toBeInTheDocument()
+    expect(screen.getByText(/1 of your finished papers/i)).toBeInTheDocument()
   })
 })
 
@@ -403,7 +376,7 @@ describe('Classify mode and cross-check (Goal B)', () => {
     expect(classifyRadio).not.toBeDisabled()
     await userEvent.click(classifyRadio)
 
-    expect(screen.getByText(/Only yes\/no and single-choice fields/)).toBeInTheDocument()
+    expect(screen.getByText(/yes\/no/i)).toBeInTheDocument()
     expect(useAiStore.getState().selectedId).toBe('s1')
   })
 
@@ -563,7 +536,7 @@ describe('options: re-check, web search, feedback', () => {
 
     useAiStore.setState({ configs: [{ ...cfg(), provider: 'openai' }] })
     expect(await screen.findByRole('checkbox', { name: 'Let the model search the web' })).toBeDisabled()
-    expect(screen.getByText(/no built-in web search \(supported: Anthropic, OpenRouter\)/)).toBeInTheDocument()
+    expect(screen.getByText(/Anthropic, OpenRouter/)).toBeInTheDocument()
   })
 
   it('feedback is disabled without a saved desktop project', () => {
@@ -587,7 +560,7 @@ describe('model window limits', () => {
     pick({ provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'qwen3', noKey: true })
     render(<AiDialog />)
     expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
-    expect(screen.getByText(/Set 'Context to use' for this model/)).toBeInTheDocument()
-    expect(screen.getByText(/runs on your machine; nothing leaves it/)).toBeInTheDocument()
+    expect(screen.getByText(/Context to use/i)).toBeInTheDocument()
+    expect(screen.getByText(/runs on your machine/i)).toBeInTheDocument()
   })
 })

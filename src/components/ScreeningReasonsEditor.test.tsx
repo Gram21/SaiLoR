@@ -2,18 +2,9 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  pickProjectLocation: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-}
+const mockPlatform = createMockPlatform({ kind: 'browser' })
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

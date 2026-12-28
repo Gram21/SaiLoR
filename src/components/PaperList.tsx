@@ -15,9 +15,6 @@ import {
   type AnnotationState,
 } from '../model/annotationState'
 import {
-  paperAnnotationState,
-  paperCompleteness,
-  paperIsFinished,
   paperIsMarkedDone,
   paperMetadataHaystack,
   paperMetadataRaw,
@@ -28,14 +25,7 @@ import { SidebarToggle } from './SidebarToggle'
 import type { Paper } from '../model/project'
 import { t, useLanguage, useT, type MessageKey } from '../i18n'
 
-export {
-  paperCompleteness,
-  paperAnnotationState,
-  paperIsFinished,
-  paperIsMarkedDone,
-  paperScreeningStatus,
-  paperMetadataHaystack,
-}
+export { paperMetadataHaystack }
 
 /** Which text a query word is matched against. */
 type SearchMode = 'metadata' | 'annotations'

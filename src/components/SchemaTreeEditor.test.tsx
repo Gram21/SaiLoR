@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * REQ-EDT-40: warn before a rename or removal that would destroy recorded
@@ -11,14 +12,7 @@ import userEvent from '@testing-library/user-event'
  * `SchemaTreeEditor` actually surfaces a `window.confirm` for it and respects
  * the answer.
  */
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-}
+const mockPlatform = createMockPlatform({ kind: 'browser' })
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore, makeNode } = await import('../state/editorStore')

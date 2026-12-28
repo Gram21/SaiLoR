@@ -4,37 +4,24 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
-import type { LlmConfig } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
-const CFG: LlmConfig = { id: 'c1', name: 'Test target', provider: 'anthropic', baseUrl: '', model: 'claude-x', attach: 'text', hasKey: true }
+const CFG = makeLlmConfig({ id: 'c1', name: 'Test target', baseUrl: '', model: 'claude-x', attach: 'text' })
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   listLlmConfigs: async () => [CFG],
   saveLlmConfig: async () => [CFG],
-  deleteLlmConfig: async () => [],
   callLlm: async () => ({
     ok: true,
     status: 200,
+    headers: {},
     body: JSON.stringify({
       content: [{ type: 'text', text: '{"decision":"Exclude","reason":"Wrong topic","justification":"off","evidence":"q","confidence":0.99}' }],
     }),
   }),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

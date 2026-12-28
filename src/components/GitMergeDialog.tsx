@@ -3,8 +3,6 @@ import { useT } from '../i18n'
 import { useGitStore } from '../state/gitStore'
 import { ConflictResolutionDialog } from './ConflictResolutionDialog'
 
-export { isForeignReview } from './ConflictResolutionDialog'
-
 /** The pull / merge-branch / branch-switch conflict dialog. */
 export function GitMergeDialog() {
   const t = useT()

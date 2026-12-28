@@ -3,15 +3,9 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { EditorPaper } from '../state/editorStore'
+import { createMockPlatform } from '../test/factories/platform'
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-}
+const mockPlatform = createMockPlatform({ kind: 'browser' })
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore, buildProjectJson, editorStateFromOpened, makeNode } = await import('../state/editorStore')

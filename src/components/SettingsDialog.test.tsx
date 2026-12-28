@@ -23,12 +23,7 @@ function Host() {
 const st = () => useStore.getState()
 
 beforeEach(() => {
-  const items = new Map<string, string>()
-  vi.stubGlobal('localStorage', {
-    getItem: (k: string) => items.get(k) ?? null,
-    setItem: (k: string, v: string) => void items.set(k, v),
-    removeItem: (k: string) => void items.delete(k),
-  })
+  localStorage.clear()
   useStore.setState({ userSettingsOpen: false, theme: 'light', fontScale: 1, autosaveEnabled: false })
   useAiStore.setState({ settingsOpen: false })
   useStore.setState({ project: { aiEnabled: true } as never })

@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { LlmConfig } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
 
 const saveLlmConfig = vi.fn(async (config: LlmConfig) => [config])
 const platform: Record<string, unknown> = {}
@@ -15,14 +16,12 @@ vi.mock('../platform', () => ({ getPlatform: () => platform }))
 
 // Read by the project store at import time.
 const BASE = {
-  kind: 'electron',
-  getRecents: () => [],
-  getOsInfo: () => null,
-  listLlmConfigs: async () => useAiStore.getState().configs,
-  saveLlmConfig: (c: LlmConfig) => saveLlmConfig(c),
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-  localRuntime: null,
+  ...createMockPlatform({
+    listLlmConfigs: async () => useAiStore.getState().configs,
+    saveLlmConfig: (c: LlmConfig) => saveLlmConfig(c),
+    callLlm: async () => ({ ok: true, status: 200, headers: {}, body: '{}' }),
+    localRuntime: null,
+  }),
   ollama: undefined,
 }
 Object.assign(platform, BASE)

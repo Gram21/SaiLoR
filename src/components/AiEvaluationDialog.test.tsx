@@ -5,24 +5,19 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 const writes: [string, string][] = []
 
-vi.mock('../platform', () => ({
-  getPlatform: () => ({
-    kind: 'electron',
-    getRecents: () => [],
-    rememberProject: () => {},
-    forgetRecent: () => [],
-    checkRecents: async (e: unknown[]) => e,
-    getOsInfo: () => null,
-    pickTextExportPath: async (name: string) => `/out/${name}`,
-    writeTextFile: async (path: string, text: string) => {
-      writes.push([path, text])
-      return { ok: true, path }
-    },
-  }),
-}))
+const mockPlatform = createMockPlatform({
+  pickTextExportPath: async (name: string) => `/out/${name}`,
+  writeTextFile: async (path: string, text: string) => {
+    writes.push([path, text])
+    return { ok: true, path }
+  },
+})
+
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')
 const { AiEvaluationDialog } = await import('./AiEvaluationDialog')

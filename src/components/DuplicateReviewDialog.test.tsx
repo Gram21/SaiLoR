@@ -3,17 +3,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { DuplicateReviewDraft, EditorPaper } from '../state/editorStore'
+import { createMockPlatform } from '../test/factories/platform'
 
-vi.mock('../platform', () => ({
-  getPlatform: () => ({
-    kind: 'electron' as const,
-    getRecents: () => [],
-    rememberProject: () => {},
-    forgetRecent: () => [],
-    checkRecents: async (e: unknown[]) => e,
-    getOsInfo: () => null,
-  }),
-}))
+const mockPlatform = createMockPlatform()
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore } = await import('../state/editorStore')
 const { DuplicateReviewDialog } = await import('./DuplicateReviewDialog')

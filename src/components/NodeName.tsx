@@ -11,7 +11,7 @@ import { LinkifiedText } from './LinkifiedText'
 /** The one link to jump straight to on modifier-click, or `undefined` when the
  *  description has none or more than one — a multi-link description still
  *  needs the right-click popover since there's no way to guess "which one". */
-export function findSingleLink(segments: LinkifySegment[]): string | undefined {
+function findSingleLink(segments: LinkifySegment[]): string | undefined {
   // [impl->req~ann-60~1]
   const links = segments.filter((s) => s.href)
   return links.length === 1 ? links[0].href : undefined

@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, type ReactNode } from 'react'
+import { createMockPlatform } from '../test/factories/platform'
+import { MockResizeObserver } from '../test/factories/reactPdf'
 
 /**
  * REQ-PDF-150: hovering an internal PDF link shows a cropped preview image
@@ -95,23 +97,12 @@ vi.mock('react-pdf', () => ({
 }))
 
 vi.mock('../platform/pdfjs', () => ({}))
-
-class MockResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 vi.stubGlobal('ResizeObserver', MockResizeObserver)
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   getPdfSource: async () => ({ url: 'blob:fake-pdf-url' }),
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 // jsdom's getBoundingClientRect is all-zero by default; resolveLinkPreview

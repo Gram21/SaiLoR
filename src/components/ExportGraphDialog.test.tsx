@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 const picks: [string, string | undefined][] = []
 const writes: [string, string][] = []
@@ -10,28 +11,22 @@ const binary: [string, Uint8Array][] = []
 let pickResult: string | null = '/out/file'
 let cancelPick = 0
 
-vi.mock('../platform', () => ({
-  getPlatform: () => ({
-    kind: 'electron',
-    getRecents: () => [],
-    rememberProject: () => {},
-    forgetRecent: () => [],
-    checkRecents: async (e: unknown[]) => e,
-    getOsInfo: () => null,
-    pickTextExportPath: async (name: string, ext?: string) => {
-      picks.push([name, ext])
-      return pickResult && picks.length !== cancelPick ? `${pickResult}-${picks.length}.${ext}` : null
-    },
-    writeTextFile: async (path: string, text: string) => {
-      writes.push([path, text])
-      return { ok: true, path }
-    },
-    writeBinaryFile: async (path: string, bytes: Uint8Array) => {
-      binary.push([path, bytes])
-      return { ok: true, path }
-    },
-  }),
-}))
+const mockPlatform = createMockPlatform({
+  pickTextExportPath: async (name: string, ext?: string) => {
+    picks.push([name, ext])
+    return pickResult && picks.length !== cancelPick ? `${pickResult}-${picks.length}.${ext}` : null
+  },
+  writeTextFile: async (path: string, text: string) => {
+    writes.push([path, text])
+    return { ok: true, path }
+  },
+  writeBinaryFile: async (path: string, bytes: Uint8Array) => {
+    binary.push([path, bytes])
+    return { ok: true, path }
+  },
+})
+
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')
 const { ExportGraphDialog } = await import('./ExportGraphDialog')

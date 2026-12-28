@@ -2,13 +2,13 @@ import '@testing-library/jest-dom/vitest'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useEffect } from 'react'
-import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, copyFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { GitPlatform, GitRun, GitStatus } from '../../git/types'
 import type { SaveHandle } from '../../platform/adapter'
+import { createRealGitPlatform, runGit } from '../factories/gitRepo'
+import { createMockPlatform } from '../factories/platform'
+import { MockResizeObserver, type ReactPdfMockState } from '../factories/reactPdf'
 
 /**
  * One coherent walk through the actual use case: author a small annotation
@@ -39,163 +39,39 @@ Range.prototype.getClientRects = function () {
 Range.prototype.getBoundingClientRect = function () {
   return this.getClientRects()[0] as DOMRect
 }
-// jsdom implements neither — PdfViewer uses ResizeObserver to fit the PDF to
-// its container's width, and highlightRegistry/CSS Custom Highlight API for
-// in-PDF search; both are unused by anything this test exercises.
-class StubResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = StubResizeObserver
+;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = MockResizeObserver
 
-// react-pdf does real PDF.js parsing and canvas rendering, neither of which
-// jsdom supports (no canvas, no real layout). Mocked to skip straight to the
-// DOM shape PdfViewer's own selection code queries for
-// (`.react-pdf__Page` / `.react-pdf__Page__textContent`) — everything above
-// that (selection capture, mark creation, mark rendering, the comment
-// popover) is the real component code running against it.
 const PDF_SAMPLE_TEXT = 'Sample abstract sentence for selection testing in this fixture paper.'
-vi.mock('react-pdf', () => ({
-  pdfjs: { GlobalWorkerOptions: {} as Record<string, unknown> },
-  Document: (props: { onLoadSuccess?: (doc: { numPages: number }) => void; children?: React.ReactNode }) => {
-    useEffect(() => props.onLoadSuccess?.({ numPages: 1 }), [])
-    return <>{props.children}</>
-  },
-  Page: (props: {
-    inputRef?: (el: HTMLDivElement | null) => void
-    onRenderTextLayerSuccess?: () => void
-    children?: React.ReactNode
-  }) => {
-    useEffect(() => props.onRenderTextLayerSuccess?.(), [])
-    return (
-      <div className="react-pdf__Page" ref={props.inputRef} style={{ position: 'relative' }}>
-        <div className="react-pdf__Page__textContent">
-          <span>{PDF_SAMPLE_TEXT}</span>
-        </div>
-        {props.children}
-      </div>
-    )
-  },
-}))
+const pdfState = vi.hoisted((): ReactPdfMockState => ({ numPages: 1, pageRenders: 0 }))
+pdfState.pageText = () => <span>{PDF_SAMPLE_TEXT}</span>
+
+vi.mock('react-pdf', async () => {
+  const { createReactPdfMock } = await import('../factories/reactPdf')
+  return createReactPdfMock(pdfState)
+})
+vi.mock('../../platform/pdfjs', () => ({}))
 
 // ---------------------------------------------------------------------------
 // Scratch git repo: a real `git` binary against a real temp directory, wired
 // in as the platform's `getGit()`. `headContent`/`workingContent` are left
 // returning `null` on purpose — that's what makes `gitStore.ts`'s
 // `refreshFieldReview` bail out and take the plain whole-file commit path
-// (`git.commit`) rather than the field-level `commitPartial` path, which is
-// the simpler, still fully real, path this test exercises.
+// (`git.commit`) rather than the field-level `commitPartial` path.
 let repoDir: string
 let projectJsonPath: string
 
-function git(args: string[]) {
-  return execFileSync('git', args, { cwd: repoDir, encoding: 'utf8' })
-}
+const git = (args: string[]) => runGit(repoDir, args)
+const fakeGit = createRealGitPlatform(() => repoDir)
 
-const fakeGit: GitPlatform = {
-  probe: async () => ({ available: true, version: git(['--version']).trim(), error: '' }),
-  pickCloneDir: async () => null,
-  clone: async () => ({ ok: false, error: 'not supported in this test' }),
-  pickProjectIn: async () => null,
-  // `projectPath` is the project *file's* path — real `git.info` derives the
-  // repo root from its directory (`git rev-parse --show-toplevel`); this test
-  // already knows both, since it created the scratch repo itself.
-  info: async () => ({
-    root: repoDir,
-    relPath: 'project.json',
-    branch: git(['branch', '--show-current']).trim() || null,
-    upstream: null,
-    hasHead: true, behind: null, annotationsDir: 'annotations',
-  }),
-  status: async (root): Promise<GitStatus> => {
-    const { parsePorcelain, capDiff } = await import('../../git/output')
-    const porcelain = execFileSync('git', ['status', '--porcelain=v1', '-z'], { cwd: root, encoding: 'utf8' })
-    const diffRaw = execFileSync('git', ['diff', 'HEAD', '--'], { cwd: root, encoding: 'utf8' })
-    const { text, truncated } = capDiff(diffRaw)
-    return { changes: parsePorcelain(porcelain), diff: text, diffTruncated: truncated }
-  },
-  commit: async (root, paths, message, amend): Promise<GitRun> => {
-    try {
-      execFileSync('git', ['add', ...(paths.length > 0 ? paths : ['-A'])], { cwd: root })
-      const stdout = execFileSync(
-        'git',
-        ['commit', ...(amend ? ['--amend'] : []), '-m', message],
-        { cwd: root, encoding: 'utf8' },
-      )
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; stdout?: Buffer; stderr?: Buffer; message: string }
-      return {
-        ok: false,
-        code: e.status ?? null,
-        stdout: e.stdout?.toString() ?? '',
-        stderr: e.stderr?.toString() ?? e.message,
-      }
-    }
-  },
-  lastCommitMessage: async () => null,
-  push: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  beginPull: async () => ({ kind: 'no-upstream', branch: null }),
-  beginMerge: async () => ({ kind: 'up-to-date' }),
-  previewMerge: async () => ({ kind: 'up-to-date' }),
-  undoMerge: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  logBegin: async () => ({ commits: [], truncated: false, error: null }),
-  logDiff: async () => ({ kind: 'initial' }),
-  finishPull: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  abortPull: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  headContent: async () => null,
-  workingContent: async () => null,
-  commitPartial: async () => ({ ok: false, code: null, stdout: '', stderr: 'not exercised — see headContent' }),
-  writeWorking: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  annotationAuthors: async () => ({ me: null, files: {} }),
-  repoSetupStatus: async () => ({ upToDate: true, needsConsent: false, paths: [] }),
-  applyRepoSetup: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  backgroundFetch: async () => ({ fetched: false, refused: false }),
-  stashList: async () => [],
-  stashPush: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashRestore: async () => ({ kind: 'restored' as const }),
-  stashDrop: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashBranch: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  branches: async () => [],
-  createBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  deleteBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  checkoutBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  beginBranchSwitch: async () => ({ kind: 'error', message: 'not supported in this test' }),
-  finishBranchSwitch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  abortBranchSwitch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  discardFile: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-}
-
-const fakePlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (entries: unknown) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  // The only method that actually touches disk: writes the real serialized
-  // project text to the real scratch repo, so `git status`/`git diff`/`git
-  // commit` all see genuine, meaningful content — not a stub.
+const fakePlatform = createMockPlatform({
+  // Writes the real serialized project text to the real scratch repo, so
+  // `git status`/`git diff`/`git commit` all see genuine content.
   saveProject: async (text: string, handle: SaveHandle) => {
     writeFileSync(handle.path!, text)
     return handle
   },
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob:fake-pdf-source' }),
-  needsPdfFolderGrant: () => false,
-  grantPdfFolderAccess: async () => {},
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
   getGit: () => fakeGit,
-}
+})
 
 vi.mock('../../platform', () => ({ getPlatform: () => fakePlatform }))
 

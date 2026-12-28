@@ -2,61 +2,17 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useEffect, type ReactNode } from 'react'
+import { createMockPlatform } from '../test/factories/platform'
+import { MockResizeObserver, type ReactPdfMockState } from '../test/factories/reactPdf'
 
-// Shared mock harness copied verbatim from PdfViewer.chrome.test.tsx (vi.mock
-// is file-scoped, so it can't be imported/reused across test files).
-let mockNumPages = 3
+const pdfState = vi.hoisted((): ReactPdfMockState => ({ numPages: 3, pageRenders: 0 }))
 
-vi.mock('react-pdf', () => ({
-  Document: ({
-    children,
-    onLoadSuccess,
-    onLoadError,
-    file,
-  }: {
-    children: ReactNode
-    onLoadSuccess?: (doc: { numPages: number }) => void
-    onLoadError?: (err: Error) => void
-    file: string | null
-  }) => {
-    useEffect(() => {
-      if (file === 'error.pdf') onLoadError?.(new Error('broken pdf'))
-      else onLoadSuccess?.({ numPages: mockNumPages })
-    }, [file])
-    if (file === 'error.pdf') return null
-    return <div data-testid="pdf-document">{children}</div>
-  },
-  Page: ({
-    pageNumber,
-    children,
-    inputRef,
-    onRenderTextLayerSuccess,
-  }: {
-    pageNumber: number
-    children?: ReactNode
-    inputRef?: (el: HTMLDivElement | null) => void
-    onRenderTextLayerSuccess?: () => void
-  }) => {
-    useEffect(() => onRenderTextLayerSuccess?.(), [])
-    return (
-      <div data-testid={`pdf-page-${pageNumber}`} ref={inputRef} className="react-pdf__Page">
-        <div className="react-pdf__Page__textContent">
-          <span>Page {pageNumber} sample text</span>
-        </div>
-        {children}
-      </div>
-    )
-  },
-}))
+vi.mock('react-pdf', async () => {
+  const { createReactPdfMock } = await import('../test/factories/reactPdf')
+  return createReactPdfMock(pdfState)
+})
 
 vi.mock('../platform/pdfjs', () => ({}))
-
-class MockResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
 vi.stubGlobal('ResizeObserver', MockResizeObserver)
 
 // jsdom implements no layout at all, not even Range.getClientRects/
@@ -68,15 +24,10 @@ const zeroRect = { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, h
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList
 Range.prototype.getBoundingClientRect = () => zeroRect as DOMRect
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   getPdfSource: async () => ({ url: 'blob:fake-pdf-url' }),
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')
@@ -94,7 +45,7 @@ function projectJson() {
 }
 
 beforeEach(() => {
-  mockNumPages = 3
+  pdfState.numPages = 3
   st().loadFromText(projectJson(), null, 'test.json')
   st().selectPaper('p1')
 })
@@ -104,29 +55,39 @@ describe('PdfViewer: in-PDF search (REQ-PDF-50)', () => {
     render(<PdfViewer />)
     await screen.findByTestId('pdf-document')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Search in PDF' }))
-    const input = await screen.findByRole('textbox', { name: 'Search in PDF' })
-    await userEvent.type(input, 'sample')
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 200)) // clear the 150ms debounce
-    })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Search in PDF' }))
+      const input = screen.getByRole('textbox', { name: 'Search in PDF' })
+      fireEvent.change(input, { target: { value: 'sample' } })
+      act(() => {
+        vi.advanceTimersByTime(200) // clear the 150ms debounce
+      })
 
-    // Each of the 3 fake pages renders "Page N sample text" once.
-    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+      // Each of the 3 fake pages renders "Page N sample text" once.
+      expect(screen.getByText('1 / 3')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('shows 0 / 0 for a query with no matches', async () => {
     render(<PdfViewer />)
     await screen.findByTestId('pdf-document')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Search in PDF' }))
-    const input = await screen.findByRole('textbox', { name: 'Search in PDF' })
-    await userEvent.type(input, 'nonexistent-term')
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 200))
-    })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Search in PDF' }))
+      const input = screen.getByRole('textbox', { name: 'Search in PDF' })
+      fireEvent.change(input, { target: { value: 'nonexistent-term' } })
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
 
-    expect(screen.getByText('0 / 0')).toBeInTheDocument()
+      expect(screen.getByText('0 / 0')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
@@ -135,20 +96,25 @@ describe('PdfViewer: case-sensitive search toggle (REQ-PDF-55)', () => {
     render(<PdfViewer />)
     await screen.findByTestId('pdf-document')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Search in PDF' }))
-    const input = await screen.findByRole('textbox', { name: 'Search in PDF' })
-    // Fake text is "Page N sample text" — capitalized "Page" only.
-    await userEvent.type(input, 'PAGE')
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 200))
-    })
-    expect(screen.getByText('1 / 3')).toBeInTheDocument() // case-insensitive by default
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Search in PDF' }))
+      const input = screen.getByRole('textbox', { name: 'Search in PDF' })
+      // Fake text is "Page N sample text" — capitalized "Page" only.
+      fireEvent.change(input, { target: { value: 'PAGE' } })
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(screen.getByText('1 / 3')).toBeInTheDocument() // case-insensitive by default
 
-    await userEvent.click(screen.getByRole('button', { name: 'Toggle case-sensitive search' }))
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 200))
-    })
-    expect(screen.getByText('0 / 0')).toBeInTheDocument() // "PAGE" !== "Page" case-sensitively
+      fireEvent.click(screen.getByRole('button', { name: 'Toggle case-sensitive search' }))
+      act(() => {
+        vi.advanceTimersByTime(200)
+      })
+      expect(screen.getByText('0 / 0')).toBeInTheDocument() // "PAGE" !== "Page" case-sensitively
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

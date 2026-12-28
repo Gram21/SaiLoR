@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * A seat is not a person. Large reviews keep a fixed number of readings per
@@ -14,15 +15,7 @@ import { render, screen } from '@testing-library/react'
  * 1" warning would fire on nearly every paper a reviewer is legitimately
  * supposed to be doing, and a guard that wrong teaches people to ignore it.
  */
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  getGit: () => null,
-}
+const mockPlatform = createMockPlatform({ kind: 'browser' })
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')

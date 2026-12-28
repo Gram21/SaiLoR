@@ -5,6 +5,7 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, createEvent, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * Component-level coverage for:
@@ -18,16 +19,10 @@ import userEvent from '@testing-library/user-event'
  */
 let pdfsPicked: { name: string; path?: string }[] = []
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   pickPdfs: async () => pdfsPicked,
-  relativePdfPaths: async (pdfs: { name: string }[]) => pdfs.map((p) => p.name),
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore, makePaperFromPdf, makeNode } = await import('../state/editorStore')

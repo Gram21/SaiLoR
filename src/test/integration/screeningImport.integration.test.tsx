@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { SaveHandle, OpenedProject, ProjectLocation } from '../../platform/adapter'
 import { annotationsDirOf, filesCollide } from '../../model/annotationsDir'
+import { createMockPlatform } from '../factories/platform'
 
 /**
  * A fourth integration test, same real-components style as the others in
@@ -21,58 +22,35 @@ import { annotationsDirOf, filesCollide } from '../../model/annotationsDir'
 
 let repoDir: string
 let projectJsonPath: string
+const moves: string[] = []
 
-const fakePlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (entries: unknown) => entries,
-  // Real fs read, standing in for the native "Open" dialog — mirrors how
-  // the other tests' `saveProject` writes for real instead of stubbing.
+const fakePlatform = createMockPlatform({
+  // Real fs read, standing in for the native "Open" dialog.
   openProject: async (): Promise<OpenedProject | null> => ({
     text: readFileSync(projectJsonPath, 'utf-8'),
     handle: { kind: 'electron', path: projectJsonPath },
     name: 'screening.json',
   }),
-  openRecent: async () => null,
   saveProject: async (text: string, handle: SaveHandle) => {
     writeFileSync(handle.path!, text)
     return handle
   },
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob:fake-pdf-source' }),
-  needsPdfFolderGrant: () => false,
-  grantPdfFolderAccess: async () => {},
-  // A real sibling path next to the screening JSON — no dialog needed, same
-  // as the real desktop adapter's own no-prompt implementation.
+  // A real sibling path next to the screening JSON.
   siblingProjectLocation: async (_source: SaveHandle, fileName: string): Promise<ProjectLocation> => ({
     handle: { kind: 'electron', path: join(repoDir, fileName) },
     name: fileName,
     path: join(repoDir, fileName),
   }),
-  pickProjectLocation: async () => null,
-  absolutePdfPaths: async (paths: string[]) => paths.map(() => undefined),
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-  getGit: () => null,
   // The main process's rule, over the real screening file next to it: a
   // folder is taken only by a project listing one of the same papers.
   annotationsDirUsers: async (_path: string, folder: string, paperIds: string[]) => {
     const raw: unknown = JSON.parse(readFileSync(projectJsonPath, 'utf-8'))
     return annotationsDirOf(raw) === folder && filesCollide(paperIds, false, raw) ? ['screening.json'] : []
   },
-  sharedAnnotations: async () => null,
   moveAnnotationsDir: async (_path: string, folder: string) => {
     moves.push(folder)
   },
-}
-const moves: string[] = []
+})
 
 vi.mock('../../platform', () => ({ getPlatform: () => fakePlatform }))
 

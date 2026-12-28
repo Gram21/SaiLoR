@@ -2,22 +2,9 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, cleanup, act } from '@testing-library/react'
 import { useEffect } from 'react'
-import type { RecentEntry, SaveHandle } from '../../platform/adapter'
-
-// Same localStorage polyfill as store.readingPosition.test.ts — reading
-// position is persisted the same per-machine way as the reviewer seat.
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
+import { MockResizeObserver } from '../test/factories/reactPdf'
 
 // jsdom performs no real layout, so every rect here is hand-modeled — but
 // modeled to actually behave like a real scrollable container, not just
@@ -45,13 +32,7 @@ Element.prototype.getBoundingClientRect = function (this: Element) {
   const top = cumulative - scrollTop
   return { left: 0, top, right: 800, bottom: top + height, width: 800, height, x: 0, y: top, toJSON() {} }
 }
-// jsdom implements neither of these.
-class StubResizeObserver {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = StubResizeObserver
+;(globalThis as { ResizeObserver?: unknown }).ResizeObserver = MockResizeObserver
 // jsdom has no real scrollIntoView; only the plain page-jump fallback path
 // (pages not mounted yet) still calls it — the primary rect-based path
 // drives `scrollTop` directly and is asserted on that instead.
@@ -95,34 +76,14 @@ vi.mock('react-pdf', () => ({
   },
 }))
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
+const mockPlatform = createMockPlatform({
   getPdfSource: async () => ({ url: 'blob:fake-pdf-source' }),
-  needsPdfFolderGrant: () => false,
-  grantPdfFolderAccess: async () => {},
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-  getGit: () => null,
-}
+})
 
-vi.mock('../../platform', () => ({ getPlatform: () => mockPlatform }))
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
-const { useStore } = await import('../../state/store')
-const { PdfViewer } = await import('../../components/PdfViewer')
+const { useStore } = await import('../state/store')
+const { PdfViewer } = await import('./PdfViewer')
 
 const schema = [{ name: 'A', type: 'string' as const }]
 const project = JSON.stringify({

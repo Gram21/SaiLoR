@@ -2,30 +2,20 @@ import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { DEMO_NO_PDF } from '../demo/text'
+import { createMockPlatform } from '../test/factories/platform'
+import { MockResizeObserver } from '../test/factories/reactPdf'
 
 vi.mock('../demo/mode', () => ({ DEMO_MODE: true }))
 vi.mock('react-pdf', () => ({ Document: () => null, Page: () => null }))
 vi.mock('../platform/pdfjs', () => ({}))
-vi.stubGlobal(
-  'ResizeObserver',
-  class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  },
-)
+vi.stubGlobal('ResizeObserver', MockResizeObserver)
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
+  kind: 'browser',
   getPdfSource: async (): Promise<{ url: string }> => {
     throw new Error(DEMO_NO_PDF)
   },
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')

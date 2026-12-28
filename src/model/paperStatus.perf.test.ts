@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { loadProject } from '../model/project'
+import { loadProject } from './project'
 import { useStore } from '../state/store'
-import type { AnnotationDef } from '../model/schema'
-import { annotationText } from '../model/annotations'
-import { completeness } from '../model/completeness'
+import type { AnnotationDef } from './schema'
+import { annotationText } from './annotations'
+import { completeness } from './completeness'
 
 /**
  * Measures, rather than assumes, the two things the PaperList perf work

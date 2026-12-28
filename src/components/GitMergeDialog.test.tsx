@@ -4,11 +4,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useStore } from '../state/store'
 import { useGitStore } from '../state/gitStore'
-import { conflictId, type FieldConflict } from '../git/merge'
+import { conflictId, type FieldConflict, type MergeTree } from '../git/merge'
+import { isForeignReview } from './ConflictResolutionDialog'
 import { GitMergeDialog } from './GitMergeDialog'
 
-// REQ-GIT-300: interactive conflict resolution. GitMergeDialog.test.ts already
-// covers the pure `isForeignReview` helper; this renders the actual dialog
+// REQ-GIT-300: interactive conflict resolution — renders the actual dialog
 // against a MergeTree with a conflict in the reviewer's own tree and one in
 // another reviewer's tree, and drives a resolution through the real UI.
 
@@ -109,5 +109,30 @@ describe('GitMergeDialog: resolving a conflicting row', () => {
 
     expect(useGitStore.getState().panel?.merge?.decided[mineConflict.id]).toBe(true)
     expect(useGitStore.getState().panel?.merge?.decided[otherReviewerConflict.id]).toBeUndefined()
+  })
+})
+
+// [utest->req~git-310~1]
+describe('isForeignReview (which merge rows "Use all mine" must not speak for)', () => {
+  it("is foreign when the tree is another reviewer's own", () => {
+    expect(isForeignReview({ kind: 'review', reviewer: '2' }, '1')).toBe(true)
+  })
+
+  it("is not foreign when the tree is the current seat's own", () => {
+    expect(isForeignReview({ kind: 'review', reviewer: '1' }, '1')).toBe(false)
+  })
+
+  it('is foreign when nobody has picked a seat yet — no seat owns it', () => {
+    expect(isForeignReview({ kind: 'review', reviewer: '1' }, null)).toBe(true)
+  })
+
+  const nonReviewTrees: MergeTree[] = [
+    { kind: 'project' },
+    { kind: 'paper' },
+    { kind: 'annotations' },
+  ]
+  it.each(nonReviewTrees)('is never foreign for a non-review tree (%o)', (tree) => {
+    expect(isForeignReview(tree, '1')).toBe(false)
+    expect(isForeignReview(tree, null)).toBe(false)
   })
 })

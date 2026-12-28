@@ -2,12 +2,13 @@ import '@testing-library/jest-dom/vitest'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync, unlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
-import type { GitPlatform, GitRun, GitStatus, BranchSwitchStart, GitBranch } from '../../git/types'
+import type { GitRun, BranchSwitchStart, GitBranch } from '../../git/types'
 import type { SaveHandle } from '../../platform/adapter'
+import { createRealGitPlatform, runGit } from '../factories/gitRepo'
+import { createMockPlatform } from '../factories/platform'
 
 /**
  * A third integration test in the same real-components-real-git style as
@@ -22,186 +23,107 @@ let repoDir: string
 let projectJsonPath: string
 let mainBranch: string
 
-function git(args: string[]) {
-  return execFileSync('git', args, { cwd: repoDir, encoding: 'utf8' })
-}
+const git = (args: string[]) => runGit(repoDir, args)
 
-const fakeGit: GitPlatform = {
-  probe: async () => ({ available: true, version: git(['--version']).trim(), error: '' }),
-  pickCloneDir: async () => null,
-  clone: async () => ({ ok: false, error: 'not supported in this test' }),
-  pickProjectIn: async () => null,
-  info: async () => ({
-    root: repoDir,
-    relPath: 'project.json',
-    branch: git(['branch', '--show-current']).trim() || null,
-    upstream: null,
-    hasHead: true, behind: null, annotationsDir: 'annotations',
-  }),
-  status: async (root): Promise<GitStatus> => {
-    const { parsePorcelain, capDiff } = await import('../../git/output')
-    const porcelain = execFileSync('git', ['status', '--porcelain=v1', '-z'], { cwd: root, encoding: 'utf8' })
-    const diffRaw = execFileSync('git', ['diff', 'HEAD', '--'], { cwd: root, encoding: 'utf8' })
-    const { text, truncated } = capDiff(diffRaw)
-    return { changes: parsePorcelain(porcelain), diff: text, diffTruncated: truncated }
-  },
-  commit: async (root, paths, message, amend): Promise<GitRun> => {
-    try {
-      execFileSync('git', ['add', ...(paths.length > 0 ? paths : ['-A'])], { cwd: root })
-      const stdout = execFileSync('git', ['commit', ...(amend ? ['--amend'] : []), '-m', message], {
-        cwd: root,
-        encoding: 'utf8',
-      })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; stdout?: Buffer; stderr?: Buffer; message: string }
-      return { ok: false, code: e.status ?? null, stdout: e.stdout?.toString() ?? '', stderr: e.stderr?.toString() ?? e.message }
-    }
-  },
-  lastCommitMessage: async () => null,
-  push: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  beginPull: async () => ({ kind: 'no-upstream', branch: null }),
-  beginMerge: async () => ({ kind: 'up-to-date' }),
-  previewMerge: async () => ({ kind: 'up-to-date' }),
-  undoMerge: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  logBegin: async () => ({ commits: [], truncated: false, error: null }),
-  logDiff: async () => ({ kind: 'initial' }),
-  finishPull: async () => ({ ok: false, code: null, stdout: '', stderr: 'not exercised — see beginBranchSwitch' }),
-  abortPull: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  headContent: async () => null,
-  workingContent: async () => null,
-  commitPartial: async () => ({ ok: false, code: null, stdout: '', stderr: 'not exercised — see headContent' }),
-  writeWorking: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  annotationAuthors: async () => ({ me: null, files: {} }),
-  repoSetupStatus: async () => ({ upToDate: true, needsConsent: false, paths: [] }),
-  applyRepoSetup: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  backgroundFetch: async () => ({ fetched: false, refused: false }),
-  stashList: async () => [],
-  stashPush: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashRestore: async () => ({ kind: 'restored' as const }),
-  stashDrop: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashBranch: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  branches: async (root): Promise<GitBranch[]> => {
-    const out = execFileSync('git', ['for-each-ref', '--format=%(refname:short)|%(HEAD)', 'refs/heads'], {
-      cwd: root,
-      encoding: 'utf8',
-    })
-    return out
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => {
-        const [name, head] = line.split('|')
-        return { name, current: head === '*', remote: false }
-      })
-  },
-  createBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  deleteBranch: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-  checkoutBranch: async (root, branch): Promise<GitRun> => {
-    try {
-      const stdout = execFileSync('git', ['checkout', branch, '--'], { cwd: root, encoding: 'utf8' })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; message: string }
-      return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
-    }
-  },
-  // Mirrors src-tauri/src/git.rs's real `git_branch_switch_begin` command: any
-  // dirty path outside the project's own file is refused; otherwise reads
-  // base/ours/theirs and stashes+checks out for real.
-  beginBranchSwitch: async (root, relPath, branch): Promise<BranchSwitchStart> => {
-    const st = await fakeGit.status(root)
-    const outOfScope = st.changes.filter((c) => c.path !== relPath)
-    if (outOfScope.length > 0) return { kind: 'other-files-dirty', paths: outOfScope.map((c) => c.path) }
-    if (st.changes.length === 0) return { kind: 'no-changes' }
-    const sourceBranch = execFileSync('git', ['symbolic-ref', '--short', '-q', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
-    if (!sourceBranch) return { kind: 'error', message: 'detached HEAD' }
-    const oldHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
-    const show = (rev: string) => {
+const fakeGit = createRealGitPlatform(() => repoDir, {
+  overrides: {
+    branches: async (root): Promise<GitBranch[]> => {
+      const out = runGit(root, ['for-each-ref', '--format=%(refname:short)|%(HEAD)', 'refs/heads'])
+      return out
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => {
+          const [name, head] = line.split('|')
+          return { name, current: head === '*', remote: false }
+        })
+    },
+    checkoutBranch: async (root, branch): Promise<GitRun> => {
       try {
-        return execFileSync('git', ['show', `${rev}:${relPath}`], { cwd: root, encoding: 'utf8' })
-      } catch {
-        return null
+        const stdout = runGit(root, ['checkout', branch, '--'])
+        return { ok: true, code: 0, stdout, stderr: '' }
+      } catch (err) {
+        const e = err as { status?: number; message: string }
+        return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
       }
-    }
-    const base = show(oldHead)
-    const ours = readFileSync(join(root, relPath), 'utf-8')
-    const theirs = show(branch)
-    if (theirs === null) return { kind: 'error', message: `"${relPath}" does not exist on branch "${branch}"` }
-    try {
-      execFileSync('git', ['stash', 'push', '-u', '-m', 'sailor: switching branch', '--', relPath], { cwd: root })
-    } catch (err) {
-      return { kind: 'error', message: String(err) }
-    }
-    try {
-      execFileSync('git', ['checkout', branch, '--'], { cwd: root })
-    } catch (err) {
-      execFileSync('git', ['stash', 'pop'], { cwd: root })
-      return { kind: 'error', message: String(err) }
-    }
-    return { kind: 'merge', sourceBranch, base, ours, theirs }
-  },
-  finishBranchSwitch: async (root, relPath, resolved): Promise<GitRun> => {
-    writeFileSync(join(root, relPath), resolved.metaText)
-    for (const f of resolved.files) {
-      const target = join(root, 'annotations', f.relPath)
-      if (f.text === null) {
+    },
+    // Mirrors src-tauri/src/git.rs's real `git_branch_switch_begin` command: any
+    // dirty path outside the project's own file is refused; otherwise reads
+    // base/ours/theirs and stashes+checks out for real.
+    beginBranchSwitch: async (root, relPath, branch): Promise<BranchSwitchStart> => {
+      const st = await fakeGit.status(root)
+      const outOfScope = st.changes.filter((c) => c.path !== relPath)
+      if (outOfScope.length > 0) return { kind: 'other-files-dirty', paths: outOfScope.map((c) => c.path) }
+      if (st.changes.length === 0) return { kind: 'no-changes' }
+      const sourceBranch = runGit(root, ['symbolic-ref', '--short', '-q', 'HEAD']).trim()
+      if (!sourceBranch) return { kind: 'error', message: 'detached HEAD' }
+      const oldHead = runGit(root, ['rev-parse', 'HEAD']).trim()
+      const show = (rev: string) => {
         try {
-          unlinkSync(target)
+          return runGit(root, ['show', `${rev}:${relPath}`])
         } catch {
-          // Nothing to delete — fine.
+          return null
         }
-        continue
       }
-      mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, f.text)
-    }
-    try {
-      const stdout = execFileSync('git', ['stash', 'drop'], { cwd: root, encoding: 'utf8' })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; message: string }
-      return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
-    }
+      const base = show(oldHead)
+      const ours = readFileSync(join(root, relPath), 'utf-8')
+      const theirs = show(branch)
+      if (theirs === null) return { kind: 'error', message: `"${relPath}" does not exist on branch "${branch}"` }
+      try {
+        runGit(root, ['stash', 'push', '-u', '-m', 'sailor: switching branch', '--', relPath])
+      } catch (err) {
+        return { kind: 'error', message: String(err) }
+      }
+      try {
+        runGit(root, ['checkout', branch, '--'])
+      } catch (err) {
+        runGit(root, ['stash', 'pop'])
+        return { kind: 'error', message: String(err) }
+      }
+      return { kind: 'merge', sourceBranch, base, ours, theirs }
+    },
+    finishBranchSwitch: async (root, relPath, resolved): Promise<GitRun> => {
+      writeFileSync(join(root, relPath), resolved.metaText)
+      for (const f of resolved.files) {
+        const target = join(root, 'annotations', f.relPath)
+        if (f.text === null) {
+          try {
+            unlinkSync(target)
+          } catch {
+            // Nothing to delete — fine.
+          }
+          continue
+        }
+        mkdirSync(dirname(target), { recursive: true })
+        writeFileSync(target, f.text)
+      }
+      try {
+        const stdout = runGit(root, ['stash', 'drop'])
+        return { ok: true, code: 0, stdout, stderr: '' }
+      } catch (err) {
+        const e = err as { status?: number; message: string }
+        return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
+      }
+    },
+    abortBranchSwitch: async (root, sourceBranch): Promise<GitRun> => {
+      try {
+        runGit(root, ['checkout', sourceBranch, '--'])
+        const stdout = runGit(root, ['stash', 'pop'])
+        return { ok: true, code: 0, stdout, stderr: '' }
+      } catch (err) {
+        const e = err as { status?: number; message: string }
+        return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
+      }
+    },
   },
-  abortBranchSwitch: async (root, sourceBranch): Promise<GitRun> => {
-    try {
-      execFileSync('git', ['checkout', sourceBranch, '--'], { cwd: root })
-      const stdout = execFileSync('git', ['stash', 'pop'], { cwd: root, encoding: 'utf8' })
-      return { ok: true, code: 0, stdout, stderr: '' }
-    } catch (err) {
-      const e = err as { status?: number; message: string }
-      return { ok: false, code: e.status ?? null, stdout: '', stderr: e.message }
-    }
-  },
-  discardFile: async () => ({ ok: false, code: null, stdout: '', stderr: 'not supported in this test' }),
-}
+})
 
-const fakePlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (entries: unknown) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
+const fakePlatform = createMockPlatform({
   saveProject: async (text: string, handle: SaveHandle) => {
     writeFileSync(handle.path!, text)
     return handle
   },
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob:fake-pdf-source' }),
-  needsPdfFolderGrant: () => false,
-  grantPdfFolderAccess: async () => {},
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
   getGit: () => fakeGit,
-}
+})
 
 vi.mock('../../platform', () => ({ getPlatform: () => fakePlatform }))
 
@@ -307,10 +229,7 @@ describe('branch switch carries uncommitted changes through a real conflict', ()
     // and/or a per-paper annotations/ file finishBranchSwitch just wrote) —
     // read every real change/untracked path `git status` reports, not just
     // what's already committed.
-    const changedPaths = execFileSync('git', ['status', '--porcelain=v1', '-z', '--untracked-files=all'], {
-      cwd: repoDir,
-      encoding: 'utf8',
-    })
+    const changedPaths = git(['status', '--porcelain=v1', '-z', '--untracked-files=all'])
       .split('\0')
       .filter(Boolean)
       .map((line) => line.slice(3))
