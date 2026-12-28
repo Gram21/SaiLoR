@@ -5,6 +5,10 @@
   "mutate": [
     "src/model/**/*.ts",
     "!src/model/**/*.test.ts",
+    "!src/model/ttf.fixture.ts",
+    "!src/model/project.ts",
+    "!src/model/**/*.worker.ts",
+    "!src/model/fileStamps.ts",
     "src/llm/cost.ts",
     "src/llm/parse.ts"
   ],

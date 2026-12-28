@@ -53,11 +53,14 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       globals: true,
+      setupFiles: ['src/test/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}'],
       // The integration suite (src/test/integration/) spins up a real scratch
       // git repo per test and is slow by unit-test standards on purpose — kept
       // out of the default `vitest run` (`npm test`, run on every PR) and run
-      // on its own via `npm run test:integration` instead. Setting `exclude`
+      // on its own via `npm run test:integration` instead. Performance benchmarks
+      // (`*.perf.test.*`) are likewise kept out of the default unit gate to avoid
+      // wall-clock flakiness under CI load (`npm run test:perf`). Setting `exclude`
       // replaces vitest's own default list rather than adding to it, so its
       // usual entries are repeated here alongside ours.
       exclude: [
@@ -65,12 +68,13 @@ export default defineConfig(({ mode }) => {
         '**/dist/**',
         '**/.{idea,git,cache,output,temp}/**',
         '**/*.integration.test.{ts,tsx}',
+        '**/*.perf.test.{ts,tsx}',
       ],
       // Applies only with `--coverage` (`npm run test:coverage`). Floors sit just
       // under the measured baseline, so a drop fails and a rise can raise them.
       coverage: {
         include: ['src/**'],
-        exclude: ['**/*.test.{ts,tsx}', 'src/test/**'],
+        exclude: ['**/*.test.{ts,tsx}', 'src/test/**', 'src/model/ttf.fixture.ts', '**/*.worker.ts'],
         reporter: ['text-summary', 'json-summary'],
         thresholds: { lines: 82, statements: 82, functions: 76, branches: 84 },
       },

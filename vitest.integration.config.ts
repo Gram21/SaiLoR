@@ -17,6 +17,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['src/test/integration/**/*.integration.test.tsx'],
+    setupFiles: ['src/test/setup.ts'],
+    include: ['src/test/integration/**/*.integration.test.{ts,tsx}'],
   },
 })

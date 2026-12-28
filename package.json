@@ -15,6 +15,7 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "stryker run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:perf": "vitest run --config vitest.perf.config.ts",
     "typecheck": "tsc -b --noEmit",
     "check:wiki": "node scripts/check-wiki-links.js",
     "check:site": "node scripts/check-site-links.js",
