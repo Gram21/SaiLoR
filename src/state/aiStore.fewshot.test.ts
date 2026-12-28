@@ -1,22 +1,10 @@
 // [utest->req~llm-450~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { PdfText } from '../model/pdfText'
 import type { AgentInput, AgentDeps, AgentResult } from '../llm/agent'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Few-shot examples from finished papers (REQ-LLM-450): which papers count as
@@ -37,45 +25,19 @@ vi.mock('../llm/agent', () => ({
   runAgent: (input: AgentInput, deps: AgentDeps) => runAgentMock(input, deps),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async (): Promise<LlmConfig[]> => [],
+const callLlm = vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>()
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
-  callLlm: vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+  callLlm,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('./store')
 const { useAiStore, fewShotCandidates } = await import('./aiStore')
 
-function cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c1', name: 'test', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
 
 const anthropicOk = (fields: unknown[]) => ({
   ok: true,
@@ -102,7 +64,7 @@ const st = () => useStore.getState()
 const ai = () => useAiStore.getState()
 
 beforeEach(() => {
-  mockPlatform.callLlm.mockReset()
+  callLlm.mockReset()
   runAgentMock.mockReset()
   nextPdfText = { text: 'paper text', pages: 1, empty: false }
   vi.stubGlobal(
@@ -186,13 +148,13 @@ describe('run: prompt mode sends the few-shot block and records the count applie
     const c = cfg({ attach: 'text' })
     useAiStore.setState({ configs: [c], selectedId: c.id, fewShot: true, fewShotCount: 5 })
 
-    mockPlatform.callLlm.mockResolvedValueOnce(
+    callLlm.mockResolvedValueOnce(
       anthropicOk([{ path: 'Summary', value: 'result', evidence: 'e', confidence: 0.9 }]),
     )
     await ai().run()
 
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(1)
-    const body = JSON.parse(mockPlatform.callLlm.mock.calls[0][0].body!)
+    expect(callLlm).toHaveBeenCalledTimes(1)
+    const body = JSON.parse(callLlm.mock.calls[0][0].body!)
     const system = body.system ?? body.messages?.find((m: { role: string }) => m.role === 'system')?.content
     expect(system).toContain('Worked examples from this review')
     expect(system).toContain('Finished, two fields')
@@ -207,10 +169,10 @@ describe('run: prompt mode sends the few-shot block and records the count applie
     const c = cfg({ attach: 'text' })
     useAiStore.setState({ configs: [c], selectedId: c.id, fewShot: false })
 
-    mockPlatform.callLlm.mockResolvedValueOnce(anthropicOk([]))
+    callLlm.mockResolvedValueOnce(anthropicOk([]))
     await ai().run()
 
-    const body = JSON.parse(mockPlatform.callLlm.mock.calls[0][0].body!)
+    const body = JSON.parse(callLlm.mock.calls[0][0].body!)
     const system = body.system ?? body.messages?.find((m: { role: string }) => m.role === 'system')?.content
     expect(system).not.toContain('Worked examples from this review')
   })

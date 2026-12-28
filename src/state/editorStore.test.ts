@@ -5,6 +5,8 @@ import {
   fromAnnotationDefs,
   moveNodeIn,
   isSelfOrDescendant,
+  nodePathNames,
+  parentUidOf,
   validateDraft,
   buildProjectJson,
   editorStateFromOpened,
@@ -540,5 +542,33 @@ describe('closing the editor without saving', () => {
 
     expect(useStore.getState().dirty).toBe(true)
     useStore.setState({ dirty: false })
+  })
+})
+
+describe('nodePathNames and parentUidOf (drag-move guard)', () => {
+  const tree = [
+    node('Study Type', { uid: 'a' }),
+    node('Findings', {
+      uid: 'b',
+      children: [
+        node('Claim', { uid: 'c' }),
+        node('Evidence', { uid: 'd', children: [node('Metric', { uid: 'e' })] }),
+      ],
+    }),
+  ]
+
+  it('names the path from the root down, or null when absent', () => {
+    expect(nodePathNames(tree, 'a')).toEqual(['Study Type'])
+    expect(nodePathNames(tree, 'c')).toEqual(['Findings', 'Claim'])
+    expect(nodePathNames(tree, 'e')).toEqual(['Findings', 'Evidence', 'Metric'])
+    expect(nodePathNames(tree, 'nope')).toBeNull()
+  })
+
+  it('distinguishes root (null), nested (parent uid), siblings, and absent (undefined)', () => {
+    expect(parentUidOf(tree, 'a')).toBeNull()
+    expect(parentUidOf(tree, 'c')).toBe('b')
+    expect(parentUidOf(tree, 'e')).toBe('d')
+    expect(parentUidOf(tree, 'nope')).toBeUndefined()
+    expect(parentUidOf(tree, 'c')).toBe(parentUidOf(tree, 'd'))
   })
 })

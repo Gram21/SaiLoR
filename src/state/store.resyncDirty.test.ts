@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
 import { t } from '../i18n'
+import { createMockGit, createMockPlatform } from '../test/factories/platform'
 
 const config = { schema: [{ name: 'Relevant', type: 'boolean' }] }
 const text = (value: boolean) =>
@@ -14,25 +15,19 @@ let onDisk = text(true)
 let finishUndo: (() => void) | null = null
 const handle: SaveHandle = { kind: 'electron', path: '/r/project.json' }
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   openRecent: async () => ({ text: onDisk, handle, name: 'project.json', corruptFiles: [] }),
-  getGit: () => ({
-    undoMerge: () =>
-      new Promise((r) => {
-        finishUndo = () => {
-          onDisk = text(false)
-          r({ ok: true, code: 0, stdout: '', stderr: '' })
-        }
-      }),
-    status: async () => ({ files: [] }),
-  }),
-}
+  getGit: () =>
+    createMockGit({
+      undoMerge: () =>
+        new Promise((r) => {
+          finishUndo = () => {
+            onDisk = text(false)
+            r({ ok: true, code: 0, stdout: '', stderr: '' })
+          }
+        }),
+    }),
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

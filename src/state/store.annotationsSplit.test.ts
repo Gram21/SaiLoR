@@ -1,29 +1,23 @@
 // [utest->req~plt-95~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { SaveHandle } from '../platform/adapter'
+import type { SharedAnnotations } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /** Opening a project whose annotations folder other project files next to it
  *  use too proposes a split, and carries it out only when the project is saved. */
-let shared: unknown = null
+let shared: SharedAnnotations | null = null
 let splitCalls: { path: string; plan: unknown }[] = []
 const PROJECT = (id: string, extra: object = {}) =>
   JSON.stringify({ version: 1, ...extra, config: { schema: [{ name: 'N', type: 'string' }] }, papers: [{ id, title: id, authors: [], pdf: `${id}.pdf` }] })
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  saveProject: async (_t: string, h: SaveHandle) => h,
+const mockPlatform = createMockPlatform({
   openRecent: async (path: string) => ({ text: PROJECT('p'), handle: { kind: 'electron' as const, path }, name: 'a.json' }),
   sharedAnnotations: async () => shared,
   splitAnnotations: async (path: string, plan: unknown) => {
     splitCalls.push({ path, plan })
     shared = null
   },
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 const { useStore } = await import('./store')
 

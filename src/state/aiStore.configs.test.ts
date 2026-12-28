@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * The reviewer can configure more than one named LLM target (e.g. "Claude —
@@ -13,21 +14,7 @@ import type { LlmConfig } from '../llm/types'
 
 let stored: LlmConfig[] = []
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
+const mockPlatform = createMockPlatform({
   listLlmConfigs: async () => stored,
   saveLlmConfig: async (config: LlmConfig) => {
     const saved = { ...config, hasKey: true }
@@ -39,24 +26,14 @@ const mockPlatform = {
     stored = stored.filter((c) => c.id !== id)
     return stored
   },
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useAiStore } = await import('./aiStore')
 
-function cfg(id: string, name: string): LlmConfig {
-  return {
-    id,
-    name,
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: false,
-  }
-}
+const cfg = (id: string, name: string) =>
+  makeLlmConfig({ id, name, baseUrl: '', model: 'claude-x', attach: 'text', hasKey: false })
 
 const st = () => useAiStore.getState()
 
@@ -135,5 +112,29 @@ describe('managing multiple named targets', () => {
 
     expect(st().configs.map((c) => c.id)).toEqual(['a'])
     expect(st().selectedId).toBe('a')
+  })
+})
+
+describe('stored confidence threshold', () => {
+  async function thresholdWith(storedValue: string | null): Promise<number> {
+    localStorage.clear()
+    if (storedValue !== null) localStorage.setItem('slr.llm.threshold', storedValue)
+    vi.resetModules()
+    const { useAiStore: freshStore } = await import('./aiStore')
+    return freshStore.getState().confidenceThreshold
+  }
+
+  it('uses the default when nothing is stored, not 0', async () => {
+    expect(await thresholdWith(null)).toBe(0.8)
+  })
+
+  it('uses the default for a blank or out-of-range value', async () => {
+    expect(await thresholdWith('')).toBe(0.8)
+    expect(await thresholdWith('7')).toBe(0.8)
+  })
+
+  it('keeps a valid stored value, including 0', async () => {
+    expect(await thresholdWith('0.5')).toBe(0.5)
+    expect(await thresholdWith('0')).toBe(0)
   })
 })

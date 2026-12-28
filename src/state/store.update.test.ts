@@ -1,19 +1,6 @@
 // [utest->req~plt-270~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * `checkForUpdate`'s native-update gate: `checkForNativeUpdate` (the call that
@@ -26,29 +13,10 @@ const checkForNativeUpdate = vi.fn(async () => ({ supported: true }))
 
 let osInfo: { platform: string; arch: string } | null = { platform: 'win32', arch: 'x64' }
 
-const mockPlatform = {
-  kind: 'tauri' as const,
+const mockPlatform = createMockPlatform({
   getOsInfo: () => osInfo,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
   checkForNativeUpdate,
-  downloadNativeUpdate: async () => {},
-  installNativeUpdate: async () => {},
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

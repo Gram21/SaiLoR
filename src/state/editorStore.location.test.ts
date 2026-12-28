@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import path from 'node:path'
 import type { ProjectLocation, SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * `changeLocation` (the editor's "Change…" button, and the same code `saveAs`
@@ -11,21 +12,15 @@ import type { ProjectLocation, SaveHandle } from '../platform/adapter'
  * so moving an *opened* project silently pointed every PDF at nothing.
  */
 let destination: ProjectLocation | null = null
+const saveProject = vi.fn(async (_t: string, h: SaveHandle) => h)
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
+const mockPlatform = createMockPlatform({
   openProject: async () => ({
     text: PROJECT,
     handle: { kind: 'electron' as const, path: '/reviews/a/review.json' },
     name: 'review.json',
   }),
-  openRecent: async () => null,
-  saveProject: vi.fn(async (_t: string, h: SaveHandle) => h),
+  saveProject,
   pickProjectLocation: async () => destination,
   // Mirrors the desktop adapter: re-anchor a JSON-relative path from one
   // project directory to another.
@@ -37,14 +32,7 @@ const mockPlatform = {
       path.relative(toDir, path.resolve(fromDir, rel)).split(path.sep).join('/'),
     )
   },
-  relativePdfPaths: async () => [],
-  getPdfSource: async () => ({ url: '' }),
-  pickPdfs: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore } = await import('./editorStore')
@@ -62,7 +50,7 @@ const PROJECT = JSON.stringify({
 describe('editor changeLocation re-derives PDF paths for a project opened from a file', () => {
   beforeEach(async () => {
     destination = null
-    mockPlatform.saveProject.mockClear()
+    saveProject.mockClear()
     await es().startEdit()
   })
 
@@ -86,6 +74,6 @@ describe('editor changeLocation re-derives PDF paths for a project opened from a
   it('saveAs returns false without calling saveProject when the picker is cancelled', async () => {
     destination = null
     expect(await es().saveAs()).toBe(false)
-    expect(mockPlatform.saveProject).not.toHaveBeenCalled()
+    expect(saveProject).not.toHaveBeenCalled()
   })
 })

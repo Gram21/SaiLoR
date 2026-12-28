@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * `fetchModels` is the one place this app ever asks a provider "what models do
@@ -14,36 +15,20 @@ import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 const calls: LlmHttpRequest[] = []
 let nextResponse: LlmHttpResponse = { ok: false, status: 500, body: '{}' }
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
   callLlm: async (request: LlmHttpRequest) => {
     calls.push(request)
     return nextResponse
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useAiStore } = await import('./aiStore')
 
-function cfg(provider: LlmConfig['provider'], over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
+const cfg = (provider: LlmConfig['provider'], over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({
     id: `c-${provider}`,
     name: 'test',
     provider,
@@ -52,8 +37,7 @@ function cfg(provider: LlmConfig['provider'], over: Partial<LlmConfig> = {}): Ll
     attach: 'text',
     hasKey: false,
     ...over,
-  }
-}
+  })
 
 const st = () => useAiStore.getState()
 

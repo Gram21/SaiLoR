@@ -11,6 +11,22 @@ afterEach(() => {
   delete tauriWindow.__TAURI_INTERNALS__
 })
 
+function makeBridge(overrides: Record<string, unknown> = {}): SlrBridge {
+  return {
+    setDirty: vi.fn(),
+    onRequestSave: vi.fn(),
+    saveComplete: vi.fn(),
+    onUndo: vi.fn(),
+    onRedo: vi.fn(),
+    onNativeUpdateProgress: vi.fn(),
+    onNativeUpdateDownloaded: vi.fn(),
+    onNativeUpdateError: vi.fn(),
+    onCloseProject: vi.fn(),
+    onOpenSettings: vi.fn(),
+    ...overrides,
+  } as unknown as SlrBridge
+}
+
 describe('useCloseGuard', () => {
   // [utest->req~plt-370~1]
   it('routes File > Close project through the store close request', () => {
@@ -18,22 +34,14 @@ describe('useCloseGuard', () => {
     const requestCloseProject = vi.fn()
     useStore.setState({ requestCloseProject })
     let onClose: () => void = () => {}
-    const bridge = {
-      setDirty: vi.fn(),
-      onRequestSave: vi.fn(),
-      saveComplete: vi.fn(),
-      onUndo: vi.fn(),
-      onRedo: vi.fn(),
-      onNativeUpdateProgress: vi.fn(),
-      onNativeUpdateDownloaded: vi.fn(),
-      onNativeUpdateError: vi.fn(),
-      onCloseProject: vi.fn((cb: () => void) => {
-        onClose = cb
-      }),
-      onOpenSettings: vi.fn(),
-    }
     tauriWindow.__TAURI_INTERNALS__ = {}
-    setBridge(bridge as unknown as SlrBridge)
+    setBridge(
+      makeBridge({
+        onCloseProject: vi.fn((cb: () => void) => {
+          onClose = cb
+        }),
+      }),
+    )
 
     renderHook(() => useCloseGuard())
     onClose()
@@ -45,22 +53,14 @@ describe('useCloseGuard', () => {
   it('opens Settings from the menu bar (REQ-UI-100)', () => {
     useStore.setState({ userSettingsOpen: false })
     let onSettings: () => void = () => {}
-    const bridge = {
-      setDirty: vi.fn(),
-      onRequestSave: vi.fn(),
-      saveComplete: vi.fn(),
-      onUndo: vi.fn(),
-      onRedo: vi.fn(),
-      onNativeUpdateProgress: vi.fn(),
-      onNativeUpdateDownloaded: vi.fn(),
-      onNativeUpdateError: vi.fn(),
-      onCloseProject: vi.fn(),
-      onOpenSettings: vi.fn((cb: () => void) => {
-        onSettings = cb
-      }),
-    }
     tauriWindow.__TAURI_INTERNALS__ = {}
-    setBridge(bridge as unknown as SlrBridge)
+    setBridge(
+      makeBridge({
+        onOpenSettings: vi.fn((cb: () => void) => {
+          onSettings = cb
+        }),
+      }),
+    )
 
     renderHook(() => useCloseGuard())
     onSettings()

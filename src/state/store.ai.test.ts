@@ -1,9 +1,9 @@
 // [utest->req~llm-470~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import { normalizeTree } from '../model/annotations'
 import { validateProject } from '../model/validate'
 import type { Suggestion } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * `applyAiSuggestions` is the only place where model output reaches the project
@@ -17,30 +17,7 @@ import type { Suggestion } from '../llm/types'
  * model which ignores the contract cannot corrupt the tree.
  */
 
-// The store reaches for a platform adapter at module scope (`recents: getPlatform()
-// .getRecents()`), and again on close/refresh. The stub therefore has to cover every
-// method the store touches — `checkRecents` in particular is called fire-and-forget,
-// so a missing stub shows up as an unhandled rejection rather than a failed test.
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-}
+const mockPlatform = createMockPlatform()
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

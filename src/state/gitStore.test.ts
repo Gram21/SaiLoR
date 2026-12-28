@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type {
   GitPlatform,
   GitRepoInfo,
@@ -15,6 +14,7 @@ import type {
   LogRevisionFetch,
 } from '../git/types'
 import { conflictId, type FieldConflict } from '../git/merge'
+import { createMockGit, createMockPlatform } from '../test/factories/platform'
 
 /**
  * `runPull`'s orchestration is the one place all the pieces of this feature
@@ -134,11 +134,8 @@ function fileContent(split: SplitProject, relPath: string): unknown {
   return f?.text ? JSON.parse(f.text) : undefined
 }
 
-const fakeGit: GitPlatform = {
+const fakeGit: GitPlatform = createMockGit({
   probe: async () => ({ available: true, version: 'git 2.43.0', error: '' }),
-  pickCloneDir: async () => null,
-  clone: async () => ({ ok: false, error: 'not used here' }),
-  pickProjectIn: async () => null,
   info: async () => infoResult,
   status: async () => ({ changes: statusChanges, diff: '', diffTruncated: false }),
   commit: async (root, paths, message, amend) => {
@@ -183,15 +180,6 @@ const fakeGit: GitPlatform = {
     logDiffCalls.push(rev)
     return logDiffResult
   },
-  annotationAuthors: async () => ({ me: null, files: {} }),
-  repoSetupStatus: async () => ({ upToDate: true, needsConsent: false, paths: [] }),
-  applyRepoSetup: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  backgroundFetch: async () => ({ fetched: false, refused: false }),
-  stashList: async () => [],
-  stashPush: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashRestore: async () => ({ kind: 'restored' as const }),
-  stashDrop: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
-  stashBranch: async () => ({ ok: true, code: 0, stdout: '', stderr: '' }),
   branches: async () => branchesResult,
   createBranch: async (root, name) => {
     createBranchCalls.push({ root, name })
@@ -218,38 +206,17 @@ const fakeGit: GitPlatform = {
     discardFileCalls.push({ root, relPath, projectRelPath })
     return discardFileResult
   },
-}
+})
 
 const REPO = { root: '/repo', relPath: 'review.json', branch: 'main', upstream: 'origin/main', hasHead: true, behind: null, annotationsDir: 'annotations' }
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
+const mockPlatform = createMockPlatform({
   openRecent: async (id: string) => {
     openedPaths.push(id)
     return { text: projectText('reloaded'), handle: { kind: 'electron' as const, path: id }, name: 'x.json' }
   },
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  pickPdfFolder: async () => [],
-  pickReferenceFile: async () => null,
-  relativePdfPaths: async () => [],
-  needsPdfFolderGrant: () => false,
-  grantPdfFolderAccess: async () => {},
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
   getGit: () => fakeGit,
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

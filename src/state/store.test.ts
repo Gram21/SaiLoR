@@ -89,3 +89,23 @@ describe('undo/redo', () => {
     expect(studyType()).toBeNull()
   })
 })
+
+describe('pdfFindRequest (REQ-LLM-460)', () => {
+  it('sets paperId/text with an incrementing nonce, clears explicitly, and clears on close', () => {
+    expect(st().pdfFindRequest).toBeNull()
+
+    st().requestPdfFind('p1', 'some quoted passage')
+    expect(st().pdfFindRequest).toEqual({ paperId: 'p1', text: 'some quoted passage', nonce: 1 })
+
+    // Re-requesting the same quote still bumps the nonce so PdfViewer notices a re-click.
+    st().requestPdfFind('p1', 'some quoted passage')
+    expect(st().pdfFindRequest?.nonce).toBe(2)
+
+    st().clearPdfFindRequest()
+    expect(st().pdfFindRequest).toBeNull()
+
+    st().requestPdfFind('p1', 'evidence text')
+    st().closeProject()
+    expect(st().pdfFindRequest).toBeNull()
+  })
+})

@@ -1,4 +1,5 @@
 import { getPlatform } from '../platform'
+import { stripIpcError } from '../platform/errors'
 import { t, getLanguage } from '../i18n'
 import { baseOf } from '../llm/providers'
 import { chatInputBudget, estimateTokens, fitPaperText } from '../llm/budget'
@@ -26,13 +27,7 @@ const THINK_RESERVE = 4096
 
 const AGENT_MIN_CONTEXT = 32_000
 
-/** Strip Electron's `Error invoking remote method '...': (Error: )?` wrapper. */
-export function stripIpcError(err: unknown): string {
-  return (err instanceof Error ? err.message : String(err)).replace(
-    /^Error invoking remote method '[^']*': (Error: )?/,
-    '',
-  )
-}
+export { stripIpcError }
 
 // [impl->req~llm-741~1]
 export function localTruncatedMessage(): string {

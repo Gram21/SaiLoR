@@ -8,21 +8,25 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { PdfFolderScan, SaveHandle } from '../platform/adapter'
 import type { PdfMeta } from '../model/pdfMeta'
+import { createMockPlatform } from '../test/factories/platform'
 
 let scan: PdfFolderScan = { files: [], known: [] }
 let meta: Record<string, PdfMeta> = {}
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  scanPdfFolder: vi.fn(async () => scan),
+const scanPdfFolder = vi.fn(async () => scan)
+const fetchWeb = vi.fn(async (url: string) => ({
+  ok: true,
+  status: 200,
+  url,
+  contentType: 'application/json',
+  body: JSON.stringify({ message: { title: ['From Crossref'] } }),
+  truncated: false,
+}))
+const mockPlatform = createMockPlatform({
+  scanPdfFolder,
   getPdfSource: vi.fn(async (path: string) => ({ url: path })),
-  fetchWeb: vi.fn(async () => ({ ok: true, status: 200, body: JSON.stringify({ message: { title: ['From Crossref'] } }) })),
-}
+  fetchWeb,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 vi.mock('../model/pdfMeta', () => ({ extractPdfMeta: async (bytes: ArrayBuffer) => meta[new TextDecoder().decode(bytes)] ?? {} }))
@@ -67,7 +71,7 @@ describe('scanPdfFolder', () => {
   it('matches files by hash, marks missing files and offers only new files', async () => {
     open()
     await st().scanPdfFolder()
-    expect(mockPlatform.scanPdfFolder).toHaveBeenCalledWith('pdfs', ['pdfs/a.pdf', 'pdfs/b.pdf'], handle)
+    expect(scanPdfFolder).toHaveBeenCalledWith('pdfs', ['pdfs/a.pdf', 'pdfs/b.pdf'], handle)
     expect(st().pdfProposals.map((p) => p.file.path)).toEqual(['pdfs/new.pdf', 'pdfs/other.pdf'])
     expect(st().pdfProposals[0].values).toEqual({ title: 'New Paper', authors: ['Ada'], doi: '10.1/x' })
     expect(st().pdfProposals[1].sources).toEqual({ title: 'filename' })
@@ -80,13 +84,13 @@ describe('scanPdfFolder', () => {
   it('sends nothing to Crossref while the setting is off', async () => {
     open()
     await st().scanPdfFolder()
-    expect(mockPlatform.fetchWeb).not.toHaveBeenCalled()
+    expect(fetchWeb).not.toHaveBeenCalled()
   })
 
   it('asks Crossref for the DOI when the setting is on', async () => {
     open({ crossrefLookup: true })
     await st().scanPdfFolder()
-    expect(mockPlatform.fetchWeb).toHaveBeenCalledWith('https://api.crossref.org/works/10.1%2Fx')
+    expect(fetchWeb).toHaveBeenCalledWith('https://api.crossref.org/works/10.1%2Fx')
     expect(st().pdfProposals[0].values.title).toBe('From Crossref')
     expect(st().pdfProposals[0].sources.title).toBe('crossref')
   })
@@ -104,7 +108,7 @@ describe('scanPdfFolder', () => {
 
   it('shows a readable error for a folder that does not exist', async () => {
     open()
-    mockPlatform.scanPdfFolder.mockRejectedValueOnce(new Error('not-found'))
+    scanPdfFolder.mockRejectedValueOnce(new Error('not-found'))
     await st().scanPdfFolder()
     expect(st().pdfScanError).toContain('pdfs')
     expect(st().pdfScanning).toBe(false)
@@ -113,7 +117,7 @@ describe('scanPdfFolder', () => {
   it('does nothing without a PDF folder', async () => {
     open({ pdfFolder: undefined })
     await st().scanPdfFolder(true)
-    expect(mockPlatform.scanPdfFolder).not.toHaveBeenCalled()
+    expect(scanPdfFolder).not.toHaveBeenCalled()
   })
 })
 

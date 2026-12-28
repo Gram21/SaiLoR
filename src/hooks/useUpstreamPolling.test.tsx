@@ -1,8 +1,10 @@
 // [utest->req~git-425~1]
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import { createMockPlatform } from '../test/factories/platform'
 
-vi.mock('../platform', () => ({ getPlatform: () => ({ kind: 'browser', getRecents: () => [], getGit: () => null }) }))
+const mockPlatform = createMockPlatform({ kind: 'browser' })
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useGitStore } = await import('../state/gitStore')
 const { useUpstreamPolling } = await import('./useUpstreamPolling')

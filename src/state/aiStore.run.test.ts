@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { PdfText } from '../model/pdfText'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * `run()` is the main annotation call: extract (or attach) the paper, send it,
@@ -24,31 +25,15 @@ vi.mock('../model/pdfText', () => ({
   extractPdfText: vi.fn(async () => nextPdfText),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
   callLlm: async (request: LlmHttpRequest) => {
     calls.push(request)
     return new Promise<LlmHttpResponse>((resolve) => {
       deferreds.push({ resolve })
     })
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
@@ -64,18 +49,8 @@ const PROJECT = JSON.stringify({
   papers: [{ id: 'p1', title: 'Paper One', authors: [], pdf: 'p1.pdf', annotations: {} }],
 })
 
-function cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c1', name: 'test', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
 
 const anthropicOk = (fields: unknown[]) => ({
   ok: true,

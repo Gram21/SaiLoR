@@ -2,24 +2,12 @@
 // [utest->req~llm-550~1]
 // [utest->req~llm-560~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { PdfText } from '../model/pdfText'
 import { resolveSchema } from '../model/schema'
 import type { FieldTarget } from '../llm/fields'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Classify mode (REQ-LLM-550: one `/v1/systemone` request per paper, eligible
@@ -33,27 +21,11 @@ vi.mock('../model/pdfText', () => ({
   extractPdfText: vi.fn(async () => nextPdfText),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
+const callLlm = vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>()
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
-  callLlm: vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+  callLlm,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
@@ -72,18 +44,8 @@ const PROJECT = JSON.stringify({
   papers: [{ id: 'p1', title: 'Paper One', authors: [], pdf: 'p1.pdf', annotations: {} }],
 })
 
-function chatCfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'chat1',
-    name: 'annotator',
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const chatCfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'chat1', name: 'annotator', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
 
 const schema = resolveSchema([
   { name: 'Relevant', type: 'boolean' },
@@ -97,18 +59,8 @@ function target(name: string): FieldTarget {
 
 const TARGETS: FieldTarget[] = [target('Relevant'), target('Notes')]
 
-function s1Cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 's1',
-    name: 'System One',
-    provider: 'systemone',
-    baseUrl: 'https://api.typesafe.ai',
-    model: 'jev-latest',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const s1Cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 's1', name: 'System One', provider: 'systemone', baseUrl: 'https://api.typesafe.ai', model: 'jev-latest', attach: 'text', ...over })
 
 const st = () => useStore.getState()
 const ai = () => useAiStore.getState()
@@ -135,7 +87,7 @@ function chatOk(fields: unknown[]): LlmHttpResponse {
 }
 
 beforeEach(() => {
-  mockPlatform.callLlm.mockReset()
+  callLlm.mockReset()
   nextPdfText = { text: 'paper text', pages: 1, empty: false }
   vi.stubGlobal(
     'fetch',
@@ -178,12 +130,12 @@ describe('classify mode', () => {
   it('sends one /v1/systemone request for the eligible field and reports the ineligible one as skipped', async () => {
     const config = s1Cfg()
     useAiStore.setState({ configs: [config], selectedId: config.id, mode: 'classify' })
-    mockPlatform.callLlm.mockResolvedValueOnce(s1Response(0.9))
+    callLlm.mockResolvedValueOnce(s1Response(0.9))
 
     await ai().run()
 
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(1)
-    const req = mockPlatform.callLlm.mock.calls[0][0]
+    expect(callLlm).toHaveBeenCalledTimes(1)
+    const req = callLlm.mock.calls[0][0]
     expect(req.url).toContain('/v1/systemone')
 
     expect(ai().rows).toHaveLength(1)
@@ -196,12 +148,12 @@ describe('classify mode', () => {
   it('ticks a row at or above the confidence threshold, and unticks one below it', async () => {
     const config = s1Cfg()
     useAiStore.setState({ configs: [config], selectedId: config.id, mode: 'classify', confidenceThreshold: 0.8 })
-    mockPlatform.callLlm.mockResolvedValueOnce(s1Response(0.9))
+    callLlm.mockResolvedValueOnce(s1Response(0.9))
     await ai().run()
     expect(ai().rows[0].checked).toBe(true)
 
-    mockPlatform.callLlm.mockReset()
-    mockPlatform.callLlm.mockResolvedValueOnce(s1Response(0.6)) // confidence = max(0.6, 0.4) = 0.6 < 0.8
+    callLlm.mockReset()
+    callLlm.mockResolvedValueOnce(s1Response(0.6)) // confidence = max(0.6, 0.4) = 0.6 < 0.8
     useAiStore.setState({ phase: 'setup', rows: [], notes: [] })
     await ai().run()
     expect(ai().rows[0].checked).toBe(false)
@@ -211,7 +163,7 @@ describe('classify mode', () => {
   it('records the System One prompt version on apply', async () => {
     const config = s1Cfg()
     useAiStore.setState({ configs: [config], selectedId: config.id, mode: 'classify', confidenceThreshold: 0.8 })
-    mockPlatform.callLlm.mockResolvedValueOnce(s1Response(0.9))
+    callLlm.mockResolvedValueOnce(s1Response(0.9))
     await ai().run()
     ai().apply()
     expect(useStore.getState().project!.papers[0].aiUsage[0].promptVersion).toBe('systemone-1')
@@ -232,7 +184,7 @@ describe('cross-check role', () => {
       crossCheckId: crossCheck.id,
       confidenceThreshold: 0.8,
     })
-    mockPlatform.callLlm.mockImplementation(async (req: LlmHttpRequest) => {
+    callLlm.mockImplementation(async (req: LlmHttpRequest) => {
       if (req.url.includes('/v1/systemone')) return s1Response(0.1) // confident "false" — disagrees with `true`
       return chatOk([{ path: 'Relevant', value: true, evidence: 'quote', confidence: 0.7 }])
     })
@@ -257,7 +209,7 @@ describe('cross-check role', () => {
     // Confidence kept at/above the threshold so this test isolates cross-check
     // agreement — REQ-LLM-580 would otherwise also untick a lower-confidence
     // prompt-mode row on its own.
-    mockPlatform.callLlm.mockImplementation(async (req: LlmHttpRequest) => {
+    callLlm.mockImplementation(async (req: LlmHttpRequest) => {
       if (req.url.includes('/v1/systemone')) return s1Response(0.95)
       return chatOk([{ path: 'Relevant', value: true, evidence: 'paper text', confidence: 0.9 }])
     })
@@ -278,7 +230,7 @@ describe('cross-check role', () => {
     })
     // Confidence kept at/above the (default) threshold — see the previous
     // test's note on isolating cross-check behavior from REQ-LLM-580.
-    mockPlatform.callLlm.mockImplementation(async (req: LlmHttpRequest) => {
+    callLlm.mockImplementation(async (req: LlmHttpRequest) => {
       if (req.url.includes('/v1/systemone')) return { ok: false, status: 400, body: 'boom' }
       return chatOk([{ path: 'Relevant', value: true, evidence: 'paper text', confidence: 0.9 }])
     })
@@ -300,10 +252,10 @@ describe('cross-check role', () => {
       crossCheckId: crossCheck.id,
       mode: 'classify',
     })
-    mockPlatform.callLlm.mockResolvedValueOnce(s1Response(0.9))
+    callLlm.mockResolvedValueOnce(s1Response(0.9))
 
     await ai().run()
 
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(1) // only the annotator's own call
+    expect(callLlm).toHaveBeenCalledTimes(1) // only the annotator's own call
   })
 })

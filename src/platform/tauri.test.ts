@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => setBridge(null))
 
 describe('tauriBridge', () => {
-  it('maps calls to the preload channel with named args', async () => {
+  it('maps calls to Tauri commands with named args', async () => {
     await tauriBridge.openProject()
     await tauriBridge.openPath('/r/p.json')
     await tauriBridge.saveProject('/r/p.json', null, [{ relPath: 'a', text: 'x' }])
@@ -89,7 +89,7 @@ describe('tauriBridge', () => {
     expect(unlisten).toHaveBeenCalled()
   })
 
-  it('keeps a single listener for on* registrations, like removeAllListeners in preload', async () => {
+  it('keeps a single listener for on* registrations, replacing the previous listener', async () => {
     const first = vi.fn()
     listenMock.mockResolvedValueOnce(first)
     tauriBridge.onUndo(() => {})

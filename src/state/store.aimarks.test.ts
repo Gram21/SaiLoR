@@ -1,9 +1,10 @@
 // [utest->req~llm-230~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
+import type { SaveHandle } from '../platform/adapter'
 import { serializeProject } from '../model/project'
 import { normalizeTree } from '../model/annotations'
 import type { Suggestion } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * The AI marks: the light-blue borders that tell the reviewer "the model wrote
@@ -20,33 +21,13 @@ import type { Suggestion } from '../llm/types'
  * value that is no longer there would be a lie.
  */
 
-// Same stub as store.ai.test.ts: the store grabs a platform adapter at module
-// scope and calls `checkRecents` fire-and-forget, so a missing method surfaces as
-// an unhandled rejection rather than a failed test.
 const saved: string[] = []
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
+const mockPlatform = createMockPlatform({
   saveProject: async (text: string, handle: SaveHandle) => {
     saved.push(text)
     return handle
   },
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

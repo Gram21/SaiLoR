@@ -1,33 +1,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
 
 let written: string[] = []
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   saveProject: async (text: string, handle: SaveHandle) => {
     written.push(text)
     return handle
   },
-  rebasePdfPaths: async (pdfPaths: string[]) => pdfPaths,
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore, activePerson, consolidationGateMissing, finishReady, STRICT_MANAGER } = await import('./store')

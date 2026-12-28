@@ -1,20 +1,13 @@
 // [utest->req~pdf-185~1]
 import { describe, it, expect, vi } from 'vitest'
-import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /** A project started from a screening project picks up the screeners' PDF
  *  highlights for its papers after it opens. */
 let source: { name: string; text: string } | null = null
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  saveProject: async (_t: string, h: SaveHandle) => h,
+const mockPlatform = createMockPlatform({
   screeningSource: async () => source,
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 const { useStore } = await import('./store')
 

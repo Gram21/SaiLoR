@@ -1,31 +1,35 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { RecentEntry } from '../platform/recents'
+import { createMockPlatform } from '../test/factories/platform'
 
 let saveResult = true
 let saved = 0
 let recents: RecentEntry[] = []
 /** Which ids the platform still considers reachable. */
 let existing = new Set<string>()
+let refreshedTitles: Record<string, string | undefined> = {}
 
-const mockPlatform = {
-  kind: 'electron' as const,
+const mockPlatform = createMockPlatform({
   getRecents: () => recents,
-  rememberProject: () => {},
   forgetRecent: (id: string) => {
     recents = recents.filter((r) => r.id !== id)
     return recents
   },
   checkRecents: async (entries: RecentEntry[]) =>
-    entries.map((e) => ({ ...e, available: existing.has(e.id) })),
-  getOsInfo: () => null,
+    entries.map((e) => ({
+      ...e,
+      available: existing.has(e.id),
+      ...(e.id in refreshedTitles ? { title: refreshedTitles[e.id] } : {}),
+    })),
   openProject: async () => ({ text: PROJECT, handle: { kind: 'electron' as const, path: '/opened.json' }, name: 'opened.json' }),
-  openRecent: async (id: string) => (existing.has(id) ? { text: PROJECT, handle: {}, name: id } : null),
+  openRecent: async (id: string) => (existing.has(id) ? { text: PROJECT, handle: { kind: 'electron' as const, path: id }, name: id } : null),
   saveProject: async () => ({ kind: 'electron' as const, path: '/x.json' }),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('./store')
+const { useAiStore } = await import('./aiStore')
 
 const PROJECT = JSON.stringify({
   version: 1,
@@ -43,6 +47,7 @@ beforeEach(() => {
   saved = 0
   recents = []
   existing = new Set()
+  refreshedTitles = {}
   // Stub save() so the close flow can be driven without real I/O. The prompt
   // flags are reset too: these tests share one store instance.
   useStore.setState({
@@ -134,10 +139,28 @@ describe('closing a project', () => {
     useStore.getState().requestCloseProject()
     expect(useStore.getState().closePromptOpen).toBe(false)
   })
+
+  it('closes (and so cancels) the AI dialog when the project is closed', () => {
+    useAiStore.setState({ open: true, phase: 'calling' })
+    useStore.getState().closeProject()
+    expect(useAiStore.getState().open).toBe(false)
+  })
 })
 
 // [utest->req~plt-150~1]
 describe('recents availability', () => {
+  it('updates recent titles in state from checkRecents results', async () => {
+    recents = [
+      { id: '/a.json', name: 'a.json', title: 'Old A' },
+      { id: '/b.json', name: 'b.json', title: 'Old B' },
+    ]
+    existing = new Set(['/a.json', '/b.json'])
+    refreshedTitles = { '/a.json': 'New A', '/b.json': undefined }
+
+    await useStore.getState().refreshRecents()
+
+    expect(useStore.getState().recents.map((r) => r.title)).toEqual(['New A', undefined])
+  })
   it('marks entries whose file is gone as unavailable, without dropping them', async () => {
     recents = [
       { id: '/here.json', name: 'here.json' },

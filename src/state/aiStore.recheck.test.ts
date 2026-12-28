@@ -2,22 +2,11 @@
 // [utest->req~llm-670~1]
 // [utest->req~llm-680~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
+import type { SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { AgentInput, AgentDeps, AgentResult } from '../llm/agent'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Opt-in re-check (REQ-LLM-660), agent-mode web search (REQ-LLM-670) and
@@ -34,37 +23,21 @@ vi.mock('../llm/agent', () => ({
   runAgent: (input: AgentInput, deps: AgentDeps) => runAgentMock(input, deps),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [] as LlmConfig[],
+const callLlm = vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>()
+const writeFeedback = vi.fn<(h: SaveHandle, name: string, content: string) => Promise<string | null>>()
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
-  callLlm: vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-  writeFeedback: vi.fn<(h: SaveHandle, name: string, content: string) => Promise<string | null>>(),
-}
+  callLlm,
+  writeFeedback,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('./store')
 const { useAiStore, batchCandidates } = await import('./aiStore')
 
-const cfg = (over: Partial<LlmConfig> = {}): LlmConfig => ({
-  id: 'c1', name: 'test', provider: 'anthropic', baseUrl: '', model: 'claude-x', attach: 'text', hasKey: true, ...over,
-})
+const cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c1', name: 'test', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
 
 const PROJECT = JSON.stringify({
   version: 1,
@@ -96,15 +69,15 @@ const CHECK = {
 
 /** Routes by request: the re-check prompt is the only one with a "Fields to check" section. */
 function mockLlm(fill: unknown = FILL, check: unknown = CHECK) {
-  mockPlatform.callLlm.mockImplementation(async (req) => (req.body?.includes('Fields to check') ? reply(check) : reply(fill)))
+  callLlm.mockImplementation(async (req) => (req.body?.includes('Fields to check') ? reply(check) : reply(fill)))
 }
 
 const HANDLE: SaveHandle = { kind: 'electron', path: '/proj/review.json' }
 
 beforeEach(() => {
-  mockPlatform.callLlm.mockReset()
-  mockPlatform.writeFeedback.mockReset()
-  mockPlatform.writeFeedback.mockResolvedValue('annotations/feedback/run-x.json')
+  callLlm.mockReset()
+  writeFeedback.mockReset()
+  writeFeedback.mockResolvedValue('annotations/feedback/run-x.json')
   runAgentMock.mockReset()
   vi.stubGlobal('fetch', vi.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(8) })))
   localStorage.clear()
@@ -154,7 +127,7 @@ describe('re-check run and apply', () => {
   it('makes no re-check call and leaves answers alone when off', async () => {
     mockLlm()
     await ai().run()
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(1)
+    expect(callLlm).toHaveBeenCalledTimes(1)
     expect(ai().recheckRows).toEqual([])
   })
 
@@ -162,7 +135,7 @@ describe('re-check run and apply', () => {
     mockLlm()
     ai().setRecheck(true)
     await ai().run()
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(2)
+    expect(callLlm).toHaveBeenCalledTimes(2)
     expect(ai().usage.calls).toBe(2)
     expect(ai().recheckRows).toHaveLength(1)
     expect(ai().recheckRows[0].checked).toBe(false)
@@ -177,7 +150,7 @@ describe('re-check run and apply', () => {
     ai().setAllPapers(true)
     await ai().run()
     // p1: fill + re-check, p2 (finished, nothing empty): re-check only.
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(3)
+    expect(callLlm).toHaveBeenCalledTimes(3)
     expect(ai().recheckRows.map((r) => r.paperId).sort()).toEqual(['p1', 'p2'])
     expect(ai().rows.map((r) => r.paperId)).toEqual(['p1'])
   })
@@ -285,7 +258,7 @@ describe('web search option (agent mode)', () => {
 
 describe('schema feedback', () => {
   const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve() }
-  const written = () => JSON.parse(mockPlatform.writeFeedback.mock.calls[0][2])
+  const written = () => JSON.parse(writeFeedback.mock.calls[0][2])
 
   async function reviewWithUntickedRow() {
     mockLlm({ ...FILL, schema_remarks: [{ path: 'Year', issue: 'Which year?', suggestion: 'say publication year' }] }, CHECK)
@@ -298,7 +271,7 @@ describe('schema feedback', () => {
     await flush()
     ai().closeDialog()
     await flush()
-    expect(mockPlatform.writeFeedback).toHaveBeenCalledTimes(1)
+    expect(writeFeedback).toHaveBeenCalledTimes(1)
     expect(ai().feedbackResult).toEqual({ path: 'annotations/feedback/run-x.json' })
   })
 
@@ -309,7 +282,7 @@ describe('schema feedback', () => {
     await flush()
     ai().closeDialog()
     await flush()
-    expect(mockPlatform.writeFeedback).toHaveBeenCalledTimes(1)
+    expect(writeFeedback).toHaveBeenCalledTimes(1)
     const fb = written()
     expect(fb.fields.find((f: { path: string }) => f.path === 'Year')).toMatchObject({ unticked: 1, applied: 0 })
   })
@@ -320,11 +293,11 @@ describe('schema feedback', () => {
     expect(ai().editRow(0, 2019)).toBeNull()
     ai().apply()
     await flush()
-    const raw = mockPlatform.writeFeedback.mock.calls[0][2]
+    const raw = writeFeedback.mock.calls[0][2]
     expect(raw).not.toContain('SECRET')
     expect(raw).not.toContain('paper text')
     expect(written().fields.find((f: { path: string }) => f.path === 'Year').edits).toEqual([{ ai: '2020', final: '2019' }])
-    expect(mockPlatform.writeFeedback.mock.calls[0][1]).toMatch(/^run-.*\.json$/)
+    expect(writeFeedback.mock.calls[0][1]).toMatch(/^run-.*\.json$/)
   })
 
   it('is skipped when the option is off, nothing is worth saving, or the platform returns null', async () => {
@@ -332,25 +305,25 @@ describe('schema feedback', () => {
     await ai().run()
     ai().apply()
     await flush()
-    expect(mockPlatform.writeFeedback).not.toHaveBeenCalled()
+    expect(writeFeedback).not.toHaveBeenCalled()
 
     useAiStore.setState({ saveFeedback: false })
     await reviewWithUntickedRow()
     ai().apply()
     await flush()
-    expect(mockPlatform.writeFeedback).not.toHaveBeenCalled()
+    expect(writeFeedback).not.toHaveBeenCalled()
 
     useAiStore.setState({ saveFeedback: true })
-    mockPlatform.writeFeedback.mockResolvedValue(null)
+    writeFeedback.mockResolvedValue(null)
     await reviewWithUntickedRow()
     ai().apply()
     await flush()
-    expect(mockPlatform.writeFeedback).toHaveBeenCalledTimes(1)
+    expect(writeFeedback).toHaveBeenCalledTimes(1)
     expect(ai().feedbackResult).toBeNull()
   })
 
   it('never blocks apply and leaves the project clean-state flag alone', async () => {
-    mockPlatform.writeFeedback.mockRejectedValue(new Error('disk full'))
+    writeFeedback.mockRejectedValue(new Error('disk full'))
     await reviewWithUntickedRow()
     ai().apply()
     expect(ai().phase).toBe('applied')
@@ -369,7 +342,7 @@ describe('prompt overrides in a run', () => {
     useStore.setState((s) => ({ project: { ...s.project!, promptOverrides: { role: 'You are a careful test reviewer.' } } }))
     mockLlm()
     await ai().run()
-    expect(mockPlatform.callLlm.mock.calls[0][0].body).toContain('You are a careful test reviewer.')
+    expect(callLlm.mock.calls[0][0].body).toContain('You are a careful test reviewer.')
     ai().apply()
     expect(st().project!.papers[0].aiUsage[0].promptVersion).toMatch(/^extract-1\+overrides-[0-9a-z]+$/)
   })

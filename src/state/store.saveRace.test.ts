@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
 import { loadProject } from '../model/project'
+import { createMockPlatform } from '../test/factories/platform'
 
 const config = { schema: [{ name: 'Relevant', type: 'boolean' }] }
 const paper = (id: string, value?: boolean) => ({
@@ -27,16 +28,8 @@ const opened = (path: string, body: string) => ({
   corruptFiles: [],
 })
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   pickProjectLocation: async () => ({ handle: { kind: 'electron' as const, path: '/as/project.json' }, name: 'as.json' }),
-  annotationsDirUsers: async () => [],
-  rebasePdfPaths: async (pdfPaths: string[]) => pdfPaths,
   openRecent: async (path: string) => {
     if (path === '/small/project.json') return opened(path, SMALL)
     if (path === '/other/project.json') return opened(path, OTHER)
@@ -53,7 +46,7 @@ const mockPlatform = {
     saves.push({ text: body, handle })
     return new Promise<SaveHandle>((r) => saveGates.push(() => r(handle)))
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

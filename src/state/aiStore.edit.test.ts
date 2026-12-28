@@ -3,23 +3,11 @@
 // [utest->req~llm-580~1]
 // [utest->req~llm-590~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { PdfText } from '../model/pdfText'
 import type { AgentInput, AgentDeps, AgentResult } from '../llm/agent'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * The human-in-the-loop review improvements: editing a proposal before
@@ -38,45 +26,19 @@ vi.mock('../llm/agent', () => ({
   runAgent: (input: AgentInput, deps: AgentDeps) => runAgentMock(input, deps),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async (): Promise<LlmConfig[]> => [],
+const callLlm = vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>()
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
-  callLlm: vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+  callLlm,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('./store')
 const { useAiStore } = await import('./aiStore')
 
-function cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c1', name: 'test', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
 
 function fakeAgentResult(over: Partial<AgentResult> = {}): AgentResult {
   return {
@@ -116,7 +78,7 @@ async function flush(times = 40) {
 }
 
 beforeEach(() => {
-  mockPlatform.callLlm.mockReset()
+  callLlm.mockReset()
   runAgentMock.mockReset()
   nextPdfText = { text: 'paper text', pages: 1, empty: false }
   vi.stubGlobal(
@@ -240,7 +202,7 @@ describe('prompt mode: confidence-aware default (REQ-LLM-580)', () => {
   it('starts a below-threshold row unticked and flagged, an above-threshold row ticked, and a no-confidence row ticked', async () => {
     const c = cfg({ attach: 'text' })
     useAiStore.setState({ configs: [c], selectedId: c.id, mode: 'prompt', confidenceThreshold: 0.8 })
-    mockPlatform.callLlm.mockResolvedValueOnce(
+    callLlm.mockResolvedValueOnce(
       anthropicOk([
         { path: 'Summary', value: 'low', evidence: 'e', confidence: 0.5 },
         { path: 'Count', value: 3, evidence: 'e', confidence: 0.95 },
@@ -260,7 +222,7 @@ describe('prompt mode: confidence-aware default (REQ-LLM-580)', () => {
   it('keeps a row with no reported confidence ticked', async () => {
     const c = cfg({ attach: 'text' })
     useAiStore.setState({ configs: [c], selectedId: c.id, mode: 'prompt', confidenceThreshold: 0.8 })
-    mockPlatform.callLlm.mockResolvedValueOnce(
+    callLlm.mockResolvedValueOnce(
       anthropicOk([{ path: 'Summary', value: 'no confidence', evidence: 'e', confidence: null }]),
     )
 

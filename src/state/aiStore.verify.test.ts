@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * `verifyConfig` is "Verify setup"'s one-word smoke test: it must save the
@@ -13,46 +14,20 @@ import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 let nextResponse: LlmHttpResponse = { ok: false, status: 500, body: '{}' }
 const savedKeys: Array<string | undefined> = []
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig, apiKey?: string) => {
     savedKeys.push(apiKey)
     return [{ ...config, hasKey: true }]
   },
-  deleteLlmConfig: async () => [],
   callLlm: async (_request: LlmHttpRequest) => nextResponse,
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useAiStore } = await import('./aiStore')
 
-function cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c-anthropic',
-    name: 'test',
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: false,
-    ...over,
-  }
-}
+const cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c-anthropic', name: 'test', baseUrl: '', model: 'claude-x', attach: 'text', hasKey: false, ...over })
 
 const st = () => useAiStore.getState()
 

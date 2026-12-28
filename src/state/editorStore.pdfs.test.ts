@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { PickedPdf, ProjectLocation } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * Adding PDFs goes through the platform (native/browser pickers), so the
@@ -18,14 +19,7 @@ vi.mock('../model/pdfMeta', () => ({
   extractPdfMeta: () => extractPdfMetaMock(),
 }))
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  // loadFromText records the open project as a recent once it knows its title.
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   pickPdfs: async () => picked,
   // Mirrors the desktop adapter: paths relative to the JSON's directory.
   relativePdfPaths: async (pdfs: PickedPdf[], location: ProjectLocation | null) => {
@@ -34,7 +28,7 @@ const mockPlatform = {
       ? p.path.slice(dir.length + 1)
       : p.name))
   },
-}
+})
 
 vi.mock('../platform', () => ({
   getPlatform: () => mockPlatform,

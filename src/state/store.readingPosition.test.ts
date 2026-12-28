@@ -1,20 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
-
-// Same localStorage polyfill as store.reviewers.test.ts — the reading
-// position is persisted the same per-machine way the reviewer seat is.
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * "Continue where you left off": `noteReadingPosition`/`loadFromText`'s use
@@ -24,26 +10,7 @@ if (typeof globalThis.localStorage === 'undefined') {
  * only applying when they happen to agree.
  */
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: '' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-}
+const mockPlatform = createMockPlatform()
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

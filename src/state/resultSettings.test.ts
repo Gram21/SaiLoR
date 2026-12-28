@@ -2,19 +2,6 @@ import { beforeEach, describe, it, expect } from 'vitest'
 import { DEFAULT_CONFIG } from '../model/diagram'
 import { loadDiagramConfig, loadGraphFilters, saveDiagramConfig, saveGraphFilters } from './resultSettings'
 
-if (typeof globalThis.localStorage === 'undefined') {
-  const store = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, String(v)),
-      removeItem: (k: string) => void store.delete(k),
-      clear: () => store.clear(),
-    },
-    configurable: true,
-  })
-}
-
 beforeEach(() => localStorage.clear())
 
 describe('result view settings', () => {

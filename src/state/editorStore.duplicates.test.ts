@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { ProjectLocation } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * The duplicate-review flow `importReferences` opens when `classifyImport`
@@ -13,23 +14,14 @@ import type { ProjectLocation } from '../platform/adapter'
  */
 let referencePicked: { text: string; name: string } | null = null
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  pickPdfs: async () => [],
-  pickPdfFolder: async () => [],
+const mockPlatform = createMockPlatform({
   pickReferenceFile: async () => referencePicked,
-  saveProject: async (_text: string, handle: unknown) => handle,
   pickProjectLocation: async (name: string): Promise<ProjectLocation> => ({
     handle: { kind: 'electron', path: `/reviews/${name}` },
     name,
     path: `/reviews/${name}`,
   }),
-}
+})
 
 vi.mock('../platform', () => ({
   getPlatform: () => mockPlatform,

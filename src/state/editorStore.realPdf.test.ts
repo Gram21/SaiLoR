@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import type { PickedPdf, ProjectLocation } from '../platform/adapter'
 import { pdfjs } from '../platform/pdfjs'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * `addPdfs` end to end against a **real** PDF, with nothing about pdfMeta
@@ -26,16 +27,10 @@ pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(
 
 let picked: PickedPdf[] = []
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   pickPdfs: async () => picked,
   relativePdfPaths: async (pdfs: PickedPdf[]) => pdfs.map((p) => `pdfs/${p.name}`),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

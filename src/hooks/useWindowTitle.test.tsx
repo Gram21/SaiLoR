@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import { createMockPlatform } from '../test/factories/platform'
 
 const setWindowTitle = vi.fn()
-vi.mock('../platform', () => ({
-  getPlatform: () => ({ kind: 'browser', getRecents: () => [], rememberProject: () => {}, setWindowTitle }),
-}))
+const mockPlatform = createMockPlatform({ kind: 'browser', setWindowTitle })
+vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('../state/store')
 const { useWindowTitle, windowTitle } = await import('./useWindowTitle')

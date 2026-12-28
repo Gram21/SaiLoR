@@ -1,22 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /** Captures what the editor writes, so the save split can be asserted. */
 let written: { text: string; handle: SaveHandle } | null = null
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  // loadFromText records the open project as a recent once it knows its title.
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   saveProject: async (text: string, handle: SaveHandle) => {
     written = { text, handle }
     return handle
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

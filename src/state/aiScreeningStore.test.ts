@@ -5,8 +5,9 @@
 // [utest->req~llm-741~1]
 // [utest->req~llm-742~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 let configs: LlmConfig[] = []
 let calls: LlmHttpRequest[] = []
@@ -17,24 +18,9 @@ vi.mock('../model/pdfText', () => ({
   extractPdfText: vi.fn(async () => ({ text: 'excerpt of the pdf', pages: 1, empty: false })),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
+const mockPlatform = createMockPlatform({
   listLlmConfigs: async () => configs,
   saveLlmConfig: async () => configs,
-  deleteLlmConfig: async () => [],
   callLlm: async (request: LlmHttpRequest) => {
     calls.push(request)
     const body = request.body ?? ''
@@ -42,7 +28,7 @@ const mockPlatform = {
     if (!key) throw new Error('no reply configured')
     return replies[key]()
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 vi.stubGlobal('fetch', async () => ({ arrayBuffer: async () => new ArrayBuffer(0) }))
@@ -51,8 +37,8 @@ const { useStore, aiMarkKey, fieldPath } = await import('./store')
 const { useAiStore } = await import('./aiStore')
 const { useAiScreeningStore, screeningCandidates, defaultChecked } = await import('./aiScreeningStore')
 
-const CHAT: LlmConfig = { id: 'c1', name: 'Chat', provider: 'anthropic', baseUrl: '', model: 'claude-x', attach: 'text', hasKey: true }
-const S1: LlmConfig = { id: 's1', name: 'S1', provider: 'systemone', baseUrl: 'https://s1.example', model: 'jev', attach: 'text', hasKey: true }
+const CHAT = makeLlmConfig({ id: 'c1', name: 'Chat', baseUrl: '', model: 'claude-x', attach: 'text' })
+const S1 = makeLlmConfig({ id: 's1', name: 'S1', provider: 'systemone', baseUrl: 'https://s1.example', model: 'jev', attach: 'text' })
 
 const chatReply = (obj: unknown): LlmHttpResponse => ({
   ok: true,
@@ -180,7 +166,7 @@ describe('run', () => {
 })
 
 describe('model input windows', () => {
-  const OLLAMA: LlmConfig = { id: 'o1', name: 'Local', provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'qwen3', attach: 'text', hasKey: false, noKey: true }
+  const OLLAMA = makeLlmConfig({ id: 'o1', name: 'Local', provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'qwen3', attach: 'text', hasKey: false, noKey: true })
 
   async function openOne(selectedId: string, engine: 'prompt' | 'classify' = 'prompt') {
     st().loadFromText(project({ reasons: Array.from({ length: 30 }, (_, i) => `Reason ${i}`) }), null, 'test.json')

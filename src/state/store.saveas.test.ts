@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import path from 'node:path'
 import type { SaveHandle, ProjectLocation } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * "Save as" moves the project file, and a paper's `pdf` is stored relative to
@@ -14,14 +15,7 @@ let destination: ProjectLocation | null = null
 let folderUsers: Record<string, string[]> = {}
 let collisionCalls: { destPath: string; folder: string }[] = []
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  // loadFromText records the open project as a recent once it knows its title.
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   pickProjectLocation: async () => destination,
   annotationsDirUsers: async (destPath: string, folder: string) => {
     collisionCalls.push({ destPath, folder })
@@ -40,7 +34,7 @@ const mockPlatform = {
       path.relative(toDir, path.resolve(fromDir, rel)).split(path.sep).join('/'),
     )
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

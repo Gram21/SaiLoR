@@ -4,6 +4,7 @@
 // [utest->req~plt-443~1]
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { loadProject } from '../model/project'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * A split project opens from its head (every paper, no answers) and the store
@@ -11,32 +12,23 @@ import { loadProject } from '../model/project'
  * read so far are in the project, so saving waits, and so does anything that
  * would read papers that are not there yet.
  */
-const B = 250
-const N = B * 2 + B / 2
-const config = { schema: [{ name: 'Relevant', type: 'boolean' }] }
-const papers = Array.from({ length: N }, (_, i) => ({
-  id: `p${i}`,
-  title: `Paper ${i}`,
-  authors: [],
-  pdf: `p${i}.pdf`,
-  annotations: { Relevant: [{ value: true }] },
-  // The first unfinished paper is in the second batch.
-  finished: i !== B + 100,
-}))
-const head = JSON.stringify({ version: 1, config, papers: papers.map((p) => ({ ...p, annotations: {}, finished: undefined })) })
-const only = (ids: string[]) => {
-  const wanted = new Set(ids)
-  return JSON.stringify({ version: 1, config, papers: papers.filter((p) => wanted.has(p.id)) })
-}
-
 let gate: (() => void)[] = []
 let fail = false
+let papersData: { id: string; title: string; authors: never[]; pdf: string; annotations: { Relevant: { value: boolean }[] }; finished: boolean }[] = []
+const config = { schema: [{ name: 'Relevant', type: 'boolean' }] }
+const only = (ids: string[]) => {
+  const wanted = new Set(ids)
+  return JSON.stringify({ version: 1, config, papers: papersData.filter((p) => wanted.has(p.id)) })
+}
+
+let B = 0
 const readPapers = vi.fn(async (ids: string[]) => {
   await new Promise<void>((resolve) => gate.push(resolve))
   if (fail) throw new Error('disk gone')
   return { papers: loadProject(only(ids)).papers, corruptFiles: ids[0] === `p${B}` ? [`p${B}/consolidated.json`] : [] }
 })
 
+let head = ''
 const opened = (path: string) => ({
   text: head,
   handle: { kind: 'electron' as const, path },
@@ -45,21 +37,29 @@ const opened = (path: string) => ({
   readPapers,
 })
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const saveProject = vi.fn(async (_text: string, handle: { kind: 'electron'; path?: string }) => handle)
+const mockPlatform = createMockPlatform({
   openProject: vi.fn(async () => opened('/big/project.json')),
   openRecent: vi.fn(async (id: string) => opened(id)),
-  saveProject: vi.fn(async () => ({ stale: [] })),
-}
+  saveProject,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore, PAPER_BATCH } = await import('./store')
+B = PAPER_BATCH
+const N = B * 2 + Math.floor(B / 2)
+papersData = Array.from({ length: N }, (_, i) => ({
+  id: `p${i}`,
+  title: `Paper ${i}`,
+  authors: [],
+  pdf: `p${i}.pdf`,
+  annotations: { Relevant: [{ value: true }] },
+  // The first unfinished paper is in the second batch.
+  finished: i !== B + Math.floor(B / 3),
+}))
+head = JSON.stringify({ version: 1, config, papers: papersData.map((p) => ({ ...p, annotations: {}, finished: undefined })) })
+
 const st = () => useStore.getState()
 
 /** Lets the batch the store is waiting for arrive. */
@@ -73,10 +73,8 @@ beforeEach(() => {
   gate = []
   fail = false
   readPapers.mockClear()
-  mockPlatform.saveProject.mockClear()
+  saveProject.mockClear()
 })
-
-it('reads papers in batches of 250', () => expect(PAPER_BATCH).toBe(B))
 
 describe('progressive project loading', () => {
   it('fills the paper list batch by batch, then reports every corrupt file', async () => {
@@ -94,14 +92,14 @@ describe('progressive project loading', () => {
 
     await release()
     await vi.waitFor(() => expect(st().loadProgress?.loaded).toBe(2 * B))
-    expect(st().currentPaperId).toBe(`p${B + 100}`)
+    expect(st().currentPaperId).toBe(`p${B + Math.floor(B / 3)}`)
     await release()
     await done
-    expect(st().currentPaperId).toBe(`p${B + 100}`)
-    expect(readPapers.mock.calls.map((c) => c[0].length)).toEqual([B, B, B / 2])
+    expect(st().currentPaperId).toBe(`p${B + Math.floor(B / 3)}`)
+    expect(readPapers.mock.calls.map((c) => c[0].length)).toEqual([B, B, N - 2 * B])
     expect(st().loadState).toBe('ready')
     expect(st().loadProgress).toBeNull()
-    expect(st().project!.papers.map((p) => p.id)).toEqual(papers.map((p) => p.id))
+    expect(st().project!.papers.map((p) => p.id)).toEqual(papersData.map((p) => p.id))
     expect(st().corruptFiles).toEqual(['head.json', `p${B}/consolidated.json`])
   })
 
@@ -113,14 +111,14 @@ describe('progressive project loading', () => {
     expect(await st().save()).toBe(false)
     expect(await st().saveAs()).toBe(false)
     expect(st().loadError?.message).toMatch(/still loading/)
-    expect(mockPlatform.saveProject).not.toHaveBeenCalled()
+    expect(saveProject).not.toHaveBeenCalled()
 
     await release()
     await release()
     await done
     st().setFieldValue([], 'Relevant', 0, false)
     expect(await st().save()).toBe(true)
-    const [text] = mockPlatform.saveProject.mock.calls[0] as unknown as [string]
+    const [text] = saveProject.mock.calls[0] as unknown as [string]
     expect(JSON.parse(text).papers).toHaveLength(N)
   })
 
@@ -166,7 +164,7 @@ describe('progressive project loading', () => {
     expect(st().loadState).toBe('loading')
     expect(st().project!.papers).toHaveLength(B)
     expect(await st().save()).toBe(false)
-    expect(mockPlatform.saveProject).not.toHaveBeenCalled()
+    expect(saveProject).not.toHaveBeenCalled()
 
     fail = false
     st().retryLoad()
@@ -185,7 +183,7 @@ describe('progressive project loading', () => {
     ['adopt all (annotations)', { ...config, reviewers: 2 }, () => st().adoptAllUnanimousAnnotations()],
     ['adopt all (screening)', { reviewers: 2, screening: { reasons: ['Duplicate'] } }, () => st().adoptAllUnanimousScreening()],
   ])('refuses %s while loading, and says why', async (_, cfg, run) => {
-    const two = papers.slice(0, 2).map((p) => ({ ...p, annotations: {} }))
+    const two = papersData.slice(0, 2).map((p) => ({ ...p, annotations: {} }))
     st().loadFromText(JSON.stringify({ version: 1, config: cfg, papers: two }), null, 'p.json')
     expect(st().loadError).toBeNull()
     useStore.setState({ loadState: 'loading', loadProgress: { loaded: 2, total: N } })

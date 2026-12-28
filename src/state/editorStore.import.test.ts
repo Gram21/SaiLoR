@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { PickedPdf, ProjectLocation } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * Covers the two bulk-import paths added alongside `addPdfs` — a whole folder
@@ -11,24 +12,16 @@ import type { PickedPdf, ProjectLocation } from '../platform/adapter'
 let folderPicked: PickedPdf[] = []
 let referencePicked: { text: string; name: string } | null = null
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  pickPdfs: async () => [],
+const mockPlatform = createMockPlatform({
   pickPdfFolder: async () => folderPicked,
   pickReferenceFile: async () => referencePicked,
-  saveProject: async (_text: string, handle: unknown) => handle,
   relativePdfPaths: async (pdfs: PickedPdf[], location: ProjectLocation | null) => {
     const dir = location?.path?.replace(/\/[^/]+$/, '') ?? ''
     return pdfs.map((p) =>
       p.path && dir && p.path.startsWith(dir + '/') ? p.path.slice(dir.length + 1) : p.name,
     )
   },
-}
+})
 
 vi.mock('../platform', () => ({
   getPlatform: () => mockPlatform,

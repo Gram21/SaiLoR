@@ -2,21 +2,15 @@
 // [utest->req~plt-90~1]
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /** The project editor's annotations folder: a plain folder name next to the
  *  file, used by no other project, and moved along when renamed. */
 let calls: string[] = []
 let users: Record<string, string[]> = {}
 const PROJECT = JSON.stringify({ version: 1, config: { schema: [{ name: 'N', type: 'string' }] }, papers: [] })
-const mockPlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
+const mockPlatform = createMockPlatform({
   openProject: async () => ({ text: PROJECT, handle: { kind: 'electron' as const, path: '/r/review.json' }, name: 'review.json' }),
-  openRecent: async () => null,
   saveProject: async (t: string, h: SaveHandle) => {
     calls.push(`save ${JSON.parse(t).annotationsDir ?? '-'}`)
     return h
@@ -25,9 +19,7 @@ const mockPlatform = {
   moveAnnotationsDir: async (_p: string, folder: string) => {
     calls.push(`move ${folder}`)
   },
-  pickProjectLocation: async () => null,
-  rebasePdfPaths: async (paths: string[]) => paths,
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 const { useEditorStore } = await import('./editorStore')
 const es = () => useEditorStore.getState()

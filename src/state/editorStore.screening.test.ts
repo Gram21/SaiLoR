@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { OpenedProject, ProjectLocation, SaveHandle } from '../platform/adapter'
 import { screeningStatus } from '../screening/status'
+import { createMockPlatform } from '../test/factories/platform'
 
 let openResult: OpenedProject | null = null
 let siblingResult: ProjectLocation | null = null
@@ -15,13 +16,7 @@ let siblingSuggested: string | null = null
 let relativeResult: string[] = []
 let relativeCalls: { pdfs: { name: string; path?: string }[]; location: ProjectLocation | null }[] = []
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   openProject: async () => openResult,
   pickProjectLocation: async () => pickResult,
   siblingProjectLocation: async (_handle: SaveHandle, suggested: string) => {
@@ -33,7 +28,7 @@ const mockPlatform = {
     relativeCalls.push({ pdfs, location })
     return relativeResult
   },
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { StaleSaveError, type SaveHandle } from '../platform/adapter'
 import { loadProject } from '../model/project'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * A save whose files changed on disk since the project was read writes
@@ -12,14 +13,7 @@ let diskText = ''
 let clash: string[] = []
 let written: string[] = []
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
-  pickProjectLocation: async () => null,
+const mockPlatform = createMockPlatform({
   saveProject: async (text: string, handle: SaveHandle) => {
     if (clash.length > 0) {
       const paths = clash
@@ -29,9 +23,8 @@ const mockPlatform = {
     written.push(text)
     return handle
   },
-  rebasePdfPaths: async (pdfPaths: string[]) => pdfPaths,
   openRecent: async (path: string) => ({ text: diskText, handle: { kind: 'electron' as const, path }, name: 'x.json' }),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * Bug: the native quit dialog's Save button and (on macOS/Chromium, where a
@@ -18,33 +19,17 @@ import type { SaveHandle } from '../platform/adapter'
  * a genuine behavioural check rather than a mock of the fix.
  */
 let duringSave: (() => void) | null = null
-const mockPlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
+const mockPlatform = createMockPlatform({
   openProject: async () => ({
     text: PROJECT,
     handle: { kind: 'electron' as const, path: '/reviews/a/review.json' },
     name: 'review.json',
   }),
-  openRecent: async () => null,
   saveProject: async (_t: string, h: SaveHandle) => {
     duringSave?.()
     return h
   },
-  pickProjectLocation: async () => null,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  relativePdfPaths: async () => [],
-  getPdfSource: async () => ({ url: '' }),
-  pickPdfs: async () => [],
-  listLlmConfigs: async () => [],
-  saveLlmConfig: async () => [],
-  deleteLlmConfig: async () => [],
-  callLlm: async () => ({ ok: true, status: 200, body: '{}' }),
-}
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore } = await import('./editorStore')

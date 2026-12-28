@@ -5,13 +5,8 @@ vi.mock('./mode', () => ({ DEMO_MODE: true }))
 
 // [utest->req~plt-450~1]
 describe('demo language', () => {
-  let stored: Map<string, string>
   beforeEach(() => {
-    stored = new Map()
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => stored.get(key) ?? null,
-      setItem: (key: string, value: string) => void stored.set(key, value),
-    })
+    localStorage.clear()
     Object.defineProperty(navigator, 'language', { value: 'de-DE', configurable: true })
   })
 
@@ -20,7 +15,7 @@ describe('demo language', () => {
   })
 
   it('keeps the language the visitor chose', () => {
-    stored.set('slr.language', 'de')
+    localStorage.setItem('slr.language', 'de')
     expect(loadLanguage()).toBe('de')
   })
 })

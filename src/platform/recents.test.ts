@@ -2,21 +2,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { readRecents, pushRecent, removeRecent, shortenPath, MAX_RECENTS } from './recents'
 
-// The test environment provides no localStorage (recents.ts guards for exactly
-// that), so stand one up before importing anything that touches it.
-if (typeof globalThis.localStorage === 'undefined') {
-  const store = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, String(v)),
-      removeItem: (k: string) => void store.delete(k),
-      clear: () => store.clear(),
-    },
-    configurable: true,
-  })
-}
-
 const KEY = 'test.recents'
 
 describe('shortenPath', () => {

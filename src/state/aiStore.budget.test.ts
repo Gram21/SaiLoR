@@ -3,24 +3,13 @@
 // [utest->req~llm-742~1]
 // [utest->req~llm-743~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { PdfText } from '../model/pdfText'
 import { resolveSchema } from '../model/schema'
 import type { FieldTarget } from '../llm/fields'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import type { LocalRuntimeApi } from '../platform/localRuntime'
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Input-window budgeting (REQ-LLM-740), never using truncated input
@@ -38,28 +27,12 @@ const localRuntime = {
   start: vi.fn(async (_id: string) => ({})),
 }
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
+const callLlm = vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>()
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
-  callLlm: vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-  localRuntime,
-}
+  callLlm,
+  localRuntime: localRuntime as unknown as LocalRuntimeApi,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
@@ -83,12 +56,10 @@ const PROJECT = JSON.stringify({
   papers: [{ id: 'p1', title: 'Paper One', authors: [], abstract: 'An abstract.', pdf: 'p1.pdf', annotations: {} }],
 })
 
-const chatCfg = (over: Partial<LlmConfig> = {}): LlmConfig => ({
-  id: 'c1', name: 'annotator', provider: 'anthropic', baseUrl: '', model: 'claude-x', attach: 'text', hasKey: true, ...over,
-})
-const s1Cfg = (over: Partial<LlmConfig> = {}): LlmConfig => ({
-  id: 's1', name: 'S1', provider: 'systemone', baseUrl: 'http://localhost:8080', model: 'laya', attach: 'text', hasKey: true, ...over,
-})
+const chatCfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c1', name: 'annotator', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
+const s1Cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 's1', name: 'S1', provider: 'systemone', baseUrl: 'http://localhost:8080', model: 'laya', attach: 'text', ...over })
 
 const st = () => useStore.getState()
 const ai = () => useAiStore.getState()
@@ -119,11 +90,11 @@ const schema = resolveSchema(SCHEMA as never)
 const target = (name: string): FieldTarget => ({ path: name, def: schema.find((d) => d.name === name)!, value: undefined })
 const ALL_TARGETS = SCHEMA.map((f) => target(f.name))
 
-const bodyOf = (i = 0) => JSON.parse(mockPlatform.callLlm.mock.calls[i][0].body!)
+const bodyOf = (i = 0) => JSON.parse(callLlm.mock.calls[i][0].body!)
 const userTextOf = (i = 0) => bodyOf(i).messages[0].content[0].text as string
 
 beforeEach(() => {
-  mockPlatform.callLlm.mockReset()
+  callLlm.mockReset()
   localRuntime.status.mockClear()
   localRuntime.start.mockClear()
   nextPdfText = { text: pagedText(10), pages: 10, empty: false }
@@ -145,7 +116,7 @@ describe('prompt mode fits the paper to the window', () => {
   it('sends everything when the window is unknown', async () => {
     const c = chatCfg()
     useAiStore.setState({ configs: [c], selectedId: c.id })
-    mockPlatform.callLlm.mockResolvedValueOnce(chatOk())
+    callLlm.mockResolvedValueOnce(chatOk())
     await ai().run()
     expect(userTextOf()).toContain('[page 10]')
     expect(ai().fitByPaper).toEqual({})
@@ -154,7 +125,7 @@ describe('prompt mode fits the paper to the window', () => {
   it('trims trailing pages, records the fit and notes it in the review', async () => {
     const c = chatCfg({ contextTokens: 9000 })
     useAiStore.setState({ configs: [c], selectedId: c.id })
-    mockPlatform.callLlm.mockResolvedValueOnce(chatOk())
+    callLlm.mockResolvedValueOnce(chatOk())
     await ai().run()
     const text = userTextOf()
     expect(text).toContain('[page 1]')
@@ -168,7 +139,7 @@ describe('prompt mode fits the paper to the window', () => {
     const c = chatCfg({ contextTokens: 3000 })
     useAiStore.setState({ configs: [c], selectedId: c.id })
     await ai().run()
-    expect(mockPlatform.callLlm).not.toHaveBeenCalled()
+    expect(callLlm).not.toHaveBeenCalled()
     expect(ai().phase).toBe('error')
     expect(ai().error).toMatch(/window \(3,000 tokens\) is too small for this schema\/prompt; raise the context or use fewer examples/)
   })
@@ -177,18 +148,18 @@ describe('prompt mode fits the paper to the window', () => {
     const c = chatCfg({ contextTokens: 9000 })
     useAiStore.setState({ configs: [c], selectedId: c.id, recheck: true })
     st().setFieldValue([], 'Summary', 0, 'old')
-    mockPlatform.callLlm.mockImplementation(async (req) =>
+    callLlm.mockImplementation(async (req) =>
       req.body?.includes('Fields to check') ? chatOk({ checks: [] }) : chatOk(),
     )
     await ai().run()
-    expect(mockPlatform.callLlm).toHaveBeenCalledTimes(2)
+    expect(callLlm).toHaveBeenCalledTimes(2)
     for (const i of [0, 1]) expect(userTextOf(i)).not.toContain('[page 10]')
   })
 
   it('leaves PDF delivery alone', async () => {
     const c = chatCfg({ contextTokens: 3000, attach: 'pdf' })
     useAiStore.setState({ configs: [c], selectedId: c.id })
-    mockPlatform.callLlm.mockResolvedValueOnce(chatOk())
+    callLlm.mockResolvedValueOnce(chatOk())
     await ai().run()
     expect(ai().phase).toBe('review')
     expect(ai().fitByPaper).toEqual({})
@@ -204,14 +175,14 @@ describe('Ollama', () => {
     expect(startBlocker('prompt', c)).toMatch(/Set 'Context to use'/)
     useAiStore.setState({ configs: [c], selectedId: c.id })
     await ai().run()
-    expect(mockPlatform.callLlm).not.toHaveBeenCalled()
+    expect(callLlm).not.toHaveBeenCalled()
     expect(ai().error).toMatch(/Context to use/)
   })
 
   it('fails the paper and applies nothing when the server cut the prompt', async () => {
     const c = ollama({ contextTokens: 16384 })
     useAiStore.setState({ configs: [c], selectedId: c.id })
-    mockPlatform.callLlm.mockResolvedValueOnce({
+    callLlm.mockResolvedValueOnce({
       ok: true,
       status: 200,
       body: JSON.stringify({
@@ -257,10 +228,10 @@ describe('Classify with a small-window model', () => {
   it('sends several requests, merges them and reports what it left to the reviewer', async () => {
     const c = s1Cfg()
     useAiStore.setState({ configs: [c], selectedId: c.id, mode: 'classify' })
-    mockPlatform.callLlm.mockImplementation(s1Echo)
+    callLlm.mockImplementation(s1Echo)
     await ai().run()
 
-    const n = mockPlatform.callLlm.mock.calls.length
+    const n = callLlm.mock.calls.length
     expect(n).toBeGreaterThan(1)
     expect(ai().rows).toHaveLength(14)
     expect(ai().usage).toEqual({ calls: n, inputTokens: 7 * n, outputTokens: 2 * n })
@@ -273,7 +244,7 @@ describe('Classify with a small-window model', () => {
     const c = s1Cfg({ systemOneFlavor: 'cloudflare', accountId: 'nope', model: 'clef' })
     useAiStore.setState({ configs: [c], selectedId: c.id, mode: 'classify' })
     await ai().run()
-    expect(mockPlatform.callLlm).not.toHaveBeenCalled()
+    expect(callLlm).not.toHaveBeenCalled()
     expect(ai().error).toMatch(/Cloudflare account id/)
   })
 
@@ -281,7 +252,7 @@ describe('Classify with a small-window model', () => {
     const annotator = chatCfg()
     const s1 = s1Cfg()
     useAiStore.setState({ configs: [annotator, s1], selectedId: annotator.id, crossCheckId: s1.id, targets: [target('Field 00')] })
-    mockPlatform.callLlm.mockImplementation(async (req) =>
+    callLlm.mockImplementation(async (req) =>
       req.url.includes('/v1/systemone')
         ? s1Echo(req)
         : chatOk({ fields: [{ path: 'Field 00', value: true, evidence: 'lorem', confidence: 0.9 }], skipped: [] }),
@@ -299,7 +270,7 @@ describe('managed local models', () => {
     useAiStore.setState({ configs: [c], selectedId: c.id, mode: 'classify', targets: [target('Field 00')] })
     const phases: string[] = []
     const off = useAiStore.subscribe((s) => { if (phases.at(-1) !== s.phase) phases.push(s.phase) })
-    mockPlatform.callLlm.mockImplementation(s1Echo)
+    callLlm.mockImplementation(s1Echo)
     await ai().run()
     off()
     expect(localRuntime.start).toHaveBeenCalledWith('laya-en-q8')
@@ -315,7 +286,7 @@ describe('managed local models', () => {
       new Error("Error invoking remote method 'local:start': Error: No llama.cpp runtime is installed."),
     )
     await ai().run()
-    expect(mockPlatform.callLlm).not.toHaveBeenCalled()
+    expect(callLlm).not.toHaveBeenCalled()
     expect(ai().error).toBe('Could not start laya: No llama.cpp runtime is installed.')
   })
 })

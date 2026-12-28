@@ -1,20 +1,8 @@
 // [utest->req~llm-540~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig } from '../llm/types'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Goal A: role assignment (annotator/judge/cross-check) is remembered per
@@ -23,27 +11,10 @@ if (typeof globalThis.localStorage === 'undefined') {
  * belongs, or vice versa.
  */
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async (): Promise<LlmConfig[]> => [],
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
   callLlm: vi.fn(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
@@ -59,13 +30,8 @@ function projectJson(title: string, paperId: string) {
   })
 }
 
-function chatCfg(id: string): LlmConfig {
-  return { id, name: id, provider: 'anthropic', baseUrl: '', model: 'claude-x', attach: 'text', hasKey: true }
-}
-
-function s1Cfg(id: string): LlmConfig {
-  return { id, name: id, provider: 'systemone', baseUrl: '', model: 'jev-latest', attach: 'text', hasKey: true }
-}
+const chatCfg = (id: string) => makeLlmConfig({ id, name: id, baseUrl: '', model: 'claude-x', attach: 'text' })
+const s1Cfg = (id: string) => makeLlmConfig({ id, name: id, provider: 'systemone', baseUrl: '', model: 'jev-latest', attach: 'text' })
 
 const st = () => useStore.getState()
 const ai = () => useAiStore.getState()

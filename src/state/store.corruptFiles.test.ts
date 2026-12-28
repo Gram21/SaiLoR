@@ -1,5 +1,6 @@
 // [utest->req~plt-62~1]
 import { describe, it, expect, vi } from 'vitest'
+import { createMockPlatform } from '../test/factories/platform'
 
 /**
  * An annotation file that isn't valid JSON (a leftover git merge conflict is
@@ -22,16 +23,10 @@ const opened = (path: string) => ({
   corruptFiles,
 })
 
-const mockPlatform = {
-  kind: 'electron' as const,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
-  getOsInfo: () => null,
+const mockPlatform = createMockPlatform({
   openProject: async () => opened('/x.json'),
   openRecent: async (id: string) => opened(id),
-}
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 

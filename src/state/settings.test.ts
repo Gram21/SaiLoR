@@ -25,38 +25,10 @@ import {
  * Appearance settings (theme, font scale, pane widths, autosave) persist
  * across restarts via localStorage. This pins the round-trip and the defaults
  * used when nothing (or something unusable) is stored.
- *
- * jsdom's `localStorage` is disabled for the "about:blank" origin this test
- * environment runs under (no `environmentOptions.jsdom.url` is configured), so
- * a minimal in-memory stand-in is installed here — the exact scenario
- * `safeGet`/`safeSet`'s try/catch in settings.ts exists for ("private mode /
- * disabled storage"), which this incidentally also exercises for real.
  */
 
-class MemoryStorage implements Storage {
-  private store = new Map<string, string>()
-  get length() {
-    return this.store.size
-  }
-  getItem(key: string) {
-    return this.store.has(key) ? this.store.get(key)! : null
-  }
-  setItem(key: string, value: string) {
-    this.store.set(key, value)
-  }
-  removeItem(key: string) {
-    this.store.delete(key)
-  }
-  clear() {
-    this.store.clear()
-  }
-  key(index: number) {
-    return [...this.store.keys()][index] ?? null
-  }
-}
-
 beforeEach(() => {
-  vi.stubGlobal('localStorage', new MemoryStorage())
+  localStorage.clear()
 })
 
 describe('theme', () => {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { SaveHandle } from '../platform/adapter'
 import { loadProject } from '../model/project'
+import { createMockGit, createMockPlatform } from '../test/factories/platform'
 
 /**
  * A saved schema change is a new schema version, recording the renames and
@@ -10,33 +11,32 @@ import { loadProject } from '../model/project'
 let saved: string[] = []
 let projectText = ''
 let headText: string | null | undefined = undefined // undefined: not a repository
-const mockPlatform = {
-  kind: 'electron' as const,
-  getOsInfo: () => null,
-  getRecents: () => [],
-  rememberProject: () => {},
-  forgetRecent: () => [],
-  checkRecents: async (e: unknown[]) => e,
+const mockPlatform = createMockPlatform({
   openProject: async () => ({
     text: projectText,
     handle: { kind: 'electron' as const, path: '/r/review.json' },
     name: 'review.json',
   }),
-  openRecent: async () => null,
   saveProject: async (t: string, h: SaveHandle) => {
     saved.push(t)
     return h
   },
-  pickProjectLocation: async () => null,
-  rebasePdfPaths: async (paths: string[]) => paths,
   getGit: () =>
     headText === undefined
       ? null
-      : {
-          info: async () => ({ root: '/r', relPath: 'review.json' }),
-          headContent: async () => headText,
-        },
-}
+      : createMockGit({
+          info: async () => ({
+            root: '/r',
+            relPath: 'review.json',
+            branch: 'main',
+            upstream: null,
+            hasHead: true,
+            behind: null,
+            annotationsDir: 'annotations',
+          }),
+          headContent: async () => headText ?? null,
+        }),
+})
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useEditorStore, pendingSchemaMoves } = await import('./editorStore')

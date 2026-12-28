@@ -2,23 +2,11 @@
 // [utest->req~llm-470~1]
 // [utest->req~llm-500~1]
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { RecentEntry, SaveHandle } from '../platform/adapter'
 import type { LlmConfig, LlmHttpRequest, LlmHttpResponse } from '../llm/types'
 import type { PdfText } from '../model/pdfText'
 import type { AgentInput, AgentDeps, AgentResult } from '../llm/agent'
-
-if (typeof globalThis.localStorage === 'undefined') {
-  const backing = new Map<string, string>()
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (k: string) => backing.get(k) ?? null,
-      setItem: (k: string, v: string) => void backing.set(k, String(v)),
-      removeItem: (k: string) => void backing.delete(k),
-      clear: () => backing.clear(),
-    },
-    configurable: true,
-  })
-}
+import { createMockPlatform } from '../test/factories/platform'
+import { makeLlmConfig } from '../test/factories/fixtures'
 
 /**
  * Everything `run()` does beyond the single-paper prompt-mode flow already
@@ -38,45 +26,19 @@ vi.mock('../llm/agent', () => ({
   runAgent: (input: AgentInput, deps: AgentDeps) => runAgentMock(input, deps),
 }))
 
-const mockPlatform = {
-  kind: 'browser' as const,
-  getOsInfo: () => null,
-  getRecents: () => [] as RecentEntry[],
-  rememberProject: () => {},
-  forgetRecent: () => [] as RecentEntry[],
-  checkRecents: async (entries: RecentEntry[]) => entries,
-  openProject: async () => null,
-  openRecent: async () => null,
-  saveProject: async (_text: string, handle: SaveHandle) => handle,
-  rebasePdfPaths: async (paths: string[]) => paths,
-  getPdfSource: async () => ({ url: 'blob://paper' }),
-  pickProjectLocation: async () => null,
-  pickPdfs: async () => [],
-  relativePdfPaths: async () => [],
-  listLlmConfigs: async () => [],
+const callLlm = vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>()
+const mockPlatform = createMockPlatform({
   saveLlmConfig: async (config: LlmConfig) => [{ ...config, hasKey: true }],
-  deleteLlmConfig: async () => [],
-  callLlm: vi.fn<(request: LlmHttpRequest, signal?: AbortSignal) => Promise<LlmHttpResponse>>(),
-  fetchWeb: async () => ({ ok: false, status: 0, url: '', contentType: '', body: '', truncated: false }),
-}
+  callLlm,
+})
 
 vi.mock('../platform', () => ({ getPlatform: () => mockPlatform }))
 
 const { useStore } = await import('./store')
 const { useAiStore, batchCandidates } = await import('./aiStore')
 
-function cfg(over: Partial<LlmConfig> = {}): LlmConfig {
-  return {
-    id: 'c1',
-    name: 'test',
-    provider: 'anthropic',
-    baseUrl: '',
-    model: 'claude-x',
-    attach: 'text',
-    hasKey: true,
-    ...over,
-  }
-}
+const cfg = (over: Partial<LlmConfig> = {}) =>
+  makeLlmConfig({ id: 'c1', name: 'test', baseUrl: '', model: 'claude-x', attach: 'text', ...over })
 
 const anthropicOk = (fields: unknown[]) => ({
   ok: true,
@@ -106,7 +68,7 @@ async function flush(times = 40) {
 }
 
 beforeEach(() => {
-  mockPlatform.callLlm.mockReset()
+  callLlm.mockReset()
   runAgentMock.mockReset()
   nextPdfText = { text: 'paper text', pages: 1, empty: false }
   vi.stubGlobal(
@@ -205,7 +167,7 @@ describe('run: batch continues past a failing paper', () => {
     // 400, not 500: a run's calls are now wrapped in `withRetry` (retry.ts), which
     // retries the 5xx family — a non-retryable status keeps this test about the
     // batch's own "continue past a failing paper" behavior, not retry timing.
-    mockPlatform.callLlm
+    callLlm
       .mockResolvedValueOnce({ ok: false, status: 400, body: 'boom' })
       .mockResolvedValueOnce(anthropicOk([{ path: 'Summary', value: 'from p2', evidence: 'e', confidence: 0.9 }]))
 
@@ -226,7 +188,7 @@ describe('run: cancel mid-batch keeps what already finished', () => {
     useAiStore.setState({ configs: [c], selectedId: c.id, allPapers: true, candidates: [{ id: 'p1', title: 'Paper One' }, { id: 'p2', title: 'Paper Two' }] })
 
     const held: { resolve?: (r: LlmHttpResponse) => void } = {}
-    mockPlatform.callLlm
+    callLlm
       .mockResolvedValueOnce(anthropicOk([{ path: 'Summary', value: 'from p1', evidence: 'e', confidence: 0.9 }]))
       .mockImplementationOnce(
         () =>

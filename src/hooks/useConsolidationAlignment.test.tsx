@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, act, screen, fireEvent } from '@testing-library/react'
 import { useStore } from '../state/store'
 import { useConsolidationAlignment } from './useConsolidationAlignment'
@@ -47,15 +47,20 @@ function Host() {
 const claim = () =>
   st().project!.papers[0].annotations['Findings']?.[0]?.children?.['Claim']?.[0]?.value ?? null
 
-/** The scheduler yields between nodes; drain it. */
+/** The scheduler yields between nodes via setTimeout(step, 0); drain it deterministically. */
 async function settle() {
   await act(async () => {
-    await new Promise((r) => setTimeout(r, 20))
+    await vi.runAllTimersAsync()
   })
 }
 
 beforeEach(() => {
+  vi.useFakeTimers()
   useStore.setState({ project: null, currentPaperId: null, currentReviewer: null })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe('useConsolidationAlignment', () => {
