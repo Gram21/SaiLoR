@@ -5,13 +5,10 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync, unlinkSync
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { applySplit, planSplit, type SplitFs } from '../../model/annotationSplit'
-import { ownAnnotationPathsIn } from '../../git/ownAnnotationPath'
-import { parsePorcelain } from '../../git/output'
 
 /**
  * Splitting a shared annotations folder in a real repository: git must see
- * the moved files as renames, and each project's own-file staging must then
- * see only its own files.
+ * the moved files as renames.
  */
 let repo: string
 const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' })
@@ -82,12 +79,5 @@ describe('splitting a shared annotations folder', () => {
     expect(status).toMatch(/^R {2}annotations\/p\/reviewer-1\.json -> review-annotations\/p\/reviewer-1\.json$/m)
     expect(status).toMatch(/^R {2}annotations\/p\/screening-1\.json -> screen-annotations\/p\/screening-1\.json$/m)
     expect(JSON.parse(readFileSync(join(repo, 'review.json'), 'utf8')).annotationsDir).toBe('review-annotations')
-
-    git('commit', '-qm', 'split')
-    write('review-annotations/p/reviewer-1.json', '{"annotations":{"N":[{"value":"edited"}]}}\n')
-    write('screen-annotations/p/screening-1.json', '{"annotations":{"Decision":[{"value":"exclude"}]}}\n')
-    const changes = parsePorcelain(git('status', '--porcelain=v1', '-z', '-uall'))
-    const review = JSON.parse(readFileSync(join(repo, 'review.json'), 'utf8'))
-    expect(ownAnnotationPathsIn(changes, 'review-annotations', review)).toEqual(['review-annotations/p/reviewer-1.json'])
   })
 })

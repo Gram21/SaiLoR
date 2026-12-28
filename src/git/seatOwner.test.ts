@@ -1,85 +1,56 @@
 // [utest->req~git-510~1]
 import { describe, it, expect } from 'vitest'
-import {
-  seatFileFor,
-  parseAnnotationAuthors,
-  sameIdentity,
-  seatTakenByOther,
-} from './seatOwner'
+import { CONSOLIDATION_SEAT, ownerLabel, seatTakenByOther } from './seatOwner'
 
 const ANNA = { name: 'Anna Schmidt', email: 'anna@example.org' }
 const AXEL = { name: 'Axel Braun', email: 'axel@example.org' }
 
-describe('seatFileFor', () => {
-  it('names the file a seat writes for one paper', () => {
-    expect(seatFileFor('p1', '2', false)).toBe('p1/reviewer-2.json')
-    expect(seatFileFor('p1', 'consolidation', false)).toBe('p1/consolidated.json')
-  })
-
-  it('uses the screening family for a screening project', () => {
-    expect(seatFileFor('p1', '1', true)).toBe('p1/screening-1.json')
-    expect(seatFileFor('p1', 'consolidation', true)).toBe('p1/screening-consolidated.json')
-  })
-})
-
-describe('parseAnnotationAuthors', () => {
-  /** `git log --no-merges --format=%x00%an%x09%ae --name-only`, newest first. */
-  const log = [
-    '\0Anna Schmidt\tanna@example.org\nannotations/p1/reviewer-1.json\nannotations/p2/reviewer-1.json\n',
-    '\0Axel Braun\taxel@example.org\nannotations/p1/reviewer-1.json\nannotations/p3/reviewer-2.json\n',
-  ].join('')
-
-  it('takes the newest commit that touched each file', () => {
-    const files = parseAnnotationAuthors(log, 'annotations')
-    // Both wrote p1/reviewer-1; Anna's commit is newer, so it is hers.
-    expect(files['p1/reviewer-1.json']).toEqual(ANNA)
-    expect(files['p3/reviewer-2.json']).toEqual(AXEL)
-  })
-
-  it('strips the folder prefix so keys match seatFileFor', () => {
-    const files = parseAnnotationAuthors(log, 'annotations')
-    expect(Object.keys(files)).toContain(seatFileFor('p2', '1', false))
-  })
-
-  it('ignores paths outside the project\'s own folder', () => {
-    const stray = '\0Anna Schmidt\tanna@example.org\nREADME.md\nother/annotations/p9/reviewer-1.json\n'
-    expect(parseAnnotationAuthors(stray, 'annotations')).toEqual({})
-  })
-
-  it('is empty for a repository with no commits touching the folder', () => {
-    expect(parseAnnotationAuthors('', 'annotations')).toEqual({})
-  })
-})
-
-describe('sameIdentity', () => {
-  it('matches on email regardless of how the name is spelled', () => {
-    expect(sameIdentity({ name: 'Anna Schmidt', email: 'Anna@Example.org' }, { name: 'anna', email: 'anna@example.org' })).toBe(true)
-  })
-
-  it('separates two people sharing a display name', () => {
-    expect(sameIdentity({ name: 'A. S.', email: 'anna@example.org' }, { name: 'A. S.', email: 'axel@example.org' })).toBe(false)
-  })
-
-  it('falls back to the name when neither side has an email', () => {
-    expect(sameIdentity({ name: 'Anna', email: '' }, { name: 'Anna', email: '' })).toBe(true)
-    expect(sameIdentity({ name: 'Anna', email: '' }, { name: 'Axel', email: '' })).toBe(false)
-  })
-
-  it('is false for nobody — an unwritten seat is not everybody', () => {
-    expect(sameIdentity(null, ANNA)).toBe(false)
-    expect(sameIdentity({ name: '', email: '' }, { name: '', email: '' })).toBe(false)
+describe('ownerLabel', () => {
+  it('prefers display name and falls back to email', () => {
+    expect(ownerLabel(ANNA)).toBe('Anna Schmidt')
+    expect(ownerLabel({ name: '  ', email: 'anna@example.org' })).toBe('anna@example.org')
   })
 })
 
 describe('seatTakenByOther', () => {
-  const authors = { me: ANNA, files: { 'p1/reviewer-1.json': AXEL, 'p2/reviewer-1.json': ANNA } }
+  const authors = {
+    me: ANNA,
+    files: {
+      'p1/reviewer-1.json': AXEL,
+      'p2/reviewer-1.json': { name: 'anna', email: 'Anna@Example.org' },
+      'p1/consolidated.json': AXEL,
+      'p1/screening-1.json': AXEL,
+      'p1/screening-consolidated.json': AXEL,
+    },
+  }
 
   it('names the other person who already read this paper in this seat', () => {
     expect(seatTakenByOther(authors, 'p1', '1', false)).toEqual(AXEL)
+    expect(seatTakenByOther(authors, 'p1', CONSOLIDATION_SEAT, false)).toEqual(AXEL)
+    expect(seatTakenByOther(authors, 'p1', '1', true)).toEqual(AXEL)
+    expect(seatTakenByOther(authors, 'p1', CONSOLIDATION_SEAT, true)).toEqual(AXEL)
   })
 
-  it('says nothing about a paper this same person already read', () => {
+  it('matches on email regardless of display-name spelling or email case', () => {
     expect(seatTakenByOther(authors, 'p2', '1', false)).toBeNull()
+  })
+
+  it('separates two people sharing a display name with different emails, and falls back to name when emails are absent', () => {
+    const sameName = {
+      me: { name: 'A. S.', email: 'anna@example.org' },
+      files: { 'p1/reviewer-1.json': { name: 'A. S.', email: 'axel@example.org' } },
+    }
+    expect(seatTakenByOther(sameName, 'p1', '1', false)).toEqual({ name: 'A. S.', email: 'axel@example.org' })
+
+    const noEmail = {
+      me: { name: 'Anna', email: '' },
+      files: {
+        'p1/reviewer-1.json': { name: 'Anna', email: '' },
+        'p2/reviewer-1.json': { name: 'Axel', email: '' },
+      },
+    }
+    expect(seatTakenByOther(noEmail, 'p1', '1', false)).toBeNull()
+    expect(seatTakenByOther(noEmail, 'p2', '1', false)).toEqual({ name: 'Axel', email: '' })
   })
 
   it('says nothing about the other seat on a contested paper', () => {

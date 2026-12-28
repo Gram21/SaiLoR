@@ -508,7 +508,8 @@ fn pdf_text(s: &str) -> Object {
     Object::String(b, StringFormat::Hexadecimal)
 }
 
-/// `rectToPdfPoints` from src/model/pdfExport.ts: `[x, y, width, height]` in points.
+// [impl->req~pdf-160~1]
+/// Converts a fractional top-left-origin rect to `[x, y, width, height]` in PDF points (bottom-left origin).
 fn to_points(r: [f64; 4], w: f64, h: f64) -> [f64; 4] {
     let height = r[3] * h;
     [r[0] * w, h - r[1] * h - height, r[2] * w, height]
@@ -850,6 +851,24 @@ mod tests {
         );
     }
 
+    // [utest->req~pdf-160~1]
+    #[test]
+    fn to_points_flips_y_to_pdf_bottom_left_origin() {
+        assert_eq!(
+            to_points([0.0, 0.0, 1.0, 1.0], 600.0, 800.0),
+            [0.0, 0.0, 600.0, 800.0]
+        );
+        assert_eq!(
+            to_points([0.5, 0.0, 0.5, 0.1], 600.0, 800.0),
+            [300.0, 720.0, 300.0, 80.0]
+        );
+        assert_eq!(
+            to_points([0.0, 0.9, 0.2, 0.1], 600.0, 800.0),
+            [0.0, 0.0, 120.0, 80.0]
+        );
+    }
+
+    // [utest->req~pdf-160~1]
     #[test]
     fn embeds_annotations_into_a_project_pdf() {
         let d = tmp("embed");

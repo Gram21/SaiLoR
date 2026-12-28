@@ -7,9 +7,21 @@
 
 import type { AnnotationAuthors } from './seatOwner'
 import type { StashEntry } from './stash'
-import type { StashRestoreResult } from './stashOps'
-export type { AnnotationAuthors, StashEntry, StashRestoreResult }
+export type { AnnotationAuthors, StashEntry }
 import type { ProjectFileEntry } from '../model/project'
+
+// [impl->req~git-450~1]
+export type StashRestoreResult =
+  | { kind: 'restored' }
+  /** Applied, but the entry could not be removed afterwards — it now
+   *  duplicates what is in the tree, and deleting it is safe. */
+  | { kind: 'restored-kept'; message: string }
+  /** Something is uncommitted, so restoring would mix two sets of edits. Nothing done. */
+  | { kind: 'dirty'; paths: string[] }
+  /** Did not apply cleanly onto this commit. The tree is back as it was; the stash is kept. */
+  | { kind: 'conflict' }
+  | { kind: 'gone' }
+  | { kind: 'error'; message: string }
 
 // [impl->req~git-390~1]
 /** The split-file form of a project (`splitProjectFiles`'s output): `project.json`

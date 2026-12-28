@@ -96,6 +96,7 @@ fn split_stash_subject(s: &str) -> Option<(&str, &str)> {
     Some((branch, after.strip_prefix(' ')?)).filter(|(b, _)| !b.is_empty())
 }
 
+// [impl->req~git-430~1]
 /// `parseStashList` from src/git/stash.ts.
 pub(super) fn parse_stash_list(stdout: &str) -> Vec<StashEntry> {
     stdout
@@ -154,6 +155,7 @@ pub(super) fn parse_annotation_authors(stdout: &str, dir: &str) -> Map<String, V
     files
 }
 
+// [impl->req~scr-380~1]
 /// `ownAnnotationPathMatcher`: does `<paperId>/<name>.json` belong to `raw`'s family?
 pub(super) fn own_matcher(raw: &Value) -> impl Fn(&str) -> bool {
     let ids: HashSet<String> = raw

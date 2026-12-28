@@ -64,6 +64,7 @@ fn push_stash(root: &Path, rel_path: &str, raw: &Value, message: &str) -> GitRun
     git_owned(root, &args)
 }
 
+// [impl->req~git-450~1]
 /// `restoreStash`: all or nothing onto a clean tree.
 fn restore_stash(root: &Path, sha: &str, dir: &str) -> Value {
     let Some(r) = resolve_stash_ref(root, sha) else {
@@ -94,6 +95,7 @@ fn restore_stash(root: &Path, sha: &str, dir: &str) -> Value {
     if !leftovers {
         return error(error_text(&apply));
     }
+    // [impl->req~git-470~1]
     git(root, &["reset", "--merge"]);
     let untracked = git(
         root,
@@ -115,6 +117,7 @@ fn restore_stash(root: &Path, sha: &str, dir: &str) -> Value {
     json!({ "kind": "conflict" })
 }
 
+// [impl->req~git-460~1]
 fn drop_stash(root: &Path, sha: &str) -> GitRun {
     match resolve_stash_ref(root, sha) {
         Some(r) => git(root, &["stash", "drop", &r]),
@@ -122,6 +125,7 @@ fn drop_stash(root: &Path, sha: &str) -> GitRun {
     }
 }
 
+// [impl->req~git-460~1]
 fn branch_from_stash(root: &Path, sha: &str, branch: &str, dir: &str) -> GitRun {
     let Some(r) = resolve_stash_ref(root, sha) else {
         return GitRun::failed("That stash no longer exists.");

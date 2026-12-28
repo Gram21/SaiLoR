@@ -1,8 +1,6 @@
 // [impl->req~git-120~1]
 import { t } from '../i18n'
-import type { CommitRecord, GitFileChange, GitRun, MergePreview } from './types'
-
-export type { CommitRecord }
+import type { GitFileChange, GitRun, MergePreview } from './types'
 
 /**
  * Turning what git printed into data the UI can render — kept separate from
@@ -98,35 +96,6 @@ export function parsePorcelain(raw: string): GitFileChange[] {
     }
 
     out.push({ path, code, unmerged: isUnmergedCode(code[0], code[1]), from })
-  }
-  return out
-}
-
-/**
- * Parse `git log --format=%x00%H%x09%aI%x09%s`. Same shape as `parsePorcelain`
- * above: NUL-terminated records, defensive against a short or malformed one
- * (a subject that itself contains a tab or newline would otherwise desync the
- * fields, so this splits on only the first two tabs and takes everything
- * after as the subject verbatim, rather than a blind `.split('\t')`).
- */
-export function parseGitLog(raw: string): CommitRecord[] {
-  if (!raw) return []
-  const records = raw.split('\0').filter((r) => r.length > 0)
-  const out: CommitRecord[] = []
-
-  for (const record of records) {
-    const firstTab = record.indexOf('\t')
-    if (firstTab === -1) continue
-    const secondTab = record.indexOf('\t', firstTab + 1)
-    if (secondTab === -1) continue
-
-    const hash = record.slice(0, firstTab)
-    const date = record.slice(firstTab + 1, secondTab)
-    // [impl->req~git-390~1]
-    const subject = record.slice(secondTab + 1)
-    if (!hash) continue
-
-    out.push({ hash, date, subject })
   }
   return out
 }

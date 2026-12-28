@@ -109,6 +109,7 @@ fn remote_helper(s: &str) -> bool {
     s[n..].starts_with("::")
 }
 
+// [impl->req~git-60~1]
 /// `validateGitUrl`: `None` when acceptable, else the message to show.
 pub(super) fn validate_git_url(raw: &str) -> Option<&'static str> {
     let url = js_trim(raw);
@@ -135,6 +136,7 @@ pub(super) fn validate_git_url(raw: &str) -> Option<&'static str> {
     Some("Use an https://, ssh://, git:// or file:// URL, a git@host:org/repo path, or an absolute path to a local repository.")
 }
 
+// [impl->req~git-60~1]
 /// `validateClonePath`.
 pub(super) fn validate_clone_path(dest: &str) -> Option<&'static str> {
     let d = js_trim(dest);

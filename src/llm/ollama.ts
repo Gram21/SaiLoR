@@ -3,9 +3,10 @@ import type { LlmConfig } from './types'
 import { isRecord } from '../model/json'
 
 /**
- * Pure helpers for a local Ollama server (native API) and the other local
- * servers (LM Studio, llama.cpp, vLLM) the app can discover. No I/O here: the
- * Rust shell (src-tauri/src/ollama.rs) fetches, this file parses and decides.
+ * Renderer-side helpers and shared IPC types for a local Ollama server (native
+ * API) and the other local servers (LM Studio, llama.cpp, vLLM) the app can
+ * discover. Discovery, manifest sizing, and pull parsing live in
+ * `src-tauri/src/ollama.rs`.
  *
  * Why the native `/api/chat` and not Ollama's `/v1/chat/completions`: the
  * OpenAI-compatible route cannot set the context window, and Ollama then
@@ -19,11 +20,9 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v 
 
 // ---- Context window ----
 
-/** Rough token count: ~3 chars per token errs high for English and code. */
-export function estimateTokens(chars: number): number {
-  return Math.ceil(chars / 3)
-}
-
+/** Conservative ~3 chars/token for sizing Ollama's `num_ctx` (errs higher than
+ *  `budget.ts`'s 3.2 so the request window is never undersized). */
+const OLLAMA_CHARS_PER_TOKEN = 3
 const NUM_CTX_STEP = 1024
 const DEFAULT_NUM_CTX = 8192
 /** Ollama's reported prompt tokens within this many of num_ctx means the prompt filled the window. */
@@ -52,7 +51,7 @@ export function computeNumCtx(p: {
  */
 export function ollamaNumCtx(cfg: Pick<LlmConfig, 'contextTokens'>, promptChars: number, outputReserve: number): number {
   if (cfg.contextTokens && cfg.contextTokens > 0) return cfg.contextTokens
-  const computed = computeNumCtx({ promptTokens: estimateTokens(promptChars), outputReserve })
+  const computed = computeNumCtx({ promptTokens: Math.ceil(promptChars / OLLAMA_CHARS_PER_TOKEN), outputReserve })
   return Math.max(computed, DEFAULT_NUM_CTX)
 }
 
@@ -114,24 +113,7 @@ export function numCtxOfBody(body: string | undefined): number | undefined {
   }
 }
 
-// ---- Model tags ----
-
-const TAG_RE = /^[a-z0-9._/-]+(:[a-z0-9._-]+)?$/
-
-// [impl->req~llm-722~1]
-/** A model tag safe to put in a request body and a registry URL (never take one from model output). */
-export function isValidModelTag(tag: unknown): tag is string {
-  return (
-    typeof tag === 'string' &&
-    tag.length <= 200 &&
-    TAG_RE.test(tag) &&
-    !tag.includes('..') &&
-    !tag.includes('//') &&
-    !tag.startsWith('/')
-  )
-}
-
-// ---- Response parsers ----
+// ---- Response types & live helpers ----
 
 export interface OllamaModel {
   name: string
@@ -164,82 +146,12 @@ export function parseTags(json: unknown): OllamaModel[] {
   })
 }
 
-// [impl->req~llm-722~1]
-/** `POST /api/show`: the `capabilities` list (e.g. "completion", "tools", "thinking", "vision"). */
-export function capabilitiesOf(show: unknown): string[] {
-  if (!isRecord(show) || !Array.isArray(show.capabilities)) return []
-  return show.capabilities.filter((c): c is string => typeof c === 'string')
-}
-
-// [impl->req~llm-722~1]
-/** The model's own (training) context length from `model_info["<arch>.context_length"]`. */
-export function contextOf(show: unknown): number | null {
-  if (!isRecord(show) || !isRecord(show.model_info)) return null
-  const arch = str(show.model_info['general.architecture'])
-  if (!arch) return null
-  const n = num(show.model_info[`${arch}.context_length`])
-  return n && n > 0 ? n : null
-}
-
-/** `thinking` from `/api/show`: accepted `think` values, when the model lists them. */
-export function thinkingOf(show: unknown): { values: string[]; default?: string } | null {
-  if (!isRecord(show) || !isRecord(show.thinking) || !Array.isArray(show.thinking.values)) return null
-  const values = show.thinking.values.filter((v): v is string => typeof v === 'string')
-  return values.length ? { values, default: str(show.thinking.default) } : null
-}
-
-// A per-layer array (some architectures) is read as its maximum: over-estimates.
-const numOrMax = (v: unknown): number | undefined => {
-  if (!Array.isArray(v)) return num(v)
-  const nums = v.filter((x): x is number => typeof x === 'number')
-  return nums.length ? Math.max(...nums) : undefined
-}
-
-// [impl->req~llm-723~1]
-/**
- * KV-cache size at `numCtx` (f16 K and V): 2 * layers * kv heads * head dim * 2 bytes * ctx.
- * Over-estimates for sliding-window/hybrid models, which keep less. Null when
- * the model_info lacks the fields.
- */
-export function estimateKvBytes(modelInfo: unknown, numCtx: number): number | null {
-  if (!isRecord(modelInfo)) return null
-  const arch = str(modelInfo['general.architecture'])
-  if (!arch) return null
-  const layers = num(modelInfo[`${arch}.block_count`])
-  const heads = numOrMax(modelInfo[`${arch}.attention.head_count`])
-  const kvHeads = numOrMax(modelInfo[`${arch}.attention.head_count_kv`]) ?? heads
-  const embed = num(modelInfo[`${arch}.embedding_length`])
-  const headDim = num(modelInfo[`${arch}.attention.key_length`]) ?? (embed && heads ? embed / heads : undefined)
-  if (!layers || !kvHeads || !headDim) return null
-  return Math.ceil(2 * layers * kvHeads * headDim * 2 * numCtx)
-}
-
 export interface OllamaRunning {
   name: string
   sizeBytes: number
   sizeVram: number
   contextLength?: number
   expiresAt?: string
-}
-
-// [impl->req~llm-722~1]
-/** `GET /api/ps`: models currently loaded in memory. */
-export function parsePs(json: unknown): OllamaRunning[] {
-  if (!isRecord(json) || !Array.isArray(json.models)) return []
-  return json.models.flatMap((m): OllamaRunning[] => {
-    if (!isRecord(m)) return []
-    const name = str(m.name) ?? str(m.model)
-    if (!name) return []
-    return [
-      {
-        name,
-        sizeBytes: num(m.size) ?? 0,
-        sizeVram: num(m.size_vram) ?? 0,
-        contextLength: num(m.context_length),
-        expiresAt: str(m.expires_at),
-      },
-    ]
-  })
 }
 
 // [impl->req~llm-723~1]
@@ -258,56 +170,6 @@ export interface PullProgress {
   error?: string
 }
 
-// [impl->req~llm-722~1]
-/** One NDJSON line of `POST /api/pull`; null when it is not a status/error object. */
-export function parsePullLine(line: string): PullProgress | null {
-  let json: unknown
-  try {
-    json = JSON.parse(line)
-  } catch {
-    return null
-  }
-  if (!isRecord(json)) return null
-  const error = str(json.error)
-  const status = str(json.status)
-  if (!status && !error) return null
-  return { status: status ?? 'error', digest: str(json.digest), total: num(json.total), completed: num(json.completed), error }
-}
-
-/** Split a streamed NDJSON buffer into complete lines and the unfinished remainder. */
-export function drainNdjson(buffer: string): { lines: string[]; rest: string } {
-  const parts = buffer.split('\n')
-  const rest = parts.pop() ?? ''
-  return { lines: parts.map((l) => l.trim()).filter(Boolean), rest }
-}
-
-// ---- Registry (download size before pulling) ----
-
-// [impl->req~llm-723~1]
-/**
- * Manifest URL of the public registry `ollama pull` uses. Not an official API:
- * callers must handle 404/changes and treat the size as an estimate.
- */
-export function manifestUrl(tag: string): string | null {
-  if (!isValidModelTag(tag)) return null
-  const [name, version = 'latest'] = tag.split(':')
-  const repo = name.includes('/') ? name : `library/${name}`
-  return `https://registry.ollama.ai/v2/${repo}/manifests/${version}`
-}
-
-// [impl->req~llm-723~1]
-/** Total download size = sum of the manifest's layer sizes; null when unreadable. */
-export function sumManifestBytes(json: unknown): number | null {
-  if (!isRecord(json) || !Array.isArray(json.layers) || json.layers.length === 0) return null
-  let total = 0
-  for (const l of json.layers) {
-    const size = isRecord(l) ? num(l.size) : undefined
-    if (size === undefined || size < 0) return null
-    total += size
-  }
-  return total
-}
-
 // ---- Other local servers ----
 
 export type LocalServerKind = 'ollama' | 'lmstudio' | 'llamacpp' | 'vllm' | 'unknown'
@@ -322,51 +184,6 @@ export interface LocalServerModel {
 export interface LocalServerInfo {
   kind: LocalServerKind
   models: LocalServerModel[]
-}
-
-// [impl->req~llm-722~1]
-/** LM Studio `GET /api/v1/models`; embedding models are dropped. */
-export function parseLmStudioModels(json: unknown): LocalServerModel[] {
-  if (!isRecord(json) || !Array.isArray(json.models)) return []
-  return json.models.flatMap((m): LocalServerModel[] => {
-    if (!isRecord(m) || !str(m.key) || m.type === 'embedding') return []
-    const loadedInstances = Array.isArray(m.loaded_instances) ? m.loaded_instances.filter(isRecord) : []
-    const cfg = loadedInstances[0] && isRecord(loadedInstances[0].config) ? loadedInstances[0].config : {}
-    return [
-      {
-        id: m.key as string,
-        // The loaded window is what will run; max_context_length is only the ceiling.
-        contextTokens: num(cfg.context_length) ?? num(m.max_context_length),
-        sizeBytes: num(m.size_bytes),
-        loaded: loadedInstances.length > 0,
-      },
-    ]
-  })
-}
-
-// [impl->req~llm-722~1]
-/** llama.cpp `GET /props`: the server's actual window, or null. */
-export function parseLlamaCppProps(json: unknown): number | null {
-  if (!isRecord(json) || !isRecord(json.default_generation_settings)) return null
-  return num(json.default_generation_settings.n_ctx) ?? null
-}
-
-// [impl->req~llm-722~1]
-/**
- * `GET /v1/models` of llama.cpp (`meta.n_ctx_train`) or vLLM (`max_model_len`).
- * `vllm` is true when any entry states `max_model_len`.
- */
-export function parseOpenAiModelsMeta(json: unknown): { models: LocalServerModel[]; vllm: boolean } {
-  if (!isRecord(json) || !Array.isArray(json.data)) return { models: [], vllm: false }
-  let vllm = false
-  const models = json.data.flatMap((m): LocalServerModel[] => {
-    if (!isRecord(m) || !str(m.id)) return []
-    const maxLen = num(m.max_model_len)
-    if (maxLen !== undefined) vllm = true
-    const meta = isRecord(m.meta) ? m.meta : {}
-    return [{ id: m.id as string, contextTokens: maxLen ?? num(meta.n_ctx_train), sizeBytes: num(meta.size) }]
-  })
-  return { models, vllm }
 }
 
 // ---- Curated shortlist ----
@@ -404,7 +221,7 @@ export const OLLAMA_SHORTLIST: ShortlistModel[] = [
   entry('qwen3.5:9b', 'Qwen 3.5 9B', 6.6, 256_000, 12, 'llm.catalog.shortlist.default16'),
   entry('gemma4:e4b', 'Gemma 4 E4B', 6.6, 128_000, 12, 'llm.catalog.shortlist.compact'),
   entry('ministral-3:8b', 'Ministral 3 8B', 6.0, 256_000, 12, 'llm.catalog.shortlist.midSize'),
-  entry('gemma4:12b', 'Gemma 4 12B', 8.0, 256_000, 16, 'llm.catalog.shortlist.midSize'),
+  entry('gemma4:12b', 'Gemma 4 12B', 8.0, 128_000, 16, 'llm.catalog.shortlist.midSize'),
   entry('ministral-3:14b', 'Ministral 3 14B', 9.1, 256_000, 16, 'llm.catalog.shortlist.largerMinistral'),
   entry('gpt-oss:20b', 'gpt-oss 20B', 14, 128_000, 24, 'llm.catalog.shortlist.reasoning'),
   entry('mistral-small3.2', 'Mistral Small 3.2', 15, 128_000, 24, 'llm.catalog.shortlist.largerGeneral'),

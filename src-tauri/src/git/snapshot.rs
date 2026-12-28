@@ -35,6 +35,7 @@ pub struct Snapshot {
     pub files: Vec<FileText>,
 }
 
+// [impl->req~git-380~1]
 fn show_all(root: &Path, rev: &str, paths: &[String]) -> Vec<GitRun> {
     let chunk = paths.len().div_ceil(8).max(1);
     thread::scope(|s| {

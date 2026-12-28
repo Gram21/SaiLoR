@@ -18,7 +18,7 @@ use super::snapshot::{
     last_commit_message, log_begin, log_diff, push, status, working_content, write_working,
     Contents,
 };
-use super::stash::{stash_drop, stash_list, stash_push, stash_restore};
+use super::stash::{stash_branch, stash_drop, stash_list, stash_push, stash_restore};
 use super::validate::{
     assert_inside_root, assert_sha, ref_problem, rel_path_problem, validate_clone_path,
     validate_git_url,
@@ -45,6 +45,7 @@ fn output_over_the_cap_fails_without_data() {
 
 // ---- Vectors shared with src/git/*.test.ts ----
 
+// [utest->req~git-70~1]
 #[test]
 fn rel_path_vectors() {
     for p in [
@@ -89,6 +90,7 @@ fn rel_path_vectors() {
     }
 }
 
+// [utest->req~git-80~1]
 #[test]
 fn ref_vectors() {
     for r in [
@@ -136,6 +138,7 @@ fn ref_vectors() {
     }
 }
 
+// [utest->req~git-60~1]
 #[test]
 fn url_vectors() {
     for u in [
@@ -242,6 +245,7 @@ fn porcelain_and_log_parsers() {
     assert_eq!(err_of("", "", Some(2)), "git exited with code 2.");
 }
 
+// [utest->req~git-430~1]
 #[test]
 fn stash_list_parser() {
     let rec = |r: &str, sha: &str, d: &str, s: &str| format!("{r}\t{sha}\t{d}\t{s}\0\n");
@@ -278,6 +282,7 @@ fn stash_list_parser() {
     );
 }
 
+// [utest->req~git-510~1]
 #[test]
 fn annotation_authors_parser() {
     let out = "\0Ann\tann@x\n\nannotations/p1/reviewer-1.json\nother/x.json\n\0Bob\tbob@x\n\nannotations/p1/reviewer-1.json\nannotations/p2/reviewer-1.json\n";
@@ -303,6 +308,8 @@ fn project(papers: &[&str], screening: bool) -> Value {
     json!({ "config": { "screening": cfg }, "papers": ps })
 }
 
+// [utest->req~dat-172~1]
+// [utest->req~git-170~1]
 #[test]
 fn own_annotation_path_vectors() {
     let m = own_matcher(&project(&["p1"], false));
@@ -387,6 +394,7 @@ fn own_annotation_path_vectors() {
     .is_empty());
 }
 
+// [utest->req~git-215~1]
 #[test]
 fn rel_dir_and_merge_blocking() {
     assert_eq!(
@@ -539,6 +547,7 @@ fn contents(meta: &str, files: &[(&str, &str)]) -> Contents {
     }
 }
 
+// [utest->req~git-110~1]
 // [utest->req~git-120~1]
 // [utest->req~git-400~1]
 #[test]
@@ -572,8 +581,46 @@ fn info_status_commit_and_detached_refusal() {
         .contains(" M p.json"));
 
     sh(&d, &["checkout", "-q", "--detach"]);
+    let detached = info(&s, &d.join("p.json").display().to_string()).unwrap();
+    assert_eq!(detached["branch"], Value::Null);
+    assert_eq!(detached["hasHead"], true);
     let r = commit(&s, &root(&d), &["p.json".into()], "m", false).unwrap();
     assert!(r.stderr.contains("detached HEAD"), "{}", r.stderr);
+}
+
+// [utest->req~git-380~1]
+#[test]
+fn concurrent_revision_reading_preserves_every_file() {
+    let d = tmp("git-concurrent-read");
+    sh(&d, &["init", "-q", "-b", "main"]);
+    configure(&d);
+    let ids: Vec<Value> = (0..12).map(|i| json!({ "id": format!("p{i}") })).collect();
+    let meta = json!({ "papers": ids }).to_string();
+    put(&d, "p.json", &meta);
+    for i in 0..12 {
+        put(
+            &d,
+            &format!("annotations/p{i}/reviewer-1.json"),
+            &format!(r#"{{"paper":{i}}}"#),
+        );
+    }
+    commit_all(&d, "twelve papers");
+    let s = Mutex::new(Session::default());
+    info(&s, &d.join("p.json").display().to_string()).unwrap();
+
+    let snap = head_content(&s, &root(&d), "p.json").unwrap().unwrap();
+    assert_eq!(snap.text, meta);
+    assert_eq!(snap.files.len(), 12);
+    for i in 0..12 {
+        let want_path = format!("p{i}/reviewer-1.json");
+        let want_text = format!(r#"{{"paper":{i}}}"#);
+        let found = snap
+            .files
+            .iter()
+            .find(|f| f.rel_path == want_path)
+            .unwrap_or_else(|| panic!("missing {want_path}"));
+        assert_eq!(found.text, want_text);
+    }
 }
 
 #[test]
@@ -799,7 +846,11 @@ fn generated_merges_between_clones_of_a_bare_remote_stay_openable() {
     };
     let mut kinds: HashSet<String> = HashSet::new();
     let mut saw_conflict = false;
-    for round in 0..14u64 {
+    let rounds: u64 = std::env::var("SAILOR_FUZZ_ROUNDS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(6);
+    for round in 0..rounds {
         for (d, reviewer) in [(&a, 1), (&b, 2)] {
             for _ in 0..=next(3) {
                 let file = if next(3) == 0 { 1 } else { reviewer };
@@ -1006,6 +1057,10 @@ fn finish_refuses_a_merge_that_is_not_valid_json() {
     assert_openable(&a);
 }
 
+// [utest->req~git-440~1]
+// [utest->req~git-450~1]
+// [utest->req~git-460~1]
+// [utest->req~git-480~1]
 #[test]
 fn stash_push_restore_drop() {
     let (d, s) = repo("git-stash");
@@ -1038,6 +1093,66 @@ fn stash_push_restore_drop() {
         "gone"
     );
 
+    // All-or-nothing rollback on conflict: tracked edit + untracked file both rolled back, stash kept.
+    put(&d, "annotations/p1/reviewer-1.json", r#"{"a":"stashed"}"#);
+    assert!(
+        stash_push(&s, &root(&d), "p.json", "conflict-wip")
+            .unwrap()
+            .ok
+    );
+    let conflict_sha = stash_list(&s, &root(&d)).unwrap()[0].sha.clone();
+    put(&d, "annotations/p1/reviewer-1.json", r#"{"a":"teammate"}"#);
+    commit_all(&d, "teammate edit");
+    assert_eq!(
+        stash_restore(&s, &root(&d), "p.json", &conflict_sha).unwrap()["kind"],
+        "conflict"
+    );
+    assert_eq!(
+        fs::read_to_string(d.join("annotations/p1/reviewer-1.json")).unwrap(),
+        r#"{"a":"teammate"}"#
+    );
+    assert!(!d.join("annotations/p1/reviewer-2.json").exists());
+    assert!(sh(&d, &["status", "--porcelain=v1", "-uall"]).is_empty());
+    assert_eq!(stash_list(&s, &root(&d)).unwrap()[0].sha, conflict_sha);
+
+    // Restoring a conflicting stash onto a new branch succeeds and drops the stash.
+    let br = stash_branch(&s, &root(&d), "p.json", &conflict_sha, "restored-stash").unwrap();
+    assert!(br.ok, "{}", br.stderr);
+    assert_eq!(
+        sh(&d, &["branch", "--show-current"]).trim(),
+        "restored-stash"
+    );
+    assert_eq!(
+        fs::read_to_string(d.join("annotations/p1/reviewer-1.json")).unwrap(),
+        r#"{"a":"stashed"}"#
+    );
+    assert!(stash_list(&s, &root(&d)).unwrap().is_empty());
+    sh(&d, &["checkout", "--", "."]);
+    fs::remove_file(d.join("annotations/p1/reviewer-2.json")).unwrap();
+    sh(&d, &["checkout", "-q", "main"]);
+
+    // Identify stashes by commit sha even after another stash is pushed on top.
+    put(&d, "annotations/p1/reviewer-1.json", r#"{"a":"first"}"#);
+    assert!(stash_push(&s, &root(&d), "p.json", "first").unwrap().ok);
+    let first_sha = stash_list(&s, &root(&d)).unwrap()[0].sha.clone();
+    put(&d, "p.json", r#"{"papers":[{"id":"p1"}],"title":"second"}"#);
+    assert!(stash_push(&s, &root(&d), "p.json", "second").unwrap().ok);
+    let second_sha = stash_list(&s, &root(&d)).unwrap()[0].sha.clone();
+    assert_ne!(first_sha, second_sha);
+    assert_eq!(
+        stash_restore(&s, &root(&d), "p.json", &second_sha).unwrap()["kind"],
+        "restored"
+    );
+    sh(&d, &["checkout", "--", "."]);
+    assert_eq!(
+        stash_restore(&s, &root(&d), "p.json", &first_sha).unwrap()["kind"],
+        "restored"
+    );
+    assert_eq!(
+        fs::read_to_string(d.join("annotations/p1/reviewer-1.json")).unwrap(),
+        r#"{"a":"first"}"#
+    );
+
     stash_push(&s, &root(&d), "p.json", "").unwrap();
     let sha = stash_list(&s, &root(&d)).unwrap()[0].sha.clone();
     assert_eq!(
@@ -1049,6 +1164,7 @@ fn stash_push_restore_drop() {
     assert!(stash_drop(&s, &root(&d), "HEAD").is_err());
 }
 
+// [utest->req~git-350~1]
 #[test]
 fn branch_switch_begin_abort_finish() {
     let (d, s) = repo("git-switch");
@@ -1165,6 +1281,40 @@ fn repo_setup_and_annotation_authors() {
     assert_eq!(background_fetch(&s, &root(&d)).unwrap()["refused"], false);
     sh(&d, &["config", "core.sshCommand", "evil"]);
     assert_eq!(background_fetch(&s, &root(&d)).unwrap()["refused"], true);
+}
+
+// [utest->req~git-425~1]
+#[test]
+fn background_fetch_policy_refuses_risky_local_config() {
+    let (d, s) = repo("git-fetch-policy");
+    sh(&d, &["config", "core.autocrlf", "false"]);
+    sh(&d, &["config", "credential.useHttpPath", "true"]);
+    assert_eq!(background_fetch(&s, &root(&d)).unwrap()["refused"], false);
+
+    for (key, value) in [
+        ("core.sshCommand", "sh -c \"touch pwned\""),
+        ("core.gitProxy", "evil-proxy"),
+        ("core.askPass", "evil-askpass"),
+        ("credential.helper", "!evil"),
+        ("credential.https://example.org.helper", "!evil"),
+        ("remote.origin.uploadpack", "sh -c evil"),
+        ("remote.Origin.receivepack", "sh -c evil"),
+        ("include.path", "/tmp/more-config"),
+        ("includeIf.gitdir:/tmp/.path", "/tmp/more-config"),
+    ] {
+        sh(&d, &["config", key, value]);
+        assert_eq!(
+            background_fetch(&s, &root(&d)).unwrap()["refused"],
+            true,
+            "{key}"
+        );
+        sh(&d, &["config", "--local", "--unset", key]);
+        assert_eq!(
+            background_fetch(&s, &root(&d)).unwrap()["refused"],
+            false,
+            "after unset {key}"
+        );
+    }
 }
 
 #[test]

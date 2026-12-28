@@ -50,7 +50,7 @@ export const CONSOLIDATION_SEAT = 'consolidation'
 
 /** The file a seat writes for one paper — the same naming `splitProjectFiles`
  *  uses, and the key into {@link AnnotationAuthors.files}. */
-export function seatFileFor(paperId: string, seat: string, screening: boolean): string {
+function seatFileFor(paperId: string, seat: string, screening: boolean): string {
   // [impl->req~git-510~1]
   const name =
     seat === CONSOLIDATION_SEAT
@@ -103,7 +103,7 @@ export function parseAnnotationAuthors(stdout: string, dir: string): Record<stri
  * differently on a second machine. Falling back to the name covers a
  * repository whose commits carry no email at all.
  */
-export function sameIdentity(a: GitIdentity | null, b: GitIdentity | null): boolean {
+function sameIdentity(a: GitIdentity | null, b: GitIdentity | null): boolean {
   if (!a || !b) return false
   if (a.email && b.email) return a.email.trim().toLowerCase() === b.email.trim().toLowerCase()
   return a.name.trim() !== '' && a.name.trim() === b.name.trim()
