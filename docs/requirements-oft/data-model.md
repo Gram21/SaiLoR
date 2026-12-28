@@ -320,7 +320,7 @@ The system shall store a screening project's PDF highlights as `screening-marks-
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/project.ts` (`marksFileName`, `parseMarksFileName`), `src-tauri/src/project.rs` (`read_project`, `safe_read`), `src/platform/tauri.ts` (`assembleProject`), `src/model/annotationsDir.ts` (`filesCollide`), commit `6eb9027`
-- **Verified by:** `src/model/annotationsDir.test.ts` (`highlight file names`, `filesCollide`), `src/model/split.test.ts`, `src/git/ownAnnotationPath.test.ts`
+- **Verified by:** `src/model/annotationsDir.test.ts` (`highlight file names`, `filesCollide`), `src/model/split.test.ts`, `src-tauri/src/git/tests.rs` (`own_annotation_path_vectors`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -495,7 +495,7 @@ When a project sets `finishCheckbox` to false, the system shall treat a fulfille
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/model/annotationState.ts` (`annotationState`, `annotationStateFor`), `src/components/PaperList.finished.test.ts:207-267`
+- **Evidence:** `src/model/annotationState.ts` (`annotationState`, `annotationStateFor`), `src/model/paperStatus.test.ts`
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -1388,7 +1388,7 @@ The project editor shall let the user select the metadata correction mode `off` 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/state/editorStore.ts` (`setMetadataEdit`, `buildProjectJson`), `src/components/ProjectEditor.tsx`
-- **Verified by:** `src/state/editorStore.metadata.test.ts` (`metadata edit setting`)
+- **Verified by:** `src/state/editorStore.config.test.ts` (`metadata edit setting`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -1418,7 +1418,7 @@ The project editor shall let the user set the PDF folder (REQ-DAT-530) and turn 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Usability)
 - **Evidence:** `src/state/editorStore.ts` (`setPdfFolder`, `setCrossrefLookup`, `buildProjectJson`), `src/components/ProjectEditor.tsx`
-- **Verified by:** `src/state/editorStore.pdfFolder.test.ts` (`pdf folder settings`)
+- **Verified by:** `src/state/editorStore.config.test.ts` (`pdf folder settings`)
 - **Status:** Implemented
 
 Needs: impl, utest

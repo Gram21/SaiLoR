@@ -230,7 +230,7 @@ Requirements for the title/abstract and full-text screening workflow. See the
 ### REQ-SCR-380: Distinct screening annotation file prefix
 - **Description:** The system shall store screening projects' per-paper annotation files under the prefixes `screening-<n>.json` and `screening-consolidated.json`, distinct from annotation projects' `reviewer-<n>.json` and `consolidated.json`, so both project kinds can share one directory.
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/git/ownAnnotationPath.ts`, commit `c4d8e7d`, `openwiki/workflows/screening.md` ("On-disk layout")
+- **Evidence:** `src-tauri/src/git/parse.rs` (`own_matcher`), `src/model/projectFiles.ts`, commit `c4d8e7d`, `openwiki/workflows/screening.md` ("On-disk layout")
 - **Status:** Implemented
 
 ### REQ-SCR-390: AI-assisted screening

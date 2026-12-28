@@ -449,7 +449,7 @@ The system shall offer the AI-assisted annotation feature as a toolbar button, d
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/components/Toolbar.tsx:91-114,354-360`, `src/components/Toolbar.test.ts`
+- **Evidence:** `src/components/Toolbar.tsx`, `src/components/Toolbar.test.tsx`
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -667,7 +667,7 @@ Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/project.ts:265-289` (`aiSeatId`, `seatLabel`), `src/state/editorStore.ts`, `src/components/ProjectEditor.tsx`, `src/components/AnnotationPanel.tsx`, `src/components/Toolbar.tsx` (`aiButtonState`'s `hasAiSeat` parameter), `src/state/aiStore.ts` (`AiState.targetSeat`, `openDialog`, `batchCandidates`), `src/state/store.ts` (`applyAiSuggestionsBatch`'s AI-seat-only relaxation), `src/git/changes.ts`, `src/git/merge.ts`
 - **Status:** Implemented
-- **Tests:** `src/components/Toolbar.test.ts`, `src/state/aiStore.batch.test.ts`, `src/state/store.ai.test.ts`, `src/components/AiDialog.test.tsx`
+- **Tests:** `src/components/Toolbar.test.tsx`, `src/state/aiStore.batch.test.ts`, `src/state/store.ai.test.ts`, `src/components/AiDialog.test.tsx`
 
 Needs: impl, utest
 
@@ -863,7 +863,7 @@ Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Maintainability)
 - **Evidence:** `src/llm/types.ts` (`SchemaRemark`), `src/llm/parse.ts` (`parseSchemaRemarks`), `src/llm/prompt.ts` (`SCHEMA_REMARKS_RULE`), `src/llm/tools.ts` (`AGENT_TOOLS`' submit_annotations entry, `parseSubmitArgs`), `src/llm/agent.ts`, `src/llm/feedback.ts`, `src/state/aiStore.ts` (`AiState.remarks`, `writeFeedback`)
 - **Status:** Implemented
-- **Tests:** `src/llm/feedback.test.ts`, `src/llm/parse.test.ts`, `src/llm/tools.test.ts`, `src/llm/agent.test.ts`, `src/llm/prompt.remarks.test.ts`
+- **Tests:** `src/llm/feedback.test.ts`, `src/llm/parse.test.ts`, `src/llm/tools.test.ts`, `src/llm/agent.test.ts`, `src/llm/prompt.test.ts`
 
 Needs: impl, utest
 
@@ -908,7 +908,7 @@ Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability, Reliability)
 - **Evidence:** `src/llm/screeningAi.ts`, `src/state/aiScreeningStore.ts`, `src/components/AiScreeningDialog.tsx`, `src/components/Toolbar.tsx` (`aiButtonState`), `src/state/store.ts` (`applyAiScreeningBatch`), `src/model/project.ts` (`AiUsageRecord.mode`)
 - **Status:** Implemented
-- **Tests:** `src/llm/screeningAi.test.ts`, `src/state/aiScreeningStore.test.ts`, `src/components/AiScreeningDialog.test.tsx`, `src/components/Toolbar.test.ts`, `src/model/model.test.ts`
+- **Tests:** `src/llm/screeningAi.test.ts`, `src/state/aiScreeningStore.test.ts`, `src/components/AiScreeningDialog.test.tsx`, `src/components/Toolbar.test.tsx`, `src/model/model.test.ts`
 
 Needs: impl, utest
 
@@ -1283,7 +1283,7 @@ Comment:
 - **Type:** Functional (ISO 25010: Usability)
 - **Evidence:** `src/components/AiPreviewNotice.tsx`, `src/components/AiDialog.tsx`, `src/components/AiScreeningDialog.tsx`, `src/components/LlmSettingsDialog.tsx`
 - **Status:** Implemented
-- **Tests:** `src/components/AiPreviewNotice.test.tsx`
+- **Tests:** `src/components/AiDialog.test.tsx`
 
 Needs: impl, utest
 

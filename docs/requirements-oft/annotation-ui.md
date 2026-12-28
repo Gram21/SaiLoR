@@ -384,7 +384,7 @@ The system shall compute the search text and completeness of 2000 papers against
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Performance Efficiency)
-- **Evidence:** `src/components/PaperList.perf.test.ts:26,70-115`
+- **Evidence:** `src/model/paperStatus.perf.test.ts`
 - **Status:** Implemented
 
 Needs: utest
@@ -668,10 +668,11 @@ When the export action is triggered with at least one mark, the system shall wri
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/model/pdfExport.ts:27-61`, `src/components/ExportPdfDialog.tsx:32-166`, commit `e22c157`
+- **Evidence:** `src/model/pdfExport.ts`, `src-tauri/src/pdf.rs` (`embed_marks`, `to_points`), `src/components/ExportPdfDialog.tsx`, commit `e22c157`
+- **Verified by:** `src-tauri/src/pdf.rs` (`embeds_annotations_into_a_project_pdf`, `colors_dates_and_text_match_pdf_lib`), `src/model/pdfExport.test.ts`
 - **Status:** Implemented
 
-Needs: impl
+Needs: impl, utest
 
 Tags: Functional, Functional_Suitability
 

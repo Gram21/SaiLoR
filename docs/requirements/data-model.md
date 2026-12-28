@@ -148,7 +148,7 @@ the project editor. See the [index](index.md) for the glossary.
 - **Description:** The system shall store a screening project's PDF highlights as `screening-marks-<n>.json` and `screening-marks-consolidated.json`, and an annotation project's as `marks-<n>.json` and `marks-consolidated.json`, so that a screening project and an annotation project never write a file of the same name; a screening project's highlight files written under the older `marks-*` names shall be read only when no file under the new name exists for that seat and no annotation project sharing its annotations folder lists that paper.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/project.ts` (`marksFileName`, `parseMarksFileName`), `src-tauri/src/project.rs` (`read_project`, `safe_read`), `src/platform/tauri.ts` (`assembleProject`), `src/model/annotationsDir.ts` (`filesCollide`), commit `6eb9027`
-- **Verified by:** `src/model/annotationsDir.test.ts` (`highlight file names`, `filesCollide`), `src/model/split.test.ts`, `src/git/ownAnnotationPath.test.ts`
+- **Verified by:** `src/model/annotationsDir.test.ts` (`highlight file names`, `filesCollide`), `src/model/split.test.ts`, `src-tauri/src/git/tests.rs` (`own_annotation_path_vectors`)
 - **Status:** Implemented
 
 ### REQ-DAT-170: Prune only trailing empties on save
@@ -227,7 +227,7 @@ the project editor. See the [index](index.md) for the glossary.
 ### REQ-DAT-250: Derive finished when the checkbox is disabled
 - **Description:** When a project sets `finishCheckbox` to false, the system shall treat a fulfilled schema alone as finished, ignore stored ticks while preserving them in the file, and hide the with-issues filter.
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/model/annotationState.ts` (`annotationState`, `annotationStateFor`), `src/components/PaperList.finished.test.ts:207-267`
+- **Evidence:** `src/model/annotationState.ts` (`annotationState`, `annotationStateFor`), `src/model/paperStatus.test.ts`
 - **Status:** Implemented
 
 ## Multi-reviewer data
@@ -640,7 +640,7 @@ the project editor. See the [index](index.md) for the glossary.
 - **Description:** The project editor shall let the user select the metadata correction mode `off` or `annotation` (REQ-DAT-430). The default shall be `off`. The change shall be part of the editor undo history.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/state/editorStore.ts` (`setMetadataEdit`, `buildProjectJson`), `src/components/ProjectEditor.tsx`
-- **Verified by:** `src/state/editorStore.metadata.test.ts` (`metadata edit setting`)
+- **Verified by:** `src/state/editorStore.config.test.ts` (`metadata edit setting`)
 - **Status:** Implemented
 
 ### REQ-EDT-190: Filter papers with a missing seat
@@ -654,7 +654,7 @@ the project editor. See the [index](index.md) for the glossary.
 - **Description:** The project editor shall let the user set the PDF folder (REQ-DAT-530) and turn the Crossref lookup on or off (REQ-DAT-560). The Crossref lookup shall be off by default. The editor shall show why a PDF folder is not allowed. Each change shall be part of the editor undo history.
 - **Type:** Functional (ISO 25010: Functional Suitability, Usability)
 - **Evidence:** `src/state/editorStore.ts` (`setPdfFolder`, `setCrossrefLookup`, `buildProjectJson`), `src/components/ProjectEditor.tsx`
-- **Verified by:** `src/state/editorStore.pdfFolder.test.ts` (`pdf folder settings`)
+- **Verified by:** `src/state/editorStore.config.test.ts` (`pdf folder settings`)
 - **Status:** Implemented
 
 ### REQ-EDT-210: Report missing seats in the validation

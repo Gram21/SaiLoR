@@ -197,7 +197,7 @@ See the [index](index.md) for the glossary.
 ### REQ-LLM-320: AI entry point in the toolbar
 - **Description:** The system shall offer the AI-assisted annotation feature as a toolbar button, disabled with an honest reason when no project is open, the project is busy, the project editor is open, the project is a screening project, the Consolidation seat is selected, or a multi-reviewer project has no reviewer picked. The button is rendered only when a project is open and its configuration sets `ai: true` (REQ-LLM-80).
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/components/Toolbar.tsx:91-114,354-360`, `src/components/Toolbar.test.ts`
+- **Evidence:** `src/components/Toolbar.tsx`, `src/components/Toolbar.test.tsx`
 - **Status:** Implemented
 
 ### REQ-LLM-330: Agent-mode tool set
@@ -295,7 +295,7 @@ See the [index](index.md) for the glossary.
 - **Type:** Functional (ISO 25010: Functional Suitability)
 - **Evidence:** `src/model/project.ts:265-289` (`aiSeatId`, `seatLabel`), `src/state/editorStore.ts`, `src/components/ProjectEditor.tsx`, `src/components/AnnotationPanel.tsx`, `src/components/Toolbar.tsx` (`aiButtonState`'s `hasAiSeat` parameter), `src/state/aiStore.ts` (`AiState.targetSeat`, `openDialog`, `batchCandidates`), `src/state/store.ts` (`applyAiSuggestionsBatch`'s AI-seat-only relaxation), `src/git/changes.ts`, `src/git/merge.ts`
 - **Status:** Implemented
-- **Tests:** `src/components/Toolbar.test.ts`, `src/state/aiStore.batch.test.ts`, `src/state/store.ai.test.ts`, `src/components/AiDialog.test.tsx`
+- **Tests:** `src/components/Toolbar.test.tsx`, `src/state/aiStore.batch.test.ts`, `src/state/store.ai.test.ts`, `src/components/AiDialog.test.tsx`
 
 ### REQ-LLM-480: Separate judge model
 - **Description:** In agent mode's Models section, the system shall let the reviewer pick a judge model independent of the annotator's own model, from the same library of configured models, with "Same as annotator (<name>)" as the first, default option; the choice shall persist per project (falling back to the last global choice, validated against the currently configured models on refresh, falling back to "same as annotator" if the stored choice no longer exists) and shall be passed to the agent run as a distinct judge config. The judge model's own API key shall be checked before the run starts, the same way the annotator model's is. When the picked judge model's provider differs from the annotator's, the run's consent line shall name it too, since the paper's evidence is sent there as well.
@@ -387,7 +387,7 @@ See the [index](index.md) for the glossary.
 - **Type:** Functional (ISO 25010: Functional Suitability, Maintainability)
 - **Evidence:** `src/llm/types.ts` (`SchemaRemark`), `src/llm/parse.ts` (`parseSchemaRemarks`), `src/llm/prompt.ts` (`SCHEMA_REMARKS_RULE`), `src/llm/tools.ts` (`AGENT_TOOLS`' submit_annotations entry, `parseSubmitArgs`), `src/llm/agent.ts`, `src/llm/feedback.ts`, `src/state/aiStore.ts` (`AiState.remarks`, `writeFeedback`)
 - **Status:** Implemented
-- **Tests:** `src/llm/feedback.test.ts`, `src/llm/parse.test.ts`, `src/llm/tools.test.ts`, `src/llm/agent.test.ts`, `src/llm/prompt.remarks.test.ts`
+- **Tests:** `src/llm/feedback.test.ts`, `src/llm/parse.test.ts`, `src/llm/tools.test.ts`, `src/llm/agent.test.ts`, `src/llm/prompt.test.ts`
 
 ### REQ-LLM-610: Re-check already-filled fields
 - **Description:** An optional mode shall let the AI double-check values a reviewer already entered. `answeredFields` lists the filled fields (the complement of `unansweredFields`; booleans count only when true). The model returns one verdict per field: `agree`, `disagree` (requires a `proposed` value valid for the field and a verbatim supporting quote) or `unsure` (the safe default); it must never disagree from outside knowledge. `parseRecheckReply` accepts only asked paths, drops duplicates, and downgrades a `disagree` with no quote, an invalid `proposed`, or a `proposed` equal to the current value to `unsure` with the reason noted. A disagreement is only a proposal; it is never applied without the reviewer's approval. The dialog exposes this as an opt-in option (REQ-LLM-660).
@@ -408,7 +408,7 @@ See the [index](index.md) for the glossary.
 - **Type:** Functional (ISO 25010: Functional Suitability, Reliability)
 - **Evidence:** `src/llm/screeningAi.ts`, `src/state/aiScreeningStore.ts`, `src/components/AiScreeningDialog.tsx`, `src/components/Toolbar.tsx` (`aiButtonState`), `src/state/store.ts` (`applyAiScreeningBatch`), `src/model/project.ts` (`AiUsageRecord.mode`)
 - **Status:** Implemented
-- **Tests:** `src/llm/screeningAi.test.ts`, `src/state/aiScreeningStore.test.ts`, `src/components/AiScreeningDialog.test.tsx`, `src/components/Toolbar.test.ts`, `src/model/model.test.ts`
+- **Tests:** `src/llm/screeningAi.test.ts`, `src/state/aiScreeningStore.test.ts`, `src/components/AiScreeningDialog.test.tsx`, `src/components/Toolbar.test.tsx`, `src/model/model.test.ts`
 
 ### REQ-LLM-640: Conservative default ticks for screening proposals
 - **Description:** Because a wrongly excluded paper silently leaves the review, the screening review table shall never pre-tick an Exclude proposal, and shall pre-tick an Include proposal only when its confidence is at least the threshold (Options, default 0.8, `slr.llm.screening.threshold`); a proposal without a confidence starts unticked. The review step explains this, offers Select all / Select none, and shows the proposed decision, reason, justification, evidence quote, confidence and engine per paper.
@@ -583,7 +583,7 @@ See the [index](index.md) for the glossary.
 - **Type:** Functional (ISO 25010: Usability)
 - **Evidence:** `src/components/AiPreviewNotice.tsx`, `src/components/AiDialog.tsx`, `src/components/AiScreeningDialog.tsx`, `src/components/LlmSettingsDialog.tsx`
 - **Status:** Implemented
-- **Tests:** `src/components/AiPreviewNotice.test.tsx`
+- **Tests:** `src/components/AiDialog.test.tsx`
 
 ### REQ-LLM-760: Respect field conditions in AI prompts
 - **Description:** The system shall build each AI prompt from the fields that are visible for the paper. A field hidden by its `visibleIf` condition is not shown or asked. When an answer makes a hidden field visible, the system shall ask that field in a follow-up request, in dependency order. The system shall drop a proposal for a field that stays hidden after all other proposals apply, and report it as rejected.

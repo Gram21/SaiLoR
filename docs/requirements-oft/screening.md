@@ -530,7 +530,7 @@ The system shall store screening projects' per-paper annotation files under the 
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/git/ownAnnotationPath.ts`, commit `c4d8e7d`, `openwiki/workflows/screening.md` ("On-disk layout")
+- **Evidence:** `src-tauri/src/git/parse.rs` (`own_matcher`), `src/model/projectFiles.ts`, commit `c4d8e7d`, `openwiki/workflows/screening.md` ("On-disk layout")
 - **Status:** Implemented
 
 Needs: impl

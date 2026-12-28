@@ -172,7 +172,7 @@ export. See the [index](index.md) for the glossary.
 ### REQ-LST-60: Search and completeness performance
 - **Description:** The system shall compute the search text and completeness of 2000 papers against a 30-field schema in under 150 milliseconds (best of three runs), and a single field edit shall change only the edited paper's object identity.
 - **Type:** Non-functional (ISO 25010: Performance Efficiency)
-- **Evidence:** `src/components/PaperList.perf.test.ts:26,70-115`
+- **Evidence:** `src/model/paperStatus.perf.test.ts`
 - **Status:** Implemented
 
 ### REQ-LST-70: Resume where the reviewer left off
@@ -296,7 +296,8 @@ export. See the [index](index.md) for the glossary.
 ### REQ-PDF-160: Export marks into a PDF
 - **Description:** When the export action is triggered with at least one mark, the system shall write the active seat's highlights and notes as standard PDF Highlight and Text annotation objects, either to a new file (default name `<paper>-annotated.pdf`) or, after an explicit warning, over the original file, skipping out-of-range pages instead of failing.
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/model/pdfExport.ts:27-61`, `src/components/ExportPdfDialog.tsx:32-166`, commit `e22c157`
+- **Evidence:** `src/model/pdfExport.ts`, `src-tauri/src/pdf.rs` (`embed_marks`, `to_points`), `src/components/ExportPdfDialog.tsx`, commit `e22c157`
+- **Verified by:** `src-tauri/src/pdf.rs` (`embeds_annotations_into_a_project_pdf`, `colors_dates_and_text_match_pdf_lib`), `src/model/pdfExport.test.ts`
 - **Status:** Implemented
 
 ### REQ-PDF-170: Extract PDF metadata heuristically

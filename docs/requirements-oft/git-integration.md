@@ -98,10 +98,11 @@ When the user-interface layer supplies a repository-relative path, the system sh
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Security)
-- **Evidence:** `src/git/relpath.ts:15-52`, `src-tauri/src/git.rs` (`rel_path_problem`, `assert_rel_path`)
+- **Evidence:** `src-tauri/src/git/validate.rs` (`rel_path_problem`, `assert_rel_path`)
+- **Verified by:** `src-tauri/src/git/tests.rs` (`rel_path_vectors`)
 - **Status:** Implemented
 
-Needs: impl
+Needs: impl, utest
 
 Tags: NonFunctional, Security
 
@@ -112,10 +113,11 @@ When the user-interface layer supplies a git ref name, the system shall reject n
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Security)
-- **Evidence:** `src/git/ref.ts:21-60`, `src-tauri/src/git.rs` (`ref_problem`, `assert_ref`, `merge_begin`)
+- **Evidence:** `src-tauri/src/git/validate.rs` (`ref_problem`, `assert_ref`), `src-tauri/src/git/merge.rs` (`merge_begin`)
+- **Verified by:** `src-tauri/src/git/tests.rs` (`ref_vectors`)
 - **Status:** Implemented
 
-Needs: impl
+Needs: impl, utest
 
 Tags: NonFunctional, Security
 
@@ -155,8 +157,8 @@ When a project is opened, the system shall determine whether the project lies in
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src-tauri/src/git.rs` (`info`), `src/git/deriveGitInfo.ts:47-57`, commit `a068166`
-- **Verified by:** `src/git/deriveGitInfo.test.ts`
+- **Evidence:** `src-tauri/src/git/snapshot.rs` (`info`), commit `a068166`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`info_status_commit_and_detached_refusal`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -241,8 +243,8 @@ When committing a field-level review or completing a merge, the system shall sta
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src-tauri/src/git.rs` (`add_and_commit`, `own_annotation_paths_in`), `src/git/ownAnnotationPath.ts:82-95`, commits `2d0d9e0`, `52ce0b7`
-- **Verified by:** `src/git/ownAnnotationPath.test.ts` (`ownAnnotationPathsIn`, `ownAnnotationPathsIn needs files, not collapsed folders`)
+- **Evidence:** `src-tauri/src/git/parse.rs` (`own_annotation_paths_in`), `src-tauri/src/git/commands.rs` (`add_and_commit`), commits `2d0d9e0`, `52ce0b7`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`own_annotation_path_vectors`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -342,7 +344,7 @@ When a merge produces an unmerged path outside the project's own file family, th
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src-tauri/src/git.rs` (`begin_merge_into`), `src/git/ownAnnotationPath.ts:47-64`, `src/state/gitStore.test.ts:1032`
+- **Evidence:** `src-tauri/src/git/merge.rs` (`begin_merge_into`), `src-tauri/src/git/parse.rs` (`own_matcher`), `src/state/gitStore.test.ts:1032`
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -501,7 +503,7 @@ When bulk conflict resolution is applied, the system shall exclude conflicts ins
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/components/GitMergeDialog.test.ts:5-15`, `src/state/gitStore.test.ts:730-792`
+- **Evidence:** `src/components/GitMergeDialog.test.tsx`, `src/state/gitStore.test.ts`
 - **Status:** Implemented
 
 Needs: utest
@@ -557,8 +559,8 @@ When switching branches with uncommitted project changes, the system shall offer
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src-tauri/src/git.rs` (`branch_switch_begin`, `carry_over_ref`, `pop_carry_over`), `src/git/stashOps.ts:167-169,172-176,180-184`, `src/state/gitStore.ts:1766`, commits `8eb8ed8`, `52ce0b7`, `e6444c1`, `e23ab84`
-- **Verified by:** `src/state/gitStore.test.ts:829-951`, `src/state/gitStore.test.ts` (`a carry-over that cannot be put back is never silent`), `src/test/integration/stashOps.integration.test.tsx` (`the branch-switch carry-over is found by name, not by position`)
+- **Evidence:** `src-tauri/src/git/branch.rs` (`branch_switch_begin`), `src-tauri/src/git/stash.rs` (`carry_over_ref`, `pop_carry_over`), `src/state/gitStore.ts`, commits `8eb8ed8`, `52ce0b7`, `e6444c1`, `e23ab84`
+- **Verified by:** `src/state/gitStore.test.ts` (`a carry-over that cannot be put back is never silent`), `src-tauri/src/git/tests.rs` (`branch_switch_begin_abort_finish`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -600,8 +602,8 @@ When reading a project's split files from a revision or from disk, the system sh
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Performance Efficiency)
-- **Evidence:** `src/git/concurrentRead.ts:20`, commits `18d6bf9`, `63e7bc7`
-- **Verified by:** `src/git/concurrentRead.test.ts`
+- **Evidence:** `src-tauri/src/git/snapshot.rs` (`show_all`), commits `18d6bf9`, `63e7bc7`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`head_content_and_log`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -690,7 +692,7 @@ While a project in a repository with an upstream is open, the system shall fetch
 Comment:
 - **Type:** Non-functional (ISO 25010: Security)
 - **Evidence:** `src/git/fetchPolicy.ts:26,31,47,53-55,63-68`, `src-tauri/src/git.rs` (`background_fetch`, `FETCH_COMMAND_KEYS`, `BACKGROUND_FETCH_TIMEOUT`), `src/state/gitStore.ts:457,912`, `src/hooks/useUpstreamPolling.ts:19-29`, commit `51a424d`
-- **Verified by:** `src/test/integration/fetchPolicy.integration.test.tsx`, `src/state/gitStore.test.ts` (`keeping the unpulled count fresh`), `src/hooks/useUpstreamPolling.test.tsx`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`background_fetch_policy_respects_local_config`), `src/state/gitStore.test.ts` (`keeping the unpulled count fresh`), `src/hooks/useUpstreamPolling.test.tsx`
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -719,8 +721,8 @@ When the user stashes changes, the system shall stash only the project file and 
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/git/stashOps.ts:51-62`, `src/state/gitStore.ts:833`, `src-tauri/src/git.rs` (`push_stash`), commit `e6444c1`
-- **Verified by:** `src/test/integration/stashOps.integration.test.tsx` (`pushStash`), `src/state/gitStore.test.ts` (`stashed changes`)
+- **Evidence:** `src/state/gitStore.ts`, `src-tauri/src/git/stash.rs` (`push_stash`), commit `e6444c1`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`stash_push_restore_drop`), `src/state/gitStore.test.ts` (`stashed changes`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -734,8 +736,8 @@ When a stash is restored, the system shall apply it only onto a tree without unc
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Reliability: Recoverability)
-- **Evidence:** `src/git/stashOps.ts:85-109,122-128`, `src/state/gitStore.ts:846`, commit `e6444c1`
-- **Verified by:** `src/test/integration/stashOps.integration.test.tsx` (`restoreStash`, incl. `rolls a conflicting restore all the way back, keeping the stash`)
+- **Evidence:** `src-tauri/src/git/stash.rs` (`restore_stash`), `src/state/gitStore.ts`, commit `e6444c1`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`stash_push_restore_drop`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -749,8 +751,8 @@ When the user restores a stash on a new branch, the system shall create a unique
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/git/stashOps.ts:147-157`, `src/git/stash.ts:93-102`, `src/state/gitStore.ts:884`, commit `e6444c1`
-- **Verified by:** `src/test/integration/stashOps.integration.test.tsx` (`branchFromStash`), `src/state/gitStore.test.ts` (`restores onto a branch that does not already exist`)
+- **Evidence:** `src-tauri/src/git/stash.rs` (`branch_from_stash`), `src/git/stash.ts`, `src/state/gitStore.ts`, commit `e6444c1`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`stash_push_restore_drop`), `src/state/gitStore.test.ts` (`restores onto a branch that does not already exist`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -764,7 +766,7 @@ When a stash is deleted, the system shall request confirmation stating that its 
 
 Comment:
 - **Type:** Functional (ISO 25010: Functional Suitability)
-- **Evidence:** `src/components/GitStashSection.tsx:38`, `src/git/stashOps.ts:131-135`, commit `e6444c1`
+- **Evidence:** `src/components/GitStashSection.tsx`, `src-tauri/src/git/stash.rs` (`drop_stash`), commit `e6444c1`
 - **Verified by:** `src/components/GitStashSection.test.tsx`
 - **Status:** Implemented
 
@@ -779,8 +781,8 @@ The system shall identify a stash across the user-interface boundary by its comm
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Reliability)
-- **Evidence:** `src/git/stashOps.ts:35-37`, `src-tauri/src/git.rs` (`resolve_stash_ref`, `assert_sha`), commit `e6444c1`
-- **Verified by:** `src/test/integration/stashOps.integration.test.tsx` (`finds the right stash by sha after others have been pushed on top`)
+- **Evidence:** `src-tauri/src/git/stash.rs` (`resolve_stash_ref`), `src-tauri/src/git/validate.rs` (`assert_sha`), commit `e6444c1`
+- **Verified by:** `src-tauri/src/git/tests.rs` (`stash_push_restore_drop`)
 - **Status:** Implemented
 
 Needs: impl, utest

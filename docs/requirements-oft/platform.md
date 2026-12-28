@@ -320,8 +320,8 @@ When a save would write or delete a file that has changed on disk, or has appear
 
 Comment:
 - **Type:** Non-functional (ISO 25010: Reliability)
-- **Evidence:** `src-tauri/src/project.rs` (`save`), `src-tauri/src/authz.rs` (`stamp`, `changed`), `src/model/fileStamps.ts:41-45`, `src/platform/desktop.ts` (`saveProject`), `src/state/store.ts:1558`, `src/components/StaleSaveDialog.tsx:10-25`, commits `0bc6c9c`, `5e2abb4`
-- **Verified by:** `src/model/fileStamps.test.ts`, `src/state/store.staleSave.test.ts` (`writes nothing and asks, instead of raising an error`), `src-tauri/src/project.rs` (`save_round_trip_stale_and_deletion_rules`), `src-tauri/src/authz.rs` (`changed_targets_rule`)
+- **Evidence:** `src-tauri/src/project.rs` (`save`), `src-tauri/src/authz.rs` (`stamp`, `changed`), `src/platform/desktop.ts` (`saveProject`), `src/state/store.ts`, `src/components/StaleSaveDialog.tsx`, commits `0bc6c9c`, `5e2abb4`
+- **Verified by:** `src/state/store.staleSave.test.ts` (`writes nothing and asks, instead of raising an error`), `src-tauri/src/project.rs` (`save_round_trip_stale_and_deletion_rules`), `src-tauri/src/authz.rs` (`changed_targets_rule`)
 - **Status:** Implemented
 
 Needs: impl, utest
@@ -1020,7 +1020,7 @@ When the online demo opens with the query `?mode=schema`, the system shall open 
 Comment:
 - **Type:** Functional (ISO 25010: Usability, Security)
 - **Evidence:** `src/demo/schemaMode.ts` (`DEMO_SCHEMA_MODE`), `src/App.tsx` (demo start effect), `src/platform/demoAdapter.ts` (`pickProjectLocation`, `saveProject`, `download`), `src/components/DemoBanner.tsx`, `src/demo/text.ts` (`DEMO_SCHEMA_NOTICE`), `site/index.html`, `site/create-project.html`, `scripts/check-site-links.js`
-- **Verified by:** `src/demo/schemaDemo.test.ts` (`opens a new project in the editor, adds a field and saves it as a download`), `src/platform/demoSchemaAdapter.test.ts` (`downloads the saved text as project.json and writes nothing else`), `src/components/DemoBanner.schema.test.tsx` (`says that save downloads project.json and keeps the link back`)
+- **Verified by:** `src/demo/schemaDemo.test.ts` (`opens a new project in the editor, adds a field and saves it as a download`), `src/platform/demoSchemaAdapter.test.ts` (`downloads the saved text as project.json and writes nothing else`), `src/components/DemoBanner.test.tsx` (`schema demo mode`)
 - **Status:** Implemented
 
 Needs: impl, utest
